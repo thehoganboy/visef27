@@ -265,7 +265,10 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
             lastFpsTimestamp = now
         }
 
-        onFrameProcessed?(pixelBuffer, frameId, aeSettleFramesRemaining, luma, CMSampleBufferGetPresentationTimeStamp(sampleBuffer).seconds)
+        guard let clock = captureSession.synchronizationClock else { return }
+        let captured = CMSyncConvertTime(CMSampleBufferGetPresentationTimeStamp(sampleBuffer),
+                                         from: clock, to: CMClockGetHostTimeClock()).seconds
+        onFrameProcessed?(pixelBuffer, frameId, aeSettleFramesRemaining, luma, captured)
     }
 
     // ── Fast Plane 0 Luma Computation (Planar & Non-Planar Crash-Proof) ─────

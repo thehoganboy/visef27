@@ -2,6 +2,7 @@ import Foundation
 
 /// All times are monotonic seconds. Only the currently owned camera is sampled.
 struct DepthSourcePolicy {
+    private(set) var transitionReason = ""
     private var sources: [DepthMode] = [.midas]
     private var failures: [DepthMode: Int] = [:]
     private var retryAfter: [DepthMode: Double] = [:]
@@ -49,6 +50,11 @@ struct DepthSourcePolicy {
             // A stalled last-resort camera may be reopened. A low-texture scene
             // alone never warrants repeatedly restarting that same camera.
             guard next != nil || ((stale || failed) && available.contains(current)) else { return nil }
+            if failed { transitionReason = "capture_failure" }
+            else if pressure { transitionReason = "camera_pressure" }
+            else if hot && current == .stereo { transitionReason = "thermal_pressure" }
+            else if stale { transitionReason = "capture_stalled" }
+            else { transitionReason = sustainedLoad ? "processing_latency" : "insufficient_coverage" }
             let count = failures[current, default: 0] + 1
             failures[current] = count
             retryAfter[current] = now + 30 * Double(count)
@@ -56,7 +62,10 @@ struct DepthSourcePolicy {
         }
         if now - began >= 30, now >= hazardUntil, !sustainedLoad, !stale, !poor,
            let better = available.first, let a = sources.firstIndex(of: better),
-           let b = sources.firstIndex(of: current), a < b { return better }
+           let b = sources.firstIndex(of: current), a < b {
+            transitionReason = "recovery_probe"
+            return better
+        }
         return nil
     }
 }

@@ -175,7 +175,7 @@ jobs:
 
           # Ensure Info.plist has strictly resolved values for Sideloadly / AltStore
           python3 -c "
-          import plistlib
+          import os, plistlib
           p = 'Payload/HorusEyes.app/Info.plist'
           with open(p, 'rb') as f:
               pl = plistlib.load(f)
@@ -185,7 +185,8 @@ jobs:
           pl['CFBundleDisplayName'] = 'VAMPIOR'
           pl['CFBundleDevelopmentRegion'] = 'en'
           pl['CFBundleShortVersionString'] = '3.1'
-          pl['CFBundleVersion'] = '1'
+          pl['CFBundleVersion'] = os.environ['GITHUB_RUN_NUMBER']
+          pl['VAMPIORCommit'] = os.environ['GITHUB_SHA']
           pl['CFBundlePackageType'] = 'APPL'
           pl['LSRequiresIPhoneOS'] = True
           pl['MinimumOSVersion'] = '16.0'

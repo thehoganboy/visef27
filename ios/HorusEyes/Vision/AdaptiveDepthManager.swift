@@ -441,11 +441,13 @@ final class AdaptiveDepthManager: ObservableObject {
         let now = CACurrentMediaTime()
         if !thermalHold, ProcessInfo.processInfo.thermalState == .critical {
             thermalHold = true
+            journal.recordLifecycle(mode, state: "THERMAL_SUSPEND", timestamp: now)
             resetEvidence(active)
             preview = nil
             restartCapture()
         } else if thermalHold, !hot {
             thermalHold = false
+            journal.recordLifecycle(mode, state: "THERMAL_RECOVERY", timestamp: now)
             resetEvidence(active)
             reconcileCapture()
         }
@@ -463,7 +465,7 @@ final class AdaptiveDepthManager: ObservableObject {
         guard active, !stopping, sourceStarted else { return }
         if manualSource == nil, AVCaptureDevice.authorizationStatus(for: .video) == .authorized,
            let next = policy.transition(from: mode, at: now, hot: hot, pressure: deviceState.pressure) {
-            switchSource(next, reason: "adaptive source health or recovery")
+            switchSource(next, reason: policy.transitionReason)
             return
         }
         let age = now - lastAcceptedTimestamp

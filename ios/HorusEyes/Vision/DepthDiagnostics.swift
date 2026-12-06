@@ -138,11 +138,21 @@ final class DepthDiagnostics {
     }
 
     private let dateFormatter = ISO8601DateFormatter()
-    private static let header = "utc,event,source,capture_s,valid_fraction,processing_ms,end_to_end_ms,state,target_roi_cm,center_corridor_cm,detail,switch_ms,error,high_confidence_fraction,device_model,ios_version,camera_pair,format_a,format_b,requested_fps,configured,hardware_cost,pressure_cost,pressure_level,capture_stage,accepted_pairs,rejected_pairs,pair_fps,capture_strategy,delivery_telemetry_json,decision_reason,target_roi_valid_fraction,target_roi_sigma_cm,central_body_valid_fraction,calibration,readiness,stereo_processing_stage,rectified_width,rectified_height,overlap_px,disparity_px,range_rejected_px,uncertainty_rejected_px,projection_rejected_px,skew_ms,focal_px,baseline_mm,yaw_skew_px,rectification_ms,matching_ms,provisional_roi_cm,tracks_id_xywh_cm_confidence,components_id_xywh_cm,advisory_angle_deg,risk,audio_cue,source_capture_fps"
+    private static let header = "utc,event,source,capture_s,valid_fraction,processing_ms,end_to_end_ms,state,target_roi_cm,center_corridor_cm,detail,switch_ms,error,high_confidence_fraction,device_model,ios_version,camera_pair,format_a,format_b,requested_fps,configured,hardware_cost,pressure_cost,pressure_level,capture_stage,accepted_pairs,rejected_pairs,pair_fps,capture_strategy,delivery_telemetry_json,decision_reason,target_roi_valid_fraction,target_roi_sigma_cm,central_body_valid_fraction,calibration,readiness,stereo_processing_stage,rectified_width,rectified_height,overlap_px,disparity_px,range_rejected_px,uncertainty_rejected_px,projection_rejected_px,skew_ms,focal_px,baseline_mm,yaw_skew_px,rectification_ms,matching_ms,provisional_roi_cm,tracks_id_xywh_cm_confidence,components_id_xywh_cm,advisory_angle_deg,risk,audio_cue,source_capture_fps,app_commit,thermal_state"
     private static let columns = header.split(separator: ",").count
 
     private func append(_ fields: [String]) {
-        let values = [dateFormatter.string(from: Date())] + fields + Array(repeating: "", count: max(0, Self.columns - fields.count - 1))
+        let thermal: String
+        switch ProcessInfo.processInfo.thermalState {
+        case .nominal: thermal = "nominal"
+        case .fair: thermal = "fair"
+        case .serious: thermal = "serious"
+        case .critical: thermal = "critical"
+        @unknown default: thermal = "unknown"
+        }
+        let provenance = [Bundle.main.object(forInfoDictionaryKey: "VAMPIORCommit") as? String ?? "", thermal]
+        let padding = Array(repeating: "", count: max(0, Self.columns - fields.count - provenance.count - 1))
+        let values = [dateFormatter.string(from: Date())] + fields + padding + provenance
         rows.append(values.map { "\"\($0.replacingOccurrences(of: "\"", with: "\"\""))\"" }.joined(separator: ","))
         if rows.count > 6000 { rows.removeFirst(500) }
     }

@@ -16,7 +16,7 @@ The portable Census matcher retains left-right consistency and measured support.
 
 The uncertainty model combines matcher uncertainty, held-out range residuals, rectification residual and a yaw/skew estimate. Motion beyond yaw and localized distortion remain unmeasured. Apple's factory transform describes physical relative pose in millimeters and depends on unstabilized images. Factory estimates are visible only in diagnostics. ARKit registers scene depth to the same captured image and expresses distance in meters. [Apple camera extrinsics](https://developer.apple.com/documentation/avfoundation/avcapturedevice/extrinsicmatrix%28from%3Ato%3A%29) · [ARKit depth data](https://developer.apple.com/documentation/arkit/ardepthdata)
 
-## Release verification
+## Prior integration release verification
 
 Executable commit `5017cd6ae669ad141b1021895a231a4e51622076` on `feature/vampior-final-integration`. GitHub Actions passed the portable Swift tests, native behavior regressions, OpenCV fixture, Core ML parity and export, XcodeGen, and the unsigned iPhoneOS Release build. The arm64 `HorusEyes_iPhone14Pro.ipa` is 62,326,514 bytes and contains the compiled MiDaS model. [Passing CI](https://github.com/thehoganboy/visef27/actions/runs/45928005718) · [Unsigned IPA artifact](https://github.com/thehoganboy/visef27/actions/runs/45928005718/artifacts/15167786147) · [Draft integration PR](https://github.com/thehoganboy/visef27/pull/2)
 
@@ -31,6 +31,12 @@ Python passed 66 tests before and after migration. A clean worktree also passed 
 | Shared perception | Verified immediate STOP with a sparse near-field measurement, withholding on stale or missing evidence and invalid Stereo calibration, rotation gating, and rejection of obsolete or out-of-order observations. |
 
 Physical calibrated Stereo range errors, live metric availability, LiDAR alignment and tracking changes, switching behavior under camera pressure, acoustic latency, thermals and battery impact remain unmeasured for this release. The workstation remains responsible for full checkerboard detection and physical profile fitting. The in-app framing screen provides fast quality feedback. Plain surfaces, insufficient two-camera overlap and strong motion can still leave Stereo guidance unavailable.
+
+## Adaptive release checks
+
+The synthetic policy tests exercise hardware eligibility, calibration availability, timing, pressure, hazard retention and bounded recovery. The tracker replay includes two equal-range obstacles crossing in image space. LiDAR fixtures cover a narrow horizontal rail and an object extending beyond the body sampling band. The IPA workflow runs these checks and verifies the research settings resource in the packaged app.
+
+For the on-device adaptive trial, leave automatic selection enabled in the research interface. Retain one continuous CSV across a transition. Compare the source in consecutive frame rows with the switch requests and lifecycle events. Repeat with a supported LiDAR phone, a calibrated physical pair and a device without either capability. Check the visible and VoiceOver torch state while paused and running, during handoff, and after interruption. Check overlay alignment near both edges of the cropped preview. Log measured switching and recovery latency, device pressure and missing guidance intervals alongside independent physical references.
 
 ## Physical acceptance on iPhone 14 Pro
 
