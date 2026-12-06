@@ -41,7 +41,6 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
     private var darkFrameCount: Int = 0
     private var blindFrameCount: Int = 0
     private var isTorchForcedManual: Bool = false
-    private var lastTorchToggleTime: CFTimeInterval = 0.0
 
     // FPS Meter
     private var fpsCounter: Int = 0
@@ -201,6 +200,14 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
                     self.setHardwareTorch(on: false)
                     self.captureSession.stopRunning()
                 }
+                if self.isSessionConfigured {
+                    self.captureSession.beginConfiguration()
+                    for input in self.captureSession.inputs { self.captureSession.removeInput(input) }
+                    for output in self.captureSession.outputs { self.captureSession.removeOutput(output) }
+                    self.captureSession.commitConfiguration()
+                    self.videoDevice = nil
+                    self.isSessionConfigured = false
+                }
             }
             if let completion { DispatchQueue.main.async(execute: completion) }
         }
@@ -258,7 +265,7 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
             lastFpsTimestamp = now
         }
 
-        onFrameProcessed?(pixelBuffer, frameId, aeSettleFramesRemaining, luma, now)
+        onFrameProcessed?(pixelBuffer, frameId, aeSettleFramesRemaining, luma, CMSampleBufferGetPresentationTimeStamp(sampleBuffer).seconds)
     }
 
     // ── Fast Plane 0 Luma Computation (Planar & Non-Planar Crash-Proof) ─────
@@ -356,17 +363,17 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
 
         do {
             try device.lockForConfiguration()
+            defer { device.unlockForConfiguration() }
             if on {
                 try device.setTorchModeOn(level: AVCaptureDevice.maxAvailableTorchLevel)
             } else {
                 device.torchMode = .off
             }
-            device.unlockForConfiguration()
 
+            self.aeSettleFramesRemaining = Config.flashAeSettleFrames
             DispatchQueue.main.async { [weak self] in
                 guard let self = self else { return }
                 self.isTorchActive = on
-                self.aeSettleFramesRemaining = Config.flashAeSettleFrames
                 self.onTorchToggled?(on)
             }
         } catch {
@@ -380,22 +387,15 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
     }
 
     // ── Manual Override Toggle ────────────────────────────────────────────────
-    func toggleManualTorch() {
-        let now = CACurrentMediaTime()
-        // P1-E: Debounce rapid repeated taps (250ms guard) to prevent desynchronization
-        guard now - lastTorchToggleTime >= 0.25 else { return }
-        // Manual toggle is accepted only during an active guidance session
-        guard isGuidanceActive else { return }
-        lastTorchToggleTime = now
-        hapticGenerator.impactOccurred()
-        let token = sessionGeneration
-        sessionQueue.async { [weak self] in
-            guard let self = self else { return }
-            // Ensure manual torch action cannot race with session stop/restart and guidance remains active
-            guard self.sessionGeneration == token && self.guidanceActiveInternal else { return }
-            let newState = !self.isTorchActive
-            self.isTorchForcedManual = true // Lock manual choice for this running session
-            self.setHardwareTorch(on: newState)
+    func cameraState(toggle: Bool, completion: @escaping (CaptureDeviceState) -> Void) {
+        sessionQueue.async {
+            let device = self.captureSession.isRunning ? self.videoDevice : nil
+            if toggle, let device, device.isTorchAvailable {
+                self.isTorchForcedManual = true
+                self.setHardwareTorch(on: !device.isTorchActive)
+            }
+            let state = CaptureDeviceState.read(device)
+            DispatchQueue.main.async { completion(state) }
         }
     }
 

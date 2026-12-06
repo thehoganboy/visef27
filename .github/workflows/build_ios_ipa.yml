@@ -28,6 +28,8 @@ jobs:
         run: |
           swiftc ios/HorusEyes/Vision/DepthFrame.swift testing/ios/DepthPrototypeTests.swift -o /tmp/depth-prototype
           /tmp/depth-prototype
+          swiftc ios/HorusEyes/Vision/DepthFrame.swift ios/HorusEyes/Vision/DepthSourcePolicy.swift testing/ios/DepthSourcePolicyTests.swift -o /tmp/depth-policy
+          /tmp/depth-policy
           swiftc ios/HorusEyes/Vision/DepthFrame.swift ios/HorusEyes/Vision/StereoCalibration.swift testing/ios/StereoCalibrationTests.swift -o /tmp/stereo-calibration
           /tmp/stereo-calibration
           swiftc ios/HorusEyes/Vision/DepthFrame.swift ios/HorusEyes/Vision/StereoNegotiation.swift testing/ios/StereoNegotiationTests.swift -o /tmp/stereo-negotiation
@@ -200,6 +202,7 @@ jobs:
           echo "=== Verified Final App Info.plist ==="
           plutil -p Payload/HorusEyes.app/Info.plist
           zip -qq -r HorusEyes_iPhone14Pro.ipa Payload
+          test -f Payload/HorusEyes.app/Settings.bundle/Root.plist
           unzip -tq HorusEyes_iPhone14Pro.ipa
           lipo Payload/HorusEyes.app/HorusEyes -verify_arch arm64
           ls -la HorusEyes_iPhone14Pro.ipa

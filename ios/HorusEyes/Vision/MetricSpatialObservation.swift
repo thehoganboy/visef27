@@ -37,9 +37,12 @@ extension DepthFrame {
                     if source == .lidar, confidence[index] == 2, value <= Config.distWarningCM {
                         // A narrow, strongly measured vertical surface can be an obstacle even
                         // when it has no horizontal neighbors. It adds no clearance support.
-                        thin[index] = [-width, width].allSatisfy {
-                            confidence[index + $0] == 2 && abs(sample(index + $0) - value) <= tolerance
+                        func aligned(_ stride: Int) -> Bool {
+                            [-stride, stride].allSatisfy {
+                                confidence[index + $0] == 2 && abs(sample(index + $0) - value) <= tolerance
+                            }
                         }
+                        thin[index] = aligned(width) || aligned(1)
                     }
                 }
             }
@@ -98,10 +101,29 @@ extension DepthFrame {
                             component.append(next)
                         }
                     }
-                    let minimumSupport = x1 - x0 <= 1 && component.allSatisfy { thin[$0] } ? 3 : 6
-                    guard component.count >= minimumSupport, y1 - y0 >= 2 else { continue }
+                    let linear = min(x1 - x0, y1 - y0) <= 1 && component.allSatisfy { thin[$0] }
+                    let minimumSupport = linear ? 3 : 6
+                    guard component.count >= minimumSupport,
+                          y1 - y0 >= 2 || (linear && x1 - x0 >= 3) else { continue }
                     let cm = quantile(near.sorted(), 0.1)
                     let left = x0 * camera.width / width, right = (x1 + 1) * camera.width / width
+                    // The walking band establishes obstacle evidence. Extend only the
+                    // displayed bounds along measured, depth-continuous columns.
+                    if source == .lidar, y0 == body.lowerBound || y1 == body.upperBound - 1 {
+                        for seed in component {
+                            let row = seed / width
+                            guard row == body.lowerBound || row == body.upperBound - 1 else { continue }
+                            let step = row == body.lowerBound ? -1 : 1
+                            var y = row + step
+                            while (1..<(height - 1)).contains(y) {
+                                let value = obstacleDepth[y * width + seed % width]
+                                guard abs(value - obstacleDepth[seed]) <= max(8, cm * 0.1) else { break }
+                                y0 = min(y0, y)
+                                y1 = max(y1, y)
+                                y += step
+                            }
+                        }
+                    }
                     let top = y0 * camera.height / height, bottom = (y1 + 1) * camera.height / height
                     let center = (left + right) / 2
                     let high = Float(component.filter { confidence[$0] == 2 }.count) / Float(component.count)

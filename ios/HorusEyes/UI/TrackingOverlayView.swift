@@ -3,42 +3,34 @@ import SwiftUI
 struct TrackingOverlayView: View {
     let result: ObstacleDetectionResult?
     let tracks: [MetricObstacleTracker.Track]
-    let risk: PerceptionRisk
     let mode: DepthMode
-    var isStop: Bool = false
 
     var body: some View {
         Canvas { context, size in
             guard let result = result, result.isValid else { return }
             guard result.camWidth > 0, result.camHeight > 0, size.width > 0, size.height > 0 else { return }
-            let scale = min(size.width / CGFloat(result.camWidth), size.height / CGFloat(result.camHeight))
+            let scale = max(size.width / CGFloat(result.camWidth), size.height / CGFloat(result.camHeight))
             guard scale.isFinite, scale > 0 else { return }
             let ox = (size.width - CGFloat(result.camWidth) * scale) / 2
             let oy = (size.height - CGFloat(result.camHeight) * scale) / 2
             guard ox.isFinite, oy.isFinite else { return }
 
-            let visible = mode == .midas ? result.allObstacles.map {
-                MetricObstacleTracker.Track(id: $0.id,
-                    box: CGRect(x: $0.bbox.x, y: $0.bbox.y, width: $0.bbox.w, height: $0.bbox.h),
-                    distanceCM: $0.distCM, confidence: 1 - $0.uncertaintyScore,
-                    isWall: $0.isWall, isCritical: $0.distCM <= Config.distCriticalCM)
-            } : tracks
-
             var labels: [CGRect] = []
             let bounds = CGRect(origin: .zero, size: size).insetBy(dx: 6, dy: 6)
-            for obstacle in visible.sorted(by: {
+            for obstacle in tracks.sorted(by: {
                 if $0.isCritical != $1.isCritical { return $0.isCritical }
                 if $0.isWall != $1.isWall { return !$0.isWall }
                 return ($0.distanceCM.isFinite ? $0.distanceCM : .infinity) < ($1.distanceCM.isFinite ? $1.distanceCM : .infinity)
-            }).prefix(4) {
+            }) {
                 let box = obstacle.box
                 let l = ox + box.minX * scale
                 let t = oy + box.minY * scale
                 let r = ox + box.maxX * scale
                 let b = oy + box.maxY * scale
                 guard l.isFinite, t.isFinite, r.isFinite, b.isFinite, r > l, b > t else { continue }
+                guard labels.count < 4, CGRect(x: l, y: t, width: r-l, height: b-t).intersects(bounds) else { continue }
                 let color: Color = obstacle.isCritical ? .red
-                    : (isStop || risk == .warning ? .orange : .white)
+                    : (obstacle.distanceCM <= Config.distDangerCM ? .orange : .white)
                 let leg = min(26, min(r - l, b - t) / 2.8)
                 var path = Path()
                 if obstacle.isWall {
@@ -55,7 +47,7 @@ struct TrackingOverlayView: View {
                 context.stroke(path, with: .color(.black.opacity(0.85)), style: StrokeStyle(lineWidth: 4, lineCap: .round))
                 context.stroke(path, with: .color(color.opacity(obstacle.isCritical ? 1 : 0.75 + Double(obstacle.confidence) * 0.25)),
                     style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                let label = (obstacle.isWall ? "Wall · " : "") + mode.distanceLabel(obstacle.distanceCM)
+                let label = mode.distanceLabel(obstacle.distanceCM)
                 let text = context.resolve(Text(label)
                     .font(.caption.weight(.semibold).monospacedDigit()).foregroundColor(.white))
                 let measured = text.measure(in: size)

@@ -36,12 +36,12 @@ final class DepthDiagnostics {
             + confidence + " • " + timing + stereo + stages
     }
 
-    func switchRequested(_ source: DepthMode) {
+    func switchRequested(_ source: DepthMode, reason: String) {
         if let (pending, _) = lastRequest { switchOutcome(pending, outcome: "superseded") }
         precedingFrames.removeAll()
         latencies.removeAll()
         lastRequest = (source, Date())
-        append(["switch_request", source.rawValue, "", "", "", "", "", "", "", "", "", ""])
+        append(["switch_request", source.rawValue, "", "", "", "", "", "", "", reason, "", ""])
     }
 
     func switchOutcome(_ source: DepthMode, outcome: String, completing: Bool = true) {

@@ -4,11 +4,15 @@ VAMPIOR is an on-device assistive perception research prototype for ViSEF 2026�
 
 ## iPhone 14 Pro
 
-Install the unsigned `HorusEyes_iPhone14Pro.ipa` from the matched GitHub Actions artifact using Sideloadly. The app requires iOS 16 or later and camera permission. Select MiDaS, LiDAR or Stereo, then tap **Bắt đầu**. Tap **Tạm dừng** to suspend guidance and silence audio.
+Install the unsigned `HorusEyes_iPhone14Pro.ipa` from the matched GitHub Actions artifact using Sideloadly. The app requires iOS 16 or later and camera permission. Tap **Bắt đầu**. Tap **Tạm dừng** to suspend guidance and silence audio.
 
 - **MiDaS** uses a local Core ML model and the existing PCHIP metric calibration.
 - **LiDAR** uses ARKit scene depth and its confidence map.
 - **Stereo** uses two physical rear cameras. Open **Camera options → Research diagnostics** to inspect synchronized capture, disparity and calibration status. Factory estimates appear only in diagnostics. The phone enables measured Stereo guidance after a compatible profile passes checks.
+
+The normal camera view chooses one capture source at a time. It prefers measured LiDAR, then a physical Stereo pair with a compatible profile, then MiDaS. Sustained loss of usable coverage, slow processing, missing frames and camera pressure can trigger fallback. Each change clears the previous heading, tracks and audio. Critical thermal state suspends capture until the device cools.
+
+For field work, enable **Research interface** in the VAMPIOR entry in iPhone Settings, then return to the app. Open **Camera options** to pin a source, return to automatic selection, or export the recorded CSV from **Research diagnostics**. Manual selection keeps the requested source pinned through loss of evidence. Leave research enabled and choose automatic selection to record adaptive transitions.
 
 ### Stereo calibration
 

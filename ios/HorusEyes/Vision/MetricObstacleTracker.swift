@@ -21,6 +21,7 @@ struct MetricObstacleTracker {
         let lastBox: CGRect
         let lastDistanceCM: Float
         let timestamp: Double
+        let velocity: CGPoint
         let hits: Int
     }
 
@@ -47,12 +48,14 @@ struct MetricObstacleTracker {
                 let prior = tracks[j]
                 let dt = timestamp - prior.timestamp
                 let overlap = Self.overlap(box, prior.lastBox)
-                let travel = hypot(box.midX - prior.lastBox.midX, box.midY - prior.lastBox.midY) / diagonal
+                let horizon = CGFloat(min(dt, 0.2))
+                let expected = prior.lastBox.offsetBy(dx: prior.velocity.x * horizon, dy: prior.velocity.y * horizon)
+                let travel = hypot(box.midX - expected.midX, box.midY - expected.midY) / diagonal
                 let delta = abs(detections[i].distCM - prior.lastDistanceCM)
                 let maxDepthChange = max(12, prior.lastDistanceCM * 0.18) + Float(dt) * 140
                 let maxTravel = min(0.14, 0.055 + dt * (0.11 + Double(min(abs(yawRate), 1)) * 0.05))
                 guard delta <= maxDepthChange, travel <= maxTravel || overlap >= 0.16 else { continue }
-                let cost = (1 - overlap) * 0.55 + travel * 2
+                let cost = (1 - Self.overlap(box, expected)) * 0.55 + travel * 2
                     + CGFloat(delta / maxDepthChange) * 0.25
                 candidates.append((i, j, cost))
             }
@@ -85,9 +88,15 @@ struct MetricObstacleTracker {
             var displayBox = box
             var displayDistance = raw.distCM
             var hits = 1
+            var velocity = CGPoint.zero
             if let prior {
                 hits = min(prior.hits + 1, 5)
                 let elapsed = timestamp - prior.timestamp
+                if (0.025...0.24).contains(elapsed), abs(yawRate) <= 0.35 {
+                    let dt = CGFloat(elapsed)
+                    velocity = CGPoint(x: (box.midX - prior.lastBox.midX) / dt,
+                                       y: (box.midY - prior.lastBox.midY) / dt)
+                }
                 let sizeRatio = Self.area(box) / Self.area(prior.lastBox)
                 if !critical, elapsed <= 0.24, (0.60...1.65).contains(sizeRatio), abs(yawRate) <= 0.35 {
                     let weight = CGFloat(1 - exp(-elapsed / 0.11))
@@ -103,7 +112,7 @@ struct MetricObstacleTracker {
             let track = Track(id: id, box: displayBox, distanceCM: displayDistance,
                               confidence: confidence, isWall: raw.isWall, isCritical: critical)
             active.append(State(track: track, lastBox: box, lastDistanceCM: raw.distCM,
-                                timestamp: timestamp, hits: hits))
+                                timestamp: timestamp, velocity: velocity, hits: hits))
         }
         // Unmatched tracks may be reacquired after an occlusion. Only matched tracks are drawn.
         let hidden = tracks.enumerated().filter { !used.contains($0.offset) }.map(\.element)

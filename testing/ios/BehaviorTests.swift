@@ -37,6 +37,11 @@ import Foundation
         precondition(scattered.allObstacles.isEmpty && scattered.sectorDists["CENTER"] == 200)
         let floor = scene { _, y in y >= 42 ? 32 : 200 }
         precondition(floor.allObstacles.isEmpty && estimateDirectionalAdvisory(observation: floor, threat: "SAFE", now: 10.1).state == "AVAILABLE")
+        let rail = scene { x, y in (15..<33).contains(x) && y == 22 ? 21 : 210 }
+        precondition(rail.allObstacles.count == 1 && rail.allObstacles[0].distCM == 21)
+        let tall = scene { x, y in (20..<26).contains(x) && (4..<55).contains(y) ? 65 : 220 }
+        precondition(tall.allObstacles.count == 1 && tall.allObstacles[0].bbox.y <= 50 &&
+                     tall.allObstacles[0].bbox.y + tall.allObstacles[0].bbox.h >= 540)
         let lateral = scene { x, y in (x < 6 || x >= 42) && (14..<42).contains(y) ? 70 : 200 }
         precondition(lateral.allObstacles.count == 2)
         let forward = estimateDirectionalAdvisory(observation: lateral, threat: "WARNING", now: 10.1)
@@ -52,7 +57,7 @@ import Foundation
             .spatialObservation()
         precondition(uncertain.sectorDists["CENTER"] == 90)
         precondition(!stereoCorridorObserved(uncertain, angle: 0))
-        print("PASS 15 native metric spatial checks")
+        print("PASS native metric spatial checks, horizontal rail and full-height measured bounds")
     }
 
     static func main() {
@@ -189,6 +194,14 @@ import Foundation
         _ = tracker.update([sample(165, 36)], timestamp: 11.4, imageSize: size, yawRate: 0)
         let critical = tracker.update([sample(166, 20)], timestamp: 11.5, imageSize: size, yawRate: 0)
         precondition(critical.display.first?.distanceCM == 20 && critical.display.first?.isCritical == true)
+        var crossing = MetricObstacleTracker()
+        var approachingID: Int?
+        for (i, x) in [100, 112, 124, 136, 148].enumerated() {
+            let update = crossing.update([sample(x, 80, width: 24), sample(260-x, 80, width: 24)],
+                timestamp: 20 + Double(i) * 0.1, imageSize: size, yawRate: 0)
+            if i == 0 { approachingID = update.observations.first?.id }
+            precondition(update.observations.first?.id == approachingID)
+        }
         let split = tracker.update([sample(165, 21, width: 18), sample(189, 22, width: 18)],
                                    timestamp: 11.6, imageSize: size, yawRate: 0)
         precondition(split.display.count == 2 && Set(split.display.map(\.id)).contains(critical.display[0].id))

@@ -31,7 +31,13 @@ final class LiDARCapture: NSObject, ARSessionDelegate {
         session.run(configuration, options: [.resetTracking, .removeExistingAnchors])
     }
 
+    func cameraState(toggle: Bool = false) -> CaptureDeviceState {
+        CaptureDeviceState.read(running ? ARWorldTrackingConfiguration.configurableCaptureDeviceForPrimaryCamera : nil,
+                                toggle: toggle)
+    }
+
     func stop() {
+        if cameraState().lit { _ = cameraState(toggle: true) }
         running = false
         session.delegate = nil
         session.pause()
@@ -129,6 +135,11 @@ final class StereoCapture: NSObject {
         return pairs.isEmpty ? "Stereo: no supported rear physical camera pair" : nil
     }()
 
+    static var hasCalibratedPair: Bool {
+        let profiles = StereoCalibration.savedProfiles().profiles
+        return pairs.contains { a, b in profiles.contains { $0.pair == [a.uniqueID, b.uniqueID] } }
+    }
+
     private struct Plan {
         let a: AVCaptureDevice
         let b: AVCaptureDevice
@@ -178,6 +189,7 @@ final class StereoCapture: NSObject {
     private var downstreamEnabled = false
     private var negotiationDeadline = Double.infinity
     private let strategy: StereoDeliveryStrategy
+    private let requiresProfile: Bool
     private let captureOnly: Bool
     private let motionRate: () -> Float
     private var depthRequested: Bool
@@ -216,12 +228,13 @@ final class StereoCapture: NSObject {
     let onError: (String) -> Void
 
     init(onFrame: @escaping (DepthFrame, CVPixelBuffer?) -> Void,
-         onError: @escaping (String) -> Void, strategy: StereoDeliveryStrategy, captureOnly: Bool,
+         onError: @escaping (String) -> Void, strategy: StereoDeliveryStrategy, captureOnly: Bool, requiresProfile: Bool,
          depthRequested: Bool, calibrationPreview: Bool, motionRate: @escaping () -> Float,
          onReset: @escaping () -> Void, onEvent: @escaping (Event) -> Void) {
         self.onFrame = onFrame
         self.onError = onError
         self.onEvent = onEvent
+        self.requiresProfile = requiresProfile
         self.strategy = strategy
         self.captureOnly = captureOnly
         self.depthRequested = depthRequested
@@ -266,10 +279,23 @@ final class StereoCapture: NSObject {
             for (a, b) in ranked {
                 let af = a.formats, bf = b.formats
                 let pair = Self.cameraName(a) + "/" + Self.cameraName(b)
-                let profile = saved.profiles.first { $0.pair == [a.uniqueID, b.uniqueID] }
+                let profiles = saved.profiles.filter { $0.pair == [a.uniqueID, b.uniqueID] }
+                if self.requiresProfile && profiles.isEmpty { continue }
+                let profile = profiles.first
                 let signatures = profile?.captureSignature?.compactMap { $0.split(separator: "|").first.map(String.init) }
-                let candidates = StereoNegotiation.candidates(af.enumerated().map { Self.describe($0.element, id: $0.offset) },
-                    bf.enumerated().map { Self.describe($0.element, id: $0.offset) }, preferred: signatures)
+                let left = af.enumerated().map { Self.describe($0.element, id: $0.offset) }
+                let right = bf.enumerated().map { Self.describe($0.element, id: $0.offset) }
+                let candidates: [StereoNegotiation.Candidate]
+                if self.requiresProfile {
+                    candidates = profiles.flatMap { profile -> [StereoNegotiation.Candidate] in
+                        guard let signature = profile.captureSignature, signature.count == 2 else { return [] }
+                        let formats = signature.map { String($0.prefix { $0 != "|" }) }
+                        return StereoNegotiation.candidates(left.filter { $0.signature == formats[0] },
+                                                           right.filter { $0.signature == formats[1] })
+                    }
+                } else {
+                    candidates = StereoNegotiation.candidates(left, right, preferred: signatures)
+                }
                 if candidates.isEmpty {
                     self.onEvent(Event(stage: "formats", error: "No shared supported frame duration", pair: pair))
                 }
@@ -368,6 +394,9 @@ final class StereoCapture: NSObject {
         calibration = profiles.first { $0.pair == ids && $0.matchesCapture(captureSignature) }
         profileFailure = calibration == nil && profiles.contains { $0.pair == ids }
             ? "Saved profile uses a different capture format" : profileLoadFailure
+        if requiresProfile && calibration == nil {
+            throw SetupError("calibration", "No validated profile matches the configured pair")
+        }
         if calibration != nil {
             lockCalibrationFocus()
         }
@@ -473,6 +502,16 @@ final class StereoCapture: NSObject {
             strategy: current == nil ? "" : phase.rawValue, telemetry: status))
     }
 
+    func cameraState(toggle: Bool, completion: @escaping (CaptureDeviceState) -> Void) {
+        queue.async {
+            let owned = self.session.isRunning && !self.isCancelled ? self.devices : []
+            let device = owned.first { $0.hasTorch } ?? owned.first
+            var state = CaptureDeviceState.read(device, toggle: toggle)
+            state.pressure = state.pressure || (!owned.isEmpty && self.overPressure)
+            DispatchQueue.main.async { completion(state) }
+        }
+    }
+
     func stop(completion: @escaping () -> Void) {
         cancellationLock.lock()
         cancelled = true
@@ -500,7 +539,10 @@ final class StereoCapture: NSObject {
         downstreamEnabled = false
         for observer in observers { NotificationCenter.default.removeObserver(observer) }
         observers.removeAll()
-        if session.isRunning { session.stopRunning() }
+        if session.isRunning {
+            for device in devices where device.isTorchActive { _ = CaptureDeviceState.read(device, toggle: true) }
+            session.stopRunning()
+        }
         let restored = restoreFormats()
         current = nil
         devices.removeAll()

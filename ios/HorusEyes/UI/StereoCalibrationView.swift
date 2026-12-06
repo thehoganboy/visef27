@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct StereoCalibrationView: View {
-    @ObservedObject var model: DemoController
+    @ObservedObject var model: AdaptiveDepthManager
     @Environment(\.dismiss) private var dismiss
     @State private var columns = "8"
     @State private var rows = "5"
@@ -107,7 +107,7 @@ struct StereoCalibrationView: View {
     private func camera(_ name: String, _ quality: StereoCalibrationQuality.Camera) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(name).font(.subheadline.weight(.semibold))
-            if let image = DemoController.disparityImage(quality.thumbnail) {
+            if let image = AdaptiveDepthManager.disparityImage(quality.thumbnail) {
                 Image(decorative: image, scale: 1)
                     .resizable().scaledToFit().frame(maxHeight: 145)
                     .clipShape(RoundedRectangle(cornerRadius: 6))
