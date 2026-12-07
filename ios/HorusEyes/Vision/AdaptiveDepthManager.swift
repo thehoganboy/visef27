@@ -93,9 +93,7 @@ final class AdaptiveDepthManager: ObservableObject {
     private var kin = KinematicsEngine()
     private var tracker = MetricObstacleTracker()
     private var coordinator = AdvisoryCoordinator()
-    private var unavailableSince: Double?
-    private var statusCueUntil = 0.0
-    private var lastStatusCueAt = -Double.infinity
+    private var cautionCue = CautionCueGate()
     private var currentAudioCue = "MUTED"
     private var lastCaptureTimestamp = 0.0
     private var captureInterval = 0.0
@@ -526,7 +524,7 @@ final class AdaptiveDepthManager: ObservableObject {
             }
             readiness = .stale
             withhold("SOURCE_FRAME_STALE", at: lastAcceptedTimestamp, now: now, fault: true)
-        } else if unavailableSince != nil {
+        } else if cautionCue.since != nil {
             indicateUnavailable(now: now)
         }
     }
@@ -537,13 +535,7 @@ final class AdaptiveDepthManager: ObservableObject {
     }
 
     private func indicateUnavailable(now: Double) {
-        if unavailableSince == nil { unavailableSince = now }
-        if let since = unavailableSince, now - since >= 0.20, lastStatusCueAt < since,
-           now - lastStatusCueAt >= 2.5 {
-            lastStatusCueAt = now
-            statusCueUntil = now + 0.35
-        }
-        if now < statusCueUntil {
+        if cautionCue.update(at: now) {
             outputAudio(BudgetDecision(isActive: true, pan: 0, proximity: 0.4, distCM: .nan,
                 ttc: .infinity, priorityScore: 0, volumeFactor: 0.35, safeDirection: "NONE",
                 cueMode: "SYSTEM_FAULT_TONE", threatLevel: "SENSOR_FAULT", suppressedCount: 0))
@@ -558,8 +550,7 @@ final class AdaptiveDepthManager: ObservableObject {
     }
 
     private func clearStatusCue() {
-        unavailableSince = nil
-        statusCueUntil = 0
+        cautionCue.clear()
     }
 
     private func withhold(_ reason: String, at timestamp: Double, now: Double, fault: Bool = false, resetDirection: Bool = true) {
@@ -713,8 +704,7 @@ final class AdaptiveDepthManager: ObservableObject {
         lastAcceptedFrameId = 0
         lastAcceptedTimestamp = 0
         started = CACurrentMediaTime()
-        clearStatusCue()
-        lastStatusCueAt = -.infinity
+        cautionCue = CautionCueGate()
         outputAudio(silentDecision())
         journal.recordLifecycle(mode, state: value ? "INITIALIZING" : "PAUSED", timestamp: started)
     }

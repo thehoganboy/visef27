@@ -138,66 +138,31 @@ final class KinematicsEngine {
         let distZ = obstacleResult.distCM
         let pan = obstacleResult.pan
 
-        // Update sliding window
-        historyT.append(timestamp)
-        historyD.append(distZ)
-        historyPan.append(pan)
-
-        if historyT.count > historyCapacity {
-            historyT.removeFirst()
-            historyD.removeFirst()
-            historyPan.removeFirst()
-        }
-
-        // Linear regression with shifted time-origin: t_tilde_i = t_i - t_0
-        var rawVz: Float = 0.0
-        let n = historyT.count
-        if n >= 3 {
-            let t0 = historyT[0]
-            var sumT: Double = 0.0
-            var sumD: Double = 0.0
-            for i in 0..<n {
-                sumT += (historyT[i] - t0)
-                sumD += Double(historyD[i])
-            }
-            let meanT = sumT / Double(n)
-            let meanD = sumD / Double(n)
-
-            var num: Double = 0.0
-            var den: Double = 0.0
-            for i in 0..<n {
-                let dt = (historyT[i] - t0) - meanT
-                let dd = Double(historyD[i]) - meanD
-                num += dt * dd
-                den += dt * dt
-            }
-
-            if den > 1e-9 {
-                let slope = Float(num / den)
-                // Negative slope in distance means closing approach (positive vz)
-                rawVz = -slope
+        let reliableFrame = obstacleResult.primaryTrackID != nil && abs(imuYawRateRadS) < 0.15
+            && aeSettleRemaining == 0
+        if reliableFrame {
+            historyT.append(timestamp)
+            historyD.append(distZ)
+            historyPan.append(pan)
+            if historyT.count > historyCapacity {
+                historyT.removeFirst()
+                historyD.removeFirst()
+                historyPan.removeFirst()
             }
         }
 
-        // Deadband filter (Config.vzDeadbandCmS = 20.0 cm/s)
-        if rawVz < Config.vzDeadbandCmS {
-            rawVz = 0.0
-        }
-
-        // Exponential smoothing
-        let alpha = Config.velocitySmoothing
-        smoothedVz = alpha * rawVz + (1.0 - alpha) * smoothedVz
-
-        // Relative range rate (FIX-M04: loại bỏ gán ép 120cm/s cho vật tĩnh)
-        let effectiveVz = smoothedVz
-
-        // Calculate primary TTC
-        var primaryTTC: Float
-        if effectiveVz > Config.vzMinApproachCmS && historyT.count >= 3 && abs(imuYawRateRadS) <= 0.15 && aeSettleRemaining == 0 {
-            primaryTTC = max(0.1, distZ / effectiveVz)
+        let approach = reliableFrame ? Self.approachRate(times: historyT, ranges: historyD) : nil
+        let primaryEstimate: Float
+        if let approach {
+            let alpha = Config.velocitySmoothing
+            smoothedVz = smoothedVz > 0 ? alpha * approach + (1 - alpha) * smoothedVz : approach
+            primaryEstimate = distZ / max(smoothedVz, Config.ttcEpsilon)
         } else {
-            primaryTTC = Float.infinity
+            smoothedVz = 0
+            primaryEstimate = .infinity
         }
+        var primaryTTC = primaryEstimate
+        let effectiveVz = smoothedVz
 
         // Threat level determination
         let threatLevel: String
@@ -351,6 +316,35 @@ final class KinematicsEngine {
 
         cachedResult = result
         return result
+    }
+
+    static func approachRate(times: [Double], ranges: [Float]) -> Float? {
+        let count = times.count
+        guard count >= 3, count == ranges.count, let start = times.first, let last = times.last,
+              last - start >= 0.08, ranges.allSatisfy({ $0.isFinite && $0 > 0 }) else { return nil }
+        func median(_ values: [Double]) -> Double {
+            let sorted = values.sorted()
+            return (sorted[(sorted.count - 1) / 2] + sorted[sorted.count / 2]) / 2
+        }
+
+        // A repeated median limits the influence of a single misassociated range sample.
+        var localSlopes: [Double] = []
+        for i in times.indices {
+            var slopes: [Double] = []
+            for j in times.indices where abs(times[j] - times[i]) >= 0.015 {
+                slopes.append(Double(ranges[j] - ranges[i]) / (times[j] - times[i]))
+            }
+            if !slopes.isEmpty { localSlopes.append(median(slopes)) }
+        }
+        guard localSlopes.count == count else { return nil }
+        let slope = median(localSlopes)
+        guard slope < -Double(Config.vzMinApproachCmS) else { return nil }
+        let intercept = median(times.indices.map { Double(ranges[$0]) - slope * (times[$0] - start) })
+        let tolerance = max(4.0, intercept * 0.06)
+        let good = times.indices.filter { abs(Double(ranges[$0]) - intercept - slope * (times[$0] - start)) <= tolerance }
+        guard good.count >= count - count / 4, good.last == count - 1,
+              let firstGood = good.first, last - times[firstGood] >= 0.08 else { return nil }
+        return Float(-slope)
     }
 
     private func sectorThreatLevel(dist: Float, ttc: Float) -> String {

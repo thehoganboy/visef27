@@ -164,6 +164,26 @@ struct WarningCueRequest: Equatable {
     let pan: Float
 }
 
+struct CautionCueGate {
+    private(set) var since: Double?
+    private var audibleUntil = 0.0
+    private var lastCue = -Double.infinity
+
+    mutating func update(at now: Double) -> Bool {
+        since = since ?? now
+        if let since, now - since >= 0.20, lastCue < since, now - lastCue >= 2.5 {
+            lastCue = now
+            audibleUntil = now + 0.35
+        }
+        return now < audibleUntil
+    }
+
+    mutating func clear() {
+        since = nil
+        audibleUntil = 0
+    }
+}
+
 struct WarningCueScheduler {
     struct Telemetry {
         var occupancyPercent = 0.0

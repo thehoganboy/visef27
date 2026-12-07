@@ -61,6 +61,12 @@ import Foundation
     }
 
     static func main() {
+        let sampleTimes: [Double] = [0.00, 0.05, 0.10, 0.15, 0.20]
+        let rate = KinematicsEngine.approachRate(times: sampleTimes, ranges: [110, 105, 200, 95, 90])
+        precondition(abs((rate ?? 0) - 100) < 0.001, "One bad interior range must not bias TTC")
+        precondition(KinematicsEngine.approachRate(times: sampleTimes, ranges: [110, 105, 100, 95, 25]) == nil,
+            "The current range must agree with the track before it is used for TTC")
+        precondition(KinematicsEngine.approachRate(times: sampleTimes, ranges: [60, 60, 60, 60, 60]) == nil)
         nativeMetricDepthTests()
         finalIntegrationScenarios()
         metricTrackingReplay()

@@ -77,7 +77,7 @@ struct Replay {
         var prior: Double?
         var priorMode: DepthMode?
         var previousAngle: Double?
-        var statusSince: Double?
+        var cautionCue = CautionCueGate()
         var index: UInt64 = 0
         while let line = readLine() {
             let row = try decoder.decode(ReplayFrame.self, from: Data(line.utf8))
@@ -120,7 +120,7 @@ struct Replay {
                 termination = WarningTermination()
                 scheduler.advance(at: row.delivery_s, request: nil)
                 previousAngle = nil
-                statusSince = nil
+                cautionCue = CautionCueGate()
             }
             priorMode = mode
             prior = row.delivery_s
@@ -205,15 +205,14 @@ struct Replay {
                     request = WarningCueRequest(mode: cue.mode, hazardID: id, critical: cue.critical,
                         duration: cue.duration, interval: cue.interval, gain: cue.gain, frequency: cue.frequency, pan: cue.pan)
                 }
-                statusSince = nil
+                cautionCue.clear()
             } else if full && advisory.status == .unavailable {
-                statusSince = statusSince ?? row.delivery_s
-                request = statusSince.map { row.delivery_s - $0 >= 0.20 } == true
+                request = cautionCue.update(at: row.delivery_s)
                     ? WarningCueRequest(mode: 2, hazardID: nil, critical: false, duration: 0.12,
                         interval: 2.5, gain: 0.35, frequency: Config.faultToneFreqHi, pan: 0) : nil
             } else {
                 request = nil
-                statusSince = nil
+                cautionCue.clear()
             }
             requestExpires = row.delivery_s + 0.75
             previousAngle = advisory.status == .available ? advisory.angleDeg : nil
