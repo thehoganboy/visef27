@@ -63,9 +63,9 @@ Use a sighted spotter for all walking trials and retain the participant's normal
 Analyze each CSV with the measured range, expected action and trial onset in its `capture_s` clock. The default ROI validity requirement is 20%. Report the chosen threshold and evaluate all trials with the same value.
 
 ```sh
-python -m testing.benchmarks.evaluate_ios_field trial.csv --source Stereo --truth-cm 100
-python -m testing.benchmarks.evaluate_ios_field stationary.csv --source LiDAR --single-stationary-object
-python -m testing.benchmarks.evaluate_ios_field blocked.csv --expected CRITICAL
+python -m test.benchmarks.evaluate_ios_field trial.csv --source Stereo --truth-cm 100
+python -m test.benchmarks.evaluate_ios_field stationary.csv --source LiDAR --single-stationary-object
+python -m test.benchmarks.evaluate_ios_field blocked.csv --expected CRITICAL
 ```
 
 Use the tool output for MAE, RMSE, bias, P95 error, valid rate, processing latency, false AVAILABLE, missed critical frames, unnecessary STOP and stationary tracking metrics. It measures software response from the logged capture clock. Use the external A/V onset for acoustic latency. Record hardware acceptance separately once these trials are complete.

@@ -39,11 +39,11 @@ From the repository root, install the desktop dependencies and run the offline a
 python -m pip install -r python/requirements.txt
 python main.py --source 0
 python -m pytest -q
-python -m testing.ios.test_stereo_calibration_fixture
-python -m testing.tools.replay_demo --frames 12
+python -m test.ios.test_stereo_calibration_fixture
+python -m test.tools.replay_demo --frames 12
 ```
 
-Space or S toggles perception. Q or Escape closes the application. Use `--no-audio` to run silently. Historical benchmark instructions and calibration rationale are in the [desktop archive](report/archive/DESKTOP_README_2_0.md). Run relocated benchmark modules from the repository root with `python -m testing.benchmarks.<module>`.
+Space or S toggles perception. Q or Escape closes the application. Use `--no-audio` to run silently. Historical benchmark instructions and calibration rationale are in the [desktop archive](test/archive/DESKTOP_README_2_0.md). Run relocated benchmark modules from the repository root with `python -m test.benchmarks.<module>`.
 
 For Android, use JDK 17 and Android SDK 34. From `android/`, run `./gradlew :app:testDebugUnitTest :app:assembleDebug` on macOS/Linux or `gradlew.bat :app:testDebugUnitTest :app:assembleDebug` on Windows. See the [Android guide](android/README.md).
 
@@ -52,7 +52,7 @@ For Android, use JDK 17 and Android SDK 34. From `android/`, run `./gradlew :app
 | Path | Contents |
 | --- | --- |
 | `ios/`, `android/`, `python/` | Platform runtimes and packaging |
-| `testing/` | Portable iOS regressions, Python tests, benchmarks and diagnostics |
+| `test/` | Portable iOS regressions, Python tests, benchmarks and diagnostics |
 | `data/`, `models/` | Research inputs, evaluation records and model variants |
 | `report/` | Research, historical evaluation and engineering acceptance |
 

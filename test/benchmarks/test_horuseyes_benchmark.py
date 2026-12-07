@@ -143,7 +143,7 @@ def run_benchmark(run_nyu: bool = False, nyu_samples: int = 50):
         print("  KIỂM NGHIỆM THỰC NGHIỆM ĐỘ SÂU TRÊN TẬP DỮ LIỆU CHUẨN NYU DEPTH V2")
         print("=" * 80)
         try:
-            from testing.benchmarks import benchmark_nyu_pipeline
+            from test.benchmarks import benchmark_nyu_pipeline
             benchmark_nyu_pipeline.run_nyu_benchmark(num_samples=nyu_samples, save_reports=True, device="cpu")
         except Exception as e:
             print(f"[!] Lỗi khi chạy benchmark NYU: {e}")

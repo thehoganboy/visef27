@@ -31,7 +31,7 @@ import numpy as np
 import pandas as pd
 
 # Import pipeline chính từ poc_demo
-from testing.tools import poc_demo
+from test.tools import poc_demo
 
 
 def compute_nyu_metrics(gt: np.ndarray, pred: np.ndarray):
