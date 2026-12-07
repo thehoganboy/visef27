@@ -57,3 +57,17 @@ For Android, use JDK 17 and Android SDK 34. From `android/`, run `./gradlew :app
 | `report/` | Research, historical evaluation and engineering acceptance |
 
 [Dependency and cleanup manifest](report/engineering/repository-dependencies.md) · [Dataset provenance](data/README.md) · [Model inventory](models/README.md)
+
+
+## Research replay
+
+Install Python 3.10 or later, Matplotlib, and a Swift compiler configured for the host. The replay compiles its Swift executable on demand from the same decision, spatial analysis, tracking, and scheduling code used on iOS. The app build and startup do not run the studies.
+
+```sh
+python -m pip install matplotlib pytest
+python -m experiment.experiment_01.run --dataset data/experiment_01 --development data/experiment_01/development
+python -m experiment.experiment_04.run --dataset data/experiment_04
+python -m pytest -q test/python/test_experiment_replay.py
+```
+
+The commands write CSVs, charts and provenance to artifacts/experiment_01 and artifacts/experiment_04 by default. The evaluation and development recordings are external inputs. See the [input schema](data/README.md) and [engineering report](test/archive/VAMPIOR_SCIENTIFIC_ALIGNMENT.md).

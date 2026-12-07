@@ -206,7 +206,7 @@ def dist_to_proximity(dist_cm: float) -> float:
       - 140cm - 200cm: proximity 0.05 -> 0.35 (CAUTION)
       - > 200cm      : proximity = 0.00 (SAFE)
     """
-    if dist_cm <= config.DIST_CRITICAL_CM:
+    if dist_cm < config.DIST_CRITICAL_CM:
         return 1.0
     elif dist_cm < config.DIST_DANGER_CM:
         return 0.70 + 0.30 * (config.DIST_DANGER_CM - dist_cm) / (config.DIST_DANGER_CM - config.DIST_CRITICAL_CM)
@@ -1017,7 +1017,7 @@ class DepthEstimator:
                         continue
 
                     prox_val = dist_to_proximity(d_cm)
-                    if d_cm <= config.DIST_CRITICAL_CM:
+                    if d_cm < config.DIST_CRITICAL_CM:
                         m_text = f"CRITICAL ({d_cm:.1f}cm)"
                     elif d_cm < config.DIST_DANGER_CM:
                         m_text = f"DANGER (<{int(config.DIST_DANGER_CM)}cm)"
@@ -1060,7 +1060,7 @@ class DepthEstimator:
             wall_bbox = (w_bx, cy1, cw // 3, cy2 - cy1)
             prox_wall = dist_to_proximity(dist_wall_cm)
 
-            if dist_wall_cm <= config.DIST_CRITICAL_CM:
+            if dist_wall_cm < config.DIST_CRITICAL_CM:
                 m_wall = f"WALL: CRITICAL ({dist_wall_cm:.1f}cm)"
             elif dist_wall_cm < config.DIST_DANGER_CM:
                 m_wall = f"WALL: DANGER (<{int(config.DIST_DANGER_CM)}cm)"

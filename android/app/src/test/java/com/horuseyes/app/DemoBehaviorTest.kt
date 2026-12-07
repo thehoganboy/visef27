@@ -10,7 +10,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class DemoBehaviorTest {
-    private fun obs(distance: Float = 30f, objects: Boolean = true) = DepthResult(
+    private fun obs(distance: Float = 25f, objects: Boolean = true) = DepthResult(
         floatArrayOf(1f),192,256,distance,0f,1f,.1f,false,
         mapOf("LEFT" to 250f,"CENTER" to distance,"RIGHT" to 250f),
         if(objects) listOf(Obstacle(1,96,128,Rect(76,98,116,158),0f,distance,1f,.1f)) else emptyList())

@@ -64,9 +64,9 @@ CALIBRATION_NODES = [
 DEFAULT_DIST_SCALE = 1.00                # Hệ số bù tiêu cự camera (chỉnh phím [ / ])
 
 # Ngưỡng khoảng cách vật lý (cm) — dịch ra xa hơn phù hợp thời gian phản xạ con người
-DIST_CRITICAL_CM   = 40.0                # < 40cm: Cực kỳ nguy hiểm, khẩn cấp tối đa
-DIST_DANGER_CM     = 80.0                # < 80cm: Vùng nguy hiểm va chạm
-DIST_WARNING_CM    = 140.0               # 80-140cm: Vùng cảnh báo
+DIST_CRITICAL_CM   = 30.0
+DIST_DANGER_CM     = 70.0
+DIST_WARNING_CM    = 150.0
 DIST_ALERT_CM      = 200.0               # 140-200cm: Vùng lưu ý (CAUTION)
 DIST_SAFE_CM       = 250.0               # > 250cm: Hành lang an toàn, im lặng
 

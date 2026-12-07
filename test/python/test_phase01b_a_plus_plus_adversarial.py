@@ -90,8 +90,8 @@ def test_coasting_phone_rotation_and_recovery():
     t0 = 100.0
 
     # Frame 1: Observed critical hazard
-    obs1 = SingleObstacle(id=1, x=w//2, y=h//2, bbox=(240, 180, 160, 160), pan=0.0, proximity=1.0, dist_cm=35.0, mode_text="CRITICAL", uncertainty_score=0.1, is_wall=False)
-    res1 = ObstacleDetectionResult(x=obs1.x, y=obs1.y, bbox=obs1.bbox, pan=0.0, proximity=1.0, dist_cm=35.0, mode_text="CRITICAL", uncertainty_score=0.1, is_wall=False, sector_dists={"LEFT": 150.0, "CENTER": 35.0, "RIGHT": 150.0}, all_obstacles=[obs1])
+    obs1 = SingleObstacle(id=1, x=w//2, y=h//2, bbox=(240, 180, 160, 160), pan=0.0, proximity=1.0, dist_cm=25.0, mode_text="CRITICAL", uncertainty_score=0.1, is_wall=False)
+    res1 = ObstacleDetectionResult(x=obs1.x, y=obs1.y, bbox=obs1.bbox, pan=0.0, proximity=1.0, dist_cm=25.0, mode_text="CRITICAL", uncertainty_score=0.1, is_wall=False, sector_dists={"LEFT": 150.0, "CENTER": 25.0, "RIGHT": 150.0}, all_obstacles=[obs1])
     k1 = kin.compute(res1, t0, frame_id=1)
     assert k1.hazard_state == "OBSERVED_HAZARD"
     assert k1.threat_level == "CRITICAL"
@@ -142,8 +142,8 @@ def test_coasting_expiration_never_false_safe():
     t0 = 300.0
 
     # Frame 1: Critical obstacle
-    obs = SingleObstacle(id=1, x=w//2, y=h//2, bbox=(240, 180, 160, 160), pan=0.0, proximity=1.0, dist_cm=35.0, mode_text="CRITICAL", uncertainty_score=0.1, is_wall=False)
-    res = ObstacleDetectionResult(x=obs.x, y=obs.y, bbox=obs.bbox, pan=0.0, proximity=1.0, dist_cm=35.0, mode_text="CRITICAL", uncertainty_score=0.1, is_wall=False, sector_dists={"LEFT": 150.0, "CENTER": 35.0, "RIGHT": 150.0}, all_obstacles=[obs])
+    obs = SingleObstacle(id=1, x=w//2, y=h//2, bbox=(240, 180, 160, 160), pan=0.0, proximity=1.0, dist_cm=25.0, mode_text="CRITICAL", uncertainty_score=0.1, is_wall=False)
+    res = ObstacleDetectionResult(x=obs.x, y=obs.y, bbox=obs.bbox, pan=0.0, proximity=1.0, dist_cm=25.0, mode_text="CRITICAL", uncertainty_score=0.1, is_wall=False, sector_dists={"LEFT": 150.0, "CENTER": 25.0, "RIGHT": 150.0}, all_obstacles=[obs])
     kin.compute(res, t0, frame_id=1)
 
     # Coasting interval (0.0 to 0.60s)

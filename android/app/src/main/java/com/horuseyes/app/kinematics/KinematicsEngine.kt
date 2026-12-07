@@ -570,8 +570,8 @@ class KinematicsEngine {
 
             // Phân loại mức độ đe dọa vật thể tĩnh vs động (Bản chất chuẩn xác từ Python)
             val oLevel = when {
-                (ottc <= Config.TTC_CRITICAL && ovz >= 25.0f) || (o.distCm <= Config.DIST_CRITICAL_CM) -> "CRITICAL"
-                (ottc <= Config.TTC_WARNING && isTrulyApproaching) || (o.distCm <= Config.DIST_DANGER_CM) -> "WARNING"
+                (ottc <= Config.TTC_CRITICAL && ovz >= 25.0f) || (o.distCm < Config.DIST_CRITICAL_CM) -> "CRITICAL"
+                (ottc <= Config.TTC_WARNING && isTrulyApproaching) || (o.distCm < Config.DIST_DANGER_CM) -> "WARNING"
                 else -> "SAFE" // Vật tĩnh ngoài 30cm -> SAFE (Không kêu giả)
             }
             obsThreats[o.id] = oLevel
@@ -612,8 +612,8 @@ class KinematicsEngine {
             }
 
             val sLevel = when {
-                (sTtc <= Config.TTC_CRITICAL && sVz >= 20f) || (sCurr <= Config.DIST_CRITICAL_CM) -> "CRITICAL"
-                (sTtc <= Config.TTC_WARNING && sVz >= Config.VZ_MIN_APPROACH_CM_S) || (sCurr <= Config.DIST_DANGER_CM) -> "WARNING"
+                (sTtc <= Config.TTC_CRITICAL && sVz >= 20f) || (sCurr < Config.DIST_CRITICAL_CM) -> "CRITICAL"
+                (sTtc <= Config.TTC_WARNING && sVz >= Config.VZ_MIN_APPROACH_CM_S) || (sCurr < Config.DIST_DANGER_CM) -> "WARNING"
                 else -> "SAFE"
             }
 
@@ -692,7 +692,7 @@ class KinematicsEngine {
 
         // Threat level tổng quan (Kết hợp mối nguy và hành lang)
         val threatLevel = when {
-            obsThreatLevel == "CRITICAL" || threats["CENTER"]?.threatLevel == "CRITICAL" || (guidanceState == "HAZARD_BLOCKED" && min(secDists["LEFT"] ?: 250f, min(secDists["CENTER"] ?: 250f, secDists["RIGHT"] ?: 250f)) <= Config.DIST_CRITICAL_CM) -> "CRITICAL"
+            obsThreatLevel == "CRITICAL" || threats["CENTER"]?.threatLevel == "CRITICAL" || (guidanceState == "HAZARD_BLOCKED" && min(secDists["LEFT"] ?: 250f, min(secDists["CENTER"] ?: 250f, secDists["RIGHT"] ?: 250f)) < Config.DIST_CRITICAL_CM) -> "CRITICAL"
             obsThreatLevel == "WARNING" || threats["CENTER"]?.threatLevel == "WARNING" || guidanceState == "HAZARD_BLOCKED" ||
             (threats["LEFT"]?.threatLevel == "WARNING" && safeDir == "RIGHT") ||
             (threats["RIGHT"]?.threatLevel == "WARNING" && safeDir == "LEFT") -> "WARNING"

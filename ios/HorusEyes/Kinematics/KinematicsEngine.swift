@@ -201,11 +201,11 @@ final class KinematicsEngine {
 
         // Threat level determination
         let threatLevel: String
-        if distZ <= Config.distCriticalCM || primaryTTC <= Config.ttcCritical {
+        if distZ < Config.distCriticalCM || primaryTTC <= Config.ttcCritical {
             threatLevel = "CRITICAL"
-        } else if distZ <= Config.distDangerCM || primaryTTC <= Config.ttcWarning {
+        } else if distZ < Config.distDangerCM || primaryTTC <= Config.ttcWarning {
             threatLevel = "WARNING"
-        } else if distZ <= Config.distWarningCM {
+        } else if distZ < Config.distWarningCM {
             threatLevel = "WARNING"
         } else {
             threatLevel = "SAFE"
@@ -247,7 +247,7 @@ final class KinematicsEngine {
         let safeDir: String
         let guidanceState: String
 
-        if distC <= Config.distCriticalCM && distL <= Config.distCriticalCM && distR <= Config.distCriticalCM {
+        if distC < Config.distCriticalCM && distL < Config.distCriticalCM && distR < Config.distCriticalCM {
             safeDir = "STOP"
             guidanceState = "HAZARD_BLOCKED (STOP)"
         } else if obstacleResult.allObstacles.count > 0 || distC < Config.distWarningCM {
@@ -354,9 +354,9 @@ final class KinematicsEngine {
     }
 
     private func sectorThreatLevel(dist: Float, ttc: Float) -> String {
-        if dist <= Config.distCriticalCM || ttc <= Config.ttcCritical {
+        if dist < Config.distCriticalCM || ttc <= Config.ttcCritical {
             return "CRITICAL"
-        } else if dist <= Config.distDangerCM || ttc <= Config.ttcWarning {
+        } else if dist < Config.distDangerCM || ttc <= Config.ttcWarning {
             return "WARNING"
         } else {
             return "SAFE"

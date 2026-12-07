@@ -346,7 +346,7 @@ class AuditoryBudgetManager:
             # lập tức cấp quyền ngay trong frame hiện tại, bỏ qua MIN_HOLD_FRAMES & SWITCH_CONFIRM
             is_top_critical = (
                 top_ttc <= config.TTC_CRITICAL or
-                top_obs.dist_cm <= config.DIST_CRITICAL_CM
+                top_obs.dist_cm < config.DIST_CRITICAL_CM
             )
 
             if is_top_critical and (self.current_active_id != top_obs.id):

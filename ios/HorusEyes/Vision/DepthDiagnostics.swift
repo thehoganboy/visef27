@@ -56,7 +56,9 @@ final class DepthDiagnostics {
 
     func record(frame: DepthFrame, observation: ObstacleDetectionResult?, state: String, reason: String = "",
                 inferenceMS: Double, endToEndMS: Double, tracks: [MetricObstacleTracker.Track] = [],
-                angle: Double? = nil, risk: String = "", audioCue: String = "", captureFPS: Double? = nil) {
+                angle: Double? = nil, risk: String = "", audioCue: String = "", captureFPS: Double? = nil,
+                quality: ObservationQuality? = nil, termination: WarningTermination.Decision? = nil,
+                audio: WarningCueScheduler.Telemetry? = nil, selected: BudgetDecision? = nil) {
         // Central image ROI for comparison with an independently measured target.
         var roi: [Float] = []
         var roiSigma: [Float] = []
@@ -105,8 +107,24 @@ final class DepthDiagnostics {
                     number(Double(object.distCM))].joined(separator: ":")
         }
         let decision = [angle.map(number) ?? "", risk, audioCue, captureFPS.map(number) ?? ""]
+        let qualityFields = [
+            quality.map { number($0.meanLuma) } ?? "", quality.map { number($0.laplacianVariance) } ?? "",
+            quality.map { number($0.degradation()) } ?? ""
+        ]
+        let terminationFields = termination.map { [
+            String($0.a), String($0.h), String($0.n), String($0.s), String($0.eligible), $0.state.rawValue, $0.reason
+        ] } ?? Array(repeating: "", count: 7)
+        let audioFields = audio.map { [
+            number($0.occupancyPercent), number($0.renderedSeconds), String($0.suppressed), String($0.preemptions),
+            String($0.overrides)
+        ] } ?? Array(repeating: "", count: 5)
+        let hazardFields = [selected?.hazardID.map { String($0) } ?? "",
+            selected.map { number(Double($0.priorityScore)) } ?? "",
+            selected.map { String($0.suppressedCount) } ?? "",
+            DistanceRisk.classify(observation?.distCM ?? .nan).rawValue,
+            frame.fiveSectorP10.map { number(Double($0 ?? .nan)) }.joined(separator: "|")]
         append(fields + Array(repeating: "", count: 16) + extras + stages + [trackFields.joined(separator: "|"),
-            components.joined(separator: "|")] + decision)
+            components.joined(separator: "|")] + decision + qualityFields + terminationFields + audioFields + hazardFields)
     }
 
     private lazy var deviceModel: String = {
@@ -138,7 +156,7 @@ final class DepthDiagnostics {
     }
 
     private let dateFormatter = ISO8601DateFormatter()
-    private static let header = "utc,event,source,capture_s,valid_fraction,processing_ms,end_to_end_ms,state,target_roi_cm,center_corridor_cm,detail,switch_ms,error,high_confidence_fraction,device_model,ios_version,camera_pair,format_a,format_b,requested_fps,configured,hardware_cost,pressure_cost,pressure_level,capture_stage,accepted_pairs,rejected_pairs,pair_fps,capture_strategy,delivery_telemetry_json,decision_reason,target_roi_valid_fraction,target_roi_sigma_cm,central_body_valid_fraction,calibration,readiness,stereo_processing_stage,rectified_width,rectified_height,overlap_px,disparity_px,range_rejected_px,uncertainty_rejected_px,projection_rejected_px,skew_ms,focal_px,baseline_mm,yaw_skew_px,rectification_ms,matching_ms,provisional_roi_cm,tracks_id_xywh_cm_confidence,components_id_xywh_cm,advisory_angle_deg,risk,audio_cue,source_capture_fps,app_commit,thermal_state"
+    private static let header = "utc,event,source,capture_s,valid_fraction,processing_ms,end_to_end_ms,state,target_roi_cm,center_corridor_cm,detail,switch_ms,error,high_confidence_fraction,device_model,ios_version,camera_pair,format_a,format_b,requested_fps,configured,hardware_cost,pressure_cost,pressure_level,capture_stage,accepted_pairs,rejected_pairs,pair_fps,capture_strategy,delivery_telemetry_json,decision_reason,target_roi_valid_fraction,target_roi_sigma_cm,central_body_valid_fraction,calibration,readiness,stereo_processing_stage,rectified_width,rectified_height,overlap_px,disparity_px,range_rejected_px,uncertainty_rejected_px,projection_rejected_px,skew_ms,focal_px,baseline_mm,yaw_skew_px,rectification_ms,matching_ms,provisional_roi_cm,tracks_id_xywh_cm_confidence,components_id_xywh_cm,advisory_angle_deg,risk,audio_cue,source_capture_fps,luminance,laplacian_variance,quality_degradation,termination_a,termination_h,termination_n,termination_s,termination_e,warning_state,termination_reason,audio_occupancy_percent,rendered_warning_seconds_total,budget_suppressions_total,audio_preemptions_total,critical_budget_overrides_total,selected_hazard_id,priority_score,unselected_hazards,distance_risk,sector_p10_cm,app_commit,thermal_state"
     private static let columns = header.split(separator: ",").count
 
     private func append(_ fields: [String]) {

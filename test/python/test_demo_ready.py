@@ -296,9 +296,9 @@ def test_provenance_and_decision_source_contract():
     # Case 2: Stationary hazard -> infinite TTC and vz <= 0 from same source
     kin_static = KinematicsEngine()
     budget_static = AuditoryBudgetManager()
-    obs_s1 = SingleObstacle(2, 320, 240, (280, 180, 80, 120), 0.0, 0.9, 35.0, "OBSTACLE", 0.1, False)
-    res_s1 = ObstacleDetectionResult(320, 240, obs_s1.bbox, 0.0, 0.9, 35.0, "OBSTACLE", 0.1, False,
-                                    {"LEFT": 250.0, "CENTER": 35.0, "RIGHT": 250.0}, [obs_s1], is_valid=True)
+    obs_s1 = SingleObstacle(2, 320, 240, (280, 180, 80, 120), 0.0, 0.9, 25.0, "OBSTACLE", 0.1, False)
+    res_s1 = ObstacleDetectionResult(320, 240, obs_s1.bbox, 0.0, 0.9, 25.0, "OBSTACLE", 0.1, False,
+                                    {"LEFT": 250.0, "CENTER": 25.0, "RIGHT": 250.0}, [obs_s1], is_valid=True)
     _ = kin_static.compute(res_s1, 1.0, frame_id=1)
     k_s2 = kin_static.compute(res_s1, 1.1, frame_id=2)
     d_s2 = budget_static.coordinate(res_s1, k_s2)

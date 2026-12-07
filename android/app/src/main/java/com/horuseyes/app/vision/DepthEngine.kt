@@ -652,7 +652,7 @@ class DepthEngine(context: Context, modelAssetName: String = "midas_small.onnx")
                                         val uncertVal = (0.40f * gradFactor + 0.40f * stepFactor + 0.20f * noiseFactor).coerceIn(0.05f, 0.95f)
 
                                         val modeText = when {
-                                            dCm <= Config.DIST_CRITICAL_CM * scale -> "CRITICAL (${dCm.toInt()}cm)"
+                                            dCm < Config.DIST_CRITICAL_CM * scale -> "CRITICAL (${dCm.toInt()}cm)"
                                             dCm < Config.DIST_DANGER_CM * scale -> "DANGER (<30cm)"
                                             dCm < Config.DIST_WARNING_CM * scale -> "WARNING (~${dCm.toInt()}cm)"
                                             else -> "ALERT (>70cm)"
@@ -725,7 +725,7 @@ class DepthEngine(context: Context, modelAssetName: String = "midas_small.onnx")
             if (!overlap) {
                 val prox = computeProximity(finalDistWallCm, scale)
                 val mWall = when {
-                    finalDistWallCm <= Config.DIST_CRITICAL_CM * scale -> "WALL: CRITICAL"
+                    finalDistWallCm < Config.DIST_CRITICAL_CM * scale -> "WALL: CRITICAL"
                     finalDistWallCm < Config.DIST_DANGER_CM * scale -> "WALL: DANGER"
                     finalDistWallCm < Config.DIST_WARNING_CM * scale -> "WALL: WARNING"
                     else -> "WALL: ALERT"

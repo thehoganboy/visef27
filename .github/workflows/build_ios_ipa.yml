@@ -39,6 +39,11 @@ jobs:
           swiftc -O ios/HorusEyes/Vision/DepthFrame.swift ios/HorusEyes/Vision/DenseStereo.swift test/ios/DenseStereoTests.swift -o /tmp/dense-stereo
           /tmp/dense-stereo
 
+      - name: Verify clearance and rendered audio accounting
+        run: |
+          swiftc ios/HorusEyes/Config.swift ios/HorusEyes/Math/PchipInterpolator.swift ios/HorusEyes/Vision/DepthFrame.swift ios/HorusEyes/Budget/WarningPolicy.swift test/ios/WarningPolicyTests.swift -o /tmp/warning-policy
+          /tmp/warning-policy
+
       - name: Set up Python 3.10
         uses: actions/setup-python@v5
         with:
@@ -55,6 +60,11 @@ jobs:
         run: |
           pip install "opencv-python-headless==4.11.0.86"
           PYTHONDONTWRITEBYTECODE=1 python -m test.ios.test_stereo_calibration_fixture
+
+      - name: Exercise both research replay commands
+        run: |
+          python -m pip install 'matplotlib<4' pytest
+          python -m pytest -q test/python/test_experiment_replay.py
 
       - name: Pre-cache MiDaS PyTorch Weights and Architecture
         run: |
@@ -81,7 +91,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "=== Compiling native Swift behavior regressions ==="
-          swiftc ios/HorusEyes/Config.swift ios/HorusEyes/Math/PchipInterpolator.swift ios/HorusEyes/Vision/DepthEngine.swift ios/HorusEyes/Vision/DepthFrame.swift ios/HorusEyes/Vision/MetricSpatialObservation.swift ios/HorusEyes/Vision/MetricObstacleTracker.swift ios/HorusEyes/Kinematics/KinematicsEngine.swift ios/HorusEyes/Budget/AuditoryBudgetManager.swift ios/HorusEyes/UI/DirectionalAdvisory.swift test/ios/BehaviorTests.swift -o /tmp/horus-behavior 2>&1 | tee swiftc.log || {
+          swiftc ios/HorusEyes/Config.swift ios/HorusEyes/Math/PchipInterpolator.swift ios/HorusEyes/Vision/SpatialObservation.swift ios/HorusEyes/Vision/DepthFrame.swift ios/HorusEyes/Vision/MetricSpatialObservation.swift ios/HorusEyes/Vision/MetricObstacleTracker.swift ios/HorusEyes/Kinematics/KinematicsEngine.swift ios/HorusEyes/Budget/AuditoryBudgetManager.swift ios/HorusEyes/Budget/WarningPolicy.swift ios/HorusEyes/UI/DirectionalAdvisory.swift test/ios/BehaviorTests.swift -o /tmp/horus-behavior 2>&1 | tee swiftc.log || {
             echo "FATAL: swiftc compilation failed"
             cat swiftc.log
             exit 1

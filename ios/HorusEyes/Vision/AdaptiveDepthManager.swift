@@ -100,6 +100,7 @@ final class AdaptiveDepthManager: ObservableObject {
     private var lastCaptureTimestamp = 0.0
     private var captureInterval = 0.0
     private var budget = AuditoryBudgetManager()
+    private var termination = WarningTermination()
     private var timer: Timer?
     private var started: Double = 0
     private var yaw: Float = 0
@@ -198,7 +199,7 @@ final class AdaptiveDepthManager: ObservableObject {
         let selected = mode
         if selected == .midas {
             camera.setFrameHandler { [weak self] buffer, _, settle, luma, capturedAt in
-                self?.submit(captureToken: captureToken, timestamp: capturedAt, settle: settle) { _ in
+                self?.submit(captureToken: captureToken, timestamp: capturedAt, settle: settle, rgb: buffer) { _ in
                     if self?.depth == nil { self?.depth = DepthEngine() }
                     var frame: DepthFrame?
                     let obs = self?.depth?.processFrame(pixelBuffer: buffer, frameId: 0, sourceTimestamp: capturedAt,
@@ -221,7 +222,7 @@ final class AdaptiveDepthManager: ObservableObject {
             }
             let receive: (DepthFrame, CVPixelBuffer?) -> Void = { [weak self] frame, buffer in
                 guard let self else { return }
-                self.submit(captureToken: captureToken, timestamp: frame.timestamp, settle: 0, previewWhilePaused: true) { evaluate in
+                self.submit(captureToken: captureToken, timestamp: frame.timestamp, settle: 0, previewWhilePaused: true, rgb: buffer) { evaluate in
                     let portrait = buffer.map { CIImage(cvPixelBuffer: $0).oriented(.right) }
                     let image = portrait.flatMap { self.imageContext.createCGImage($0, from: $0.extent) }
                     let observation = evaluate && frame.error == nil ? frame.spatialObservation() : nil
@@ -291,6 +292,7 @@ final class AdaptiveDepthManager: ObservableObject {
     }
 
     private func submit(captureToken: Int, timestamp capturedAt: Double, settle: Int, previewWhilePaused: Bool = false,
+                        rgb: CVPixelBuffer? = nil,
                         work: @escaping (Bool) -> (ObstacleDetectionResult?, DepthFrame?, CGImage?)) {
         lock.lock()
         guard captureEpoch == captureToken, capturedAt >= evidenceStart, (enabled || previewWhilePaused) else {
@@ -320,6 +322,7 @@ final class AdaptiveDepthManager: ObservableObject {
             defer { self.lock.lock(); self.busy = false; self.lock.unlock() }
             let began = CACurrentMediaTime()
             let (observation, frame, image) = work(evaluate)
+            let quality = evaluate ? rgb.flatMap(Self.measureRGB) : nil
             var obs = observation
             var display: [MetricObstacleTracker.Track] = []
             var kinematics: KinematicsResult?
@@ -372,11 +375,38 @@ final class AdaptiveDepthManager: ObservableObject {
                 let bins = measured?.spatialBins ?? []
                 let usable = measured?.isValid == true && !bins.isEmpty &&
                     bins.filter { $0.isValid }.count * 4 >= bins.count
-                self.policy.observe(at: now, usable: usable, hazard: hazard, latencyMS: inferenceMS)
+                let qualityValid = ObservationQuality.permits(source: self.mode, rgb: quality, age: now - capturedAt,
+                    yawRate: rate, wellSupported: usable, settling: settle > 0, stereoSkewMS: frame?.stereoMetrics?.skewMS)
+                self.policy.observe(at: now, usable: qualityValid, hazard: hazard, latencyMS: inferenceMS)
                 self.publishDecision(observation: acceptedObservation, tracks: acceptedTracks, frame: frame,
                     risk: acceptedRisk, yawRate: rate, timestamp: capturedAt, now: now, inferenceMS: inferenceMS,
-                    captureFPS: captureFPS)
+                    captureFPS: captureFPS, quality: quality, qualityValid: qualityValid)
             }
+        }
+    }
+
+    private static func measureRGB(_ buffer: CVPixelBuffer) -> ObservationQuality? {
+        guard CVPixelBufferLockBaseAddress(buffer, .readOnly) == kCVReturnSuccess else { return nil }
+        defer { CVPixelBufferUnlockBaseAddress(buffer, .readOnly) }
+        if CVPixelBufferIsPlanar(buffer), let address = CVPixelBufferGetBaseAddressOfPlane(buffer, 0) {
+            let base = address.assumingMemoryBound(to: UInt8.self)
+            let pitch = CVPixelBufferGetBytesPerRowOfPlane(buffer, 0)
+            let format = CVPixelBufferGetPixelFormatType(buffer)
+            let videoRange = format == kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
+            return ObservationQuality.measure(width: CVPixelBufferGetWidthOfPlane(buffer, 0),
+                height: CVPixelBufferGetHeightOfPlane(buffer, 0)) { x, y in
+                let sample = Double(base[y * pitch + x])
+                return videoRange ? min(255, max(0, (sample - 16) * 255 / 219)) : sample
+            }
+        }
+        guard CVPixelBufferGetPixelFormatType(buffer) == kCVPixelFormatType_32BGRA,
+              let address = CVPixelBufferGetBaseAddress(buffer) else { return nil }
+        let base = address.assumingMemoryBound(to: UInt8.self)
+        let pitch = CVPixelBufferGetBytesPerRow(buffer)
+        return ObservationQuality.measure(width: CVPixelBufferGetWidth(buffer),
+            height: CVPixelBufferGetHeight(buffer)) { x, y in
+            let i = y * pitch + 4 * x
+            return 0.0722 * Double(base[i]) + 0.7152 * Double(base[i + 1]) + 0.2126 * Double(base[i + 2])
         }
     }
 
@@ -402,7 +432,10 @@ final class AdaptiveDepthManager: ObservableObject {
 
     private func publishDecision(observation: ObstacleDetectionResult?, tracks: [MetricObstacleTracker.Track],
                                  frame: DepthFrame?, risk kinematics: KinematicsResult?, yawRate: Float,
-                                 timestamp: Double, now: Double, inferenceMS: Double, captureFPS: Double?) {
+                                 timestamp: Double, now: Double, inferenceMS: Double, captureFPS: Double?,
+                                 quality: ObservationQuality?, qualityValid: Bool) {
+        var terminationDecision: WarningTermination.Decision?
+        var selected: BudgetDecision?
         if let observation, observation.isValid, let kinematics {
             lifecycle = .running
             risk = PerceptionRisk(kinematics.threatLevel)
@@ -410,18 +443,31 @@ final class AdaptiveDepthManager: ObservableObject {
             displayTracks = tracks
             advisory = coordinator.decide(source: mode, observation: observation, risk: kinematics,
                 now: now, yawRate: yawRate, previousAngle: prevAngle)
-            prevAngle = advisory.status == .available ? advisory.angleDeg : nil
-            let decision = budget.coordinate(obstacleResult: observation, kinematicsResult: kinematics, advisory: advisory)
-            if decision.isActive {
-                clearStatusCue()
-                outputAudio(decision)
-            } else if advisory.status == .unavailable {
-                indicateUnavailable(now: now)
+            let stop = confirmedStop(observation, kinematics: kinematics, advisory: advisory)
+            let event = termination.evaluate(at: timestamp, observation: observation, kinematics: kinematics,
+                advisory: advisory, valid: qualityValid, sectors: frame?.fiveSectorP10 ?? [])
+            terminationDecision = event
+            if (!qualityValid || event.state == .caution) && !stop {
+                withhold(qualityValid ? event.reason : "OBSERVATION_DEGRADED", at: timestamp, now: now,
+                    resetDirection: !qualityValid)
             } else {
-                clearStatusCue()
-                outputAudio(decision)
+                prevAngle = advisory.status == .available ? advisory.angleDeg : nil
+                var decision = budget.coordinate(obstacleResult: observation, kinematicsResult: kinematics, advisory: advisory)
+                if decision.hazardID == nil { decision.hazardID = observation.primaryTrackID }
+                selected = decision
+                if decision.isActive {
+                    clearStatusCue()
+                    outputAudio(decision)
+                } else if advisory.status == .unavailable {
+                    indicateUnavailable(now: now)
+                } else {
+                    clearStatusCue()
+                    outputAudio(decision)
+                }
             }
         } else {
+            terminationDecision = termination.update(at: timestamp, valid: false, observedIDs: [],
+                trackingHazard: false, corridorClear: false)
             if frame?.readiness == .depthReady { readiness = .insufficientEvidence }
             let reason = frame?.error ?? (mode == .stereo ? "INSUFFICIENT_DEPTH_COVERAGE" : "INSUFFICIENT_EVIDENCE")
             withhold(reason, at: timestamp, now: now, fault: observation?.isZeroLuxBlind == true)
@@ -430,7 +476,8 @@ final class AdaptiveDepthManager: ObservableObject {
             journal.record(frame: frame, observation: observation, state: advisory.state,
                 reason: advisory.reasonCode, inferenceMS: inferenceMS, endToEndMS: (now - timestamp) * 1000,
                 tracks: tracks, angle: advisory.angleDeg, risk: kinematics?.threatLevel ?? "UNKNOWN",
-                audioCue: currentAudioCue, captureFPS: frame.source == .stereo ? nil : captureFPS)
+                audioCue: currentAudioCue, captureFPS: frame.source == .stereo ? nil : captureFPS,
+                quality: quality, termination: terminationDecision, audio: audio.metrics(), selected: selected)
         }
     }
 
@@ -474,6 +521,9 @@ final class AdaptiveDepthManager: ObservableObject {
             displayTracks = []
         }
         if (lastAcceptedTimestamp > 0 && age > 0.75) || (now - started > 1.5 && lastAcceptedTimestamp == 0) {
+            if readiness != .stale {
+                _ = termination.update(at: now, valid: false, observedIDs: [], trackingHazard: false, corridorClear: false)
+            }
             readiness = .stale
             withhold("SOURCE_FRAME_STALE", at: lastAcceptedTimestamp, now: now, fault: true)
         } else if unavailableSince != nil {
@@ -512,13 +562,13 @@ final class AdaptiveDepthManager: ObservableObject {
         statusCueUntil = 0
     }
 
-    private func withhold(_ reason: String, at timestamp: Double, now: Double, fault: Bool = false) {
+    private func withhold(_ reason: String, at timestamp: Double, now: Double, fault: Bool = false, resetDirection: Bool = true) {
         lifecycle = fault ? .sensorFault : .running
         risk = .unknown
         result = nil
         displayTracks = []
         prevAngle = nil
-        coordinator = AdvisoryCoordinator()
+        if resetDirection { coordinator = AdvisoryCoordinator() }
         advisory = DirectionalAdvisory(state: "UNAVAILABLE", sourceTimestamp: timestamp, reasonCode: reason)
         indicateUnavailable(now: now)
     }
@@ -654,6 +704,7 @@ final class AdaptiveDepthManager: ObservableObject {
         stereoDiagnosticReady = false
         coordinator = AdvisoryCoordinator()
         budget = AuditoryBudgetManager()
+        termination = WarningTermination()
         result = nil
         displayTracks = []
         provisionalROICM = nil

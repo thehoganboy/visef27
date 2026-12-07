@@ -230,7 +230,7 @@ class AuditoryBudgetManager {
         val winnerObs: Obstacle
         val winnerTtc: Float
 
-        if (currentActiveId == null || topTtc <= Config.TTC_CRITICAL || topObs.distCm <= Config.DIST_CRITICAL_CM) {
+        if (currentActiveId == null || topTtc <= Config.TTC_CRITICAL || topObs.distCm < Config.DIST_CRITICAL_CM) {
             currentActiveId = topObs.id
             activeHoldCounter = 1
             pendingSwitchId = null

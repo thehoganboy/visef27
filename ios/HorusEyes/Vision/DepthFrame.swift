@@ -252,3 +252,26 @@ enum StereoCorrespondence {
         return shift
     }
 }
+
+extension DepthFrame {
+    /// Five equal image-width bands over the same chest/head region used for corridor assessment.
+    var fiveSectorP10: [Float?] {
+        guard error == nil, width >= 5, height >= 5, centimeters.count == width * height else {
+            return Array(repeating: nil, count: 5)
+        }
+        let rows = (height / 10)..<(height * 65 / 100)
+        return (0..<5).map { sector in
+            let columns = (sector * width / 5)..<((sector + 1) * width / 5)
+            var values: [Float] = []
+            for y in rows {
+                for x in columns {
+                    let index = y * width + x
+                    if isValidSample(index) { values.append(centimeters[index]) }
+                }
+            }
+            guard values.count * 4 >= rows.count * columns.count * 3 else { return nil }
+            values.sort()
+            return values[(values.count - 1) / 10]
+        }
+    }
+}

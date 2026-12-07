@@ -1,7 +1,7 @@
 import Foundation
 
 @main struct BehaviorTests {
-    static func obs(_ distance: Float = 30, objects: Bool = true, valid: Bool = true) -> ObstacleDetectionResult {
+    static func obs(_ distance: Float = 25, objects: Bool = true, valid: Bool = true) -> ObstacleDetectionResult {
         let o = SingleObstacle(id: 1, x: 96, y: 128, bbox: (76,98,40,60), pan: 0,
             proximity: 1, distCM: distance, modeText: "OBSTACLE", uncertaintyScore: 0.1, isWall: false)
         return ObstacleDetectionResult(x: 96,y: 128,bbox: o.bbox,pan: 0,proximity: 1,distCM: distance,
@@ -429,7 +429,7 @@ import Foundation
     // Exercise the real native disparity -> bin extractor, not hand-built SpatialBin objects.
     // These are deterministic synthetic tensors, NOT physical camera validation.
     static func testRawTensorToSpatialBins() {
-        let engine = DepthEngine() // CoreML model is optional for this pure extraction test.
+        let engine = MiDaSSpatialAnalysis()
         let gridW = 48
         let gridH = 64
         let base: Float = 250.0
@@ -682,7 +682,7 @@ import Foundation
     }
 
     static func testLowLightRobustnessAndLocalDisparity() {
-        let engine = DepthEngine()
+        let engine = MiDaSSpatialAnalysis()
         let halfFov: Float = 32.5
         let binW: Float = 65.0 / 24.0
 
@@ -747,7 +747,7 @@ import Foundation
     }
 
     static func testLowLightReleaseCandidateCorrectiveAudit() {
-        let engine = DepthEngine()
+        let engine = MiDaSSpatialAnalysis()
         let kin = KinematicsEngine()
         let halfFov: Float = 32.5
         let binW: Float = 65.0 / 24.0

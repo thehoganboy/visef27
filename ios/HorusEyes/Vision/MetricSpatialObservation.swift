@@ -34,7 +34,7 @@ extension DepthFrame {
                         }
                     }
                     if neighbors >= (confidence[index] == 2 || strong >= 2 ? 3 : 4) { supported[index] = value }
-                    if source == .lidar, confidence[index] == 2, value <= Config.distWarningCM {
+                    if source == .lidar, confidence[index] == 2, value < Config.distWarningCM {
                         // A narrow, strongly measured vertical surface can be an obstacle even
                         // when it has no horizontal neighbors. It adds no clearance support.
                         func aligned(_ stride: Int) -> Bool {
@@ -75,7 +75,7 @@ extension DepthFrame {
             for y in body {
                 for x in 0..<width {
                     let index = y * width + x
-                    guard !visited[index], obstacleDepth[index] <= Config.distWarningCM else { continue }
+                    guard !visited[index], obstacleDepth[index] < Config.distWarningCM else { continue }
                     var component = [index]
                     visited[index] = true
                     var cursor = 0
@@ -94,7 +94,7 @@ extension DepthFrame {
                             guard (0..<width).contains(nx), body.contains(ny) else { continue }
                             let next = ny * width + nx
                             let value = obstacleDepth[next]
-                            guard !visited[next], value <= Config.distWarningCM,
+                            guard !visited[next], value < Config.distWarningCM,
                                   abs(value - obstacleDepth[current]) <= max(8, value * 0.1),
                                   abs(value - obstacleDepth[index]) <= max(14, obstacleDepth[index] * 0.18) else { continue }
                             visited[next] = true
@@ -180,8 +180,8 @@ extension DepthFrame {
         }
         obstacles.sort { $0.distCM < $1.distCM }
         let frontal = obstacles.first { abs($0.pan) <= 0.18 }
-        let first = frontal.flatMap { $0.distCM <= Config.distCriticalCM ? $0 : nil }
-            ?? obstacles.first(where: { $0.distCM <= Config.distCriticalCM }) ?? frontal ?? obstacles.first
+        let first = frontal.flatMap { $0.distCM < Config.distCriticalCM ? $0 : nil }
+            ?? obstacles.first(where: { $0.distCM < Config.distCriticalCM }) ?? frontal ?? obstacles.first
         var result = ObstacleDetectionResult(x: first?.x ?? 0, y: first?.y ?? 0,
             bbox: first?.bbox ?? (0, 0, 0, 0), pan: first?.pan ?? 0, proximity: first?.proximity ?? 0,
             distCM: first?.distCM ?? sectors["CENTER"] ?? .nan,
