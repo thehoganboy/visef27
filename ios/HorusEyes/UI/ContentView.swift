@@ -9,6 +9,7 @@ struct ContentView: View {
     @State private var calibrationImporter = false
     @State private var calibrationError: String?
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var showingDepth: Bool {
         model.mode == .stereo && (model.showStereoDepth || model.showStereoDisparity)
@@ -17,31 +18,33 @@ struct ContentView: View {
     var body: some View {
         ZStack {
             camera.ignoresSafeArea()
-            VStack {
-                HStack(alignment: .top) {
-                    Spacer()
-                    if model.researchEnabled { researchMenu }
-                    Button { model.toggleFlashlight() } label: {
-                        Image(systemName: model.deviceState.lit ? "flashlight.on.fill" : "flashlight.off.fill")
-                            .font(.title2.weight(.semibold))
-                            .foregroundStyle(model.deviceState.lit ? Color.yellow : .white)
-                            .frame(width: 60, height: 60)
-                            .background(.regularMaterial, in: Circle())
+            GeometryReader { geometry in
+                VStack {
+                    HStack(alignment: .top) {
+                        Spacer()
+                        if model.researchEnabled { researchMenu }
+                        Button { model.toggleFlashlight() } label: {
+                            Image(systemName: model.deviceState.lit ? "flashlight.on.fill" : "flashlight.off.fill")
+                                .font(.title2.weight(.semibold))
+                                .foregroundStyle(model.deviceState.lit ? Color.yellow : .white)
+                                .frame(width: 60, height: 60)
+                                .background(.regularMaterial, in: Circle())
+                        }
+                        .disabled(!model.deviceState.available)
+                        .opacity(model.deviceState.available ? 1 : 0.45)
+                        .accessibilityLabel("Đèn pin")
+                        .accessibilityValue(!model.deviceState.available ? "Không khả dụng" : model.deviceState.lit ? "Bật" : "Tắt")
                     }
-                    .disabled(!model.deviceState.available)
-                    .opacity(model.deviceState.available ? 1 : 0.45)
-                    .accessibilityLabel("Đèn pin")
-                    .accessibilityValue(!model.deviceState.available ? "Không khả dụng" : model.deviceState.lit ? "Bật" : "Tắt")
+                    .padding(.horizontal, 16)
+                    Spacer()
+                    if model.active {
+                        DirectionIndicator(advisory: model.advisory, lifecycle: model.lifecycle, risk: model.risk)
+                            .padding(.bottom, 12)
+                    }
+                    runControl(width: geometry.size.width * 0.88)
                 }
-                Spacer()
-                if model.active {
-                    DirectionIndicator(advisory: model.advisory, lifecycle: model.lifecycle, risk: model.risk)
-                        .padding(.bottom, 12)
-                }
-                runControl
+                .padding(.vertical, 8)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
         }
         .background(Color.black.ignoresSafeArea())
         .preferredColorScheme(.dark)
@@ -95,10 +98,8 @@ struct ContentView: View {
             .background(Color(white: 0.07))
 
             if !showingDepth {
-                TrackingOverlayView(result: model.result, tracks: model.displayTracks,
-                    mode: model.mode)
+                TrackingOverlayView(result: model.result, tracks: model.displayTracks)
             }
-
         }
         .clipped()
     }
@@ -134,35 +135,43 @@ struct ContentView: View {
         calibrationSheet = true
     }
 
-    @ViewBuilder private var runControl: some View {
+    private func runControl(width: CGFloat) -> some View {
+        Button(action: model.toggle) {
+            runControlSurface(width: width)
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(model.active ? "Dừng hướng dẫn và âm thanh" : "Bắt đầu hướng dẫn")
+    }
+
+    @ViewBuilder private func runControlSurface(width: CGFloat) -> some View {
+        let label = Label(model.active ? "Tạm dừng" : "Bắt đầu",
+                          systemImage: model.active ? "pause.fill" : "play.fill")
+            .font(.title3.weight(.semibold))
+            .foregroundStyle(.primary)
+            .contentTransition(.opacity)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: model.active)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .frame(width: width)
+            .frame(minHeight: 68)
+            .contentShape(Capsule())
+
         #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
-            Button(action: model.toggle) { runLabel }
-                .buttonStyle(.glassProminent)
-                .buttonBorderShape(.capsule)
-                .tint(.white)
+            label.glassEffect(.regular.interactive())
         } else {
-            legacyRunControl
+            legacyRunControlSurface(label)
         }
         #else
-        legacyRunControl
+        legacyRunControlSurface(label)
         #endif
     }
 
-    private var legacyRunControl: some View {
-        Button(action: model.toggle) { runLabel }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
-            .tint(.white)
-    }
-
-    private var runLabel: some View {
-        Label(model.active ? "Tạm dừng" : "Bắt đầu", systemImage: model.active ? "pause.fill" : "play.fill")
-            .font(.headline)
-            .foregroundStyle(.black)
-            .padding(.horizontal, 14)
-            .frame(minHeight: 44)
-            .accessibilityHint(model.active ? "Dừng hướng dẫn và âm thanh" : "Bắt đầu hướng dẫn")
+    private func legacyRunControlSurface(_ label: some View) -> some View {
+        label
+            .background(.regularMaterial, in: Capsule())
+            .overlay { Capsule().strokeBorder(.white.opacity(0.18), lineWidth: 1) }
     }
 
     private var diagnostics: some View {
