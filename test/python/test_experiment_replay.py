@@ -2,7 +2,6 @@
 
 import csv
 import json
-from pathlib import Path
 import shutil
 import subprocess
 import sys
@@ -88,3 +87,31 @@ def test_both_replay_commands(tmp_path):
     assert table["avoided"]["B3"] == "1"
     assert table["degraded"]["B3"] == "1"
     assert (out_four / "termination.png").stat().st_size > 0
+
+
+def test_event_scoring_matches_each_onset_at_most_once_and_groups_false_episodes():
+    from experiment.experiment_01.run import score
+
+    class FixtureReplay:
+        @staticmethod
+        def run(*_):
+            return [
+                {"timestamp": 1.1, "rendered": [[1.0, 1.05]], "rendered_mode": 0, "occupancy_percent": 0.5,
+                 "suppressed": 0, "preemptions": 0, "overrides": 0},
+                {"timestamp": 4.1, "rendered": [[4.0, 4.05]], "rendered_mode": 0, "occupancy_percent": 1,
+                 "suppressed": 0, "preemptions": 0, "overrides": 0},
+                {"timestamp": 4.7, "rendered": [[4.6, 4.65]], "rendered_mode": 0, "occupancy_percent": 1.5,
+                 "suppressed": 1, "preemptions": 0, "overrides": 0},
+                {"timestamp": 7.2, "rendered": [[7.1, 7.15]], "rendered_mode": 2, "occupancy_percent": 2,
+                 "suppressed": 1, "preemptions": 0, "overrides": 0},
+            ]
+
+    sample = {"id": "test", "start_s": 0, "end_s": 10, "negative": [[3, 9]],
+              "hazards": [{"id": "earlier-deadline", "onset_s": 0.8, "deadline_s": 1.2, "reference_s": 1.8},
+                          {"id": "later-deadline", "onset_s": 0.9, "deadline_s": 1.4, "reference_s": 1.9}]}
+    summary, events, false, audio = score(FixtureReplay(), "B3", {"test": sample}, 150)
+    assert (summary["TP"], summary["FN"], summary["false_episodes"]) == (1, 1, 1)
+    assert events[0]["lead_s"] == pytest.approx(0.8) and events[1]["warning_s"] is None
+    assert (false[0]["start_s"], false[0]["end_s"]) == (4, 4.65)
+    assert summary["occupancy_percent"] == pytest.approx(2)
+    assert audio[-1]["suppressed"] == 1

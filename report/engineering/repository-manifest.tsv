@@ -3,23 +3,23 @@ Original path	Action	Current path	Classification	Dependency and evidence
 .gitignore	retain	.gitignore	Build/configuration	Build definition, workflow, manifest, wrapper, dependencies or ignore rules.
 Bao_Cao_Ky_Thuat_HorusEyes_2.0.html	move	report/research/Bao_Cao_Ky_Thuat_HorusEyes_2.0.html	Report/documentation	Current entry point or preserved technical history.
 Bao_Cao_Ky_Thuat_HorusEyes_2.0.pdf	move	report/research/Bao_Cao_Ky_Thuat_HorusEyes_2.0.pdf	Report/documentation	Current entry point or preserved technical history.
-CODEBASE_DOCUMENTATION.md	move	report/archive/CODEBASE_DOCUMENTATION.md	Report/documentation	Current entry point or preserved technical history.
-DEMO_FINAL_CORRECTIVE_REPORT.md	move	report/archive/DEMO_FINAL_CORRECTIVE_REPORT.md	Report/documentation	Current entry point or preserved technical history.
-DEMO_GUIDANCE_UI_FINAL_REPORT.md	move	report/archive/DEMO_GUIDANCE_UI_FINAL_REPORT.md	Report/documentation	Current entry point or preserved technical history.
-DEMO_READY_AUDIT.md	move	report/archive/DEMO_READY_AUDIT.md	Report/documentation	Current entry point or preserved technical history.
-DEMO_READY_FINAL_ACCEPTANCE.md	move	report/archive/DEMO_READY_FINAL_ACCEPTANCE.md	Report/documentation	Current entry point or preserved technical history.
-DEMO_READY_FINAL_REPORT.md	move	report/archive/DEMO_READY_FINAL_REPORT.md	Report/documentation	Current entry point or preserved technical history.
-DEMO_STABILIZATION_FINAL_REPORT.md	move	report/archive/DEMO_STABILIZATION_FINAL_REPORT.md	Report/documentation	Current entry point or preserved technical history.
-MOBILE_RETEST_RELEASE_CANDIDATE_REPORT.md	move	report/archive/MOBILE_RETEST_RELEASE_CANDIDATE_REPORT.md	Report/documentation	Current entry point or preserved technical history.
-PRE_MOBILE_RETEST_FINAL_ACCEPTANCE.md	move	report/archive/PRE_MOBILE_RETEST_FINAL_ACCEPTANCE.md	Report/documentation	Current entry point or preserved technical history.
+CODEBASE_DOCUMENTATION.md	move	test/archive/CODEBASE_DOCUMENTATION.md	Report/documentation	Current entry point or preserved technical history.
+DEMO_FINAL_CORRECTIVE_REPORT.md	move	test/archive/DEMO_FINAL_CORRECTIVE_REPORT.md	Report/documentation	Current entry point or preserved technical history.
+DEMO_GUIDANCE_UI_FINAL_REPORT.md	move	test/archive/DEMO_GUIDANCE_UI_FINAL_REPORT.md	Report/documentation	Current entry point or preserved technical history.
+DEMO_READY_AUDIT.md	move	test/archive/DEMO_READY_AUDIT.md	Report/documentation	Current entry point or preserved technical history.
+DEMO_READY_FINAL_ACCEPTANCE.md	move	test/archive/DEMO_READY_FINAL_ACCEPTANCE.md	Report/documentation	Current entry point or preserved technical history.
+DEMO_READY_FINAL_REPORT.md	move	test/archive/DEMO_READY_FINAL_REPORT.md	Report/documentation	Current entry point or preserved technical history.
+DEMO_STABILIZATION_FINAL_REPORT.md	move	test/archive/DEMO_STABILIZATION_FINAL_REPORT.md	Report/documentation	Current entry point or preserved technical history.
+MOBILE_RETEST_RELEASE_CANDIDATE_REPORT.md	move	test/archive/MOBILE_RETEST_RELEASE_CANDIDATE_REPORT.md	Report/documentation	Current entry point or preserved technical history.
+PRE_MOBILE_RETEST_FINAL_ACCEPTANCE.md	move	test/archive/PRE_MOBILE_RETEST_FINAL_ACCEPTANCE.md	Report/documentation	Current entry point or preserved technical history.
 README.md	retain	README.md	Report/documentation	Current entry point or preserved technical history.
 Tong_Hop_Framework_KyThuat_ToanLy_HorusEyes.pdf	move	report/research/Tong_Hop_Framework_KyThuat_ToanLy_HorusEyes.pdf	Report/documentation	Current entry point or preserved technical history.
-VAMPIOR_3_1_COMPLETION_REPORT.md	move	report/archive/VAMPIOR_3_1_COMPLETION_REPORT.md	Report/documentation	Current entry point or preserved technical history.
-VAMPIOR_FIELD_TEST_RELEASE.md	move	report/archive/VAMPIOR_FIELD_TEST_RELEASE.md	Report/documentation	Current entry point or preserved technical history.
-VAMPIOR_LOW_LIGHT_GUIDANCE_STABILITY_REPORT.md	move	report/archive/VAMPIOR_LOW_LIGHT_GUIDANCE_STABILITY_REPORT.md	Report/documentation	Current entry point or preserved technical history.
-VAMPIOR_MOBILE_UI_FINAL_REPORT.md	move	report/archive/VAMPIOR_MOBILE_UI_FINAL_REPORT.md	Report/documentation	Current entry point or preserved technical history.
-VAMPIOR_STEREO_MULTICAM_RECOVERY_REPORT.md	move	report/archive/VAMPIOR_STEREO_MULTICAM_RECOVERY_REPORT.md	Report/documentation	Current entry point or preserved technical history.
-VAMPIOR_TRIMODE_PROTOTYPE_REPORT.md	move	report/archive/VAMPIOR_TRIMODE_PROTOTYPE_REPORT.md	Report/documentation	Current entry point or preserved technical history.
+VAMPIOR_3_1_COMPLETION_REPORT.md	move	test/archive/VAMPIOR_3_1_COMPLETION_REPORT.md	Report/documentation	Current entry point or preserved technical history.
+VAMPIOR_FIELD_TEST_RELEASE.md	move	test/archive/VAMPIOR_FIELD_TEST_RELEASE.md	Report/documentation	Current entry point or preserved technical history.
+VAMPIOR_LOW_LIGHT_GUIDANCE_STABILITY_REPORT.md	move	test/archive/VAMPIOR_LOW_LIGHT_GUIDANCE_STABILITY_REPORT.md	Report/documentation	Current entry point or preserved technical history.
+VAMPIOR_MOBILE_UI_FINAL_REPORT.md	move	test/archive/VAMPIOR_MOBILE_UI_FINAL_REPORT.md	Report/documentation	Current entry point or preserved technical history.
+VAMPIOR_STEREO_MULTICAM_RECOVERY_REPORT.md	move	test/archive/VAMPIOR_STEREO_MULTICAM_RECOVERY_REPORT.md	Report/documentation	Current entry point or preserved technical history.
+VAMPIOR_TRIMODE_PROTOTYPE_REPORT.md	move	test/archive/VAMPIOR_TRIMODE_PROTOTYPE_REPORT.md	Report/documentation	Current entry point or preserved technical history.
 android/README.md	retain	android/README.md	Report/documentation	Current entry point or preserved technical history.
 android/app/build.gradle.kts	retain	android/app/build.gradle.kts	Build/configuration	Build definition, workflow, manifest, wrapper, dependencies or ignore rules.
 android/app/proguard-rules.pro	retain	android/app/proguard-rules.pro	Build/configuration	Build definition, workflow, manifest, wrapper, dependencies or ignore rules.
@@ -76,9 +76,9 @@ android/gradlew.bat	retain	android/gradlew.bat	Build/configuration	Build definit
 android/settings.gradle.kts	retain	android/settings.gradle.kts	Build/configuration	Build definition, workflow, manifest, wrapper, dependencies or ignore rules.
 audio_synth.py	move	python/audio_synth.py	Production source	Native target source discovery or Python application imports.
 auditory_budget.py	move	python/auditory_budget.py	Production source	Native target source discovery or Python application imports.
-benchmark_master_suite.py	move	testing/benchmarks/benchmark_master_suite.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
-benchmark_nyu_pipeline.py	move	testing/benchmarks/benchmark_nyu_pipeline.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
-benchmark_tum_motion.py	move	testing/benchmarks/benchmark_tum_motion.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
+benchmark_master_suite.py	move	test/benchmarks/benchmark_master_suite.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
+benchmark_nyu_pipeline.py	move	test/benchmarks/benchmark_nyu_pipeline.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
+benchmark_tum_motion.py	move	test/benchmarks/benchmark_tum_motion.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
 benchmark_viz/eval_sample_00000.jpg	move	data/evaluation/nyu_images/eval_sample_00000.jpg	Data/research evidence	Preserved bytes. See data/README.md for fixture and dataset dependencies.
 benchmark_viz/eval_sample_00046.jpg	move	data/evaluation/nyu_images/eval_sample_00046.jpg	Data/research evidence	Preserved bytes. See data/README.md for fixture and dataset dependencies.
 benchmark_viz/eval_sample_00093.jpg	move	data/evaluation/nyu_images/eval_sample_00093.jpg	Data/research evidence	Preserved bytes. See data/README.md for fixture and dataset dependencies.
@@ -88,11 +88,11 @@ benchmark_viz/eval_sample_00279.jpg	move	data/evaluation/nyu_images/eval_sample_
 benchmark_viz/eval_sample_00419.jpg	move	data/evaluation/nyu_images/eval_sample_00419.jpg	Data/research evidence	Preserved bytes. See data/README.md for fixture and dataset dependencies.
 benchmark_viz/eval_sample_00559.jpg	move	data/evaluation/nyu_images/eval_sample_00559.jpg	Data/research evidence	Preserved bytes. See data/README.md for fixture and dataset dependencies.
 config.py	move	python/config.py	Production source	Native target source discovery or Python application imports.
-debug_motion_live.py	move	testing/tools/debug_motion_live.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
+debug_motion_live.py	move	test/tools/debug_motion_live.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
 demo_runtime.py	move	python/demo_runtime.py	Production source	Native target source discovery or Python application imports.
 demo_ui.py	move	python/demo_ui.py	Production source	Native target source discovery or Python application imports.
 depth_engine.py	move	python/depth_engine.py	Production source	Native target source discovery or Python application imports.
-diagnose_system.py	move	testing/tools/diagnose_system.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
+diagnose_system.py	move	test/tools/diagnose_system.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
 directional_advisory.py	move	python/directional_advisory.py	Production source	Native target source discovery or Python application imports.
 export_clean_pchip_chart.py	move	scripts/export_clean_pchip_chart.py	Development utility	Icon, report, calibration, benchmark or model generation workflow.
 generate_pdf_report.py	move	scripts/generate_pdf_report.py	Development utility	Icon, report, calibration, benchmark or model generation workflow.
@@ -133,17 +133,17 @@ ios/HorusEyes/Vision/StereoCalibration.swift	retain	ios/HorusEyes/Vision/StereoC
 ios/HorusEyes/Vision/StereoIngress.swift	retain	ios/HorusEyes/Vision/StereoIngress.swift	Production source	Native target source discovery or Python application imports.
 ios/HorusEyes/Vision/StereoNegotiation.swift	retain	ios/HorusEyes/Vision/StereoNegotiation.swift	Production source	Native target source discovery or Python application imports.
 ios/HorusEyes/Vision/StereoPairing.swift	retain	ios/HorusEyes/Vision/StereoPairing.swift	Production source	Native target source discovery or Python application imports.
-ios/STEREO_3_3_REPORT.md	move	report/archive/STEREO_3_3_REPORT.md	Report/documentation	Current entry point or preserved technical history.
+ios/STEREO_3_3_REPORT.md	move	test/archive/STEREO_3_3_REPORT.md	Report/documentation	Current entry point or preserved technical history.
 ios/project.yml	retain	ios/project.yml	Build/configuration	Build definition, workflow, manifest, wrapper, dependencies or ignore rules.
 ios/scripts/export_coreml.py	retain	ios/scripts/export_coreml.py	Development utility	Icon, report, calibration, benchmark or model generation workflow.
 ios/scripts/fit_stereo_calibration.py	retain	ios/scripts/fit_stereo_calibration.py	Development utility	Icon, report, calibration, benchmark or model generation workflow.
-ios/tests/BehaviorTests.swift	move	testing/ios/BehaviorTests.swift	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
-ios/tests/DenseStereoTests.swift	move	testing/ios/DenseStereoTests.swift	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
-ios/tests/DepthPrototypeTests.swift	move	testing/ios/DepthPrototypeTests.swift	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
-ios/tests/StereoCalibrationTests.swift	move	testing/ios/StereoCalibrationTests.swift	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
-ios/tests/StereoNegotiationTests.swift	move	testing/ios/StereoNegotiationTests.swift	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
-ios/tests/StereoPairingTests.swift	move	testing/ios/StereoPairingTests.swift	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
-ios/tests/test_stereo_calibration_fixture.py	move	testing/ios/test_stereo_calibration_fixture.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
+ios/tests/BehaviorTests.swift	move	test/ios/BehaviorTests.swift	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
+ios/tests/DenseStereoTests.swift	move	test/ios/DenseStereoTests.swift	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
+ios/tests/DepthPrototypeTests.swift	move	test/ios/DepthPrototypeTests.swift	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
+ios/tests/StereoCalibrationTests.swift	move	test/ios/StereoCalibrationTests.swift	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
+ios/tests/StereoNegotiationTests.swift	move	test/ios/StereoNegotiationTests.swift	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
+ios/tests/StereoPairingTests.swift	move	test/ios/StereoPairingTests.swift	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
+ios/tests/test_stereo_calibration_fixture.py	move	test/ios/test_stereo_calibration_fixture.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
 logo_vampior.png	move	scripts/assets/logo_vampior.png	Development utility	Icon, report, calibration, benchmark or model generation workflow.
 main.py	move	python/main.py	Production source	Native target source discovery or Python application imports.
 midas_small_128.onnx	move	models/midas_small_128.onnx	Runtime model/resource	Retained model artifact. Master benchmark selects models by filename. See models/SHA256SUMS.
@@ -153,43 +153,43 @@ midas_small_256.onnx	move	models/midas_small_256.onnx	Runtime model/resource	Ret
 model-small-int8.onnx	move	models/model-small-int8.onnx	Runtime model/resource	Retained model artifact. Master benchmark selects models by filename. See models/SHA256SUMS.
 model-small.onnx	move	models/model-small.onnx	Runtime model/resource	Retained model artifact. Master benchmark selects models by filename. See models/SHA256SUMS.
 motion_ttc.py	move	python/motion_ttc.py	Production source	Native target source discovery or Python application imports.
-nyu_evaluator.py	move	testing/benchmarks/nyu_evaluator.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
-poc_demo.py	move	testing/tools/poc_demo.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
-replay_demo.py	move	testing/tools/replay_demo.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
+nyu_evaluator.py	move	test/benchmarks/nyu_evaluator.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
+poc_demo.py	move	test/tools/poc_demo.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
+replay_demo.py	move	test/tools/replay_demo.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
 report_template.html	move	report/research/report_template.html	Report/documentation	Current entry point or preserved technical history.
-reports/BASELINE_METRICS.md	move	report/archive/BASELINE_METRICS.md	Report/documentation	Current entry point or preserved technical history.
+reports/BASELINE_METRICS.md	move	test/archive/BASELINE_METRICS.md	Report/documentation	Current entry point or preserved technical history.
 reports/Bao_Cao_Ky_Thuat_Moi_HorusEyes_2.0.md	move	report/research/Bao_Cao_Ky_Thuat_Moi_HorusEyes_2.0.md	Report/documentation	Current entry point or preserved technical history.
-reports/IMPLEMENTATION_PLAN.md	move	report/archive/IMPLEMENTATION_PLAN.md	Report/documentation	Current entry point or preserved technical history.
-reports/PHASE00_AUDIT.md	move	report/archive/PHASE00_AUDIT.md	Report/documentation	Current entry point or preserved technical history.
-reports/PHASE01A_BENCHMARK.md	move	report/archive/PHASE01A_BENCHMARK.md	Report/documentation	Current entry point or preserved technical history.
-reports/PHASE01A_CHANGELOG.md	move	report/archive/PHASE01A_CHANGELOG.md	Report/documentation	Current entry point or preserved technical history.
-reports/PHASE01A_TEST_RESULTS.md	move	report/archive/PHASE01A_TEST_RESULTS.md	Report/documentation	Current entry point or preserved technical history.
-reports/PHASE01B_A_BASELINE.md	move	report/archive/PHASE01B_A_BASELINE.md	Report/documentation	Current entry point or preserved technical history.
-reports/PHASE01B_A_CHANGELOG.md	move	report/archive/PHASE01B_A_CHANGELOG.md	Report/documentation	Current entry point or preserved technical history.
-reports/PHASE01B_A_PLUS_CHANGELOG.md	move	report/archive/PHASE01B_A_PLUS_CHANGELOG.md	Report/documentation	Current entry point or preserved technical history.
-reports/PHASE01B_A_PLUS_PLUS_CHANGELOG.md	move	report/archive/PHASE01B_A_PLUS_PLUS_CHANGELOG.md	Report/documentation	Current entry point or preserved technical history.
-reports/PHASE01B_A_PLUS_PLUS_CTO_SUMMARY.md	move	report/archive/PHASE01B_A_PLUS_PLUS_CTO_SUMMARY.md	Report/documentation	Current entry point or preserved technical history.
-reports/PHASE01B_A_PLUS_PLUS_FINAL_BENCHMARK.md	move	report/archive/PHASE01B_A_PLUS_PLUS_FINAL_BENCHMARK.md	Report/documentation	Current entry point or preserved technical history.
-reports/PHASE01B_A_PLUS_PLUS_FINAL_CHANGELOG.md	move	report/archive/PHASE01B_A_PLUS_PLUS_FINAL_CHANGELOG.md	Report/documentation	Current entry point or preserved technical history.
-reports/PHASE01B_A_PLUS_PLUS_FINAL_CTO_REPORT.md	move	report/archive/PHASE01B_A_PLUS_PLUS_FINAL_CTO_REPORT.md	Report/documentation	Current entry point or preserved technical history.
-reports/PHASE01B_A_PLUS_PLUS_FINAL_PCHIP_AUDIT.md	move	report/archive/PHASE01B_A_PLUS_PLUS_FINAL_PCHIP_AUDIT.md	Report/documentation	Current entry point or preserved technical history.
-reports/PHASE01B_A_PLUS_PLUS_FINAL_SAFETY.md	move	report/archive/PHASE01B_A_PLUS_PLUS_FINAL_SAFETY.md	Report/documentation	Current entry point or preserved technical history.
-reports/PHASE01B_A_PLUS_PLUS_FINAL_TESTS.md	move	report/archive/PHASE01B_A_PLUS_PLUS_FINAL_TESTS.md	Report/documentation	Current entry point or preserved technical history.
-reports/PHASE01B_A_PLUS_PLUS_PCHIP_AUDIT.md	move	report/archive/PHASE01B_A_PLUS_PLUS_PCHIP_AUDIT.md	Report/documentation	Current entry point or preserved technical history.
-reports/PHASE01B_A_PLUS_PLUS_PERFORMANCE.md	move	report/archive/PHASE01B_A_PLUS_PLUS_PERFORMANCE.md	Report/documentation	Current entry point or preserved technical history.
-reports/PHASE01B_A_PLUS_PLUS_SAFETY_REVIEW.md	move	report/archive/PHASE01B_A_PLUS_PLUS_SAFETY_REVIEW.md	Report/documentation	Current entry point or preserved technical history.
-reports/PHASE01B_A_PLUS_PLUS_TEST_RESULTS.md	move	report/archive/PHASE01B_A_PLUS_PLUS_TEST_RESULTS.md	Report/documentation	Current entry point or preserved technical history.
-reports/PHASE01B_A_PLUS_REGRESSION_ANALYSIS.md	move	report/archive/PHASE01B_A_PLUS_REGRESSION_ANALYSIS.md	Report/documentation	Current entry point or preserved technical history.
-reports/PHASE01B_A_PLUS_SAFETY_REPORT.md	move	report/archive/PHASE01B_A_PLUS_SAFETY_REPORT.md	Report/documentation	Current entry point or preserved technical history.
-reports/PHASE01B_A_PLUS_TEST_RESULTS.md	move	report/archive/PHASE01B_A_PLUS_TEST_RESULTS.md	Report/documentation	Current entry point or preserved technical history.
-reports/PHASE01B_A_SAFETY_AUDIT.md	move	report/archive/PHASE01B_A_SAFETY_AUDIT.md	Report/documentation	Current entry point or preserved technical history.
-reports/PHASE01B_A_TEST_RESULTS.md	move	report/archive/PHASE01B_A_TEST_RESULTS.md	Report/documentation	Current entry point or preserved technical history.
-reports/PHASE01B_B_DESIGN_PROPOSAL.md	move	report/archive/PHASE01B_B_DESIGN_PROPOSAL.md	Report/documentation	Current entry point or preserved technical history.
-reports/PHASE01B_PROPOSAL.md	move	report/archive/PHASE01B_PROPOSAL.md	Report/documentation	Current entry point or preserved technical history.
+reports/IMPLEMENTATION_PLAN.md	move	test/archive/IMPLEMENTATION_PLAN.md	Report/documentation	Current entry point or preserved technical history.
+reports/PHASE00_AUDIT.md	move	test/archive/PHASE00_AUDIT.md	Report/documentation	Current entry point or preserved technical history.
+reports/PHASE01A_BENCHMARK.md	move	test/archive/PHASE01A_BENCHMARK.md	Report/documentation	Current entry point or preserved technical history.
+reports/PHASE01A_CHANGELOG.md	move	test/archive/PHASE01A_CHANGELOG.md	Report/documentation	Current entry point or preserved technical history.
+reports/PHASE01A_TEST_RESULTS.md	move	test/archive/PHASE01A_TEST_RESULTS.md	Report/documentation	Current entry point or preserved technical history.
+reports/PHASE01B_A_BASELINE.md	move	test/archive/PHASE01B_A_BASELINE.md	Report/documentation	Current entry point or preserved technical history.
+reports/PHASE01B_A_CHANGELOG.md	move	test/archive/PHASE01B_A_CHANGELOG.md	Report/documentation	Current entry point or preserved technical history.
+reports/PHASE01B_A_PLUS_CHANGELOG.md	move	test/archive/PHASE01B_A_PLUS_CHANGELOG.md	Report/documentation	Current entry point or preserved technical history.
+reports/PHASE01B_A_PLUS_PLUS_CHANGELOG.md	move	test/archive/PHASE01B_A_PLUS_PLUS_CHANGELOG.md	Report/documentation	Current entry point or preserved technical history.
+reports/PHASE01B_A_PLUS_PLUS_CTO_SUMMARY.md	move	test/archive/PHASE01B_A_PLUS_PLUS_CTO_SUMMARY.md	Report/documentation	Current entry point or preserved technical history.
+reports/PHASE01B_A_PLUS_PLUS_FINAL_BENCHMARK.md	move	test/archive/PHASE01B_A_PLUS_PLUS_FINAL_BENCHMARK.md	Report/documentation	Current entry point or preserved technical history.
+reports/PHASE01B_A_PLUS_PLUS_FINAL_CHANGELOG.md	move	test/archive/PHASE01B_A_PLUS_PLUS_FINAL_CHANGELOG.md	Report/documentation	Current entry point or preserved technical history.
+reports/PHASE01B_A_PLUS_PLUS_FINAL_CTO_REPORT.md	move	test/archive/PHASE01B_A_PLUS_PLUS_FINAL_CTO_REPORT.md	Report/documentation	Current entry point or preserved technical history.
+reports/PHASE01B_A_PLUS_PLUS_FINAL_PCHIP_AUDIT.md	move	test/archive/PHASE01B_A_PLUS_PLUS_FINAL_PCHIP_AUDIT.md	Report/documentation	Current entry point or preserved technical history.
+reports/PHASE01B_A_PLUS_PLUS_FINAL_SAFETY.md	move	test/archive/PHASE01B_A_PLUS_PLUS_FINAL_SAFETY.md	Report/documentation	Current entry point or preserved technical history.
+reports/PHASE01B_A_PLUS_PLUS_FINAL_TESTS.md	move	test/archive/PHASE01B_A_PLUS_PLUS_FINAL_TESTS.md	Report/documentation	Current entry point or preserved technical history.
+reports/PHASE01B_A_PLUS_PLUS_PCHIP_AUDIT.md	move	test/archive/PHASE01B_A_PLUS_PLUS_PCHIP_AUDIT.md	Report/documentation	Current entry point or preserved technical history.
+reports/PHASE01B_A_PLUS_PLUS_PERFORMANCE.md	move	test/archive/PHASE01B_A_PLUS_PLUS_PERFORMANCE.md	Report/documentation	Current entry point or preserved technical history.
+reports/PHASE01B_A_PLUS_PLUS_SAFETY_REVIEW.md	move	test/archive/PHASE01B_A_PLUS_PLUS_SAFETY_REVIEW.md	Report/documentation	Current entry point or preserved technical history.
+reports/PHASE01B_A_PLUS_PLUS_TEST_RESULTS.md	move	test/archive/PHASE01B_A_PLUS_PLUS_TEST_RESULTS.md	Report/documentation	Current entry point or preserved technical history.
+reports/PHASE01B_A_PLUS_REGRESSION_ANALYSIS.md	move	test/archive/PHASE01B_A_PLUS_REGRESSION_ANALYSIS.md	Report/documentation	Current entry point or preserved technical history.
+reports/PHASE01B_A_PLUS_SAFETY_REPORT.md	move	test/archive/PHASE01B_A_PLUS_SAFETY_REPORT.md	Report/documentation	Current entry point or preserved technical history.
+reports/PHASE01B_A_PLUS_TEST_RESULTS.md	move	test/archive/PHASE01B_A_PLUS_TEST_RESULTS.md	Report/documentation	Current entry point or preserved technical history.
+reports/PHASE01B_A_SAFETY_AUDIT.md	move	test/archive/PHASE01B_A_SAFETY_AUDIT.md	Report/documentation	Current entry point or preserved technical history.
+reports/PHASE01B_A_TEST_RESULTS.md	move	test/archive/PHASE01B_A_TEST_RESULTS.md	Report/documentation	Current entry point or preserved technical history.
+reports/PHASE01B_B_DESIGN_PROPOSAL.md	move	test/archive/PHASE01B_B_DESIGN_PROPOSAL.md	Report/documentation	Current entry point or preserved technical history.
+reports/PHASE01B_PROPOSAL.md	move	test/archive/PHASE01B_PROPOSAL.md	Report/documentation	Current entry point or preserved technical history.
 reports/benchmark_raw_measurements.csv	move	data/raw/benchmark_raw_measurements.csv	Data/research evidence	Preserved bytes. See data/README.md for fixture and dataset dependencies.
 reports/benchmark_raw_measurements.json	move	data/raw/benchmark_raw_measurements.json	Data/research evidence	Preserved bytes. See data/README.md for fixture and dataset dependencies.
 reports/benchmark_summary.md	move	report/evaluation/benchmark_summary.md	Report/documentation	Current entry point or preserved technical history.
-reports/demo_ready/PRE_MOBILE_RETEST_FINAL_ACCEPTANCE.md	move	report/archive/demo_ready/PRE_MOBILE_RETEST_FINAL_ACCEPTANCE.md	Report/documentation	Current entry point or preserved technical history.
+reports/demo_ready/PRE_MOBILE_RETEST_FINAL_ACCEPTANCE.md	deduplicate	test/archive/PRE_MOBILE_RETEST_FINAL_ACCEPTANCE.md	Report/documentation	Identical Git blob. Canonical archive copy preserved.
 reports/demo_ready/replay/annotated_replay.mp4	move	data/evaluation/demo_replay/annotated_replay.mp4	Data/research evidence	Preserved bytes. See data/README.md for fixture and dataset dependencies.
 reports/demo_ready/replay/frame_0.png	move	data/evaluation/demo_replay/frame_0.png	Data/research evidence	Preserved bytes. See data/README.md for fixture and dataset dependencies.
 reports/demo_ready/replay/frame_1.png	move	data/evaluation/demo_replay/frame_1.png	Data/research evidence	Preserved bytes. See data/README.md for fixture and dataset dependencies.
@@ -219,10 +219,10 @@ scripts/generate_icons.py	retain	scripts/generate_icons.py	Development utility	I
 scripts/generate_ui_previews.py	retain	scripts/generate_ui_previews.py	Development utility	Icon, report, calibration, benchmark or model generation workflow.
 technical_summary.html	move	report/research/technical_summary.html	Report/documentation	Current entry point or preserved technical history.
 telemetry_gui.py	move	python/telemetry_gui.py	Production source	Native target source discovery or Python application imports.
-test_horuseyes_benchmark.py	move	testing/benchmarks/test_horuseyes_benchmark.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
-test_motion.py	move	testing/python/test_motion.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
-test_pipeline.py	move	testing/python/test_pipeline.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
-tests/benchmark_controlled_p1_f03.py	move	testing/benchmarks/benchmark_controlled_p1_f03.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
+test_horuseyes_benchmark.py	move	test/benchmarks/test_horuseyes_benchmark.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
+test_motion.py	move	test/python/test_motion.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
+test_pipeline.py	move	test/python/test_pipeline.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
+tests/benchmark_controlled_p1_f03.py	move	test/benchmarks/benchmark_controlled_p1_f03.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
 tests/fixtures/demo/frame_0.png	move	data/fixtures/demo/frame_0.png	Data/research evidence	Preserved bytes. See data/README.md for fixture and dataset dependencies.
 tests/fixtures/demo/frame_1.png	move	data/fixtures/demo/frame_1.png	Data/research evidence	Preserved bytes. See data/README.md for fixture and dataset dependencies.
 tests/fixtures/demo/frame_2.png	move	data/fixtures/demo/frame_2.png	Data/research evidence	Preserved bytes. See data/README.md for fixture and dataset dependencies.
@@ -232,8 +232,8 @@ tests/fixtures/demo/nyu_00000.png	move	data/fixtures/demo/nyu_00000.png	Data/res
 tests/fixtures/demo/tum_walking_static.png	move	data/fixtures/demo/tum_walking_static.png	Data/research evidence	Preserved bytes. See data/README.md for fixture and dataset dependencies.
 tests/golden_directional_scenarios.json	move	data/fixtures/golden_directional_scenarios.json	Data/research evidence	Preserved bytes. See data/README.md for fixture and dataset dependencies.
 tests/golden_test_cases.json	move	data/fixtures/golden_test_cases.json	Data/research evidence	Preserved bytes. See data/README.md for fixture and dataset dependencies.
-tests/test_demo_ready.py	move	testing/python/test_demo_ready.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
-tests/test_golden_scenarios.py	move	testing/python/test_golden_scenarios.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
-tests/test_phase01b_a_plus_plus_adversarial.py	move	testing/python/test_phase01b_a_plus_plus_adversarial.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
-tests/test_tensor_spatial_integration.py	move	testing/python/test_tensor_spatial_integration.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
+tests/test_demo_ready.py	move	test/python/test_demo_ready.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
+tests/test_golden_scenarios.py	move	test/python/test_golden_scenarios.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
+tests/test_phase01b_a_plus_plus_adversarial.py	move	test/python/test_phase01b_a_plus_plus_adversarial.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
+tests/test_tensor_spatial_integration.py	move	test/python/test_tensor_spatial_integration.py	Testing/benchmark	Swift workflow, Gradle source sets, pytest discovery or documented benchmark invocation.
 video_capture.py	move	python/video_capture.py	Production source	Native target source discovery or Python application imports.
