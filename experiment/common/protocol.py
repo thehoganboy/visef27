@@ -84,6 +84,9 @@ class NativeReplay:
     def __exit__(self, *_):
         self.directory.cleanup()
 
+    def parameters(self):
+        return json.loads(subprocess.check_output([str(self.binary), "--parameters"]))
+
     def run(self, configuration, segment, threshold=150):
         with segment["path"].open("rb") as recording, tempfile.TemporaryFile(mode="w+b") as output:
             subprocess.run([str(self.binary), configuration, str(threshold)], stdin=recording, stdout=output, check=True)

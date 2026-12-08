@@ -61,6 +61,24 @@ enum ReplayError: Error { case input, source }
 struct Replay {
     static func main() throws {
         let arguments = CommandLine.arguments
+        if arguments.dropFirst().first == "--parameters" {
+            let values: [String: Any] = [
+                "critical_cm": Config.distCriticalCM, "danger_cm": Config.distDangerCM,
+                "warning_cm": Config.distWarningCM, "ttc_critical_s": Config.ttcCritical,
+                "ttc_warning_s": Config.ttcWarning, "ttc_epsilon": Config.ttcEpsilon,
+                "approach_min_cm_s": Config.vzMinApproachCmS, "motion_history_frames": Config.motionHistoryLen,
+                "quality_Y0": ObservationQuality.defaultLuma, "quality_V0": ObservationQuality.defaultVariance,
+                "quality_Q_limit": ObservationQuality.degradationLimit,
+                "clearance_frames": WarningTermination.clearanceFrames,
+                "clearance_s": WarningTermination.clearanceSeconds,
+                "clearance_max_gap_s": WarningTermination.maxFrameGap,
+                "budget_window_s": RollingAudioBudget.window, "budget_limit_s": WarningCueScheduler.defaultLimitSeconds,
+                "pchip_knots_raw_cm": Config.calibrationNodes.map { [$0.raw, $0.cm] }
+            ]
+            let data = try JSONSerialization.data(withJSONObject: values, options: [.sortedKeys])
+            print(String(decoding: data, as: UTF8.self))
+            return
+        }
         guard arguments.count >= 2, ["B0", "B1", "B2", "B3", "B3-Q", "B3-S", "B0*"].contains(arguments[1]) else {
             throw ReplayError.input
         }
@@ -78,7 +96,7 @@ struct Replay {
         var arbiter = AuditoryBudgetManager()
         var termination = WarningTermination()
         var scheduler = WarningCueScheduler()
-        scheduler.ordinaryLimitSeconds = full ? 2 : 10
+        if !full { scheduler.ordinaryLimitSeconds = RollingAudioBudget.window }
         var request: WarningCueRequest?
         var requestExpires = 0.0
         var prior: Double?

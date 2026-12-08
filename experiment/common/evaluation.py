@@ -3,6 +3,7 @@
 import argparse
 from collections import defaultdict
 import math
+import json
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -146,12 +147,12 @@ class RecordedPredictions:
         return self.frames[segment["id"]]
 
 
-def fit_threshold(replay, development, evaluation):
+def fit_threshold(replay, development, evaluation, standard_threshold):
     if not annotated(development)[0]:
         raise ValueError("B0_star cần sự kiện đã chú thích trong tập development")
     if {s["video_sha256"] for s in development.values()} & {s["video_sha256"] for s in evaluation.values()}:
         raise ValueError("Tập development và evaluation chứa video trùng nhau")
-    target = score(replay, "B3", development, 150)[0]["recall"]
+    target = score(replay, "B3", development, standard_threshold)[0]["recall"]
     trials = [score(replay, "B0*", development, threshold)[0] for threshold in range(50, 301, 10)]
     best = min(trials, key=lambda row: (abs(row["recall"] - target), row["false_episodes"], row["threshold_cm"]))
     return best["threshold_cm"], target, best["recall"]
@@ -159,6 +160,8 @@ def fit_threshold(replay, development, evaluation):
 
 def study_one(config, segments, threshold, frames, sheets):
     cached = RecordedPredictions(frames)
+    priorities = {(name, frame["timestamp"]): frame.get("priority")
+                  for name, predictions in frames.items() for frame in predictions}
     summary, events, false, audio = score(cached, config, segments, threshold)
     for row in events:
         label = next(event for event in segments[row["segment"]]["hazards"] if event["id"] == row["event"])
@@ -166,6 +169,9 @@ def study_one(config, segments, threshold, frames, sheets):
                    reference_state="hazard", end_s=label["reference_s"])
     sheets["Events"].extend(events)
     sheets["False Alerts"].extend(false)
+    for row in audio:
+        # Điểm ưu tiên tại thời điểm quyết định, trước khi bộ phát xét ngân sách.
+        row["priority"] = priorities.get((row["segment"], row["timestamp"]))
     sheets["Audio Budget"].extend(audio)
     for name, segment in segments.items():
         video = score(cached, config, {name: segment}, threshold)[0]
@@ -285,13 +291,17 @@ def run(study, configurations, defaults):
                           annotation_sha256=sha256(annotation) if annotation.is_file() else None,
                           model_path=DEMO_MODEL_PATH, model_sha256=sha256(model), frame_interval=args.frame_interval,
                           time_basis="PTS shifted to first frame, seconds", imu="unavailable for RGB video",
-                          risk_cm="30 / 70 / 150", budget_window_s=10, budget_limit_s=2,
-                          quality_Y0=24, quality_V0=30, quality_Q_limit=0.85, clearance="3 frames, >=0.10 s",
-                          calibration="ios/HorusEyes/Config.swift", replay_delivery_delay_s=0)
+                          calibration="ios/HorusEyes/Config.swift", replay_delivery_delay_s=0,
+                          observation_geometry="65-degree nominal horizontal field of view",
+                          ttc_parameters="ios/HorusEyes/Config.swift and Kinematics/KinematicsEngine.swift",
+                          audio_basis="simulated rendered cue intervals")
             with NativeReplay() as native:
+                settings = native.parameters()
+                settings["pchip_knots_raw_cm"] = json.dumps(settings["pchip_knots_raw_cm"])
+                params.update(settings)
                 for config in configurations:
                     variant = config if study == 1 else config.split("_")[1]
-                    threshold = 150
+                    threshold = settings["warning_cm"]
                     extra = {}
                     if config == "B0*":
                         dev_annotation = development / "annotations.xlsx"
@@ -304,7 +314,7 @@ def run(study, configurations, defaults):
                         dev_dir.mkdir()
                         dev = prepare_set(development / "videos", dev_dir, engine, args.frame_interval)
                         attach_labels(dev, load_labels(dev_annotation, names))
-                        threshold, target, matched = fit_threshold(native, dev, segments)
+                        threshold, target, matched = fit_threshold(native, dev, segments, threshold)
                         extra = dict(development_annotation_sha256=sha256(dev_annotation),
                                      development_target_recall=target, development_baseline_recall=matched)
                         sheets["Parameters"].extend(dict(config=config, development_video=name,
@@ -314,7 +324,9 @@ def run(study, configurations, defaults):
                     for name, segment in segments.items():
                         sheets["Frame Data"].extend(frame_export(config, segment, frames[name]))
                         sheets["Parameters"].append(dict(config=config, input_video=name, threshold_cm=threshold,
-                            video_sha256=segment["video_sha256"], source_fps=segment["source_fps"], **params, **extra))
+                            video_sha256=segment["video_sha256"], source_fps=segment["source_fps"],
+                            budget_enabled=variant.startswith("B3"), quality_enabled=variant.startswith("B3") and variant != "B3-Q",
+                            verified_termination=variant.startswith("B3") and variant != "B3-S", **params, **extra))
                     if study == 1:
                         study_one(config, segments, threshold, frames, sheets)
                     else:
@@ -326,6 +338,15 @@ def run(study, configurations, defaults):
                   ("mean_lead_s", "Mean warning lead time (s)")) if study == 1 else (
                   ("incorrect_directions", "Incorrect directions"), ("false_safe", "False-safe outcomes"),
                   ("incorrect_termination", "Incorrect terminations"), ("correct_timely", "Timely terminations"))
+        empty_headers = {
+            "Events": "configuration segment event onset_s end_s deadline_s warning_s outcome lead_s",
+            "False Alerts": "configuration segment start_s end_s",
+            "Quality": "configuration video timestamp q luminance laplacian_variance reference_hazard direction incorrect",
+            "Termination": "configuration video timestamp a h n s e state reason reference_state termination_latency_s",
+        }
+        for name, columns in empty_headers.items():
+            if name in sheets and not sheets[name]:
+                sheets[name] = pd.DataFrame(columns=columns.split())
         write_workbook(output, sheets, charts if len(configurations) > 1 else ())
     except (ValueError, OSError, RuntimeError, TypeError, KeyError, subprocess.SubprocessError) as exc:
         parser.exit(2, f"Thí nghiệm {study:02}: {exc}\n")

@@ -80,6 +80,9 @@ def test_video_workbooks(tmp_path):
     assert first["Events"].max_row == 8
     assert first["Frame Data"].max_row == 57
     assert first["Summary"]._charts
+    assert "priority" in [cell.value for cell in first["Audio Budget"][1]]
+    parameters = list(first["Parameters"].values)
+    assert dict(zip(parameters[0], parameters[1]))["budget_window_s"] == 10
 
     write_workbook(annotations, {
         "Quality": [dict(video=name, condition="normal_light", start_s=.1, end_s=.65,

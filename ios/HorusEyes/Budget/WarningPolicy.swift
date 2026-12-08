@@ -13,11 +13,16 @@ enum DistanceRisk: String {
 }
 
 struct ObservationQuality {
+    static let defaultLuma = 24.0
+    static let defaultVariance = 30.0
+    static let degradationLimit = 0.85
+
     let meanLuma: Double
     let laplacianVariance: Double
 
     // Mốc Y0 và V0 dùng để tính độ suy giảm Q.
-    func degradation(lumaReference: Double = 24, varianceReference: Double = 30) -> Double {
+    func degradation(lumaReference: Double = ObservationQuality.defaultLuma,
+                     varianceReference: Double = ObservationQuality.defaultVariance) -> Double {
         guard meanLuma.isFinite, laplacianVariance.isFinite, lumaReference > 0,
               varianceReference > 0 else { return 1 }
         return max(0, min(1, max(1 - meanLuma / lumaReference, 1 - laplacianVariance / varianceReference)))
@@ -46,7 +51,7 @@ struct ObservationQuality {
         guard (0...0.75).contains(age), wellSupported, abs(yawRate) < 0.15, !settling else { return false }
         if source == .lidar { return true }
         if source == .stereo, !(0...8).contains(stereoSkewMS ?? .infinity) { return false }
-        return (rgb?.degradation() ?? 1) < 0.85
+        return (rgb?.degradation() ?? 1) < degradationLimit
     }
 }
 
@@ -62,6 +67,10 @@ struct WarningTermination {
         let reason: String
     }
 
+    static let clearanceFrames = 3
+    static let clearanceSeconds = 0.10
+    static let maxFrameGap = 0.25
+
     private var hazardIDs: Set<Int> = []
     private var warning = false
     private var clearStart: Double?
@@ -71,7 +80,7 @@ struct WarningTermination {
     mutating func update(at time: Double, valid: Bool, observedIDs: Set<Int>, trackingHazard: Bool,
                          corridorClear: Bool, verified: Bool = true) -> Decision {
         let gap = lastTime.map { time - $0 }
-        let continuous = gap.map { $0 > 0 && $0 <= 0.25 } ?? true
+        let continuous = gap.map { $0 > 0 && $0 <= Self.maxFrameGap } ?? true
         let a = valid && (gap.map { $0 > 0 } ?? true)
         let h = trackingHazard || !observedIDs.isEmpty
         let n = !observedIDs.isSubset(of: hazardIDs)
@@ -84,7 +93,7 @@ struct WarningTermination {
             clearCount += 1
         }
         // Chỉ ngắt khi A đúng, không còn H hay N, và hành lang đạt S.
-        let s = clearCount >= 3 && clearStart.map { time - $0 >= 0.10 } == true
+        let s = clearCount >= Self.clearanceFrames && clearStart.map { time - $0 >= Self.clearanceSeconds } == true
         let eligible = a && !h && !n && s
         if a || !observedIDs.isEmpty { hazardIDs = observedIDs }
         lastTime = time
@@ -196,7 +205,8 @@ struct WarningCueScheduler {
         var overrides = 0
     }
 
-    var ordinaryLimitSeconds = 2.0
+    static let defaultLimitSeconds = 2.0
+    var ordinaryLimitSeconds = WarningCueScheduler.defaultLimitSeconds
     private(set) var budget = RollingAudioBudget()
     private(set) var telemetry = Telemetry()
     private(set) var cue: WarningCueRequest?
