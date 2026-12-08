@@ -48,8 +48,8 @@ struct ObservationQuality {
 
     static func permits(source: DepthMode, rgb: Self?, age: Double, yawRate: Float,
                         wellSupported: Bool, settling: Bool, stereoSkewMS: Double?) -> Bool {
-        guard (0...0.75).contains(age), wellSupported, abs(yawRate) < 0.15, !settling else { return false }
-        if source == .lidar { return true }
+        guard (0...0.75).contains(age), wellSupported, !settling else { return false }
+        if source == .lidar { return true }\n        guard abs(yawRate) < 0.15 else { return false }
         if source == .stereo, !(0...8).contains(stereoSkewMS ?? .infinity) { return false }
         return (rgb?.degradation() ?? 1) < degradationLimit
     }

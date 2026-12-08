@@ -152,7 +152,7 @@ extension DepthFrame {
                 let dTop = quantile(u, 0.15)
                 let dGround = quantile(g, 0.1)
                 let topFar = quantile(u, 0.70)
-                let topSupported = u.count * 4 >= 3 * cols.count * upper.count
+                let requiredCoverage: Float = source == .lidar ? 0.60 : 0.75\n                let topSupported = Float(u.count) >= requiredCoverage * Float(cols.count * upper.count)\n                let bodyRowsSupported = body.allSatisfy { row in\n                    cols.contains { supported[row * width + $0].isFinite }\n                }\n                let upperRowsSupported = upper.allSatisfy { row in\n                    cols.contains { supported[row * width + $0].isFinite }\n                }
                 let overheadHere = topSupported && dTop < Config.distWarningCM
                     && topFar - dTop > Config.overheadDepthDeltaCM
                 if angle0 <= 2.5 && angle1 >= -2.5 { overhead = overhead || overheadHere }
@@ -168,7 +168,7 @@ extension DepthFrame {
                 bins.append(SpatialBin(binId: i, angleMin: angle0, angleMax: angle1,
                     angleCenter: (angle0 + angle1) / 2, validRatio: coverage,
                     rawDepthStatistic: dBody, distCM: overheadHere ? min(dBody, dTop) : dBody,
-                    isValid: coverage >= 0.75 && topSupported,
+                    isValid: coverage >= requiredCoverage && topSupported && bodyRowsSupported && upperRowsSupported,
                     hasObstacle: blocked, bodyDistCM: dBody, groundDistCM: dGround, overheadDistCM: dTop,
                     stereoClearanceLowerCM: lower))
             }

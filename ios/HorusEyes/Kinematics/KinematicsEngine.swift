@@ -248,11 +248,11 @@ final class KinematicsEngine {
                     activeGuidanceState = "HAZARD_DETECTED"
                 } else {
                     // Coasting expired: do NOT automatically report SAFE!
-                    let secCenterClear = distC >= 200.0
+                    let centerBins = obstacleResult.spatialBins.filter { abs($0.angleCenter) <= 5 }\n                    let secCenterClear = distC >= Config.distWarningCM && (centerBins.isEmpty\n                        ? obstacleResult.sectorDists.values.allSatisfy { $0 >= Config.distWarningCM }\n                        : centerBins.allSatisfy { $0.isValid && $0.distCM >= Config.distWarningCM })
                     let secLeftClear = distL >= 150.0
                     let secRightClear = distR >= 150.0
 
-                    if secCenterClear && secLeftClear && secRightClear && abs(imuYawRateRadS) < 0.15 && aeSettleRemaining == 0 {
+                    if secCenterClear && aeSettleRemaining == 0 {
                         clearCorridorFrames += 1
                     } else {
                         clearCorridorFrames = 0
@@ -275,11 +275,11 @@ final class KinematicsEngine {
                     }
                 }
             } else {
-                let secCenterClear = distC >= 200.0
+                let centerBins = obstacleResult.spatialBins.filter { abs($0.angleCenter) <= 5 }\n                    let secCenterClear = distC >= Config.distWarningCM && (centerBins.isEmpty\n                        ? obstacleResult.sectorDists.values.allSatisfy { $0 >= Config.distWarningCM }\n                        : centerBins.allSatisfy { $0.isValid && $0.distCM >= Config.distWarningCM })
                 let secLeftClear = distL >= 150.0
                 let secRightClear = distR >= 150.0
 
-                if secCenterClear && secLeftClear && secRightClear && abs(imuYawRateRadS) < 0.15 && aeSettleRemaining == 0 {
+                if secCenterClear && aeSettleRemaining == 0 {
                     clearCorridorFrames = min(100, clearCorridorFrames + 1)
                 } else {
                     clearCorridorFrames = 0

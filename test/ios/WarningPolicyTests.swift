@@ -24,6 +24,7 @@ struct WarningPolicyTests {
                                        settling: false, stereoSkewMS: skew)
         }
         precondition(accepts() && !accepts(.midas, covered) && !accepts(.midas, flat))
+        precondition(accepts(.lidar, covered, yaw: 0.5))
         precondition(accepts(.lidar, covered) && !accepts(.stereo, sharp, skew: 10))
         precondition(!accepts(age: 0.8) && !accepts(yaw: 0.5) && !accepts(support: false))
 

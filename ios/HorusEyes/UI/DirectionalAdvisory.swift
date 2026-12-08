@@ -191,8 +191,8 @@ func estimateDirectionalAdvisory(
 
     // Priority 4 — Immediate frontal collision (< 25cm) under CRITICAL threat forces emergency STOP
     if threat == "CRITICAL" {
-        let centerImminent = (validC && zCenter < 25.0) || obs.allObstacles.contains(where: {
-            $0.distCM.isFinite && $0.distCM > 0 && $0.distCM < 25.0 && abs(Double($0.pan)) < 0.35
+        let centerImminent = (validC && zCenter < Double(Config.distCriticalCM)) || obs.allObstacles.contains(where: {
+            $0.distCM.isFinite && $0.distCM > 0 && $0.distCM < Config.distCriticalCM && abs(Double($0.pan)) < 0.35
         })
         if centerImminent {
             return DirectionalAdvisory(state: "STOP", observedAngularRange: obsRange, sourceTimestamp: advTs, reasonCode: "CRITICAL_OBSTACLE")
@@ -307,14 +307,14 @@ func estimateDirectionalAdvisory(
     }
 
     // Clear observation with no detected obstacles (P0-02 & P0-B)
-    if profiles.isEmpty {
+    if profiles.isEmpty && (supportedDistance(at: 0) ?? 0) >= 75 {
         var centerSupported = false
         var centerCoverageOk = false
         var candDist = (validC && zCenter.isFinite && zCenter > 0) ? zCenter : Double.nan
         if !bins.isEmpty {
             let cBins = bins.filter { abs($0.angleCenter) <= 5.0 }
             let validCList = cBins.filter { $0.isValid }
-            let required = geometry == nil ? max(1, Int(Double(cBins.count) * 0.75)) : max(1, cBins.count)
+            let required = max(1, cBins.count)
             if validCList.count >= required {
                 centerCoverageOk = true
                 let dists = validCList.compactMap { Double($0.distCM) }.filter { $0.isFinite && $0 > 0 }
@@ -435,7 +435,7 @@ func estimateDirectionalAdvisory(
 
     // Step 5C: Evaluate outcomes when no candidate is eligible
     if eligibleCandidates.isEmpty {
-        if obstructedCount > 0 && (obstructedCount >= allCandidateAngles.count / 2 || (validC && zCenter < 50.0)) {
+        if !allCandidateAngles.isEmpty && obstructedCount == allCandidateAngles.count {
             return DirectionalAdvisory(state: "STOP", observedAngularRange: obsRange, sourceTimestamp: advTs, reasonCode: "CORRIDOR_OBSTRUCTED")
         } else {
             // Check if center had invalid bins

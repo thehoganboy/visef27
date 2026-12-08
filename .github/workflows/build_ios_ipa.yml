@@ -64,7 +64,8 @@ jobs:
       - name: Exercise both research replay commands
         run: |
           python -m pip install 'matplotlib<4' pytest 'av>=16' 'pandas>=2.1' 'openpyxl>=3.1'
-          python -m pytest -q test/python/test_experiment_replay.py test/python/test_video_experiments.py
+          git fetch origin d51ddec021db65507864cc8007646182b4712b75 --depth=1
+          python -m pytest -q -s test/python/test_experiment_replay.py test/python/test_video_experiments.py test/python/test_guidance_hotfix.py
 
       - name: Pre-cache MiDaS PyTorch Weights and Architecture
         run: |
