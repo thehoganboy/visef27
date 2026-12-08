@@ -74,15 +74,23 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
     }
 
     // ── Safe Lazy Session Setup ───────────────────────────────────────────────
-    private func setupCaptureSessionIfNeeded(request: Int, completion: @escaping () -> Void) {
+    private func setupCaptureSessionIfNeeded(request: Int, completion: @escaping (Bool) -> Void) {
         sessionQueue.async { [weak self] in
             guard let self, self.wantsCapture, self.captureRequest == request else { return }
             guard !self.isSessionConfigured else {
-                completion()
+                completion(true)
                 return
             }
 
             self.captureSession.beginConfiguration()
+            var addedInput: AVCaptureDeviceInput?
+            defer {
+                if !self.isSessionConfigured, let addedInput {
+                    self.captureSession.removeInput(addedInput)
+                }
+                self.captureSession.commitConfiguration()
+                completion(self.isSessionConfigured)
+            }
             if self.captureSession.canSetSessionPreset(.hd1280x720) {
                 self.captureSession.sessionPreset = .hd1280x720
             } else {
@@ -91,17 +99,14 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
 
             guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) else {
                 print("[HorusEyes] Notice: Back camera device not found.")
-                self.captureSession.commitConfiguration()
-                completion()
                 return
             }
-            self.videoDevice = device
 
             do {
                 let input = try AVCaptureDeviceInput(device: device)
-                if self.captureSession.canAddInput(input) {
-                    self.captureSession.addInput(input)
-                }
+                guard self.captureSession.canAddInput(input) else { return }
+                self.captureSession.addInput(input)
+                addedInput = input
 
                 // Lock to 30 FPS safely if supported
                 do {
@@ -122,6 +127,7 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
                 }
             } catch {
                 print("[HorusEyes] Error configuring camera input: \(error)")
+                return
             }
 
             let videoOutput = AVCaptureVideoDataOutput()
@@ -140,9 +146,8 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
             ]
             videoOutput.setSampleBufferDelegate(self, queue: self.sessionQueue)
 
-            if self.captureSession.canAddOutput(videoOutput) {
-                self.captureSession.addOutput(videoOutput)
-            }
+            guard self.captureSession.canAddOutput(videoOutput) else { return }
+            self.captureSession.addOutput(videoOutput)
 
             if let connection = videoOutput.connection(with: .video) {
                 if connection.isVideoOrientationSupported {
@@ -153,14 +158,13 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
                 }
             }
 
-            self.captureSession.commitConfiguration()
+            self.videoDevice = device
             self.isSessionConfigured = true
-            completion()
         }
     }
 
     // ── Safe Permission & Startup ─────────────────────────────────────────────
-    func start() {
+    func start(onFailure: @escaping (String) -> Void) {
         sessionQueue.async { [weak self] in
             guard let self else { return }
             self.wantsCapture = true
@@ -168,26 +172,35 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
             let request = self.captureRequest
             switch AVCaptureDevice.authorizationStatus(for: .video) {
             case .authorized:
-                self.prepareCapture(request: request)
+                self.prepareCapture(request: request, onFailure: onFailure)
             case .notDetermined:
                 AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
-                    guard granted else { return }
-                    self?.prepareCapture(request: request)
+                    if granted {
+                        self?.prepareCapture(request: request, onFailure: onFailure)
+                    } else {
+                        DispatchQueue.main.async { onFailure("Camera access denied") }
+                    }
                 }
             default:
-                break
+                DispatchQueue.main.async { onFailure("Camera access denied") }
             }
         }
     }
 
-    private func prepareCapture(request: Int) {
-        setupCaptureSessionIfNeeded(request: request) { [weak self] in
+    private func prepareCapture(request: Int, onFailure: @escaping (String) -> Void) {
+        setupCaptureSessionIfNeeded(request: request) { [weak self] configured in
             guard let self else { return }
-            self.sessionQueue.async {
-                guard self.wantsCapture, self.captureRequest == request, !self.captureSession.isRunning else { return }
-                self.captureSession.startRunning()
-                self.lastFpsTimestamp = CACurrentMediaTime()
+            guard configured else {
+                DispatchQueue.main.async { onFailure("Camera configuration failed") }
+                return
             }
+            guard !self.captureSession.isRunning else { return }
+            self.captureSession.startRunning()
+            guard self.captureSession.isRunning else {
+                DispatchQueue.main.async { onFailure("Camera session did not start") }
+                return
+            }
+            self.lastFpsTimestamp = CACurrentMediaTime()
         }
     }
 

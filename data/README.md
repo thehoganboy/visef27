@@ -33,3 +33,15 @@ The CSV timestamps are seconds. Lead time uses independently labeled reference_s
 - Workbook ghi commit, SHA-256 của video, nhãn và model, FPS và bước lấy mẫu. Dùng từng script độc lập hoặc `run_all.py` để tạo workbook so sánh trong `results/`.
 
 Ngưỡng cự ly, PCHIP và TTC nằm trong [Config.swift](../ios/HorusEyes/Config.swift). [WarningPolicy.swift](../ios/HorusEyes/Budget/WarningPolicy.swift) chứa Y0, V0, Q, ngân sách âm và điều kiện A/H/N/S. Các mốc chất lượng hiện kế thừa cấu hình sản xuất và cần kiểm định trên thiết bị thật.
+
+## Tính lại 11 mốc MiDaS từ NYU
+
+```sh
+python scripts/fit_nyu_pchip.py
+```
+
+Script đọc hai manifest dưới `data/external/NYU_Depth_v2/`, kiểm tra SHA-256 và yêu cầu 450 cặp hiệu chuẩn, 204 cặp kiểm định cùng các cảnh tách biệt. Script dùng MiDaS FP32 hiện có và quy đổi ảnh depth 16 bit của bản NYU PNG từ mm sang cm. Có thể chỉ định hệ số khác bằng `--depth-cm-per-unit` khi bộ ảnh dùng đơn vị khác.
+
+BC.FINAL mục II.2.5 xác định số ảnh, số mốc, miền cự ly và số điểm kiểm định. Quy tắc tái lập của script là lấy mẫu pixel mỗi 8 điểm trên hai trục, dùng trung vị disparity trong dải quanh mốc, và yêu cầu ít nhất 30 điểm từ 3 ảnh cho mỗi mốc. Những mốc thiếu quan sát hoặc không giữ thứ tự nghịch biến được ghi trạng thái riêng trong `knots.csv`. Sau khi cố định các mốc, script lấy 2.585 điểm tham chiếu độc lập và ghi ma trận nhầm lẫn với cột `Invalid` cho dự đoán ngoài miền nội suy. Các cự ly 30, 70 và 150 cm phân ranh bốn lớp như trong báo cáo.
+
+Kết quả mặc định nằm trong `PCHIP_results/`. Dùng `--out` với thư mục mới cho lần chạy khác. `provenance.json` ghi tham số, checksum của model và dữ liệu, số mốc đo được cùng các chỉ số kiểm định. Script không ghi đè các mốc đang dùng trong ứng dụng.

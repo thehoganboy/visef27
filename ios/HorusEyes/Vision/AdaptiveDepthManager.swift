@@ -207,7 +207,10 @@ final class AdaptiveDepthManager: ObservableObject {
                 }
             }
             camera.setGuidanceActive(active)
-            camera.start()
+            camera.start { [weak self] reason in
+                guard let self, self.captureEpoch == captureToken else { return }
+                self.sourceFailed(reason)
+            }
             return
         }
 
@@ -317,7 +320,6 @@ final class AdaptiveDepthManager: ObservableObject {
         lock.unlock()
 
         inferenceQueue.async {
-            defer { self.lock.lock(); self.busy = false; self.lock.unlock() }
             let began = CACurrentMediaTime()
             let (observation, frame, image) = work(evaluate)
             let quality = evaluate ? rgb.flatMap(Self.measureRGB) : nil
@@ -350,6 +352,12 @@ final class AdaptiveDepthManager: ObservableObject {
             let acceptedTracks = display
             let acceptedRisk = kinematics
             DispatchQueue.main.async {
+                // Chỉ giữ một khung hình chờ cập nhật giao diện, kể cả khi luồng chính đang bận.
+                defer {
+                    self.lock.lock()
+                    self.busy = false
+                    self.lock.unlock()
+                }
                 let now = CACurrentMediaTime()
                 guard self.captureEpoch == captureToken, self.epoch.value == token,
                       frameId > self.lastAcceptedFrameId else { return }
