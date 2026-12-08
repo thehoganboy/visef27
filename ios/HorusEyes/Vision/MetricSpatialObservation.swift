@@ -152,7 +152,14 @@ extension DepthFrame {
                 let dTop = quantile(u, 0.15)
                 let dGround = quantile(g, 0.1)
                 let topFar = quantile(u, 0.70)
-                let requiredCoverage: Float = source == .lidar ? 0.60 : 0.75\n                let topSupported = Float(u.count) >= requiredCoverage * Float(cols.count * upper.count)\n                let bodyRowsSupported = body.allSatisfy { row in\n                    cols.contains { supported[row * width + $0].isFinite }\n                }\n                let upperRowsSupported = upper.allSatisfy { row in\n                    cols.contains { supported[row * width + $0].isFinite }\n                }
+                let requiredCoverage: Float = source == .lidar ? 0.60 : 0.75
+                let topSupported = Float(u.count) >= requiredCoverage * Float(cols.count * upper.count)
+                let bodyRowsSupported = body.allSatisfy { row in
+                    cols.contains { supported[row * width + $0].isFinite }
+                }
+                let upperRowsSupported = upper.allSatisfy { row in
+                    cols.contains { supported[row * width + $0].isFinite }
+                }
                 let overheadHere = topSupported && dTop < Config.distWarningCM
                     && topFar - dTop > Config.overheadDepthDeltaCM
                 if angle0 <= 2.5 && angle1 >= -2.5 { overhead = overhead || overheadHere }

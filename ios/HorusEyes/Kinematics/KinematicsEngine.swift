@@ -248,7 +248,10 @@ final class KinematicsEngine {
                     activeGuidanceState = "HAZARD_DETECTED"
                 } else {
                     // Coasting expired: do NOT automatically report SAFE!
-                    let centerBins = obstacleResult.spatialBins.filter { abs($0.angleCenter) <= 5 }\n                    let secCenterClear = distC >= Config.distWarningCM && (centerBins.isEmpty\n                        ? obstacleResult.sectorDists.values.allSatisfy { $0 >= Config.distWarningCM }\n                        : centerBins.allSatisfy { $0.isValid && $0.distCM >= Config.distWarningCM })
+                    let centerBins = obstacleResult.spatialBins.filter { abs($0.angleCenter) <= 5 }
+                    let secCenterClear = distC >= Config.distWarningCM && (centerBins.isEmpty
+                        ? obstacleResult.sectorDists.values.allSatisfy { $0 >= Config.distWarningCM }
+                        : centerBins.allSatisfy { $0.isValid && $0.distCM >= Config.distWarningCM })
                     let secLeftClear = distL >= 150.0
                     let secRightClear = distR >= 150.0
 
@@ -275,7 +278,10 @@ final class KinematicsEngine {
                     }
                 }
             } else {
-                let centerBins = obstacleResult.spatialBins.filter { abs($0.angleCenter) <= 5 }\n                    let secCenterClear = distC >= Config.distWarningCM && (centerBins.isEmpty\n                        ? obstacleResult.sectorDists.values.allSatisfy { $0 >= Config.distWarningCM }\n                        : centerBins.allSatisfy { $0.isValid && $0.distCM >= Config.distWarningCM })
+                let centerBins = obstacleResult.spatialBins.filter { abs($0.angleCenter) <= 5 }
+                    let secCenterClear = distC >= Config.distWarningCM && (centerBins.isEmpty
+                        ? obstacleResult.sectorDists.values.allSatisfy { $0 >= Config.distWarningCM }
+                        : centerBins.allSatisfy { $0.isValid && $0.distCM >= Config.distWarningCM })
                 let secLeftClear = distL >= 150.0
                 let secRightClear = distR >= 150.0
 
