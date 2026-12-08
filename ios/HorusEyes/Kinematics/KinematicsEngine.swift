@@ -250,7 +250,7 @@ final class KinematicsEngine {
                     // Coasting expired: do NOT automatically report SAFE!
                     let centerBins = obstacleResult.spatialBins.filter { abs($0.angleCenter) <= 5 }
                     let secCenterClear = distC >= Config.distWarningCM && (centerBins.isEmpty
-                        ? obstacleResult.sectorDists.values.allSatisfy { $0 >= Config.distWarningCM }
+                        ? abs(imuYawRateRadS) < 0.15 && obstacleResult.sectorDists.values.allSatisfy { $0 >= Config.distWarningCM }
                         : centerBins.allSatisfy { $0.isValid && $0.distCM >= Config.distWarningCM })
                     let secLeftClear = distL >= 150.0
                     let secRightClear = distR >= 150.0
@@ -280,7 +280,7 @@ final class KinematicsEngine {
             } else {
                 let centerBins = obstacleResult.spatialBins.filter { abs($0.angleCenter) <= 5 }
                     let secCenterClear = distC >= Config.distWarningCM && (centerBins.isEmpty
-                        ? obstacleResult.sectorDists.values.allSatisfy { $0 >= Config.distWarningCM }
+                        ? abs(imuYawRateRadS) < 0.15 && obstacleResult.sectorDists.values.allSatisfy { $0 >= Config.distWarningCM }
                         : centerBins.allSatisfy { $0.isValid && $0.distCM >= Config.distWarningCM })
                 let secLeftClear = distL >= 150.0
                 let secRightClear = distR >= 150.0
