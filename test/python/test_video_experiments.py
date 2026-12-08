@@ -1,5 +1,6 @@
 """Kiểm tra video tổng hợp, PTS, chú thích và workbook Excel."""
 
+import os
 import shutil
 import subprocess
 import sys
@@ -52,6 +53,14 @@ def test_annotation_templates_are_empty_and_editable():
         for tab in tabs:
             assert [cell.value for cell in book[tab][1]] == COLUMNS[tab].split()
             assert book[tab].max_row == 1
+
+
+def test_independent_runner_prints_vietnamese_help_when_redirected():
+    runner = ROOT / "experiment/experiment_01/B0.py"
+    result = subprocess.run([sys.executable, str(runner), "--help"],
+                            env={**os.environ, "PYTHONIOENCODING": "ascii"},
+                            capture_output=True, check=True)
+    assert "xuất kết quả" in result.stdout.decode("utf-8")
 
 
 @pytest.mark.skipif(not shutil.which("swiftc"), reason="Native replay requires swiftc")

@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if not __package__:
     sys.path.insert(0, str(ROOT))
 
+from experiment.common.protocol import configure_cli_output
 from python.config import CALIBRATION_NODES, DEMO_MODEL_PATH
 from python.depth_engine import DepthEstimator
 
@@ -152,6 +153,7 @@ def write_csv(path, fieldnames, rows):
 
 
 def main():
+    configure_cli_output()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--calibration", type=Path, default=NYU / "NYU_hieu_chuan")
     parser.add_argument("--test", type=Path, default=NYU / "NYU_thu_nghiem")

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 
 
@@ -23,6 +24,12 @@ SWIFT_SOURCES = [
     "Budget/AuditoryBudgetManager.swift",
     "Budget/WarningPolicy.swift",
 ]
+
+def configure_cli_output():
+    # Giữ thông báo tiếng Việt khi lệnh được gọi qua pipe hoặc chuyển hướng.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace")
 
 
 def sha256(path):

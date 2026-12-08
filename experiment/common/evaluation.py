@@ -12,7 +12,7 @@ import pandas as pd
 
 from experiment.common.depth_estimation import prepare
 from experiment.common.excel_export import write_workbook
-from experiment.common.protocol import ROOT, NativeReplay, sha256
+from experiment.common.protocol import ROOT, NativeReplay, configure_cli_output, sha256
 from experiment.common.video_loader import discover
 from experiment.experiment_01.run import VARIANTS, annotated, score
 from experiment.experiment_04.run import quality_score, summarize, termination_score
@@ -258,6 +258,7 @@ def frame_export(config, segment, frames):
 
 
 def run(study, configurations, defaults):
+    configure_cli_output()
     parser = argparse.ArgumentParser(description="Replay MiDaS và xuất kết quả nghiên cứu Excel")
     parser.add_argument("--videos", default=defaults[0])
     parser.add_argument("--annotations", default=defaults[1])
