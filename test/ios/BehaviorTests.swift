@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 
 @main struct BehaviorTests {
     static func obs(_ distance: Float = 25, objects: Bool = true, valid: Bool = true) -> ObstacleDetectionResult {

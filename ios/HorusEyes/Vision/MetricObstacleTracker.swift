@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 
 /// Registration and display filtering for measured components. Risk still consumes the current raw samples.
 struct MetricObstacleTracker {
