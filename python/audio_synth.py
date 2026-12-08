@@ -1,17 +1,4 @@
-"""
-HorusEyes 2.0 - Non-Blocking DSP Spatial Audio Synthesizer (Hardened)
-================================================================================
-Engine phát âm thanh không gian 3D Binaural phi khối:
-  1. Atomic reference swap thay thế threading.Lock trong callback (chống priority inversion).
-  2. NaN/Inf guard cho mọi biến trạng thái đệ quy.
-  3. Constant-Power Panning + ILD head shadow max -18dB.
-  4. Dual-Tone FM Warble cho ACOUSTIC_BLUR (xuyên tiếng ồn môi trường).
-  5. Soft-Knee Peak Limiter tại -1.0 dBFS (np.tanh) bảo vệ thính giác.
-  6. System Fault Tone (440→330Hz) cho camera hang / 0-Lux blind.
-  7. Auditory Earcons cho xác nhận thao tác (Pause/Mute/Flash).
-  8. Auto-restart stream khi driver âm thanh ngắt kết nối.
-================================================================================
-"""
+"""Tổng hợp cảnh báo không gian trong callback âm thanh không chặn."""
 
 import math
 import threading
@@ -246,7 +233,7 @@ class SpatialAudioEngine:
         if status:
             pass
 
-        # ── NaN/Inf guard cho tất cả trạng thái đệ quy ──
+        # NaN/Inf guard cho tất cả trạng thái đệ quy
         self._phase = _safe_float(self._phase, 0.0)
         self._fm_phase = _safe_float(self._fm_phase, 0.0)
         self._lp_state_l = _safe_float(self._lp_state_l, 0.0)
@@ -258,7 +245,7 @@ class SpatialAudioEngine:
         # Atomic state read (GIL-safe, no lock needed)
         state = self._state
 
-        # ── Earcon overlay ──
+        # Earcon overlay
         earcon_signal = np.zeros(frames, dtype=np.float32)
         if self._earcon_active:
             spf = 1.0 / config.AUDIO_SAMPLE_RATE
@@ -272,7 +259,7 @@ class SpatialAudioEngine:
                     self._earcon_active = False
                     break
 
-        # ── System Fault Tone (440→330Hz dual pulse) ──
+        # Phát hai xung 440 và 330 Hz khi lỗi cảm biến.
         if state.fault_mode == "SYSTEM_FAULT":
             spf = 1.0 / config.AUDIO_SAMPLE_RATE
             fault_signal = np.zeros(frames, dtype=np.float32)
@@ -302,7 +289,7 @@ class SpatialAudioEngine:
             outdata[:, 1] = combined
             return
 
-        # ── Nếu không active và gain đã tắt hết → im lặng ──
+        # Nếu không active và gain đã tắt hết → im lặng
         if not state.active and self._curr_gain_l < 1e-4 and self._curr_gain_r < 1e-4 and not self._earcon_active:
             outdata.fill(0.0)
             return
@@ -319,7 +306,7 @@ class SpatialAudioEngine:
         cue_mode = state.cue_mode
         ttc = _safe_float(state.ttc, float("inf"))
 
-        # ── 1. Tính chu kỳ nhịp beep ──
+        # 1. Tính chu kỳ nhịp beep
         if t_prox >= 0.70 or ttc <= config.TTC_CRITICAL:
             t_val = max(0.0, min(1.0, (t_prox - 0.70) / 0.30))
             if ttc <= config.TTC_CRITICAL:
@@ -331,7 +318,7 @@ class SpatialAudioEngine:
 
         beep_interval = max(config.BEEP_INTERVAL_MIN, beep_interval)
 
-        # ── 2. Constant-Power Panning + ILD ──
+        # 2. Constant-Power Panning + ILD
         # Tại trung tâm (p=0): cả 2 tai = 1.0 (0dB) — vật ngay trước mặt nghe rõ nhất
         # Khi lệch: tai gần = 1.0, tai xa suy giảm tối đa -18dB
         half_pi = math.pi / 2.0
@@ -357,7 +344,7 @@ class SpatialAudioEngine:
             target_gain_l = float(1.0 * t_vol) if t_active else 0.0
             target_gain_r = float(1.0 * t_vol) if t_active else 0.0
 
-        # ── 3. ITD Targets ──
+        # 3. ITD Targets
         if t_pan < 0:
             target_delay_l = 0.0
             target_delay_r = float(abs(t_pan) * config.MAX_ITD_SAMPLES)
@@ -365,7 +352,7 @@ class SpatialAudioEngine:
             target_delay_l = float(t_pan * config.MAX_ITD_SAMPLES)
             target_delay_r = 0.0
 
-        # ── 4. Per-Sample Linear Interpolation (chống Zipper Noise) ──
+        # 4. Per-Sample Linear Interpolation (chống Zipper Noise)
         freq_ramp = np.linspace(self._curr_freq, t_freq, frames, dtype=np.float32)
         gain_l_ramp = np.linspace(self._curr_gain_l, target_gain_l, frames, dtype=np.float32)
         gain_r_ramp = np.linspace(self._curr_gain_r, target_gain_r, frames, dtype=np.float32)
@@ -377,7 +364,7 @@ class SpatialAudioEngine:
         delay_l = int(round(target_delay_l))
         delay_r = int(round(target_delay_r))
 
-        # ── 5. Phase Accumulation ──
+        # 5. Phase Accumulation
         phase_deltas = (2.0 * np.pi * freq_ramp / config.AUDIO_SAMPLE_RATE).astype(np.float32)
         phase_accum = self._phase + np.cumsum(phase_deltas)
         self._phase = float(phase_accum[-1] % (2.0 * np.pi))
@@ -386,10 +373,10 @@ class SpatialAudioEngine:
             # Sóng sin cơ bản + hài bậc 2
             tone = (0.38 * np.sin(phase_accum) + 0.12 * np.sin(2.0 * phase_accum)).astype(np.float32)
         elif cue_mode == "CAUTION_REMINDER":
-            # Directive 01B-A++ Task P0-01: Âm nhắc nhở dịu nhẹ (soft chime / gentle reminder)
+            # Dùng âm nhẹ cho tình trạng mất dấu chưa xác nhận.
             tone = (0.20 * np.sin(phase_accum) + 0.08 * np.sin(1.5 * phase_accum)).astype(np.float32)
         else:
-            # ── ACOUSTIC_BLUR: Dual-Tone FM Warble + Sub-harmonic Shimmer ──
+            # ACOUSTIC_BLUR: Dual-Tone FM Warble + Sub-harmonic Shimmer
             # FM modulation: freq ± 35Hz at 18Hz rate
             fm_deltas = (2.0 * np.pi * config.BLUR_FM_RATE_HZ / config.AUDIO_SAMPLE_RATE)
             fm_phase_arr = self._fm_phase + np.arange(frames, dtype=np.float32) * fm_deltas
@@ -406,7 +393,7 @@ class SpatialAudioEngine:
             shimmer = config.BLUR_SUBHARMONIC_GAIN * np.sin(0.5 * fm_phase_accum)
             tone = (carrier + shimmer).astype(np.float32)
 
-        # ── 6. Beep Envelope (Attack 3ms / Release 10ms) ──
+        # 6. Beep Envelope (Attack 3ms / Release 10ms)
         envelope = np.zeros(frames, dtype=np.float32)
         current_timer = self._beep_timer
         current_on = self._beep_on
@@ -442,14 +429,14 @@ class SpatialAudioEngine:
 
         shaped = tone * envelope
 
-        # ── 7. ITD delay & ILD gain ramp ──
+        # 7. ITD delay & ILD gain ramp
         extended = np.concatenate([self._history_buf, shaped])
         self._history_buf = shaped[-config.MAX_ITD_SAMPLES:].copy()
 
         ch_l = (extended[config.MAX_ITD_SAMPLES - delay_l : config.MAX_ITD_SAMPLES - delay_l + frames] * gain_l_ramp).astype(np.float32)
         ch_r = (extended[config.MAX_ITD_SAMPLES - delay_r : config.MAX_ITD_SAMPLES - delay_r + frames] * gain_r_ramp).astype(np.float32)
 
-        # ── 8. Head Shadow LPF ──
+        # 8. Head Shadow LPF
         if t_pan < -0.15:
             shadow_coeff = 0.50 * abs(t_pan)
             lp_r = np.empty_like(ch_r)
@@ -469,11 +456,11 @@ class SpatialAudioEngine:
             self._lp_state_l = _safe_float(s, 0.0)
             ch_l = lp_l
 
-        # ── 9. Cộng earcon overlay ──
+        # 9. Cộng earcon overlay
         ch_l = ch_l + earcon_signal
         ch_r = ch_r + earcon_signal
 
-        # ── 10. Soft-Knee Peak Limiter tại -1.0 dBFS (np.tanh) ──
+        # 10. Soft-Knee Peak Limiter tại -1.0 dBFS (np.tanh)
         # -1.0 dBFS ≈ 0.891 linear amplitude
         limiter_gain = 10.0 ** (config.PEAK_LIMITER_THRESHOLD_DBFS / 20.0)
         ch_l = np.nan_to_num(ch_l, nan=0.0, posinf=limiter_gain, neginf=-limiter_gain)

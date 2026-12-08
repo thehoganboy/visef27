@@ -16,6 +16,7 @@ struct ObservationQuality {
     let meanLuma: Double
     let laplacianVariance: Double
 
+    // Mốc Y0 và V0 dùng để tính độ suy giảm Q.
     func degradation(lumaReference: Double = 24, varianceReference: Double = 30) -> Double {
         guard meanLuma.isFinite, laplacianVariance.isFinite, lumaReference > 0,
               varianceReference > 0 else { return 1 }
@@ -82,6 +83,7 @@ struct WarningTermination {
             clearStart = clearStart ?? time
             clearCount += 1
         }
+        // Chỉ ngắt khi A đúng, không còn H hay N, và hành lang đạt S.
         let s = clearCount >= 3 && clearStart.map { time - $0 >= 0.10 } == true
         let eligible = a && !h && !n && s
         if a || !observedIDs.isEmpty { hazardIDs = observedIDs }
@@ -114,6 +116,7 @@ struct WarningTermination {
 }
 
 struct RollingAudioBudget {
+    // Cửa sổ đếm thời gian phát âm, đơn vị giây.
     static let window = 10.0
     // Fixed storage for the render callback. Contiguous output is coalesced.
     private var runs = Array(repeating: (start: 0.0, end: 0.0), count: 1024)

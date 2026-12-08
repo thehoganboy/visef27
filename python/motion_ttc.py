@@ -1,20 +1,4 @@
-"""
-HorusEyes 2.0 - Kinematics & Time-To-Collision (TTC) Engine (Hardened)
-================================================================================
-Dự đoán va chạm thời gian thực (Real-time Collision Prediction) siêu nhẹ (<0.2ms CPU):
-  1. Theo dõi đa vật thể (Lightweight Centroid & IoU Tracker) giữ ID ổn định.
-  2. Frame-ID deduplication & AE settle window (bỏ qua frame trùng, giữ vz khi bật/tắt flash).
-  3. Ước lượng vận tốc tiếp cận v_z bằng Windowed Linear Regression có dịch gốc thời gian
-     (Time-origin shift t_i - t_0) triệt tiêu lỗi hủy số học dấu phẩy động.
-  4. Bù chuyển động nền của người đi bộ (Ego-Motion Compensation: TTC_effective = Z / max(vz, v_user)).
-  5. Đồng bộ hóa vùng chết VZ_DEADBAND = 20.0 cm/s và kích hoạt TTC = 20.0 cm/s.
-  6. Tính toán Time-to-Collision (TTC) chuẩn xác theo lý thuyết Tau Margin của Lee.
-  7. Dịch ngưỡng an toàn ra xa: CRITICAL=40cm/1.0s, DANGER=80cm, WARNING=140cm/2.5s, SAFE=250cm/4.0s.
-  8. Xác định hướng né thoát an toàn (Safe-Direction Guidance: LEFT / RIGHT / STOP) với
-     Sector Safety Score tính theo phân vị thứ 20 (P20) và độ rộng thông thủy liên tục.
-  9. Siết chặt phát hiện né tránh (is_evading): Bắt buộc tâm góc dịch ra biên VÀ khoảng cách Z không giảm.
-================================================================================
-"""
+"""Theo dõi cự ly, ước lượng TTC và giữ cảnh báo khi mất dấu ngắn."""
 
 from collections import deque
 from dataclasses import dataclass, field
@@ -193,7 +177,7 @@ class LightweightCentroidTracker:
         track.delta_d = float(dd_last)
         track.delta_t = float(dt_safe)
 
-        # ── KIỂM TRA MỐC DAO ĐỘNG (OSCILLATION THRESHOLD) ──
+        # KIỂM TRA MỐC DAO ĐỘNG (OSCILLATION THRESHOLD)
         oscillation = float(np.max(ds) - np.min(ds))
         net_disp = float(ds[0] - ds[-1])  # >0: đang tiến lại gần
         disp_thresh = getattr(config, "MOTION_DISP_THRESHOLD_CM", 12.0)
@@ -386,7 +370,7 @@ class KinematicsEngine:
         self.consecutive_evasion_frames = 0
         self.last_evasion_dir = "NONE"
 
-        # Trạng thái Hazard Persistence / Coasting theo thời gian thực (Directive 01B-A+ Task A+2 & 01B-A++ Task P0-01)
+        # Trạng thái Hazard Persistence / Coasting theo thời gian thực
         self.last_seen_timestamp = 0.0
         self.last_hazard_dist = 250.0
         self.last_hazard_dir = "NONE"
@@ -451,7 +435,7 @@ class KinematicsEngine:
             return self.last_result
 
         now = timestamp
-        # Directive 01B-A++ Task P1-F02: Camera freeze watchdog (> 1.0s gap between frames)
+        # Phát hiện camera bị treo khi khoảng cách hai frame vượt quá 1 giây.
         if self.prev_timestamp > 0.0 and (now - self.prev_timestamp) > 1.0:
             self.last_seen_timestamp = 0.0
             self.lost_unresolved_timestamp = 0.0
@@ -466,7 +450,7 @@ class KinematicsEngine:
         sec_dists = obs_res.sector_dists
         all_obs = obs_res.all_obstacles if obs_res.all_obstacles else []
 
-        # ── 1. Cập nhật theo dõi vật cản & tính v_z qua hồi quy dịch thời gian ──
+        # 1. Cập nhật theo dõi vật cản & tính v_z qua hồi quy dịch thời gian
         obs_vzs = self.tracker.update(all_obs, now, freeze_vz=freeze_vz)
 
         curr_dist = obs_res.dist_cm
@@ -577,7 +561,7 @@ class KinematicsEngine:
             self.last_result = res
             return res
 
-        # ── 2. Ước lượng vận tốc tiến nền Ego-Motion (Ego-Motion Compensation) ──
+        # 2. Ước lượng vận tốc tiến nền Ego-Motion (Ego-Motion Compensation)
         user_walk_est = getattr(config, "USER_WALK_SPEED_CM_S", 120.0)
         # Đồng bộ ngưỡng kích hoạt vận tốc: 20.0 cm/s
         min_approach_vz = getattr(config, "VZ_MIN_APPROACH_CM_S", 20.0)
@@ -585,7 +569,7 @@ class KinematicsEngine:
         min_net_disp = getattr(config, "MIN_NET_DISPLACEMENT_CM", 8.0)
         confirm_frames = getattr(config, "MOTION_CONFIRM_FRAMES", 1)
 
-        # ── 3. Tính TTC & v_z cho từng vật cản ──
+        # 3. Tính TTC & v_z cho từng vật cản
         obs_ttcs = {}
         obs_threats = {}
 
@@ -619,7 +603,7 @@ class KinematicsEngine:
                 is_truly_approaching = False
 
             # Vận tốc tiếp cận tương đối thực tế (Relative Range Rate)
-            # FIX-M04: Loại bỏ gán cứng 120cm/s gây báo động giả vật tĩnh trước mặt
+            # Loại bỏ gán cứng 120cm/s gây báo động giả vật tĩnh trước mặt
             effective_vz = ovz
             is_frontal = (abs(o.pan) < 0.45)
 
@@ -641,7 +625,7 @@ class KinematicsEngine:
 
             obs_ttcs[o.id] = ottc
 
-            # ── TASK A4: Tách bạch Rủi ro Cự ly tĩnh vs Rủi ro Đóng góc Động học ──
+            # Tách bạch Rủi ro Cự ly tĩnh vs Rủi ro Đóng góc Động học
             # 1. Rủi ro cự ly tĩnh (Static Proximity Risk):
             if math.isnan(o.dist_cm):
                 o_static_risk = "UNKNOWN"
@@ -669,7 +653,7 @@ class KinematicsEngine:
             else:
                 o_dynamic_risk = "NONE"
 
-            # 3. Phân vùng giao cắt hành lang (Directive 01B-A+ Task A+4):
+            # 3. Phân vùng giao cắt hành lang:
             # Không dùng ngưỡng pan đơn lẻ để kết luận an toàn.
             # Vật cản ở cự ly gần (dist <= 80cm) tại góc ngoại vi (|pan| <= 0.75) vẫn nằm trong bao hình người đi bộ.
             o_pan_abs = abs(o.pan)
@@ -731,7 +715,7 @@ class KinematicsEngine:
             else:
                 obs_threat_level = "SAFE"
 
-        # ── 4. Đánh giá rủi ro cho từng Sector hành lang (Directive 01B Task A4) ──
+        # 4. Đánh giá rủi ro cho từng Sector hành lang
         alpha = config.VELOCITY_SMOOTHING
         threats = {}
         deadband = getattr(config, "VZ_DEADBAND_CM_S", 20.0)
@@ -795,7 +779,7 @@ class KinematicsEngine:
                 static_risk=s_static_risk, dynamic_risk=s_dynamic_risk
             )
 
-        # ── 5. Xác định Hướng né thoát an toàn (Risk-Aware Guidance) ──
+        # 5. Xác định Hướng né thoát an toàn (Risk-Aware Guidance)
         cam_w = getattr(config, "CAM_WIDTH", 640)
         cam_h = getattr(config, "CAM_HEIGHT", 480)
         left_split = getattr(config, "SECTOR_LEFT_SPLIT", 0.33)
@@ -917,7 +901,7 @@ class KinematicsEngine:
         else:
             threat_level = "SAFE"
 
-        # ── TASK A+1: Tách bạch rõ ràng các trạng thái né tránh (Directive 01B-A+) ──
+        # Tách bạch rõ ràng các trạng thái né tránh
         # Concepts to separate:
         # - CAMERA_ROTATION
         # - POSSIBLE_RISK_REDUCTION
@@ -940,11 +924,11 @@ class KinematicsEngine:
         else:
             evasion_state = "COLLISION_RISK_UNRESOLVED"
 
-        # Mandated by Directive 01B-A+ Task A+1:
+        # Giữ cảnh báo khi chưa xác nhận đã tránh vật cản.
         # is_evading is kept False in camera-only mode to prevent any unsafe audio attenuation!
         is_evading = False
 
-        # ── Directive 01B-A++ Task P0-F01 & P1-F02: 6-State Hazard Tracking & Safe-State Semantics ──
+        # Giữ nguy cơ qua thời gian mất dấu ngắn và xác nhận hành lang trước khi báo an toàn.
         # Taxonomy: OBSERVED_HAZARD, COASTING_HAZARD, LOST_UNRESOLVED, OBSERVATION_RECOVERED, OBSERVED_LOW_RISK, SENSOR_FAULT
         COASTING_DURATION_SEC = self.COASTING_DURATION_SEC
         hazard_persistence_active = False
@@ -980,7 +964,7 @@ class KinematicsEngine:
                     hazard_dir = self.last_hazard_dir
                     guidance_state = "HAZARD_DETECTED"
                 else:
-                    # Giai đoạn 2: Coasting Expiration (Task P0-F01 & P0-01 Correction)
+                    # Giai đoạn 2: Coasting Expiration
                     # TUYỆT ĐỐI KHÔNG tự động chuyển sang SAFE chỉ vì hết hạn bộ đếm!
                     # Bắt buộc phải có đủ bằng chứng xác nhận hành lang quan sát thông thoáng:
                     sec_center_clear = sec_dists.get("CENTER", 0.0) >= 200.0

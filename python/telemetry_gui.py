@@ -96,7 +96,7 @@ class TelemetryHUD:
             map_x = lambda x_val: x_val
             map_bbox = lambda b: b
 
-        # ── 1. NỬA TRÁI: RGB PANEL ──
+        # 1. NỬA TRÁI: RGB PANEL
         # Phân vùng 3 Sector
         x1 = int(w * config.SECTOR_LEFT_SPLIT)
         x2 = int(w * config.SECTOR_RIGHT_SPLIT)
@@ -149,7 +149,7 @@ class TelemetryHUD:
             status_text  = "SAFE: Clear Path (>250cm)"
             status_color = (0, 230, 118)
 
-        # ── Vẽ các vật cản phụ bị triệt tiêu (SUPPRESSED TARGETS) ──
+        # Vẽ các vật cản phụ bị triệt tiêu (SUPPRESSED TARGETS)
         if decision.suppressed_obstacles:
             for s_obs in decision.suppressed_obstacles:
                 sb = map_bbox(s_obs.bbox)
@@ -161,7 +161,7 @@ class TelemetryHUD:
                 cv2.putText(rgb_panel, f"#{s_obs.id} [SUPP]: {s_obs.dist_cm:.0f}cm",
                             (sbx, max(15, sby - 5)), cv2.FONT_HERSHEY_SIMPLEX, 0.38, supp_col, 1, cv2.LINE_AA)
 
-        # ── Corner brackets khóa mục tiêu chính (ACTIVE TARGET) ──
+        # Corner brackets khóa mục tiêu chính (ACTIVE TARGET)
         ox, oy = map_x(obs_res.x), obs_res.y
         lerp = max(0.0, min(1.0, proximity))
         cross_color = (
@@ -213,7 +213,7 @@ class TelemetryHUD:
                 arrow_len = int(np.clip(abs(pvz) * 0.7, 20, 70))
                 cv2.arrowedLine(rgb_panel, (ox, oy), (ox, oy - arrow_len), (255, 180, 0), 2, tipLength=0.35)
 
-        # ── Banner cảnh báo mối nguy không gian (Loại bỏ chỉ định né tránh tự phát - TASK 01A-2) ──
+        # Banner cảnh báo mối nguy không gian (Loại bỏ chỉ định né tránh tự phát - TASK 01A-2)
         if is_hazard_blocked:
             flash_on = (int(time.time() * 4) % 2) == 0
             banner_y = int(h * 0.52)
@@ -245,7 +245,7 @@ class TelemetryHUD:
             cv2.putText(rgb_panel, banner_text, (w // 2 - ew // 2, arrow_y),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.58, banner_color, 2, cv2.LINE_AA)
 
-        # ── Thẻ Telemetry HUD góc trên trái (Glassmorphic Card) ──
+        # Thẻ Telemetry HUD góc trên trái (Glassmorphic Card)
         card_w, card_h = 330, 155
         card_x, card_y = 10, 38
         hud_overlay = rgb_panel.copy()
@@ -327,7 +327,7 @@ class TelemetryHUD:
         cv2.putText(rgb_panel, status_text, (card_x + 10, card_y + 140),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.42, status_color, 1, cv2.LINE_AA)
 
-        # ── 2. NỬA PHẢI: DEPTH HEATMAP ──
+        # 2. NỬA PHẢI: DEPTH HEATMAP
         depth_color = cv2.applyColorMap(depth_norm, config.COLORMAP)
 
         # Đánh dấu các vật cản phụ trên Heatmap
@@ -345,11 +345,11 @@ class TelemetryHUD:
             cv2.putText(depth_color, f"#{getattr(decision, 'active_obstacle_id', 1)}",
                         (ox - 6, oy + 4), cv2.FONT_HERSHEY_SIMPLEX, 0.38, (0, 255, 255), 1, cv2.LINE_AA)
 
-        # ── 3. GHÉP KHUNG HÌNH SIDE-BY-SIDE ──
+        # 3. GHÉP KHUNG HÌNH SIDE-BY-SIDE
         separator = np.full((h, 2, 3), (35, 40, 50), dtype=np.uint8)
         canvas = np.hstack([rgb_panel, separator, depth_color])
 
-        # ── 4. CẢNH BÁO 0-LUX BLIND BANNER ──
+        # 4. CẢNH BÁO 0-LUX BLIND BANNER
         if lighting_status and lighting_status.get("is_zero_lux_blind", False):
             cw = canvas.shape[1]
             blind_w, blind_h = 580, 70
@@ -361,7 +361,7 @@ class TelemetryHUD:
             cv2.putText(canvas, "DEN FLASH KHONG DU SANG. HE THONG DANG PHAT AM BAO LOI!", (bx_b + 35, by_b + 54),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.44, (255, 220, 220), 1, cv2.LINE_AA)
 
-        # ── 5. LỚP PHỦ TẠM DỪNG (KHI PAUSED) ──
+        # 5. LỚP PHỦ TẠM DỪNG (KHI PAUSED)
         if is_paused:
             dim_overlay = canvas.copy()
             cv2.rectangle(dim_overlay, (0, 0), (canvas.shape[1], canvas.shape[0]), (0, 0, 0), -1)
@@ -378,7 +378,7 @@ class TelemetryHUD:
             cv2.putText(canvas, "Nhan [SPACE] hoac phim [S] de tiep tuc quet", (bx1 + 75, by1 + 75),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.52, (203, 213, 225), 1, cv2.LINE_AA)
 
-        # ── 6. THANH ĐIỀU KHIỂN ĐÁY MÀN HÌNH (DOCK FOOTER) ──
+        # 6. THANH ĐIỀU KHIỂN ĐÁY MÀN HÌNH (DOCK FOOTER)
         canvas_h = canvas.shape[0]
         footer_h = 28
         footer_overlay = canvas.copy()

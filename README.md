@@ -71,3 +71,14 @@ python -m pytest -q test/python/test_experiment_replay.py
 ```
 
 The commands write CSVs, charts and provenance to artifacts/experiment_01 and artifacts/experiment_04 by default. The evaluation and development recordings are external inputs. See the [input schema](data/README.md) and [engineering report](test/archive/VAMPIOR_SCIENTIFIC_ALIGNMENT.md).
+
+## Thí nghiệm từ video
+
+```sh
+python -m pip install -r experiment/requirements.txt
+python experiment/experiment_01/B3.py
+python experiment/experiment_01/run_all.py
+python experiment/experiment_04/run_all.py
+```
+
+Mỗi cấu hình có một script riêng. Có thể sửa các giá trị ở đầu script hoặc truyền `--videos`, `--annotations`, `--output` và `--frame-interval`. Xem [hướng dẫn video, mẫu nhập nhãn và thông số](data/README.md#video-và-nhãn-excel).

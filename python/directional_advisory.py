@@ -220,7 +220,7 @@ def estimate_directional_advisory(
             weight = 12.0
             obstacle_profiles.append((ang_center, total_radius, weight, float("nan"), False))
 
-    # Clear observation with no detected obstacles (P0-02 & P0-B)
+    # Xét hướng đi khi khung hình đủ bằng chứng và không thấy vật cản.
     if not obstacle_profiles:
         center_supported = False
         center_coverage_ok = False
@@ -324,7 +324,7 @@ def estimate_directional_advisory(
             corr_ratio = valid_corr_cov / w_corr
             core_ratio = valid_core_cov / w_core
 
-            # P0-02 / P0-03: Corridor must have >= 75% valid angular coverage
+            # Hành lang cần ít nhất 75% độ phủ góc hợp lệ.
             # and central load-bearing core [theta - 2.5, theta + 2.5] must be valid (>= 90%)
             if corr_ratio >= 0.75 and core_ratio >= 0.90 and valid_dists:
                 cand_supported = True
@@ -405,7 +405,7 @@ def estimate_directional_advisory(
         else:
             return DirectionalAdvisory(state=DirectionState.UNAVAILABLE, observed_angular_range=obs_range, source_timestamp=adv_ts, reason_code="NO_SUPPORTED_CANDIDATE")
 
-    # ── Step 6: Hierarchical Movement Policy (Directive Section 3) ──
+    # Ưu tiên đi thẳng khi hành lang có đủ bằng chứng.
 
     # Priority 1: HOLD FORWARD
     fwd_eligible = False

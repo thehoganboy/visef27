@@ -25,7 +25,7 @@ class DemoViewport:
     def render(self, frame, result=None, threat="PAUSED", mirror=False, now=0, advisory=None, depth_viz=None):
         canvas = np.full((self.height, self.width, 3), (16, 18, 22), np.uint8)
 
-        # ── 1. LEFT PANEL: LIVE RGB CAMERA ──
+        # 1. LEFT PANEL: LIVE RGB CAMERA
         lx1, ly1, lx2, ly2 = self.panel_left
         lw, lh = lx2 - lx1, ly2 - ly1
         cv2.rectangle(canvas, (lx1, ly1), (lx2, ly2), (22, 25, 30), -1)
@@ -112,7 +112,7 @@ class DemoViewport:
             cv2.putText(canvas, "CAMERA UNAVAILABLE", (lx1 + lw // 2 - 110, ly1 + lh // 2),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.75, (100, 105, 115), 2, cv2.LINE_AA)
 
-        # ── 2. RIGHT PANEL: ACTUAL MODEL DEPTH HEATMAP (TURBO) ──
+        # 2. RIGHT PANEL: ACTUAL MODEL DEPTH HEATMAP (TURBO)
         rx1, ry1, rx2, ry2 = self.panel_right
         rw_p, rh_p = rx2 - rx1, ry2 - ry1
         cv2.rectangle(canvas, (rx1, ry1), (rx2, ry2), (22, 25, 30), -1)
@@ -153,7 +153,7 @@ class DemoViewport:
             cv2.putText(canvas, status_text, (rx1 + rw_p // 2 - 100, ry1 + rh_p // 2),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.75, (100, 105, 115), 2, cv2.LINE_AA)
 
-        # ── 3. BOTTOM BUTTON: CHẠY / DỪNG ──
+        # 3. BOTTOM BUTTON: CHẠY / DỪNG
         bx1, by1, bx2, by2 = self.button
         btn_color = (235, 235, 235) if threat == "PAUSED" else (70, 70, 235)
         text_color = (20, 22, 26) if threat == "PAUSED" else (255, 255, 255)

@@ -42,3 +42,13 @@ artifacts/
 Thumbs.db
 *.tmp
 *.log
+
+# Video và nhãn nghiên cứu giữ cục bộ
+/data/experiment_*/videos/**/*
+!/data/experiment_*/videos/**/
+!/data/experiment_*/videos/**/.gitkeep
+/data/experiment_*/annotations/*.xlsx
+!/data/experiment_*/annotations/annotation_template.xlsx
+/data/experiment_*/development/
+/data/experiment_*/results/*
+!/data/experiment_*/results/.gitkeep

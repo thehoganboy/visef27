@@ -1,0 +1,7 @@
+av>=16
+numpy>=1.23
+opencv-python-headless>=4.8
+onnxruntime>=1.17
+pandas>=2.1
+openpyxl>=3.1
+matplotlib>=3.7

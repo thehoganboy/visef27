@@ -200,7 +200,7 @@ class AutoTorchController:
         now = time.monotonic()
         mean_y = self.measure_luma(frame_bgr)
 
-        # ── 1. Logic bật Flash khi tối ──
+        # 1. Logic bật Flash khi tối
         if mean_y < config.LUX_DARK_ON_THRESHOLD:
             self._dark_frame_count += 1
             self._bright_frame_count = 0
@@ -215,7 +215,7 @@ class AutoTorchController:
             self._send_torch_command(enable=True)
             print("[AutoTorch] ĐÈN FLASH BẬT — Môi trường quá tối")
 
-        # ── 2. Logic tắt Flash khi đã sáng trở lại ──
+        # 2. Logic tắt Flash khi đã sáng trở lại
         if self.torch_active and mean_y > config.LUX_BRIGHT_OFF_THRESHOLD:
             self._bright_frame_count += 1
         else:
@@ -236,7 +236,7 @@ class AutoTorchController:
         if self.ae_settle_counter > 0:
             self.ae_settle_counter -= 1
 
-        # ── 3. Tiền xử lý cứu sáng CLAHE ──
+        # 3. Tiền xử lý cứu sáng CLAHE
         processed = frame_bgr
         if mean_y < config.LUX_ENHANCEMENT_THRESHOLD or self.torch_active:
             processed = self._apply_clahe_enhancement(frame_bgr)
@@ -244,7 +244,7 @@ class AutoTorchController:
             if self.torch_active:
                 processed = self._suppress_specular_hotspot(processed)
 
-        # ── 4. Phát hiện 0-Lux Blind ──
+        # 4. Phát hiện 0-Lux Blind
         # Đo lại luma sau CLAHE
         post_y = self.measure_luma(processed)
         if self.torch_active and post_y < config.LUX_ZERO_BLIND_THRESHOLD:

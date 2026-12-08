@@ -55,7 +55,7 @@ def main():
             if audio:
                 audio.update_decision(decision)
                 audio.check_stream_health()
-            # Centralized Freshness Policy (Directive P0-02):
+            # Chỉ hiển thị kết quả còn đủ mới.
             # 1. Preview: freshest camera frame displayed directly at native capture rate
             display = frame if healthy else None
             obs_to_render = None

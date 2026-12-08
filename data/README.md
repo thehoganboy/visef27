@@ -22,3 +22,14 @@ Each JSONL line records one depth observation. Required fields are capture_s and
 - Experiment 4B segments set part to 4B, condition to remaining, avoided or degraded, and include assessment_s and deadline_s. The trace starts before assessment and includes frames through the deadline. Timely termination means a qualifying state transition by the independent deadline. The reports include whether a warning was active before assessment.
 
 The CSV timestamps are seconds. Lead time uses independently labeled reference_s minus cue onset. Experiment 1 counts each rendered cue onset at most once and counts a false-warning episode across inter-cue gaps of at most two seconds within an annotated negative interval. Replay audio reconstructs rendered envelope intervals from the production scheduler. Use physical acoustic recordings for claims about speaker or headphone output.
+
+## Video và nhãn Excel
+
+Đặt MP4, MOV, AVI hoặc MKV trong các thư mục con của `data/experiment_01/videos/` hoặc `data/experiment_04/videos/`. Sao chép `annotations/annotation_template.xlsx` thành `annotations/annotations.xlsx` rồi điền nhãn đã kiểm tra độc lập. Cột `video` là đường dẫn tương đối từ `videos/`, ví dụ `hazard/clip.mp4`. Thời gian tính bằng giây theo PTS, lấy frame đầu làm mốc 0. Chọn mốc kết thúc trong khoảng các frame được lấy mẫu.
+
+- Thí nghiệm 01 dùng `Events` và `Negative`. B0_star cần tập phát triển độc lập ở `data/experiment_01/development/`, gồm `videos/` và `annotations.xlsx`. Có thể đổi bằng `--development`.
+- Thí nghiệm 04 dùng `Quality` và `Termination`. Ô hướng để trống chỉ bỏ phép chấm hướng. Xem các mốc thời gian và giá trị hợp lệ trong sheet `Instructions`.
+- Khi thiếu nhãn, workbook xuất dự đoán và để trống chỉ số chưa có cơ sở. RGB dùng MiDaS ONNX FP32 và các quy tắc Swift. Replay RGB thiếu IMU và độ trễ cảm biến thật. LiDAR và Stereo cần luồng JSONL đồng bộ cùng metadata cảm biến hoặc hiệu chuẩn như mô tả ở trên.
+- Workbook ghi commit, SHA-256 của video, nhãn và model, FPS và bước lấy mẫu. Dùng từng script độc lập hoặc `run_all.py` để tạo workbook so sánh trong `results/`.
+
+Ngưỡng cự ly, PCHIP và TTC nằm trong [Config.swift](../ios/HorusEyes/Config.swift). [WarningPolicy.swift](../ios/HorusEyes/Budget/WarningPolicy.swift) chứa Y0, V0, Q, ngân sách âm và điều kiện A/H/N/S. Các mốc chất lượng hiện kế thừa cấu hình sản xuất và cần kiểm định trên thiết bị thật.

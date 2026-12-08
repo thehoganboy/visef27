@@ -27,6 +27,10 @@ struct ReplayFrame: Decodable {
 
 struct ReplayOutput: Encodable {
     let timestamp: Double
+    let distance_cm: Float?
+    let ttc_s: Float?
+    let risk: String
+    let priority: Float?
     let direction: String
     let state: String
     let a: Bool
@@ -223,7 +227,11 @@ struct Replay {
                 abs($0) <= 5 ? "forward" : ($0 < 0 ? "left" : "right")
             } ?? "withheld"
             let audio = scheduler.snapshot(at: row.delivery_s)
-            let output = ReplayOutput(timestamp: row.delivery_s, direction: direction, state: decision.state.rawValue,
+            let distance = candidate?.distCM ?? observed.distCM
+            let ttc = candidate?.ttc ?? risk.primaryTTC
+            let output = ReplayOutput(timestamp: row.delivery_s, distance_cm: distance.isFinite ? distance : nil,
+                ttc_s: ttc.isFinite ? ttc : nil, risk: DistanceRisk.classify(distance).rawValue,
+                priority: candidate?.priorityScore, direction: direction, state: decision.state.rawValue,
                 a: decision.a, h: decision.h, n: decision.n, s: decision.s, e: decision.eligible, reason: decision.reason,
                 q: rgb?.degradation(), luminance: row.luminance, laplacian_variance: row.laplacian_variance,
                 depth_valid: observed.isValid, stale: !fresh, valid_fraction: frame.coverage, hazard_id: request?.hazardID,

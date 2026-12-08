@@ -1,20 +1,4 @@
-"""
-HorusEyes 2.0 - Auditory Budget Coordinator Module (Hardened)
-================================================================================
-Điều phối ngân sách thính giác cực hạn (Auditory Budget <= 1 stream):
-  1. Ràng buộc cứng: CHỈ cấp phát duy nhất 1 kênh âm thanh cho mối nguy khẩn cấp nhất.
-  2. Triệt tiêu hoàn toàn (Total Auditory Suppression) khi không gian an toàn (TTC > 2.5s
-     hoặc khoảng cách > 250cm) nhằm chống nghẽn thính giác và mỏi tai cho người khiếm thị.
-  3. Cơ chế Hysteresis Lock-in + CRITICAL Preemption:
-     - Thưởng +15% điểm ưu tiên cho vật thể đang giữ stream âm thanh (Score * 1.15).
-     - CRITICAL Preemption: Khi có vật cản đạt ngưỡng CRITICAL (TTC <= 1.0s hoặc Z <= 40cm),
-       LẬP TỨC cấp quyền phát âm ngay trong frame hiện tại, bỏ qua MIN_HOLD_FRAMES và SWITCH_CONFIRM_FRAMES.
-  4. Threat Score kết hợp hài hòa động học (1/TTC) và cự ly tĩnh (1/Z^1.5), KHÔNG phạt độ bất định.
-  5. Uncertainty Hysteresis: Chuyển sang ACOUSTIC_BLUR khi u >= 0.48, chỉ quay về SHARP_PING khi u <= 0.38.
-  6. Cơ chế trễ vòng lặp kín (Closed-Loop Hysteresis): Tự động giảm 50% âm lượng khi
-     phát hiện người dùng bắt đầu đổi hướng né (is_evading == True).
-================================================================================
-"""
+"""Xếp hạng vật cản và chọn một tín hiệu cảnh báo ưu tiên."""
 
 from dataclasses import dataclass
 from typing import Optional, List, Any
@@ -128,7 +112,7 @@ class AuditoryBudgetManager:
                 )
             ]
 
-        # ── 0A. Sensor Fault & Guidance State ──
+        # Ưu tiên trạng thái lỗi cảm biến và tạm dừng.
         is_sensor_fault = (
             obs_res.mode_text == "SENSOR_BLIND (0-Lux)"
             or not getattr(obs_res, "is_valid", True)
@@ -157,7 +141,7 @@ class AuditoryBudgetManager:
                                   source_type="NONE", source_id="0",
                                   source_timestamp=now_ts, measurement_validity="INVALID")
 
-        # ── 0B. Authoritative Advisory STOP Audio Synchronization (P0) ──
+        # Đồng bộ tín hiệu âm với chỉ dẫn dừng.
         adv_state_str = str(getattr(advisory, "state", "") or "")
         if getattr(advisory, "state", None) is not None and hasattr(advisory.state, "name"):
             adv_state_str = advisory.state.name
@@ -222,7 +206,7 @@ class AuditoryBudgetManager:
                     measurement_validity="VALID"
                 )
 
-        # ── Directive 01B-A++ Task P1-F02: Monotonic Time-Based Bounded Reminder Policy (FPS-Independent) ──
+        # Giới hạn thời gian nhắc bằng đồng hồ đơn điệu để không phụ thuộc FPS.
         if hazard_state == "LOST_UNRESOLVED" or threat_level == "UNRESOLVED_HAZARD":
             lost_ts = getattr(kinematics_res, "lost_unresolved_timestamp", 0.0)
             now_ts = getattr(kinematics_res, "timestamp", 0.0)
@@ -314,7 +298,7 @@ class AuditoryBudgetManager:
                 measurement_validity="VALID"
             )
 
-        # ── 2. Tính điểm ưu tiên (Priority Score) cho từng vật cản ──
+        # 2. Tính điểm ưu tiên (Priority Score) cho từng vật cản
         active_candidate: Optional[SingleObstacle] = None
         if self.current_active_id is not None:
             active_candidate = next((o for o in all_obs if o.id == self.current_active_id), None)
@@ -341,7 +325,7 @@ class AuditoryBudgetManager:
             scored_candidates.sort(key=lambda item: item[0], reverse=True)
             top_eff_score, top_raw_score, top_obs, top_ttc = scored_candidates[0]
 
-            # ── Kiểm tra CRITICAL Preemption (Vượt quyền tức thời) ──
+            # Kiểm tra CRITICAL Preemption (Vượt quyền tức thời)
             # Nếu top candidate đạt ngưỡng CRITICAL (TTC <= 1.0s hoặc Z <= 40cm),
             # lập tức cấp quyền ngay trong frame hiện tại, bỏ qua MIN_HOLD_FRAMES & SWITCH_CONFIRM
             is_top_critical = (
@@ -433,7 +417,7 @@ class AuditoryBudgetManager:
 
         priority_score = round(float(best_score), 2)
 
-        # ── 3. Điều phối Panning 3D (Định vị Mối nguy - FIX-M01 & TASK 01A-2) ──
+        # 3. Điều phối Panning 3D (Định vị Mối nguy - FIX-M01 & TASK 01A-2)
         # Âm thanh bắt buộc phải định vị trực tiếp vị trí vật cản trong không gian (active_pan)
         # TUYỆT ĐỐI KHÔNG đảo pan sang tai đối diện để gợi ý né tránh tự phát khi chưa kiểm chứng hành lang!
         if safe_dir == "STOP" or getattr(kinematics_res, "guidance_state", "") == "HAZARD_BLOCKED (STOP)":
@@ -441,12 +425,12 @@ class AuditoryBudgetManager:
         else:
             pan = float(np.clip(active_pan, -1.0, 1.0))
 
-        # ── 4. Bảo toàn Âm lượng Cảnh báo Toàn phần (Directive 01B Task A2) ──
+        # 4. Bảo toàn Âm lượng Cảnh báo Toàn phần
         # KHÔNG tự động giảm âm lượng cảnh báo (-6dB) chỉ vì xoay đầu / xoay camera.
         # Cảnh báo mối nguy trong hành lang bắt buộc giữ nguyên 100% âm lượng (1.0).
         volume_factor = 1.0
 
-        # ── 5. Mã hóa âm học theo độ bất định AI có Hysteresis ──
+        # 5. Mã hóa âm học theo độ bất định AI có Hysteresis
         blur_thresh = getattr(config, "UNCERTAINTY_BLUR_THRESHOLD", 0.48)
         sharp_thresh = getattr(config, "UNCERTAINTY_SHARP_THRESHOLD", 0.38)
 

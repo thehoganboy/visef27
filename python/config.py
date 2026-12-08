@@ -1,12 +1,6 @@
-"""
-HorusEyes 2.0 - Configuration Module
-================================================================================
-Tập trung toàn bộ hằng số cấu hình, tham số hình học, ngưỡng TTC,
-và tham số tổng hợp âm thanh không gian 3D Binaural cho HorusEyes 2.0.
-================================================================================
-"""
+"""Tham số hiệu chuẩn, nhận biết nguy cơ và âm thanh của ứng dụng Python."""
 
-# ── Camera & Video Stream ─────────────────────────────────────────────────────
+# Camera & Video Stream
 CAM_WIDTH          = 640
 CAM_HEIGHT         = 480
 MAX_FRAME_WIDTH    = 640                 # Auto-resize khung hình trước khi đưa vào MiDaS
@@ -18,7 +12,7 @@ DEFAULT_FPS        = 30
 DEFAULT_SOURCE     = "0"                 # Webcam mặc định hoặc URL IP Camera
 ALLOWED_STREAM_SCHEMES = ("http", "https", "rtsp")  # Chỉ cho phép các scheme hợp lệ
 
-# ── Low-Light & Auto-Torch (Cơ chế phòng thủ 0-Lux) ─────────────────────────
+# Low-Light & Auto-Torch (Cơ chế phòng thủ 0-Lux)
 LUX_DARK_ON_THRESHOLD      = 28.0       # Mean luma Y < 28 → kích hoạt chế độ 0-Lux / bật Flash
 LUX_BRIGHT_OFF_THRESHOLD   = 75.0       # Hysteresis tắt Flash khi môi trường đã sáng trở lại
 FLASH_HOLD_MIN_SECONDS     = 5.0        # Thời gian giữ Flash tối thiểu giữa 2 lần chuyển đổi
@@ -29,11 +23,11 @@ LUX_DARK_CONFIRM_FRAMES    = 8          # Số frame liên tiếp tối đen đ�
 CLAHE_CLIP_LIMIT           = 2.5        # CLAHE clip limit cho cân bằng sáng cục bộ
 CLAHE_GRID_SIZE            = (8, 8)     # CLAHE tile grid size
 
-# ── MiDaS Model ───────────────────────────────────────────────────────────────
+# MiDaS Model
 MIDAS_REPO         = "intel-isl/MiDaS"
 MIDAS_MODEL        = "MiDaS_small"
 
-# ── ONNX Model SHA-256 Hash Verification ──────────────────────────────────────
+# ONNX Model SHA-256 Hash Verification
 # Bảng hash SHA-256 xác thực tính toàn vẹn file .onnx trước khi nạp
 ONNX_SHA256_HASHES = {
     # Tự động cập nhật khi build: sha256sum midas_small_*.onnx
@@ -46,7 +40,7 @@ ONNX_SHA256_HASHES = {
     "model-small-int8.onnx": None,
 }
 
-# ── Hiệu chuẩn độ sâu Metric Monotonic (PCHIP Spline / NYU Depth V2) ──────────
+# Hiệu chuẩn độ sâu Metric Monotonic (PCHIP Spline / NYU Depth V2)
 # Các mốc (knot nodes) bám sát trung vị thực nghiệm NYU Depth V2 [13cm - 350cm]:
 CALIBRATION_NODES = [
     (135.0,  350.0), # Phòng sâu / vô cực (>3.5m)
@@ -70,36 +64,36 @@ DIST_WARNING_CM    = 150.0
 DIST_ALERT_CM      = 200.0               # 140-200cm: Vùng lưu ý (CAUTION)
 DIST_SAFE_CM       = 250.0               # > 250cm: Hành lang an toàn, im lặng
 
-# ── Geometric Floor/Ceiling Masking ───────────────────────────────────────────
+# Geometric Floor/Ceiling Masking
 TOP_MASK_RATIO           = 0.15          # Mặt nạ cắt 15% đỉnh ảnh (loại bỏ trần nhà, đèn chùm)
 BOTTOM_MASK_RATIO        = 0.15          # Mặt nạ cắt 15% đáy ảnh (loại bỏ sàn chân, mặt bàn)
 
-# ── Overhead & Drop-Off Hazard Detection ──────────────────────────────────────
+# Overhead & Drop-Off Hazard Detection
 OVERHEAD_DEPTH_DELTA_CM  = 40.0          # Vật nhô gần hơn nền >= 40cm → OVERHEAD_HAZARD
 DROP_OFF_GRADIENT_THRESH = 0.25          # Gradient độ sâu dọc bất thường → DROP_OFF_HAZARD
 
-# ── Base Activation Threshold (Chống báo ảo phòng trống) ─────────────────────
+# Base Activation Threshold (Chống báo ảo phòng trống)
 BASE_ACTIVATION_RAW      = 375.0         # Phân vị 95 vùng trung tâm < 375.0 (tương đương đúng 150.0cm trong PCHIP) -> ép im lặng
 BASE_ACTIVATION_PEAK     = 520.0         # Phân vị 99 toàn khung hình < 520.0 -> ép im lặng tuyệt đối
 
-# ── Lens Saturation / Close Blocker (Vật cản áp sát thấu kính) ────────────────
+# Lens Saturation / Close Blocker (Vật cản áp sát thấu kính)
 SATURATION_CENTER_RATIO  = 0.25          # Pixel áp sát chiếm > 25% vùng trung tâm (50%x50% khung hình)
 SATURATION_RAW_THRESHOLD = 800.0         # Raw disparity >= 800 tương đương cự ly sát mắt kính (<30cm)
 SATURATION_GLOBAL_RATIO  = 0.60          # Hoặc chiếm > 60% toàn bộ khung hình
 
-# ── Spatial Obstacle Extraction & Segmentation ────────────────────────────────
+# Spatial Obstacle Extraction & Segmentation
 MIN_OBSTACLE_AREA_RATIO  = 0.015         # Giảm từ 0.2% xuống 1.5% để bắt vật cản mảnh (cột, gậy, cành cây)
 DISCONTINUITY_STEP_MIN   = 0.16          # Bước nhảy độ sâu tối thiểu
 DISCONTINUITY_GRAD_MIN   = 3.5           # Gradient viền tối thiểu
 DISCONTINUITY_STEP_HIGH  = 0.28          # Ngưỡng bước nhảy tương phản cao
 PROXIMITY_POWER          = 1.2           # Phi tuyến hóa cảm nhận khoảng cách proximity
 
-# ── Time-To-Collision (TTC) & Kinematics Thresholds ────────────────────────────
+# Time-To-Collision (TTC) & Kinematics Thresholds
 TTC_CRITICAL       = 1.0                 # < 1.0s: Cực kỳ nguy cấp -> Âm thanh dồn dập + Panning né
 TTC_WARNING        = 2.5                 # 1.0s - 2.5s: Cảnh báo sớm -> Âm thanh theo nhịp
 TTC_SAFE           = 4.0                 # > 2.5s hoặc v_z <= 0: An toàn -> Im lặng
 TTC_EPSILON        = 0.10                # Tránh chia cho 0 khi tính Priority Score
-# ── Mốc dao động & Kích hoạt Track Di Chuyển (Motion Activation Threshold) ─────
+# Mốc dao động & Kích hoạt Track Di Chuyển (Motion Activation Threshold)
 MOTION_DISP_THRESHOLD_CM = 12.0       # Mốc dao động tối thiểu (cm): Biến thiên cự ly >= 12.0cm mới bật track di chuyển
 MOTION_HISTORY_LEN       = 8          # Chiều dài cửa sổ lưu lịch sử khoảng cách (8 frames ~ 0.27s)
 VELOCITY_SMOOTHING       = 0.40       # EMA alpha cho vận tốc tiếp cận v_z (làm mượt tốt hơn)
@@ -108,24 +102,24 @@ VZ_MIN_APPROACH_CM_S     = 20.0       # Đồng bộ với deadband: Ngưỡng v
 MIN_NET_DISPLACEMENT_CM  = 8.0        # Độ dời tịnh tiến tối thiểu qua cửa sổ trượt (>= 8cm) để xác nhận tiến tới
 MOTION_CONFIRM_FRAMES    = 1          # Cần duy trì tiếp cận >= 1 frame (vượt ngưỡng delta d >= 8cm, vz >= 20cm/s)
 
-# ── Ego-Motion Compensation ───────────────────────────────────────────────────
+# Ego-Motion Compensation
 EGO_MOTION_PERCENTILE    = 25           # Phân vị thứ 25 để ước lượng v_ego từ biên nền
 USER_WALK_SPEED_CM_S     = 120.0        # Vận tốc đi bộ ước lượng mặc định (cm/s)
 
-# ── Risk-Aware Safe Path Guidance & Sector Safety Score ───────────────────────
+# Risk-Aware Safe Path Guidance & Sector Safety Score
 SAFETY_W_CLEARANCE       = 0.50        # Trọng số không gian mở & cự ly khả dụng
 SAFETY_W_TTC             = 0.35        # Trọng số phạt rủi ro va chạm TTC
 SAFETY_W_VZ              = 0.15        # Trọng số phạt vận tốc tiếp cận v_z
 SECTOR_HYSTERESIS_MARGIN = 0.10        # Biên chênh lệch tối thiểu để chuyển hướng né (chống rung giật)
 SECTOR_DEADLOCK_THRESH   = 0.08        # Ngưỡng tắc nghẽn lưỡng diện kích hoạt STOP (HAZARD_BLOCKED, cự ly < 40cm)
 
-# ── Auditory Budget Coordinator ───────────────────────────────────────────────
+# Auditory Budget Coordinator
 MAX_ACTIVE_STREAMS = 1                   # Ngân sách cứng: Tối đa 1 stream âm thanh
 HYSTERESIS_DECAY   = 0.50                # Giảm 50% âm lượng khi người dùng đang né tránh
 UNCERTAINTY_BLUR_THRESHOLD     = 0.48    # Ngưỡng kích hoạt Acoustic Blur (vượt >= 0.48 mới phát âm nhòe)
 UNCERTAINTY_SHARP_THRESHOLD    = 0.38    # Hysteresis: quay về Sharp Ping khi u <= 0.38 (chống nhảy qua lại)
 
-# ── 3D Binaural Spatial Audio Synthesis ───────────────────────────────────────
+# 3D Binaural Spatial Audio Synthesis
 AUDIO_SAMPLE_RATE  = 44100               # Hz
 AUDIO_CHANNELS     = 2                   # Stereo
 AUDIO_BLOCKSIZE    = 1024                # Frames per callback
@@ -139,32 +133,32 @@ BEEP_INTERVAL_MAX  = 1.80                # Giây (vật xa -> thưa)
 BEEP_INTERVAL_MIN  = 0.08                # Giây (vật gần/TTC ngắn -> dồn dập)
 BEEP_DURATION      = 0.05                # Giây mỗi tiếng beep
 
-# ── System Fault Tone (Âm báo lỗi hệ thống) ─────────────────────────────────
+# System Fault Tone (Âm báo lỗi hệ thống)
 FAULT_TONE_FREQ_HI = 440.0              # Hz — xung kép đầu tiên
 FAULT_TONE_FREQ_LO = 330.0              # Hz — xung kép thứ hai
 FAULT_TONE_DURATION = 0.15              # Giây mỗi xung
 FAULT_TONE_GAP     = 0.05               # Khoảng cách giữa 2 xung
 
-# ── Auditory Earcons (Âm xác nhận thao tác) ──────────────────────────────────
+# Auditory Earcons (Âm xác nhận thao tác)
 EARCON_PAUSE_FREQ      = 600.0          # Hz — Pause/Resume
 EARCON_MUTE_FREQ       = 500.0          # Hz — Mute/Unmute
 EARCON_FLASH_ON_FREQ   = 800.0          # Hz — Flash bật
 EARCON_FLASH_OFF_FREQ  = 400.0          # Hz — Flash tắt
 EARCON_DURATION        = 0.08           # Giây
 
-# ── Acoustic Blur DSP (Dual-Tone FM Warble) ───────────────────────────────────
+# Acoustic Blur DSP (Dual-Tone FM Warble)
 BLUR_FM_DEVIATION_HZ   = 35.0           # Độ lệch điều chế tần số ±35 Hz
 BLUR_FM_RATE_HZ        = 18.0           # Nhịp điều chế FM (18 Hz)
 BLUR_SUBHARMONIC_GAIN  = 0.15           # Biên độ hài bậc 2 sub-harmonic shimmer
 
-# ── Peak Limiter ──────────────────────────────────────────────────────────────
+# Peak Limiter
 PEAK_LIMITER_THRESHOLD_DBFS = -1.0       # Soft-knee limiter tại -1.0 dBFS
 
-# ── Sector Partitions ─────────────────────────────────────────────────────────
+# Sector Partitions
 SECTOR_LEFT_SPLIT  = 0.33                # 0 -> 33%: Vùng Trái
 SECTOR_RIGHT_SPLIT = 0.66                # 66% -> 100%: Vùng Phải
 
-# ── Visualization ─────────────────────────────────────────────────────────────
+# Visualization
 COLORMAP           = 4                   # cv2.COLORMAP_MAGMA
 FPS_SMOOTHING      = 0.9                 # EMA cho FPS
 

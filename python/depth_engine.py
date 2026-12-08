@@ -1,17 +1,4 @@
-"""
-HorusEyes 2.0 - Depth Engine & Spatial Obstacle Detector (Hardened)
-================================================================================
-Mô-đun ước lượng độ sâu đơn mục kính (Monocular Depth Estimation) và nhận diện
-vật cản không gian 3D — Phiên bản cứng hóa toàn diện:
-  1. ONNX Runtime 100% Offline Edge AI (loại bỏ hoàn toàn torch.hub.load).
-  2. SHA-256 Hash Verification trước khi nạp model .onnx.
-  3. PCHIP Monotonic Spline với x_clamped BẮT BUỘC trước khi tìm đoạn.
-  4. Thứ tự ưu tiên phát hiện: A (Saturation/0-Lux) → C/D (Sobel/Wall) → B (Clear).
-  5. OVERHEAD_HAZARD & DROP_OFF_HAZARD detection thay thế hard mask.
-  6. Bù biến dạng tỷ lệ 4:3 → 1:1 trong Sobel gradient.
-  7. Diện tích tối thiểu giảm xuống 1.5% bắt vật mảnh (cột, gậy, cành cây).
-================================================================================
-"""
+"""Suy luận MiDaS, hiệu chuẩn PCHIP và phân tích vật cản từ ảnh."""
 
 import os
 import sys
@@ -30,9 +17,7 @@ import numpy as np
 
 from python import config
 
-# ═══════════════════════════════════════════════════════════════════════════════
 # PCHIP MONOTONIC SPLINE (Pure NumPy / Scipy Fallback)
-# ═══════════════════════════════════════════════════════════════════════════════
 try:
     from scipy.interpolate import PchipInterpolator as _ScipyPchip  # type: ignore[import-untyped, import-not-found]
 
@@ -307,7 +292,7 @@ def assess_visual_observability(frame_bgr: Optional[np.ndarray]) -> Tuple[str, L
         return "UNKNOWN", ["INVALID_FRAME_NDIM"], {}
 
     h, w = gray.shape[:2]
-    # Tối ưu hóa hiệu năng (Directive 01B-A++ Task P1-01):
+    # Tối ưu hóa hiệu năng:
     # Tính toán thống kê trên thumbnail 160x120 để giảm thời gian xử lý từ ~28ms xuống ~1.5ms
     if h > 120 or w > 160:
         thumb = cv2.resize(gray, (160, 120), interpolation=cv2.INTER_AREA)
@@ -523,6 +508,16 @@ class DepthEstimator:
         self.std = np.array([0.229, 0.224, 0.225], dtype=np.float32)
         self.use_onnx = True
 
+    def infer_disparity(self, frame_bgr: np.ndarray) -> np.ndarray:
+        # Chuẩn hóa RGB theo ImageNet trước khi đưa vào MiDaS.
+        rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
+        resized = cv2.resize(rgb, self.input_size, interpolation=cv2.INTER_LINEAR)
+        norm = np.ascontiguousarray(((resized.astype(np.float32) / 255.0 - self.mean) / self.std).transpose(2, 0, 1)[None])
+        output = self.ort_session.run(None, {self.ort_input_name: norm})[0]
+        if output.shape != (1, 256, 192) or not np.isfinite(output).all() or np.all(output <= 0):
+            raise RuntimeError("Invalid MiDaS output tensor")
+        return output[0]
+
     def infer_depth(self, frame_bgr: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
         """
         Suy luận ma trận độ sâu từ khung hình BGR với tốc độ cao.
@@ -532,13 +527,7 @@ class DepthEstimator:
             - depth_raw: float32 disparity gốc từ MiDaS
         """
         h, w = frame_bgr.shape[:2]
-        rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
-        resized = cv2.resize(rgb, self.input_size, interpolation=cv2.INTER_LINEAR)
-        norm = np.ascontiguousarray(((resized.astype(np.float32) / 255.0 - self.mean) / self.std).transpose(2, 0, 1)[None])
-        output = self.ort_session.run(None, {self.ort_input_name: norm})[0]
-        if output.shape != (1, 256, 192) or not np.isfinite(output).all() or np.all(output <= 0):
-            raise RuntimeError("Invalid MiDaS output tensor")
-        depth_raw = cv2.resize(output[0], (w, h), interpolation=cv2.INTER_LINEAR)
+        depth_raw = cv2.resize(self.infer_disparity(frame_bgr), (w, h), interpolation=cv2.INTER_LINEAR)
 
         d_min = depth_raw.min()
         d_max = depth_raw.max()
@@ -605,7 +594,7 @@ class DepthEstimator:
         Bước 2: Phân đoạn Sobel/Discontinuity (C) + Vách tường (D) + Overhead/DropOff
         Bước 3: Kết luận Clear Path (B) có kiểm soát (Unverified Path)
         """
-        # ── Bước 0: Input Validation & Spatial Validity Guard ──
+        # Kiểm tra khung hình và mặt nạ độ sâu.
         if depth_raw is None or depth_norm is None:
             return self._create_sensor_fault_result(480, 640, "SENSOR_FAULT (Null Input)")
 
@@ -619,7 +608,7 @@ class DepthEstimator:
         if h < 10 or w < 10:
             return self._create_sensor_fault_result(h, w, "SENSOR_FAULT (Empty/Tiny Frame)")
 
-        # Phân tích mặt nạ hợp lệ không gian đa tầng (Directive 01B Task A3)
+        # Phân tích mặt nạ hợp lệ không gian đa tầng
         raw_invalid_mask = np.isnan(depth_raw) | np.isinf(depth_raw) | (depth_raw <= 0.0)
         global_invalid_ratio = float(np.mean(raw_invalid_mask))
 
@@ -655,7 +644,7 @@ class DepthEstimator:
                 "SENSOR_FAULT", spatial_validity
             )
 
-        # Kiểm tra bất thường cục bộ tập trung ở hành lang trung tâm (Task A3: Concentrated Invalidity)
+        # Kiểm tra bất thường cục bộ tập trung ở hành lang trung tâm
         if c_inv > 0.20 or corr_inv > 0.20:
             return self._create_sensor_fault_result(
                 h, w, f"VISUAL_EVIDENCE_DEGRADED ({int(max(c_inv, corr_inv) * 100)}% Center/Corridor Invalid)",
@@ -669,7 +658,7 @@ class DepthEstimator:
         if frame_bgr is None and hasattr(self, "_last_frame"):
             frame_bgr = self._last_frame
 
-        # Directive 01B-A+ Task A+3: Visual Observability Validation
+        # Đánh giá điều kiện quan sát trước khi phân tích cảnh.
         vis_quality_state, vis_reasons, vis_stats = assess_visual_observability(frame_bgr)
         if vis_quality_state == "UNOBSERVABLE":
             return self._create_sensor_fault_result(
@@ -686,7 +675,7 @@ class DepthEstimator:
         d_norm = depth_norm.astype(np.float32) / 255.0
         global_std = float(np.std(d_norm))
 
-        # ── Hệ số bù tỷ lệ khung hình 4:3 → 1:1 cho Sobel ──
+        # Hệ số bù tỷ lệ khung hình 4:3 → 1:1 cho Sobel
         aspect_ratio_x = w / max(h, 1)  # > 1 nếu landscape
         aspect_ratio_y = h / max(w, 1)
 
@@ -723,11 +712,9 @@ class DepthEstimator:
 
         sector_dists = {"LEFT": dist_l, "CENTER": dist_c, "RIGHT": dist_r}
 
-        # ════════════════════════════════════════════════════════════════════════
         # BƯỚC 1: Kiểm tra Bão hòa thấu kính (A) + 0-Lux Blind
-        # ════════════════════════════════════════════════════════════════════════
 
-        # ── 0-Lux Blind: PHÁT ÂM BÁO LỖI, KHÔNG ĐƯỢC báo SAFE/MUTED! ──
+        # 0-Lux Blind: PHÁT ÂM BÁO LỖI, KHÔNG ĐƯỢC báo SAFE/MUTED!
         if is_zero_lux:
             blind_obs = SingleObstacle(
                 id=1, x=w // 2, y=h // 2,
@@ -750,7 +737,7 @@ class DepthEstimator:
                 spatial_bins=compute_spatial_bins(None, w=w, h=h)
             )
 
-        # ── Lens Saturation Check ──
+        # Kiểm tra vật áp sát bằng độ bão hòa vùng giữa ảnh.
         s_cy1, s_cy2 = int(0.25 * h), int(0.75 * h)
         s_cx1, s_cx2 = int(0.25 * w), int(0.75 * w)
         center_raw = depth_raw[s_cy1:s_cy2, s_cx1:s_cx2]
@@ -760,7 +747,7 @@ class DepthEstimator:
 
         is_saturated = (center_sat_ratio >= config.SATURATION_CENTER_RATIO) or (global_sat_ratio >= config.SATURATION_GLOBAL_RATIO)
         if is_saturated:
-            # FIX-M03: Tách rời khoảng cách vật lý thực và cảnh báo bão hòa khẩn cấp
+            # Tách rời khoảng cách vật lý thực và cảnh báo bão hòa khẩn cấp
             sat_raw_p90 = float(np.percentile(center_raw, 90)) if center_raw.size > 0 else config.SATURATION_RAW_THRESHOLD
             sat_dist = compute_metric_distance_cm(sat_raw_p90, scale_factor)
             if math.isnan(sat_dist):
@@ -787,14 +774,12 @@ class DepthEstimator:
                 spatial_bins=compute_spatial_bins(depth_raw, scale_factor, w, h, [single_sat])
             )
 
-        # ════════════════════════════════════════════════════════════════════════
         # Tiền xử lý cho Bước 2
-        # ════════════════════════════════════════════════════════════════════════
         top_cut = int(h * config.TOP_MASK_RATIO)
         bot_cut = int(h * (1.0 - config.BOTTOM_MASK_RATIO))
 
         d_norm_masked = d_norm.copy()
-        # ── Thay thế cắt mù cứng bằng kiểm tra thông minh ──
+        # Thay thế cắt mù cứng bằng kiểm tra thông minh
         # Vùng đỉnh: chỉ zeroed pixel xa, giữ pixel gần
         top_slice = d_norm_masked[:top_cut, :]
         top_slice[depth_raw[:top_cut, :] < config.SATURATION_RAW_THRESHOLD] = 0.0
@@ -806,7 +791,7 @@ class DepthEstimator:
         smoothed = cv2.GaussianBlur(d_norm_masked, (11, 11), 0)
         noise_residual = float(np.std(d_norm_masked - smoothed))
 
-        # ── Phân tích Overhead ROI (15% đỉnh) ──
+        # Phân tích Overhead ROI (15% đỉnh)
         overhead_hazard = False
         overhead_roi_raw = depth_raw[:top_cut, :]
         if overhead_roi_raw.size > 0:
@@ -817,7 +802,7 @@ class DepthEstimator:
             if overhead_fg_cm < overhead_bg_cm - config.OVERHEAD_DEPTH_DELTA_CM and overhead_fg_cm < config.DIST_WARNING_CM:
                 overhead_hazard = True
 
-        # ── Phân tích Ground/Curb ROI (15% đáy, P1-D: Robust Ground Evidence Quality Guard) ──
+        # Phân tích Ground/Curb ROI (15% đáy, P1-D: Robust Ground Evidence Quality Guard)
         drop_off_hazard = False
         ground_roi_raw = depth_raw[bot_cut:, :]
         if ground_roi_raw.size > 0:
@@ -834,10 +819,8 @@ class DepthEstimator:
                     if gradient_ratio > config.DROP_OFF_GRADIENT_THRESH and below_median < above_median * 0.6:
                         drop_off_hazard = True
 
-        # ════════════════════════════════════════════════════════════════════════
         # BƯỚC 2: Phát hiện vật cản Sobel/Discontinuity (C) + Vách tường (D)
         # Chạy TRƯỚC khi kiểm tra Clear Path (B)
-        # ════════════════════════════════════════════════════════════════════════
 
         m_y = int(0.03 * h)
         m_x = int(0.03 * w)
@@ -885,7 +868,7 @@ class DepthEstimator:
                 spatial_bins=compute_spatial_bins(depth_raw, scale_factor, w, h, [safe_dummy])
             )
 
-        # ── Kịch bản C: Phân đoạn vật cản nổi bật (Discontinuity & Gradient Filter) ──
+        # Kịch bản C: Phân đoạn vật cản nổi bật (Discontinuity & Gradient Filter)
         hot_threshold = max(config.BASE_ACTIVATION_RAW / 1200.0, d_peak - 0.22)
         hot_mask = (smoothed >= hot_threshold).astype(np.uint8) * 255
 
@@ -1032,7 +1015,7 @@ class DepthEstimator:
                         mode_text=m_text, uncertainty_score=uncert_val, is_wall=False
                     ))
 
-        # ── Kịch bản D: Vách tường phẳng ──
+        # Kịch bản D: Vách tường phẳng
         raw_wall_max = max(raw_l, raw_c, raw_r)
         if is_planar_frontal_wall:
             dist_wall_cm = 48.0
@@ -1121,9 +1104,7 @@ class DepthEstimator:
         # Sắp xếp theo khoảng cách gần nhất
         detected_list.sort(key=lambda o: o.dist_cm)
 
-        # ════════════════════════════════════════════════════════════════════════
         # BƯỚC 3: Chỉ kết luận SAFE (B) khi Bước 1+2 KHÔNG phát hiện gì VÀ P95 < 375
-        # ════════════════════════════════════════════════════════════════════════
         if not detected_list:
             is_close_frontal = (center_med >= 550.0 or raw_c >= 550.0 or is_planar_frontal_wall)
             p98_center = float(np.percentile(center_sub, 98)) if center_sub.size > 0 else 0.0
