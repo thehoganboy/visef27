@@ -132,7 +132,20 @@ import CoreGraphics
             proximity:0.5,distCM:100,modeText:"OBSTACLE",uncertaintyScore:0.1,isWall:false,
             measuredBox:(177,110,4,8))
         precondition(!walkingCorridorIntersects(edge,in:observation))
-        print("PASS independent TTC, distant critical priority, rotation and measured corridor footprint")
+        var clear = obs(200,objects:false)
+        clear.timestamp = 20
+        clear.spatialBins = [(-5,-3),(-3,0),(0,3),(3,5)].enumerated().map { i, pair in
+            SpatialBin(binId:i,angleMin:Float(pair.0),angleMax:Float(pair.1),
+                angleCenter:Float(pair.0+pair.1)/2,validRatio:i == 3 ? 0 : 1,
+                rawDepthStatistic:200,distCM:i == 3 ? .nan : 200,isValid:i != 3,
+                hasObstacle:false,bodyDistCM:200,groundDistCM:200,overheadDistCM:200)
+        }
+        precondition(localForwardSupport(clear.spatialBins))
+        precondition(estimateDirectionalAdvisory(observation:clear,threat:"SAFE",now:20.1,corridorAware:true).status == .available)
+        clear.spatialBins.remove(at:1)
+        precondition(!localForwardSupport(clear.spatialBins))
+        precondition(estimateDirectionalAdvisory(observation:clear,threat:"SAFE",now:20.1,corridorAware:true).status == .unavailable)
+        print("PASS independent TTC, distant critical priority, rotation, measured footprint and local coverage")
     }
 
     static func finalIntegrationScenarios() {

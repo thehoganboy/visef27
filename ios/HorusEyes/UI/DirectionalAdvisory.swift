@@ -68,11 +68,11 @@ struct AdvisoryCoordinator {
 
     mutating func decide(source: DepthMode, observation: ObstacleDetectionResult,
                          risk: KinematicsResult, now: Double, yawRate: Float,
-                         previousAngle: Double?) -> DirectionalAdvisory {
+                         previousAngle: Double?, corridorAware: Bool = false) -> DirectionalAdvisory {
         let prior = previousStereoObservation
         previousStereoObservation = source == .stereo && abs(yawRate) <= 0.15 && observation.isValid ? observation : nil
         let raw = estimateDirectionalAdvisory(observation: observation, threat: risk.threatLevel,
-                                              now: now, prevAngle: previousAngle)
+                                              now: now, prevAngle: previousAngle, corridorAware: corridorAware)
         if raw.status == .unknown {
             return DirectionalAdvisory(state: "UNAVAILABLE", sourceTimestamp: observation.timestamp, reasonCode: raw.reasonCode)
         }
@@ -140,7 +140,8 @@ func estimateDirectionalAdvisory(
     threat: String,
     now: Double,
     hfovDeg: Double = 65.0,
-    prevAngle: Double? = nil
+    prevAngle: Double? = nil,
+    corridorAware: Bool = false
 ) -> DirectionalAdvisory {
     if threat == "PAUSED" {
         return DirectionalAdvisory(state: "UNKNOWN", sourceTimestamp: now, reasonCode: "PAUSED")
@@ -181,7 +182,7 @@ func estimateDirectionalAdvisory(
     let validL = zLeftRaw != nil && zLeftRaw!.isFinite && zLeftRaw! > 0
     let zLeft = validL ? Double(zLeftRaw!) : Double.nan
 
-    var zCenterRaw = obs.sectorDists["CENTER"] ?? obs.distCM
+    let zCenterRaw = obs.sectorDists["CENTER"] ?? (corridorAware && abs(obs.pan) > 0.18 ? .nan : obs.distCM)
     let validC = zCenterRaw.isFinite && zCenterRaw > 0
     let zCenter = validC ? Double(zCenterRaw) : Double.nan
 
@@ -192,7 +193,7 @@ func estimateDirectionalAdvisory(
     // Priority 4 — Immediate frontal collision (< 25cm) under CRITICAL threat forces emergency STOP
     if threat == "CRITICAL" {
         let centerImminent = (validC && zCenter < Double(Config.distCriticalCM)) || obs.allObstacles.contains(where: {
-            $0.distCM.isFinite && $0.distCM > 0 && $0.distCM < Config.distCriticalCM && abs(Double($0.pan)) < 0.35
+            $0.distCM.isFinite && $0.distCM > 0 && $0.distCM < Config.distCriticalCM && (corridorAware ? walkingCorridorIntersects($0, in: obs) : abs(Double($0.pan)) < 0.35)
         })
         if centerImminent {
             return DirectionalAdvisory(state: "STOP", observedAngularRange: obsRange, sourceTimestamp: advTs, reasonCode: "CRITICAL_OBSTACLE")
@@ -223,8 +224,9 @@ func estimateDirectionalAdvisory(
     var profiles: [ObsProfile] = []
 
     for o in obs.allObstacles {
-        let l = Double(o.bbox.x)
-        let r = Double(o.bbox.x + o.bbox.w)
+        let box = corridorAware ? (o.measuredBox ?? o.bbox) : o.bbox
+        let l = Double(box.x)
+        let r = Double(box.x + box.w)
         let isDistValid = o.distCM.isFinite && o.distCM > 0
         let angLeft = atan2(l - cx, fx) * 180.0 / .pi
         let angRight = atan2(r - cx, fx) * 180.0 / .pi
@@ -330,6 +332,13 @@ func estimateDirectionalAdvisory(
             }
         }
 
+        if corridorAware {
+            // Đủ bằng chứng cục bộ ở hướng đi, không yêu cầu mọi bin giữa hợp lệ.
+            let local = supportedDistance(at: 0)
+            centerCoverageOk = local != nil
+            centerSupported = local != nil
+            candDist = local ?? .nan
+        }
         if centerSupported && candDist.isFinite && candDist > 0 && candDist >= 75.0 {
             var angleOut = 0.0
             if let pa = prevAngle, pa.isFinite, (supportedDistance(at: 0.7 * pa) ?? 0) >= 75 {
@@ -396,7 +405,9 @@ func estimateDirectionalAdvisory(
         if candDist < 40.0 || isAngleBlocked(cand) { isBlocked = true }
 
         if isBlocked {
-            obstructedCount += 1
+            if !corridorAware || candDist < 40 || profiles.contains(where: { p in
+                p.isValidDist && p.zObs < 50 && cand >= p.angLeft - p.margin && cand <= p.angRight + p.margin
+            }) { obstructedCount += 1 }
             continue
         }
 
@@ -466,7 +477,9 @@ func estimateDirectionalAdvisory(
         }
     }
 
-    let fwdEncroached = profiles.contains { p in
+    let fwdEncroached = corridorAware ? obs.allObstacles.contains { o in
+        (!o.distCM.isFinite || o.distCM < Config.distWarningCM) && walkingCorridorIntersects(o, in: obs)
+    } : profiles.contains { p in
         p.angRight > -p.cMargin && p.angLeft < p.cMargin && (p.zObs.isNaN || p.zObs < 150.0)
     }
 

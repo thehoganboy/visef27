@@ -387,7 +387,7 @@ final class AdaptiveDepthManager: ObservableObject {
                     measured?.isOverheadHazard == true || measured?.isDropOffHazard == true)
                 let bins = measured?.spatialBins ?? []
                 let usable = measured?.isValid == true && !bins.isEmpty &&
-                    bins.filter { $0.isValid }.count * 4 >= bins.count
+                    (bins.filter { $0.isValid }.count * 4 >= bins.count || localForwardSupport(bins))
                 let qualityValid = self.qualityGate.permits(source: self.mode, rgb: quality, age: now - capturedAt,
                     yawRate: rate, wellSupported: usable, settling: settle > 0, stereoSkewMS: frame?.stereoMetrics?.skewMS, at: capturedAt)
                 self.policy.observe(at: now, usable: qualityValid, hazard: hazard, latencyMS: inferenceMS)
@@ -455,12 +455,12 @@ final class AdaptiveDepthManager: ObservableObject {
             result = observation
             displayTracks = tracks
             advisory = coordinator.decide(source: mode, observation: observation, risk: kinematics,
-                now: now, yawRate: yawRate, previousAngle: prevAngle)
+                now: now, yawRate: yawRate, previousAngle: prevAngle, corridorAware: true)
             let stop = confirmedStop(observation, kinematics: kinematics, advisory: advisory)
             let event = termination.evaluate(at: timestamp, observation: observation, kinematics: kinematics,
-                advisory: advisory, valid: qualityValid, sectors: frame?.fiveSectorP10 ?? [])
+                advisory: advisory, valid: qualityValid, sectors: frame?.fiveSectorP10 ?? [], corridorAware: true)
             terminationDecision = event
-            if (!qualityValid || event.state == .caution) && !stop {
+            if (!qualityValid || (event.state == .caution && advisory.status != .available)) && !stop {
                 withhold(qualityValid ? event.reason : "OBSERVATION_DEGRADED", at: timestamp, now: now,
                     resetDirection: !qualityValid)
                 if currentCloseHazard(observation) || (kinematics.perObjectTTC != nil && observation.allObstacles.contains {
@@ -473,12 +473,17 @@ final class AdaptiveDepthManager: ObservableObject {
             } else {
                 prevAngle = advisory.status == .available ? advisory.angleDeg : nil
                 var decision = budget.coordinate(obstacleResult: observation, kinematicsResult: kinematics, advisory: advisory)
+                // Chờ xác nhận ngắt âm không đồng nghĩa mất dữ liệu hướng.
+                if qualityValid && advisory.status == .available && event.state == .caution && !event.h && !currentCloseHazard(observation) {
+                    if event.retainingWarning { risk = .unresolved }
+                    decision = silentDecision()
+                }
                 if decision.hazardID == nil { decision.hazardID = observation.primaryTrackID }
                 selected = decision
                 if decision.isActive {
                     clearStatusCue()
                     outputAudio(decision)
-                } else if advisory.status == .unavailable {
+                } else if advisory.status == .unavailable || (event.state == .caution && event.retainingWarning) {
                     indicateUnavailable(now: now)
                 } else {
                     clearStatusCue()

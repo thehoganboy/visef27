@@ -92,6 +92,7 @@ struct WarningTermination {
         let eligible: Bool
         let state: State
         let reason: String
+        var retainingWarning = false
     }
 
     static let clearanceFrames = 3
@@ -147,7 +148,7 @@ struct WarningTermination {
             reason = "awaiting_clearance"
         }
         warning = state == .warning || (verified && warning && state == .caution)
-        return Decision(a: a, h: h, n: n, s: s, eligible: eligible, state: state, reason: reason)
+        return Decision(a: a, h: h, n: n, s: s, eligible: eligible, state: state, reason: reason, retainingWarning: warning)
     }
 }
 

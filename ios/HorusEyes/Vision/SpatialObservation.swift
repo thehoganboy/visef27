@@ -581,6 +581,17 @@ func walkingCorridorIntersects(_ object: SingleObstacle, in observation: Obstacl
     return Double(box.x + box.w) >= cx - half && Double(box.x) <= cx + half
 }
 
+// Độ phủ cục bộ: 75% vùng hướng đi, 90% lõi trung tâm.
+func localForwardSupport(_ bins: [SpatialBin]) -> Bool {
+    var corridor = 0.0, core = 0.0
+    for bin in bins where bin.isValid && bin.distCM.isFinite && bin.distCM > 0 {
+        let lo = Double(bin.angleMin), hi = Double(bin.angleMax)
+        corridor += max(0,min(hi,5)-max(lo,-5))
+        core += max(0,min(hi,2.5)-max(lo,-2.5))
+    }
+    return corridor >= 7.5 && core >= 4.5
+}
+
 func confirmedStop(_ observation: ObstacleDetectionResult, kinematics: KinematicsResult,
                    advisory: DirectionalAdvisory) -> Bool {
     advisory.status == .stop &&
@@ -590,9 +601,10 @@ func confirmedStop(_ observation: ObstacleDetectionResult, kinematics: Kinematic
 extension WarningTermination {
     mutating func evaluate(at time: Double, observation: ObstacleDetectionResult, kinematics: KinematicsResult,
                            advisory: DirectionalAdvisory, valid: Bool, sectors: [Float?],
-                           verified: Bool = true) -> Decision {
-        var observed = Set(observation.allObstacles.lazy.filter {
-            $0.distCM < Config.distWarningCM || (kinematics.perObjectTTC != nil ? kinematics.ttc(for: $0, in: observation) <= Config.ttcWarning : $0.id == observation.primaryTrackID && kinematics.primaryTTC <= Config.ttcWarning)
+                           verified: Bool = true, corridorAware: Bool = false) -> Decision {
+        var observed = Set(observation.allObstacles.filter {
+            (!corridorAware || walkingCorridorIntersects($0, in: observation)) &&
+            ($0.distCM < Config.distWarningCM || (kinematics.perObjectTTC != nil ? kinematics.ttc(for: $0, in: observation) <= Config.ttcWarning : $0.id == observation.primaryTrackID && kinematics.primaryTTC <= Config.ttcWarning))
         }.map(\.id))
         if observation.isOverheadHazard || observation.isDropOffHazard ||
             (observed.isEmpty && confirmedStop(observation, kinematics: kinematics, advisory: advisory)) {
