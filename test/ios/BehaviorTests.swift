@@ -1,4 +1,5 @@
 import Foundation
+import Dispatch
 #if canImport(CoreGraphics)
 import CoreGraphics
 #endif
@@ -64,6 +65,10 @@ import CoreGraphics
     }
 
     static func main() {
+        if CommandLine.arguments.contains("--refinement-replay") {
+            refinementReplay(assertResults: false)
+            return
+        }
         let sampleTimes: [Double] = [0.00, 0.05, 0.10, 0.15, 0.20]
         let rate = KinematicsEngine.approachRate(times: sampleTimes, ranges: [110, 105, 200, 95, 90])
         precondition(abs((rate ?? 0) - 100) < 0.001, "One bad interior range must not bias TTC")
@@ -101,7 +106,100 @@ import CoreGraphics
         testCenterCorridorFirstHotfixScenarios()
     }
 
+    // Same measured fixtures and warm-up on both revisions; no camera or inference timing.
+    static func refinementReplay(assertResults: Bool) {
+        func bin(_ lo: Float, _ hi: Float, _ range: Float = 200) -> SpatialBin {
+            SpatialBin(binId: 0, angleMin: lo, angleMax: hi, angleCenter: (lo + hi) / 2,
+                validRatio: 1, rawDepthStatistic: range, distCM: range, isValid: true,
+                hasObstacle: false, bodyDistCM: range, groundDistCM: range, overheadDistCM: range)
+        }
+        func target(_ id: Int, _ x: Int, _ cm: Float, width: Int = 8) -> SingleObstacle {
+            let box = (x: x - width / 2, y: 80, w: width, h: 40)
+            return SingleObstacle(id: id, x: x, y: 100, bbox: box, pan: Float(x - 96) / 96,
+                proximity: 0.2, distCM: cm, modeText: "OBSTACLE", uncertaintyScore: 0.1,
+                isWall: false, measuredBox: box)
+        }
+        var finite = 0, missed = 0, badStop = 0, badCaution = 0, arrows = 0
+        var error = 0.0
+        for (step, speed, start, crosses) in [(0.05, 250.0, 250.0, false),
+                                              (0.32, 160.0, 300.0, false),
+                                              (0.10, 400.0, 220.0, true)] {
+            let engine = KinematicsEngine()
+            var coordinator = AdvisoryCoordinator()
+            for i in 0..<4 {
+                let elapsed = Double(i) * step
+                let cm = Float(start - speed * elapsed)
+                let moving = target(1_000_001, crosses ? 173 - 9*i : 105, cm)
+                var frame = obs(60)
+                frame.timestamp = 10 + elapsed
+                frame.primaryTrackID = 1
+                frame.motionCandidates = [moving]
+                let risk = engine.compute(obstacleResult: frame, frameId: UInt64(i + 1),
+                    timestamp: frame.timestamp, aeSettleRemaining: 0, multiObject: true)
+                guard i == 3 else { continue }
+                let expected = Double(cm) / speed
+                if let ttc = risk.perObjectTTC?[moving.id] {
+                    finite += 1
+                    error += abs(Double(ttc) - expected)
+                }
+                let adv = coordinator.decide(source: .midas, observation: frame, risk: risk,
+                    now: frame.timestamp, yawRate: 0, previousAngle: nil, corridorAware: true)
+                let audio = AuditoryBudgetManager().coordinate(obstacleResult: frame, kinematicsResult: risk, advisory: adv)
+                if adv.status != .stop || audio.hazardID != moving.id { missed += 1 }
+            }
+        }
+        var clear = obs(200, objects: false)
+        clear.timestamp = 20
+        for lo in [-5, -2, -5, -2, -5, -2] {
+            clear.spatialBins = [bin(Float(lo), 5)]
+            let adv = estimateDirectionalAdvisory(observation: clear, threat: "SAFE", now: 20.02, corridorAware: true)
+            if adv.drawableAngle(now: 20.02) != nil { arrows += 1 }
+            if adv.status == .unavailable { badCaution += 1 }
+        }
+        var side = obs(28)
+        side.geometry = DepthGeometry(width: 192, height: 256, fx: 80, cx: 96)
+        side.timestamp = 20
+        side.allObstacles = [target(1, 185, 28)]
+        side.spatialBins = [bin(-5, 5)]
+        if estimateDirectionalAdvisory(observation: side, threat: "CRITICAL", now: 20.02,
+                                       corridorAware: true).status == .stop { badStop += 1 }
+        if assertResults {
+            precondition(finite == 3 && error < 0.001 && missed == 0)
+            precondition(arrows == 6 && badCaution == 0 && badStop == 0)
+            side.allObstacles = [target(1, 180, 28, width: 90)]
+            precondition(estimateDirectionalAdvisory(observation: side, threat: "CRITICAL", now: 20.02, corridorAware: true).status == .stop)
+            clear.spatialBins = [bin(-5, -0.5), bin(0.5, 5)]
+            precondition(estimateDirectionalAdvisory(observation: clear, threat: "SAFE", now: 20.02, corridorAware: true).status == .unavailable)
+            precondition(estimateDirectionalAdvisory(observation: clear, threat: "SAFE", now: 21, corridorAware: true).status == .unavailable)
+        }
+        print("REPLAY finiteTTC=\(finite)/3 summedAbsoluteError=\(error) missedHazard=\(missed)/3 falseSTOP=\(badStop)/1 falseCAUTION=\(badCaution)/6 validArrow=\(arrows)/6")
+        guard !assertResults else { return }
+        let w = 48, h = 64
+        let depth = (0..<w*h).map { i -> Float in
+            (21..<28).contains(i%w) && (15..<30).contains(i/w) ? 195 : 310
+        }
+        let frame = DepthFrame(source: .midas, timestamp: 20, geometry: DepthGeometry(width: 192, height: 256, fx: 150, cx: 96),
+            width: w, height: h, centimeters: depth, confidence: [], detail: "Control replay")
+        let engine = KinematicsEngine(), budget = AuditoryBudgetManager()
+        var coordinator = AdvisoryCoordinator(), timings: [Double] = []
+        var checksum = 0
+        for i in 0..<1100 {
+            let began = DispatchTime.now().uptimeNanoseconds
+            side.timestamp = 20 + Double(i) / 15
+            side.motionCandidates = distantMotionCandidates(frame: frame, observation: side)
+            let risk = engine.compute(obstacleResult: side, frameId: UInt64(i+1), timestamp: side.timestamp, aeSettleRemaining: 0, multiObject: true)
+            let adv = coordinator.decide(source: .midas, observation: side, risk: risk, now: side.timestamp,
+                yawRate: 0, previousAngle: nil, corridorAware: true)
+            let decision = budget.coordinate(obstacleResult: side, kinematicsResult: risk, advisory: adv)
+            checksum += side.motionCandidates.count + (decision.isActive ? 1 : 0)
+            if i >= 100 { timings.append(Double(DispatchTime.now().uptimeNanoseconds - began)/1e6) }
+        }
+        timings.sort()
+        print("REPLAY decision_p50_ms=\(timings[500]) decision_p95_ms=\(timings[950]) frames_per_cpu_second=\(1e6/timings.reduce(0,+)) checksum=\(checksum)")
+    }
+
     static func multiObjectRegression() {
+        refinementReplay(assertResults: true)
         let engine = KinematicsEngine(), budget = AuditoryBudgetManager()
         var result: KinematicsResult?
         var observation = obs(50)
@@ -143,6 +241,14 @@ import CoreGraphics
             pan: 0, proximity: 1, distCM: 55, modeText: "OBSTACLE", uncertaintyScore: 0, isWall: false)]
         precondition(distantMotionCandidates(frame: frame, observation: competing).count == 1,
                      "A nearby box must not hide a separately measured far object")
+        let crowded = (0..<width*height).map { i -> Float in
+            let x = i % width, y = i / width
+            return x < 40 && x % 10 < 3 && (15..<23).contains(y) ? Float(170 + (x / 10) * 35) : 350
+        }
+        let four = DepthFrame(source: .midas, timestamp: 10, geometry: frame.geometry,
+            width: width, height: height, centimeters: crowded, confidence: [], detail: "Four far components")
+        precondition(distantMotionCandidates(frame: four, observation: noNear).count == 4)
+
         let rotated = engine.compute(obstacleResult:observation,frameId:6,timestamp:10.25,
             aeSettleRemaining:0,imuYawRateRadS:0.4,multiObject:true)
         precondition(rotated.perObjectTTC?.isEmpty == true)
@@ -155,6 +261,28 @@ import CoreGraphics
             proximity:0.5,distCM:100,modeText:"OBSTACLE",uncertaintyScore:0.1,isWall:false,
             measuredBox:(177,110,4,8))
         precondition(!walkingCorridorIntersects(edge,in:observation))
+        let peripheralEngine = KinematicsEngine(), legacyControl = KinematicsEngine()
+        for i in 0..<6 {
+            var view = obs(200, objects: false)
+            view.timestamp = 30 + Double(i) * 0.1
+            // Approaches in range while staying outside the corridor.
+            view.motionCandidates = [SingleObstacle(id: 1_000_001, x: 185, y: 120, bbox: (182,110,6,12),
+                pan: 0.93, proximity: 0, distCM: 250 - Float(i) * 22, modeText: "MOTION_CANDIDATE",
+                uncertaintyScore: 0.2, isWall: false)]
+            let reference = legacyControl.compute(obstacleResult: view, frameId: UInt64(i+1),
+                timestamp: view.timestamp, aeSettleRemaining: 0)
+            let result = peripheralEngine.compute(obstacleResult: view, frameId: UInt64(i+1),
+                timestamp: view.timestamp, aeSettleRemaining: 0, multiObject: i < 5)
+            if i == 4 {
+                precondition(result.perObjectTTC?[1_000_001]?.isFinite == true)
+                precondition(result.ttc(for: view.motionCandidates[0], in: view).isInfinite)
+                precondition(result.threatLevel != "CRITICAL")
+            }
+            if i == 5 {
+                precondition(result.perObjectTTC == nil && result.primaryTTC == reference.primaryTTC)
+                precondition(result.hazardState == reference.hazardState && result.threatLevel == reference.threatLevel)
+            }
+        }
         var clear = obs(200,objects:false)
         clear.timestamp = 20
         clear.spatialBins = [(-5,-3),(-3,0),(0,3),(3,5)].enumerated().map { i, pair in
