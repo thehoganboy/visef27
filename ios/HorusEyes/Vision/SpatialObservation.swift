@@ -572,14 +572,16 @@ struct MiDaSSpatialAnalysis {
 }
 
 // Chiếu bề rộng hành lang 55 cm theo cự ly; không dùng khung vẽ đã nới rộng.
-func walkingCorridorIntersects(_ object: SingleObstacle, in observation: ObstacleDetectionResult) -> Bool {
+func walkingCorridorIntersects(_ object: SingleObstacle, in observation: ObstacleDetectionResult,
+                              lateralSweepPixels: Double = 0) -> Bool {
     guard object.distCM.isFinite, object.distCM > 0, observation.camWidth > 0 else { return true }
     let cx = Double(observation.geometry?.cx ?? Float(observation.camWidth) / 2)
     let fx = Double(observation.geometry?.fx ?? Float(cx / tan(32.5 * Double.pi / 180)))
     guard fx.isFinite, fx > 0 else { return true }
     let half = fx * 27.5 / Double(object.distCM)
     let box = object.measuredBox ?? object.bbox
-    return Double(box.x + box.w) >= cx - half && Double(box.x) <= cx + half
+    return Double(box.x + box.w) + max(0, lateralSweepPixels) >= cx - half &&
+        Double(box.x) + min(0, lateralSweepPixels) <= cx + half
 }
 
 // Tách ứng viên xa trên depth map đã hiệu chuẩn. Không dùng điểm ngoài miền đo làm nền.
@@ -621,7 +623,10 @@ func distantMotionCandidates(frame: DepthFrame, observation: ObstacleDetectionRe
             let pan = Float(Double(bx+bw/2)/Double(observation.camWidth)*2-1)
             let overlapsNear = observation.allObstacles.contains { near in
                 let n = near.measuredBox ?? near.bbox
-                return min(bx+bw,n.x+n.w) > max(bx,n.x) && min(by+bh,n.y+n.h) > max(by,n.y)
+                let sharedWidth = max(0, min(bx+bw,n.x+n.w) - max(bx,n.x))
+                let sharedHeight = max(0, min(by+bh,n.y+n.h) - max(by,n.y))
+                return abs(near.distCM - d) <= max(20, d * 0.12) &&
+                    2 * sharedWidth * sharedHeight >= min(bw * bh, max(1, n.w * n.h))
             }
             if !overlapsNear {
                 result.append(SingleObstacle(id: 1000+seed,x:bx+bw/2,y:by+bh/2,bbox:box,pan:pan,
@@ -655,7 +660,7 @@ extension WarningTermination {
                            advisory: DirectionalAdvisory, valid: Bool, sectors: [Float?],
                            verified: Bool = true, corridorAware: Bool = false) -> Decision {
         var observed = Set(kinematics.candidates(in: observation).filter {
-            (!corridorAware || walkingCorridorIntersects($0, in: observation)) &&
+            (!corridorAware || walkingCorridorIntersects($0, in: observation) || kinematics.crossingIDs.contains($0.id)) &&
             ($0.distCM < Config.distWarningCM || (kinematics.perObjectTTC != nil ? kinematics.ttc(for: $0, in: observation) <= Config.ttcWarning : $0.id == observation.primaryTrackID && kinematics.primaryTTC <= Config.ttcWarning))
         }.map(\.id))
         if observation.isOverheadHazard || observation.isDropOffHazard ||

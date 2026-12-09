@@ -93,6 +93,8 @@ final class AdaptiveDepthManager: ObservableObject {
     private let inferenceQueue = DispatchQueue(label: "com.horuseyes.inference", qos: .userInitiated)
     private var enabled = false
     private var busy = false
+    private var ttcRevision = 0
+    private var workerTTCRevision = -1
     private var workerGeneration = -1
     private var depth: DepthEngine?
     private var kin = KinematicsEngine()
@@ -324,6 +326,7 @@ final class AdaptiveDepthManager: ObservableObject {
         let frameId = sequence
         let evaluate = enabled
         let multi = multiObjectTTC
+        let revision = ttcRevision
         let captureFPS: Double? = captureInterval > 0 ? 1 / captureInterval : nil
         lock.unlock()
 
@@ -340,6 +343,11 @@ final class AdaptiveDepthManager: ObservableObject {
                     self.tracker = MetricObstacleTracker()
                     self.distantTracker = MetricObstacleTracker()
                     self.workerGeneration = token
+                }
+                if self.workerTTCRevision != revision {
+                    self.kin.resetMultiHistory()
+                    self.distantTracker = MetricObstacleTracker()
+                    self.workerTTCRevision = revision
                 }
                 if var measured = obs {
                     var farDisplay: [MetricObstacleTracker.Track] = []
@@ -374,6 +382,17 @@ final class AdaptiveDepthManager: ObservableObject {
                     if let kinematics {
                         let visible = Set(kinematics.candidates(in: measured).map(\.id))
                         display += farDisplay.filter { visible.contains($0.id) }
+                        if multi {
+                            let urgent = Set(kinematics.candidates(in: measured).filter {
+                                kinematics.ttc(for: $0, in: measured) <= Config.ttcCritical
+                            }.map(\.id))
+                            for i in display.indices where urgent.contains(display[i].id) {
+                                let track = display[i]
+                                display[i] = MetricObstacleTracker.Track(id: track.id, box: track.box,
+                                    distanceCM: track.distanceCM, confidence: track.confidence,
+                                    isWall: track.isWall, isCritical: true)
+                            }
+                        }
                     }
                 }
             }
@@ -389,7 +408,7 @@ final class AdaptiveDepthManager: ObservableObject {
                     self.lock.unlock()
                 }
                 let now = CACurrentMediaTime()
-                guard self.captureEpoch == captureToken, self.epoch.value == token,
+                guard self.captureEpoch == captureToken, self.epoch.value == token, self.ttcRevision == revision,
                       frameId > self.lastAcceptedFrameId else { return }
                 guard self.epoch.accepts(token, timestamp: capturedAt, now: now, after: self.lastAcceptedTimestamp) else {
                     if self.researchEnabled, let frame, now - capturedAt > 0.75 {
@@ -621,10 +640,10 @@ final class AdaptiveDepthManager: ObservableObject {
     func setMultiObjectTTC(_ value: Bool) {
         guard multiObjectTTC != value else { return }
         lock.lock()
+        ttcRevision += 1
+        evidenceStart = CACurrentMediaTime()
         multiObjectTTC = value
         lock.unlock()
-        resetEvidence(active)
-        policy.begin(at: CACurrentMediaTime())
     }
 
     func toggle() { setActive(!active) }

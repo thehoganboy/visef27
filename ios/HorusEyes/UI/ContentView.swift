@@ -23,10 +23,10 @@ struct ContentView: View {
                     HStack(alignment: .top) {
                         Menu {
                             Button { model.setMultiObjectTTC(false) } label: {
-                                Label("Bản thường", systemImage: model.multiObjectTTC ? "circle" : "checkmark.circle.fill")
+                                Label("ONLY", systemImage: model.multiObjectTTC ? "circle" : "checkmark.circle.fill")
                             }
                             Button { model.setMultiObjectTTC(true) } label: {
-                                Label("Multi-Object TTC", systemImage: model.multiObjectTTC ? "checkmark.circle.fill" : "circle")
+                                Label("MULTI", systemImage: model.multiObjectTTC ? "checkmark.circle.fill" : "circle")
                             }
                         } label: {
                             Image(systemName: "ellipsis")
@@ -36,7 +36,7 @@ struct ContentView: View {
                                 .background(.regularMaterial, in: Circle())
                         }
                         .accessibilityLabel("Chế độ TTC")
-                        .accessibilityValue(model.multiObjectTTC ? "Multi-Object TTC" : "Bản thường")
+                        .accessibilityValue(model.multiObjectTTC ? "MULTI" : "ONLY")
                         Spacer()
                         if model.researchEnabled { researchMenu }
                         Button { model.toggleFlashlight() } label: {

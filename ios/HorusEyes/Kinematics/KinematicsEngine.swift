@@ -25,6 +25,7 @@ struct KinematicsResult {
     let lostUnresolvedTimestamp: Double
     let timestamp: Double
     var perObjectTTC: [Int: Float]? = nil
+    var crossingIDs: Set<Int> = []
     var perObjectVelocity: [Int: Float] = [:]
 
     func candidates(in observation: ObstacleDetectionResult) -> [SingleObstacle] {
@@ -36,7 +37,7 @@ struct KinematicsResult {
 
     func ttc(for object: SingleObstacle, in observation: ObstacleDetectionResult) -> Float {
         if let perObjectTTC {
-            return walkingCorridorIntersects(object, in: observation) ? perObjectTTC[object.id] ?? .infinity : .infinity
+            return (crossingIDs.contains(object.id) || walkingCorridorIntersects(object, in: observation)) ? perObjectTTC[object.id] ?? .infinity : .infinity
         }
         return object.pan == observation.pan && object.distCM == observation.distCM ? primaryTTC : .infinity
     }
@@ -69,9 +70,14 @@ final class KinematicsEngine {
         var times: [Double] = []
         var ranges: [Float] = []
         var pan: Float = 0
+        var previousPan: Float?
         var velocity: Float = 0
     }
     private var objectHistory: [Int: RangeHistory] = [:]
+
+    static let trackLifetime = 0.45 // Match MetricObstacleTracker reassociation.
+
+    func resetMultiHistory() { objectHistory.removeAll() }
 
     init() {}
 
@@ -91,13 +97,20 @@ final class KinematicsEngine {
             return result
         }
         let current = obstacleResult.allObstacles + obstacleResult.motionCandidates
-        let ids = Set(current.map(\.id))
-        objectHistory = objectHistory.filter { ids.contains($0.key) }
+        objectHistory = objectHistory.filter { _, history in
+            guard let last = history.times.last else { return false }
+            let gap = timestamp - last
+            return gap > 0 && gap <= Self.trackLifetime
+        }
         for object in current where object.id > 0 && object.distCM.isFinite && object.distCM > 0 {
             var h = objectHistory[object.id] ?? RangeHistory()
-            if let last = h.times.last, timestamp <= last || timestamp - last > 0.25 || abs(h.pan - object.pan) > 0.15 {
+            if let last = h.times.last, abs(h.pan - object.pan) > max(0.15, Float(timestamp - last) * 0.8) {
                 h = RangeHistory()
             }
+            let priorTime = h.times.last
+            let priorPan = h.pan
+            let olderPan = h.previousPan
+            h.previousPan = priorTime == nil ? nil : priorPan
             h.times.append(timestamp)
             h.ranges.append(object.distCM)
             h.pan = object.pan
@@ -107,7 +120,18 @@ final class KinematicsEngine {
             }
             if let velocity = Self.approachRate(times: h.times, ranges: h.ranges) {
                 h.velocity = h.velocity > 0 ? Config.velocitySmoothing * velocity + (1 - Config.velocitySmoothing) * h.velocity : velocity
-                result.perObjectTTC?[object.id] = object.distCM / max(h.velocity, Config.ttcEpsilon)
+                let ttc = object.distCM / max(h.velocity, Config.ttcEpsilon)
+                result.perObjectTTC?[object.id] = ttc
+                if let priorTime, let olderPan, ttc <= Config.ttcWarning,
+                   abs(olderPan) > abs(priorPan), abs(priorPan) > abs(object.pan),
+                   olderPan * object.pan > 0 {
+                    let horizon = min(Double(ttc), 0.5)
+                    let panTravel = Double(object.pan - priorPan) * horizon / (timestamp - priorTime)
+                    let offset = panTravel * Double(obstacleResult.camWidth) / 2
+                    if walkingCorridorIntersects(object, in: obstacleResult, lateralSweepPixels: offset) {
+                        result.crossingIDs.insert(object.id)
+                    }
+                }
                 result.perObjectVelocity[object.id] = h.velocity
             } else {
                 h.velocity = 0

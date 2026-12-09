@@ -138,11 +138,19 @@ import CoreGraphics
         let noNear = obs(350,objects:false)
         let far = distantMotionCandidates(frame:frame,observation:noNear)
         precondition(far.count == 1 && far[0].distCM == 200, "Far candidate must come from measured depth map")
+        var competing = noNear
+        competing.allObstacles = [SingleObstacle(id: 1, x: 100, y: 83, bbox: (96,60,14,40),
+            pan: 0, proximity: 1, distCM: 55, modeText: "OBSTACLE", uncertaintyScore: 0, isWall: false)]
+        precondition(distantMotionCandidates(frame: frame, observation: competing).count == 1,
+                     "A nearby box must not hide a separately measured far object")
         let rotated = engine.compute(obstacleResult:observation,frameId:6,timestamp:10.25,
             aeSettleRemaining:0,imuYawRateRadS:0.4,multiObject:true)
         precondition(rotated.perObjectTTC?.isEmpty == true)
         let regular = engine.compute(obstacleResult:observation,frameId:7,timestamp:10.30,aeSettleRemaining:0)
         precondition(regular.perObjectTTC == nil)
+        let resumed = engine.compute(obstacleResult: observation, frameId: 8, timestamp: 10.35,
+            aeSettleRemaining: 0, multiObject: true)
+        precondition(resumed.perObjectTTC?.isEmpty == true, "Mode switch must not replay an old TTC")
         let edge = SingleObstacle(id:3,x:180,y:120,bbox:(155,100,50,60),pan:0.9,
             proximity:0.5,distCM:100,modeText:"OBSTACLE",uncertaintyScore:0.1,isWall:false,
             measuredBox:(177,110,4,8))
