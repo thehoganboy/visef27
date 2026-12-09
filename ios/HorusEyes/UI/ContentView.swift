@@ -114,7 +114,7 @@ struct ContentView: View {
             .background(Color(white: 0.07))
 
             if !showingDepth {
-                TrackingOverlayView(result: model.result, tracks: model.displayTracks)
+                TrackingOverlayView(result: model.result, tracks: model.displayTracks, selectedID: model.selectedHazardID)
             }
         }
         .clipped()

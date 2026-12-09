@@ -83,6 +83,7 @@ final class AdaptiveDepthManager: ObservableObject {
     @Published private(set) var lifecycle: PerceptionLifecycle = .paused
     @Published private(set) var readiness: DepthReadiness = .captureReady
     @Published private(set) var risk: PerceptionRisk = .unknown
+    @Published private(set) var selectedHazardID: Int?
     @Published private(set) var displayTracks: [MetricObstacleTracker.Track] = []
     @Published private(set) var provisionalROICM: Float?
     @Published private(set) var calibrationQuality: StereoCalibrationQuality?
@@ -349,6 +350,7 @@ final class AdaptiveDepthManager: ObservableObject {
                     self.distantTracker = MetricObstacleTracker()
                     self.workerTTCRevision = revision
                 }
+                if obs == nil { self.kin.resetMultiHistory() }
                 if var measured = obs {
                     var farDisplay: [MetricObstacleTracker.Track] = []
                     if measured.isValid {
@@ -491,7 +493,7 @@ final class AdaptiveDepthManager: ObservableObject {
                                  quality: ObservationQuality?, qualityValid: Bool) {
         var terminationDecision: WarningTermination.Decision?
         var selected: BudgetDecision?
-        if let observation, observation.isValid, let kinematics {
+        if let observation, observation.isValid, !observation.isZeroLuxBlind, let kinematics {
             lifecycle = .running
             risk = PerceptionRisk(kinematics.threatLevel)
             result = observation
@@ -503,8 +505,7 @@ final class AdaptiveDepthManager: ObservableObject {
                 advisory: advisory, valid: qualityValid, sectors: frame?.fiveSectorP10 ?? [], corridorAware: true)
             terminationDecision = event
             if !qualityValid && !stop {
-                withhold(observation.isZeroLuxBlind ? "SENSOR_BLIND" : "OBSERVATION_DEGRADED",
-                    at: timestamp, now: now, fault: observation.isZeroLuxBlind)
+                withhold("OBSERVATION_DEGRADED", at: timestamp, now: now)
                 if currentCloseHazard(observation) || (kinematics.perObjectTTC != nil && kinematics.candidates(in: observation).contains {
                     kinematics.ttc(for: $0, in: observation) <= Config.ttcWarning
                 }) {
@@ -536,13 +537,10 @@ final class AdaptiveDepthManager: ObservableObject {
             terminationDecision = termination.update(at: timestamp, valid: false, observedIDs: [],
                 trackingHazard: false, corridorClear: false)
             if frame?.readiness == .depthReady { readiness = .insufficientEvidence }
-            let reason = frame?.error ?? (mode == .stereo ? "INSUFFICIENT_DEPTH_COVERAGE" : "INSUFFICIENT_EVIDENCE")
+            let reason = observation?.isZeroLuxBlind == true ? "SENSOR_BLIND" : frame?.error ?? (mode == .stereo ? "INSUFFICIENT_DEPTH_COVERAGE" : "INSUFFICIENT_EVIDENCE")
             withhold(reason, at: timestamp, now: now, fault: observation?.isZeroLuxBlind == true)
         }
-        if observation?.isValid == true && observation?.isZeroLuxBlind == false && (qualityValid || advisory.status == .stop) {
-            result = observation
-            displayTracks = tracks
-        }
+        selectedHazardID = multiObjectTTC && selected?.isActive == true ? selected?.hazardID : nil
         if researchEnabled, let frame {
             journal.record(frame: frame, observation: observation, state: advisory.state,
                 reason: advisory.reasonCode, inferenceMS: inferenceMS, endToEndMS: (now - timestamp) * 1000,
@@ -587,7 +585,7 @@ final class AdaptiveDepthManager: ObservableObject {
             return
         }
         let age = now - lastAcceptedTimestamp
-        if age > 0.25 {
+        if age > (multiObjectTTC ? KinematicsEngine.trackLifetime : 0.25) {
             result = nil
             displayTracks = []
         }
@@ -644,6 +642,10 @@ final class AdaptiveDepthManager: ObservableObject {
         evidenceStart = CACurrentMediaTime()
         multiObjectTTC = value
         lock.unlock()
+        displayTracks = []
+        if advisory.status == .available {
+            advisory = DirectionalAdvisory(state: "UNAVAILABLE", reasonCode: "TTC_MODE_CHANGED")
+        }
     }
 
     func toggle() { setActive(!active) }
