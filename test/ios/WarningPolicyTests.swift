@@ -49,6 +49,10 @@ struct WarningPolicyTests {
         precondition(!ObservationQuality.permits(source: .stereo, rgb: sharp, age: 0.05,
             yawRate: 0.2, wellSupported: true, settling: false, stereoSkewMS: 10))
 
+        precondition(quality(3.0, covered))
+        precondition(!quality(3.32, covered), "Slow frames must not renew the dim-image grace period")
+        precondition(quality(3.64, sharp))
+
         var termination = WarningTermination()
         func advance(_ t: Double, ids: Set<Int> = [], valid: Bool = true,
                      tracking: Bool = false, clear: Bool = true) -> WarningTermination.Decision {

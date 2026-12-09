@@ -502,9 +502,9 @@ final class AdaptiveDepthManager: ObservableObject {
             let event = termination.evaluate(at: timestamp, observation: observation, kinematics: kinematics,
                 advisory: advisory, valid: qualityValid, sectors: frame?.fiveSectorP10 ?? [], corridorAware: true)
             terminationDecision = event
-            if (!qualityValid || (event.state == .caution && (advisory.status != .available || event.retainingWarning))) && !stop {
-                withhold(qualityValid ? event.reason : "OBSERVATION_DEGRADED", at: timestamp, now: now,
-                    resetDirection: !qualityValid)
+            if !qualityValid && !stop {
+                withhold(observation.isZeroLuxBlind ? "SENSOR_BLIND" : "OBSERVATION_DEGRADED",
+                    at: timestamp, now: now, fault: observation.isZeroLuxBlind)
                 if currentCloseHazard(observation) || (kinematics.perObjectTTC != nil && kinematics.candidates(in: observation).contains {
                     kinematics.ttc(for: $0, in: observation) <= Config.ttcWarning
                 }) {
@@ -539,7 +539,7 @@ final class AdaptiveDepthManager: ObservableObject {
             let reason = frame?.error ?? (mode == .stereo ? "INSUFFICIENT_DEPTH_COVERAGE" : "INSUFFICIENT_EVIDENCE")
             withhold(reason, at: timestamp, now: now, fault: observation?.isZeroLuxBlind == true)
         }
-        if observation?.isValid == true {
+        if observation?.isValid == true && observation?.isZeroLuxBlind == false && (qualityValid || advisory.status == .stop) {
             result = observation
             displayTracks = tracks
         }
@@ -626,13 +626,13 @@ final class AdaptiveDepthManager: ObservableObject {
         cautionCue.clear()
     }
 
-    private func withhold(_ reason: String, at timestamp: Double, now: Double, fault: Bool = false, resetDirection: Bool = true) {
+    private func withhold(_ reason: String, at timestamp: Double, now: Double, fault: Bool = false) {
         lifecycle = fault ? .sensorFault : .running
         risk = .unknown
         result = nil
         displayTracks = []
         prevAngle = nil
-        if resetDirection { coordinator = AdvisoryCoordinator() }
+        coordinator = AdvisoryCoordinator()
         advisory = DirectionalAdvisory(state: "UNAVAILABLE", sourceTimestamp: timestamp, reasonCode: reason)
         indicateUnavailable(now: now)
     }

@@ -302,17 +302,7 @@ func estimateDirectionalAdvisory(
             let legacy = angle < -10 ? zLeft : angle > 10 ? zRight : zCenter
             return legacy.isFinite && legacy > 0 ? legacy : nil
         }
-        var corridor = 0.0, core = 0.0
-        var near = Double.infinity
-        for bin in bins where bin.isValid && bin.distCM.isFinite && bin.distCM > 0 {
-            let lower = Double(bin.angleMin), upper = Double(bin.angleMax)
-            let overlap = max(0, min(upper, angle + 5) - max(lower, angle - 5))
-            guard overlap > 0 else { continue }
-            corridor += overlap
-            core += max(0, min(upper, angle + 2.5) - max(lower, angle - 2.5))
-            near = min(near, Double(bin.distCM))
-        }
-        return corridor >= 7.5 && core >= 4.5 && near.isFinite ? near : nil
+        return supportedBinDistance(bins, at: angle, corridorAware: corridorAware)
     }
 
     // Clear observation with no detected obstacles (P0-02 & P0-B)

@@ -165,6 +165,10 @@ import CoreGraphics
         }
         precondition(localForwardSupport(clear.spatialBins))
         precondition(estimateDirectionalAdvisory(observation:clear,threat:"SAFE",now:20.1,corridorAware:true).status == .available)
+        let fringe = SpatialBin(binId: 0, angleMin: -2, angleMax: 5, angleCenter: 1.5,
+            validRatio: 1, rawDepthStatistic: 200, distCM: 200, isValid: true, hasObstacle: false,
+            bodyDistCM: 200, groundDistCM: 200, overheadDistCM: 200)
+        precondition(localForwardSupport([fringe]), "Measured center with one missing flank is usable")
         clear.spatialBins.remove(at:1)
         precondition(!localForwardSupport(clear.spatialBins))
         precondition(estimateDirectionalAdvisory(observation:clear,threat:"SAFE",now:20.1,corridorAware:true).status == .unavailable)

@@ -638,15 +638,25 @@ func distantMotionCandidates(frame: DepthFrame, observation: ObstacleDetectionRe
     return Array(result.sorted { $0.distCM < $1.distCM }.prefix(3))
 }
 
-// Độ phủ cục bộ: 75% vùng hướng đi, 90% lõi trung tâm.
-func localForwardSupport(_ bins: [SpatialBin]) -> Bool {
+func supportedBinDistance(_ bins: [SpatialBin], at angle: Double, corridorAware: Bool) -> Double? {
     var corridor = 0.0, core = 0.0
+    var rayObserved = false
+    var near = Double.infinity
     for bin in bins where bin.isValid && bin.distCM.isFinite && bin.distCM > 0 {
-        let lo = Double(bin.angleMin), hi = Double(bin.angleMax)
-        corridor += max(0,min(hi,5)-max(lo,-5))
-        core += max(0,min(hi,2.5)-max(lo,-2.5))
+        let lower = Double(bin.angleMin), upper = Double(bin.angleMax)
+        let overlap = max(0, min(upper, angle + 5) - max(lower, angle - 5))
+        guard overlap > 0 else { continue }
+        rayObserved = rayObserved || (lower <= angle && upper >= angle)
+        corridor += overlap
+        core += max(0, min(upper, angle + 2.5) - max(lower, angle - 2.5))
+        near = min(near, Double(bin.distCM))
     }
-    return corridor >= 7.5 && core >= 4.5
+    if corridorAware && !rayObserved { return nil }
+    return corridor >= (corridorAware ? 7.0 : 7.5) && core >= (corridorAware ? 4.0 : 4.5) && near.isFinite ? near : nil
+}
+
+func localForwardSupport(_ bins: [SpatialBin]) -> Bool {
+    supportedBinDistance(bins, at: 0, corridorAware: true) != nil
 }
 
 func confirmedStop(_ observation: ObstacleDetectionResult, kinematics: KinematicsResult,
