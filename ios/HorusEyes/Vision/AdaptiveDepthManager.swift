@@ -103,6 +103,7 @@ final class AdaptiveDepthManager: ObservableObject {
     private var captureInterval = 0.0
     private var budget = AuditoryBudgetManager()
     private var termination = WarningTermination()
+    private var qualityGate = ObservationQualityGate()
     private var timer: Timer?
     private var started: Double = 0
     private var yaw: Float = 0
@@ -385,8 +386,8 @@ final class AdaptiveDepthManager: ObservableObject {
                 let bins = measured?.spatialBins ?? []
                 let usable = measured?.isValid == true && !bins.isEmpty &&
                     bins.filter { $0.isValid }.count * 4 >= bins.count
-                let qualityValid = ObservationQuality.permits(source: self.mode, rgb: quality, age: now - capturedAt,
-                    yawRate: rate, wellSupported: usable, settling: settle > 0, stereoSkewMS: frame?.stereoMetrics?.skewMS)
+                let qualityValid = self.qualityGate.permits(source: self.mode, rgb: quality, age: now - capturedAt,
+                    yawRate: rate, wellSupported: usable, settling: settle > 0, stereoSkewMS: frame?.stereoMetrics?.skewMS, at: capturedAt)
                 self.policy.observe(at: now, usable: qualityValid, hazard: hazard, latencyMS: inferenceMS)
                 self.publishDecision(observation: acceptedObservation, tracks: acceptedTracks, frame: frame,
                     risk: acceptedRisk, yawRate: rate, timestamp: capturedAt, now: now, inferenceMS: inferenceMS,
@@ -717,6 +718,7 @@ final class AdaptiveDepthManager: ObservableObject {
         coordinator = AdvisoryCoordinator()
         budget = AuditoryBudgetManager()
         termination = WarningTermination()
+        qualityGate = ObservationQualityGate()
         result = nil
         displayTracks = []
         provisionalROICM = nil

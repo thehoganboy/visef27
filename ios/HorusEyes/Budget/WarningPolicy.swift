@@ -50,9 +50,35 @@ struct ObservationQuality {
                         wellSupported: Bool, settling: Bool, stereoSkewMS: Double?) -> Bool {
         guard (0...0.75).contains(age), wellSupported, !settling else { return false }
         if source == .lidar { return true }
-        guard abs(yawRate) < 0.15 else { return false }
         if source == .stereo, !(0...8).contains(stereoSkewMS ?? .infinity) { return false }
-        return (rgb?.degradation() ?? 1) < degradationLimit
+        guard let rgb, rgb.meanLuma.isFinite, rgb.laplacianVariance.isFinite else { return false }
+        // Q vẫn được ghi nhận; tương phản thấp đơn lẻ không phủ định độ sâu có hỗ trợ.
+        return rgb.meanLuma >= defaultLuma * (1 - degradationLimit)
+    }
+}
+
+// Chỉ tích lũy suy giảm ảnh khi khung hiện tại vẫn có độ sâu mới, hợp lệ.
+struct ObservationQualityGate {
+    private var degradedSince: Double?
+    private var lastTime: Double?
+    mutating func permits(source: DepthMode, rgb: ObservationQuality?, age: Double, yawRate: Float,
+                          wellSupported: Bool, settling: Bool, stereoSkewMS: Double?, at time: Double) -> Bool {
+        guard time.isFinite, (0...0.75).contains(age), wellSupported, !settling,
+              source != .stereo || (0...8).contains(stereoSkewMS ?? .infinity) else {
+            degradedSince = nil
+            lastTime = nil
+            return false
+        }
+        if lastTime.map({ time <= $0 || time - $0 > 0.25 }) ?? true { degradedSince = nil }
+        lastTime = time
+        if ObservationQuality.permits(source: source, rgb: rgb, age: age, yawRate: yawRate,
+              wellSupported: wellSupported, settling: settling, stereoSkewMS: stereoSkewMS) {
+            degradedSince = nil
+            return true
+        }
+        guard let rgb, rgb.meanLuma.isFinite, rgb.laplacianVariance.isFinite else { return false }
+        degradedSince = degradedSince ?? time
+        return time - degradedSince! < 0.30
     }
 }
 

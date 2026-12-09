@@ -12,6 +12,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 PRODUCTION = ROOT / "ios" / "HorusEyes"
+REPLAY_SOURCE = Path(__file__).with_name("Replay.swift")
 SWIFT_SOURCES = [
     "Config.swift",
     "Math/PchipInterpolator.swift",
@@ -80,7 +81,7 @@ class NativeReplay:
         if shutil.which("cmd.exe"):
             self.binary = self.binary.with_suffix(".exe")
         sources = [PRODUCTION / source for source in SWIFT_SOURCES]
-        sources.append(Path(__file__).with_name("Replay.swift"))
+        sources.append(REPLAY_SOURCE)
         try:
             subprocess.run([swift, "-O", *map(str, sources), "-o", str(self.binary)], check=True)
         except BaseException:

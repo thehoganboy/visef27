@@ -95,6 +95,7 @@ struct Replay {
         var coordinator = AdvisoryCoordinator()
         var arbiter = AuditoryBudgetManager()
         var termination = WarningTermination()
+        var qualityGate = ObservationQualityGate()
         var scheduler = WarningCueScheduler()
         if !full { scheduler.ordinaryLimitSeconds = RollingAudioBudget.window }
         var request: WarningCueRequest?
@@ -143,6 +144,7 @@ struct Replay {
                 coordinator = AdvisoryCoordinator()
                 arbiter = AuditoryBudgetManager()
                 termination = WarningTermination()
+                qualityGate = ObservationQualityGate()
                 scheduler.advance(at: row.delivery_s, request: nil)
                 previousAngle = nil
                 cautionCue = CautionCueGate()
@@ -183,8 +185,8 @@ struct Replay {
             let coverage = observed.isValid && !observed.spatialBins.isEmpty &&
                 observed.spatialBins.filter(\.isValid).count * 4 >= observed.spatialBins.count
             let valid = full && variant != "B3-Q"
-                ? ObservationQuality.permits(source: mode, rgb: rgb, age: row.delivery_s - row.capture_s,
-                    yawRate: row.yaw_rad_s, wellSupported: coverage, settling: row.settling == true, stereoSkewMS: row.skew_ms)
+                ? qualityGate.permits(source: mode, rgb: rgb, age: row.delivery_s - row.capture_s,
+                    yawRate: row.yaw_rad_s, wellSupported: coverage, settling: row.settling == true, stereoSkewMS: row.skew_ms, at: row.capture_s)
                 : observed.isValid && fresh
             var advisory = coordinator.decide(source: mode, observation: observed, risk: risk,
                 now: row.delivery_s, yawRate: row.yaw_rad_s, previousAngle: previousAngle)

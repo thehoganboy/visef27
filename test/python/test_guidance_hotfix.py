@@ -19,6 +19,10 @@ def test_guidance_before_after(tmp_path, monkeypatch):
         target.write_bytes(subprocess.check_output(
             ["git", "show", f"{BASELINE}:ios/HorusEyes/{relative}"], cwd=protocol.ROOT))
     original = protocol.PRODUCTION
+    original_replay = protocol.REPLAY_SOURCE
+    baseline_replay = tmp_path / "Replay.swift"
+    baseline_replay.write_bytes(subprocess.check_output(
+        ["git", "show", f"{BASELINE}:experiment/common/Replay.swift"], cwd=protocol.ROOT))
 
     def dataset(name):
         path = tmp_path / f"{name}.jsonl"
@@ -54,6 +58,7 @@ def test_guidance_before_after(tmp_path, monkeypatch):
     outputs = {}
     for label, directory in (("before", sources), ("after", original)):
         monkeypatch.setattr(protocol, "PRODUCTION", directory)
+        monkeypatch.setattr(protocol, "REPLAY_SOURCE", baseline_replay if label == "before" else original_replay)
         with protocol.NativeReplay() as replay:
             outputs[label] = {name: replay.run("B3", segment) for name, segment in scenarios.items()}
     metrics = {}

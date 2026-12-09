@@ -23,10 +23,31 @@ struct WarningPolicyTests {
             ObservationQuality.permits(source: source, rgb: rgb, age: age, yawRate: yaw, wellSupported: support,
                                        settling: false, stereoSkewMS: skew)
         }
-        precondition(accepts() && !accepts(.midas, covered) && !accepts(.midas, flat))
+        precondition(accepts() && !accepts(.midas, covered) && accepts(.midas, flat))
         precondition(accepts(.lidar, covered, yaw: 0.5))
         precondition(accepts(.lidar, covered) && !accepts(.stereo, sharp, skew: 10))
-        precondition(!accepts(age: 0.8) && !accepts(yaw: 0.5) && !accepts(support: false))
+        precondition(!accepts(age: 0.8) && accepts(yaw: 0.5) && !accepts(support: false))
+
+
+        var qualityGate = ObservationQualityGate()
+        func quality(_ time: Double, _ rgb: ObservationQuality = sharp, age: Double = 0.05,
+                     supported: Bool = true, yaw: Float = 0.35) -> Bool {
+            qualityGate.permits(source: .midas, rgb: rgb, age: age, yawRate: yaw,
+                wellSupported: supported, settling: false, stereoSkewMS: nil, at: time)
+        }
+        // Đi bộ, rung nhẹ, quay máy và ảnh ít tương phản vẫn có độ sâu hiện tại.
+        for i in 0..<20 { precondition(quality(1 + Double(i) * 0.05, flat, yaw: 0.1 + Float(i) * 0.03)) }
+        let dim = ObservationQuality(meanLuma: 8, laplacianVariance: 1)
+        precondition(quality(2, dim))
+        precondition(quality(2.05, covered) && quality(2.1, sharp))
+        precondition(quality(2.15, covered) && quality(2.25, covered) && quality(2.35, covered))
+        precondition(!quality(2.50, covered))
+        precondition(quality(2.55, sharp))
+        precondition(!quality(2.60, sharp, age: 0.8))
+        precondition(!quality(2.65, flat, supported: false))
+        precondition(quality(2.70, sharp))
+        precondition(!ObservationQuality.permits(source: .stereo, rgb: sharp, age: 0.05,
+            yawRate: 0.2, wellSupported: true, settling: false, stereoSkewMS: 10))
 
         var termination = WarningTermination()
         func advance(_ t: Double, ids: Set<Int> = [], valid: Bool = true,
