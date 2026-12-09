@@ -200,7 +200,7 @@ struct Replay {
                     }
                 } else {
                     advisory = DirectionalAdvisory(state: "UNAVAILABLE")
-                    if currentCloseHazard(observed) {
+                    if observed.isValid && !observed.isZeroLuxBlind && observed.allObstacles.contains(where: { $0.distCM.isFinite && $0.distCM > 0 && $0.distCM < Config.distDangerCM }) {
                         candidate = arbiter.coordinate(obstacleResult: observed, kinematicsResult: risk)
                     }
                 }
