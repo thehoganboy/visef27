@@ -661,8 +661,10 @@ func localForwardSupport(_ bins: [SpatialBin]) -> Bool {
 
 func confirmedStop(_ observation: ObstacleDetectionResult, kinematics: KinematicsResult,
                    advisory: DirectionalAdvisory) -> Bool {
-    advisory.status == .stop &&
-        (kinematics.threatLevel == "CRITICAL" || observation.isOverheadHazard || observation.isDropOffHazard)
+    guard observation.isValid, !observation.isZeroLuxBlind, advisory.status == .stop else { return false }
+    return observation.isOverheadHazard || observation.isDropOffHazard ||
+        advisory.reasonCode == "DYNAMIC_COLLISION_RISK" ||
+        (kinematics.threatLevel == "CRITICAL" && advisory.reasonCode == "CRITICAL_OBSTACLE")
 }
 
 extension WarningTermination {

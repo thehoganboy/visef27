@@ -199,7 +199,12 @@ func estimateDirectionalAdvisory(
 
     // Priority 4 — Immediate frontal collision (< 25cm) under CRITICAL threat forces emergency STOP
     if threat == "CRITICAL" {
-        let centerImminent = (validC && zCenter < Double(Config.distCriticalCM)) || obs.allObstacles.contains(where: {
+        let lateralOnly = corridorAware && !obs.allObstacles.isEmpty && obs.allObstacles.allSatisfy {
+            $0.measuredBox != nil && !walkingCorridorIntersects($0, in: obs)
+        }
+        let centerMeasuredClear = lateralOnly &&
+            (supportedBinDistance(obs.spatialBins, at: 0, corridorAware: true) ?? 0) >= Double(Config.distWarningCM)
+        let centerImminent = (validC && zCenter < Double(Config.distCriticalCM) && !centerMeasuredClear) || obs.allObstacles.contains(where: {
             $0.distCM.isFinite && $0.distCM > 0 && $0.distCM < Config.distCriticalCM && (corridorAware ? walkingCorridorIntersects($0, in: obs) : abs(Double($0.pan)) < 0.35)
         })
         if centerImminent {
@@ -246,7 +251,9 @@ func estimateDirectionalAdvisory(
         let zVal: Double
         if isDistValid {
             zVal = max(10.0, Double(o.distCM))
-            marginDeg = min(25.0, max(4.0, atan2(20.0, zVal) * 180.0 / .pi))
+            let lateral = corridorAware && zVal >= Double(Config.distDangerCM) &&
+                o.measuredBox != nil && !walkingCorridorIntersects(o, in: obs)
+            marginDeg = min(25.0, max(lateral ? 3.5 : 4.0, atan2(lateral ? 18.0 : 20.0, zVal) * 180.0 / .pi))
             cMarginDeg = max(3.5, atan2(15.0, zVal) * 180.0 / .pi)
             totalRadius = angHalfW + marginDeg
             if zVal < 35.0 { weight = 20.0 }
