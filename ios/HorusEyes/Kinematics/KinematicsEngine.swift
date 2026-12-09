@@ -27,6 +27,13 @@ struct KinematicsResult {
     var perObjectTTC: [Int: Float]? = nil
     var perObjectVelocity: [Int: Float] = [:]
 
+    func candidates(in observation: ObstacleDetectionResult) -> [SingleObstacle] {
+        guard perObjectTTC != nil else { return observation.allObstacles }
+        return observation.allObstacles + observation.motionCandidates.filter {
+            ttc(for: $0, in: observation) <= Config.ttcWarning
+        }
+    }
+
     func ttc(for object: SingleObstacle, in observation: ObstacleDetectionResult) -> Float {
         if let perObjectTTC {
             return walkingCorridorIntersects(object, in: observation) ? perObjectTTC[object.id] ?? .infinity : .infinity
@@ -83,7 +90,7 @@ final class KinematicsEngine {
             objectHistory.removeAll()
             return result
         }
-        let current = obstacleResult.allObstacles
+        let current = obstacleResult.allObstacles + obstacleResult.motionCandidates
         let ids = Set(current.map(\.id))
         objectHistory = objectHistory.filter { ids.contains($0.key) }
         for object in current where object.id > 0 && object.distCM.isFinite && object.distCM > 0 {

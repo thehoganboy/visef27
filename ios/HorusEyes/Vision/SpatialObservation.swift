@@ -53,6 +53,7 @@ struct ObstacleDetectionResult {
     var timestamp: Double = 0.0
     var geometry: DepthGeometry? = nil
     var primaryTrackID: Int? = nil
+    var motionCandidates: [SingleObstacle] = []
 
     init(
         x: Int,
@@ -581,6 +582,57 @@ func walkingCorridorIntersects(_ object: SingleObstacle, in observation: Obstacl
     return Double(box.x + box.w) >= cx - half && Double(box.x) <= cx + half
 }
 
+// Tách ứng viên xa trên depth map đã hiệu chuẩn. Không dùng điểm ngoài miền đo làm nền.
+func distantMotionCandidates(frame: DepthFrame, observation: ObstacleDetectionResult) -> [SingleObstacle] {
+    let w = frame.width, h = frame.height
+    guard frame.source == .midas, frame.error == nil, w >= 8, h >= 8,
+          observation.camWidth > 0, observation.camHeight > 0,
+          frame.centimeters.count == w * h else { return [] }
+    let y0 = h / 5, y1 = h * 65 / 100
+    let values = frame.centimeters
+    var visited = Set<Int>()
+    var result: [SingleObstacle] = []
+    func usable(_ i: Int) -> Bool { values[i].isFinite && values[i] >= 150 && values[i] < 350 }
+    for y in y0..<y1 {
+        for x in 0..<w {
+            let seed = y * w + x
+            guard usable(seed), !visited.contains(seed) else { continue }
+            var q = [seed], head = 0, boundary = 0
+            visited.insert(seed)
+            while head < q.count {
+                let i = q[head]; head += 1
+                let ix = i % w, iy = i / w
+                for (nx, ny) in [(ix-1,iy),(ix+1,iy),(ix,iy-1),(ix,iy+1)] where nx >= 0 && nx < w && ny >= y0 && ny < y1 {
+                    let j = ny*w+nx
+                    if values[j].isFinite && values[j] - values[i] >= max(25, values[i]*0.15) { boundary += 1 }
+                    if usable(j) && !visited.contains(j) && abs(values[j]-values[i]) <= max(12,values[i]*0.08)
+                        && abs(values[j]-values[seed]) <= max(20,values[seed]*0.12) {
+                        visited.insert(j); q.append(j)
+                    }
+                }
+            }
+            guard q.count >= 6, q.count <= w*(y1-y0)/3, boundary >= 4 else { continue }
+            let xs = q.map { $0 % w }, ys = q.map { $0 / w }
+            let sx = Double(observation.camWidth)/Double(w), sy = Double(observation.camHeight)/Double(h)
+            let bx = Int(Double(xs.min()!) * sx), by = Int(Double(ys.min()!) * sy)
+            let bw = max(1,Int(Double(xs.max()!-xs.min()!+1)*sx)), bh = max(1,Int(Double(ys.max()!-ys.min()!+1)*sy))
+            let box = (x: bx,y: by,w: bw,h: bh)
+            let d = q.map { values[$0] }.sorted()[q.count/10]
+            let pan = Float(Double(bx+bw/2)/Double(observation.camWidth)*2-1)
+            let overlapsNear = observation.allObstacles.contains { near in
+                let n = near.measuredBox ?? near.bbox
+                return min(bx+bw,n.x+n.w) > max(bx,n.x) && min(by+bh,n.y+n.h) > max(by,n.y)
+            }
+            if !overlapsNear {
+                result.append(SingleObstacle(id: 1000+seed,x:bx+bw/2,y:by+bh/2,bbox:box,pan:pan,
+                    proximity:0,distCM:d,modeText:"MOTION_CANDIDATE",uncertaintyScore:0.25,isWall:false,
+                    measuredBox:box))
+            }
+        }
+    }
+    return Array(result.sorted { $0.distCM < $1.distCM }.prefix(3))
+}
+
 // Độ phủ cục bộ: 75% vùng hướng đi, 90% lõi trung tâm.
 func localForwardSupport(_ bins: [SpatialBin]) -> Bool {
     var corridor = 0.0, core = 0.0
@@ -602,7 +654,7 @@ extension WarningTermination {
     mutating func evaluate(at time: Double, observation: ObstacleDetectionResult, kinematics: KinematicsResult,
                            advisory: DirectionalAdvisory, valid: Bool, sectors: [Float?],
                            verified: Bool = true, corridorAware: Bool = false) -> Decision {
-        var observed = Set(observation.allObstacles.filter {
+        var observed = Set(kinematics.candidates(in: observation).filter {
             (!corridorAware || walkingCorridorIntersects($0, in: observation)) &&
             ($0.distCM < Config.distWarningCM || (kinematics.perObjectTTC != nil ? kinematics.ttc(for: $0, in: observation) <= Config.ttcWarning : $0.id == observation.primaryTrackID && kinematics.primaryTTC <= Config.ttcWarning))
         }.map(\.id))

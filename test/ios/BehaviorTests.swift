@@ -112,7 +112,8 @@ import CoreGraphics
                 proximity:0,distCM:250-Float(i)*12.5,modeText:"OBSTACLE",
                 uncertaintyScore:0.1,isWall:false)
             observation = obs(50)
-            observation.allObstacles = [a,b]
+            observation.allObstacles = [a]
+            observation.motionCandidates = [b]
             observation.primaryTrackID = 1
             observation.timestamp = 10+Double(i)*0.05
             result = engine.compute(obstacleResult:observation,frameId:UInt64(i+1),timestamp:observation.timestamp,
@@ -121,8 +122,22 @@ import CoreGraphics
         let risk = result!
         precondition(risk.perObjectTTC?[1] == nil, "Stationary A must not invent TTC")
         precondition(abs((risk.perObjectTTC?[2] ?? 0)-0.8)<0.02, "B should have independent 0.8s TTC")
-        let selected = budget.coordinate(obstacleResult:observation,kinematicsResult:risk)
+        var coordinator = AdvisoryCoordinator()
+        let advisory = coordinator.decide(source:.midas,observation:observation,risk:risk,
+            now:observation.timestamp+0.01,yawRate:0,previousAngle:nil,corridorAware:true)
+        precondition(advisory.reasonCode == "DYNAMIC_COLLISION_RISK")
+        let selected = budget.coordinate(obstacleResult:observation,kinematicsResult:risk,advisory:advisory)
         precondition(selected.hazardID == 2 && selected.threatLevel == "CRITICAL", "Approaching B must preempt stationary A")
+        let width = 48, height = 64
+        let depth = (0..<(width*height)).map { i -> Float in
+            let x = i % width, y = i / width
+            return (25..<30).contains(x) && (15..<25).contains(y) ? 200 : 350
+        }
+        let frame = DepthFrame(source:.midas,timestamp:10,geometry:DepthGeometry(width:192,height:256,fx:150,cx:96),
+            width:width,height:height,centimeters:depth,confidence:[],detail:"Synthetic far target")
+        let noNear = obs(350,objects:false)
+        let far = distantMotionCandidates(frame:frame,observation:noNear)
+        precondition(far.count == 1 && far[0].distCM == 200, "Far candidate must come from measured depth map")
         let rotated = engine.compute(obstacleResult:observation,frameId:6,timestamp:10.25,
             aeSettleRemaining:0,imuYawRateRadS:0.4,multiObject:true)
         precondition(rotated.perObjectTTC?.isEmpty == true)

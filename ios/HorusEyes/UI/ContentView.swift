@@ -262,6 +262,9 @@ struct DirectionIndicator: View {
     private var status: (String, String, Color) {
         if lifecycle == .initializing { return ("Đang khởi động", "hourglass", .white) }
         if advisory.isFreshStop(now: CACurrentMediaTime()) { return ("Dừng lại", "hand.raised.fill", .red) }
+        if advisory.reasonCode == "awaiting_clearance" || advisory.reasonCode == "HAZARD_UNRESOLVED" {
+            return ("Đang xác nhận lối đi", "hourglass", .white)
+        }
         return ("Chưa đủ dữ liệu", "minus.circle", .white)
     }
 }

@@ -97,6 +97,7 @@ final class AdaptiveDepthManager: ObservableObject {
     private var depth: DepthEngine?
     private var kin = KinematicsEngine()
     private var tracker = MetricObstacleTracker()
+    private var distantTracker = MetricObstacleTracker()
     private var coordinator = AdvisoryCoordinator()
     private var cautionCue = CautionCueGate()
     private var currentAudioCue = "MUTED"
@@ -337,9 +338,11 @@ final class AdaptiveDepthManager: ObservableObject {
                 if self.workerGeneration != token {
                     self.kin = KinematicsEngine()
                     self.tracker = MetricObstacleTracker()
+                    self.distantTracker = MetricObstacleTracker()
                     self.workerGeneration = token
                 }
                 if var measured = obs {
+                    var farDisplay: [MetricObstacleTracker.Track] = []
                     if measured.isValid {
                         let update = self.tracker.update(measured.allObstacles, timestamp: capturedAt,
                             imageSize: CGSize(width: measured.camWidth, height: measured.camHeight), yawRate: rate)
@@ -348,10 +351,30 @@ final class AdaptiveDepthManager: ObservableObject {
                             $0.x == measured.x && $0.y == measured.y && $0.distCM == measured.distCM
                         }?.id
                         display = update.display
+                        if multi, let frame, frame.source == .midas {
+                            let far = distantMotionCandidates(frame: frame, observation: measured)
+                            let motion = self.distantTracker.update(far, timestamp: capturedAt,
+                                imageSize: CGSize(width: measured.camWidth, height: measured.camHeight), yawRate: rate)
+                            // Tách namespace ID để nhánh xa không ảnh hưởng tracking gần.
+                            measured.motionCandidates = motion.observations.filter { $0.id > 0 }.map { object in
+                                var copy = object
+                                copy.id += 1_000_000
+                                return copy
+                            }
+                            farDisplay = motion.display.map { track in
+                                MetricObstacleTracker.Track(id: track.id + 1_000_000, box: track.box,
+                                    distanceCM: track.distanceCM, confidence: track.confidence,
+                                    isWall: track.isWall, isCritical: track.isCritical)
+                            }
+                        }
                     }
                     obs = measured
                     kinematics = self.kin.compute(obstacleResult: measured, frameId: frameId, timestamp: capturedAt,
                         aeSettleRemaining: settle, imuYawRateRadS: rate, multiObject: multi)
+                    if let kinematics {
+                        let visible = Set(kinematics.candidates(in: measured).map(\.id))
+                        display += farDisplay.filter { visible.contains($0.id) }
+                    }
                 }
             }
             let inferenceMS = (CACurrentMediaTime() - began) * 1000 + (frame?.captureProcessingMS ?? 0)
@@ -460,10 +483,10 @@ final class AdaptiveDepthManager: ObservableObject {
             let event = termination.evaluate(at: timestamp, observation: observation, kinematics: kinematics,
                 advisory: advisory, valid: qualityValid, sectors: frame?.fiveSectorP10 ?? [], corridorAware: true)
             terminationDecision = event
-            if (!qualityValid || (event.state == .caution && advisory.status != .available)) && !stop {
+            if (!qualityValid || (event.state == .caution && (advisory.status != .available || event.retainingWarning))) && !stop {
                 withhold(qualityValid ? event.reason : "OBSERVATION_DEGRADED", at: timestamp, now: now,
                     resetDirection: !qualityValid)
-                if currentCloseHazard(observation) || (kinematics.perObjectTTC != nil && observation.allObstacles.contains {
+                if currentCloseHazard(observation) || (kinematics.perObjectTTC != nil && kinematics.candidates(in: observation).contains {
                     kinematics.ttc(for: $0, in: observation) <= Config.ttcWarning
                 }) {
                     clearStatusCue()
@@ -506,7 +529,7 @@ final class AdaptiveDepthManager: ObservableObject {
                 reason: advisory.reasonCode, inferenceMS: inferenceMS, endToEndMS: (now - timestamp) * 1000,
                 tracks: tracks, angle: advisory.angleDeg, risk: kinematics?.threatLevel ?? "UNKNOWN",
                 audioCue: currentAudioCue, captureFPS: frame.source == .stereo ? nil : captureFPS,
-                quality: quality, termination: terminationDecision, audio: audio.metrics(), selected: selected)
+                quality: quality, termination: terminationDecision, audio: audio.metrics(), selected: selected, kinematics: kinematics)
         }
     }
 

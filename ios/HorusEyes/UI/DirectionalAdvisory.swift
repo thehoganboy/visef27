@@ -76,6 +76,13 @@ struct AdvisoryCoordinator {
         if raw.status == .unknown {
             return DirectionalAdvisory(state: "UNAVAILABLE", sourceTimestamp: observation.timestamp, reasonCode: raw.reasonCode)
         }
+        if raw.status != .stop, observation.isValid, !observation.isZeroLuxBlind,
+           (0...0.75).contains(now - observation.timestamp), risk.perObjectTTC != nil,
+           risk.candidates(in: observation).contains(where: {
+               risk.ttc(for: $0, in: observation) <= Config.ttcCritical
+           }) {
+            return DirectionalAdvisory(state:"STOP",sourceTimestamp:observation.timestamp,reasonCode:"DYNAMIC_COLLISION_RISK")
+        }
         guard raw.status == .available else { return raw }
         if risk.hazardState == "COASTING_HAZARD" || risk.hazardState == "LOST_UNRESOLVED" {
             return DirectionalAdvisory(state: "UNAVAILABLE", sourceTimestamp: observation.timestamp,

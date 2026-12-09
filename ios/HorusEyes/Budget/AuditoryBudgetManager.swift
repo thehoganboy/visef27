@@ -127,6 +127,22 @@ final class AuditoryBudgetManager {
         }
 
         // ── 0A. Authoritative Directional STOP Audio Synchronization (P0) ─────
+        if let adv = advisory, adv.state == "STOP", adv.reasonCode == "DYNAMIC_COLLISION_RISK",
+           let winner = kinematicsResult.candidates(in: obstacleResult).filter({
+               kinematicsResult.ttc(for: $0, in: obstacleResult) <= Config.ttcCritical
+           }).min(by: { kinematicsResult.ttc(for: $0, in: obstacleResult) < kinematicsResult.ttc(for: $1, in: obstacleResult) }) {
+            let selectedTTC = kinematicsResult.ttc(for: winner, in: obstacleResult)
+            currentActiveId = winner.id
+            activeHoldCounter = 1
+            pendingSwitchId = nil
+            pendingSwitchCounter = 0
+            return BudgetDecision(isActive: true, pan: winner.pan, proximity: 1, distCM: winner.distCM,
+                ttc: selectedTTC, priorityScore: Self.computeThreatScore(ttc:selectedTTC,
+                    proximity:winner.proximity,distCM:winner.distCM), volumeFactor:1, safeDirection:"STOP",
+                cueMode:"SHARP_PING",threatLevel:"CRITICAL",
+                suppressedCount:max(0,kinematicsResult.candidates(in: obstacleResult).count-1),hazardID:winner.id)
+        }
+
         if let adv = advisory, adv.state == "STOP" {
             currentActiveId = 1
             activeHoldCounter = 1
@@ -263,7 +279,8 @@ final class AuditoryBudgetManager {
         }
 
         // ── 2. Single-Stream Allocation with CRITICAL Preemption ──────────────
-        let allObstacles = obstacleResult.allObstacles.isEmpty ? [
+        let candidates = kinematicsResult.candidates(in: obstacleResult)
+        let allObstacles = candidates.isEmpty ? [
             SingleObstacle(
                 id: 1, x: obstacleResult.x, y: obstacleResult.y,
                 bbox: obstacleResult.bbox, pan: obstacleResult.pan,
@@ -272,7 +289,7 @@ final class AuditoryBudgetManager {
                 uncertaintyScore: obstacleResult.uncertaintyScore,
                 isWall: obstacleResult.isWall
             )
-        ] : obstacleResult.allObstacles
+        ] : candidates
 
         var scored = [(score: Float, rawScore: Float, obs: SingleObstacle, ttc: Float)]()
         for obs in allObstacles {
