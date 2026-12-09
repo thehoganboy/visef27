@@ -226,7 +226,7 @@ struct MiDaSSpatialAnalysis {
             let topFgRaw = Self.percentile(topRaws, 0.85)
             let topBgRaw = Self.percentile(topRaws, 0.30)
             if topFgRaw.isFinite && topBgRaw.isFinite {
-                let topFgDist = pchip.measure(topFgRaw)
+                let topFgDist = topFgRaw >= Config.calibrationNodes.last!.0 ? pchip.interpolate(topFgRaw) : pchip.measure(topFgRaw)
                 let topBgDist = pchip.measure(topBgRaw)
                 if topFgDist.isFinite && topBgDist.isFinite && topFgDist < (topBgDist - Config.overheadDepthDeltaCM) && topFgDist < Config.distWarningCM {
                     isOverhead = true
