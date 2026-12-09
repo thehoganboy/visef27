@@ -22,12 +22,16 @@ final class AdaptiveDepthManager: ObservableObject {
         policy.configure(lidar: LiDARCapture.supported, calibratedStereo: StereoCapture.hasCalibratedPair)
     }
 
+    private var competitionMiDaS: Bool {
+        !UserDefaults.standard.bool(forKey: "VAMPIORAdaptiveSources")
+    }
+
     func useAutomaticSelection() {
         manualSource = nil
         stereoCaptureOnly = false
         stereoStrategy = .automatic
         configurePolicy()
-        switchSource(policy.preferred(hot: hot), reason: "automatic selection")
+        switchSource(competitionMiDaS ? .midas : policy.preferred(hot: hot), reason: "automatic selection")
     }
 
     func toggleFlashlight() { pollCamera(toggle: true) }
@@ -122,7 +126,7 @@ final class AdaptiveDepthManager: ObservableObject {
             stereoCaptureOnly = false
         }
         configurePolicy()
-        mode = manualSource ?? policy.preferred(hot: hot)
+        mode = manualSource ?? (competitionMiDaS ? .midas : policy.preferred(hot: hot))
         thermalHold = ProcessInfo.processInfo.thermalState == .critical
         journal.switchRequested(mode, reason: manualSource == nil ? "automatic startup" : "research override")
         reconcileCapture()
@@ -456,6 +460,11 @@ final class AdaptiveDepthManager: ObservableObject {
             if (!qualityValid || event.state == .caution) && !stop {
                 withhold(qualityValid ? event.reason : "OBSERVATION_DEGRADED", at: timestamp, now: now,
                     resetDirection: !qualityValid)
+                if currentCloseHazard(observation) {
+                    clearStatusCue()
+                    selected = budget.coordinate(obstacleResult: observation, kinematicsResult: kinematics)
+                    if let selected { outputAudio(selected) }
+                }
             } else {
                 prevAngle = advisory.status == .available ? advisory.angleDeg : nil
                 var decision = budget.coordinate(obstacleResult: observation, kinematicsResult: kinematics, advisory: advisory)
@@ -477,6 +486,10 @@ final class AdaptiveDepthManager: ObservableObject {
             if frame?.readiness == .depthReady { readiness = .insufficientEvidence }
             let reason = frame?.error ?? (mode == .stereo ? "INSUFFICIENT_DEPTH_COVERAGE" : "INSUFFICIENT_EVIDENCE")
             withhold(reason, at: timestamp, now: now, fault: observation?.isZeroLuxBlind == true)
+        }
+        if observation?.isValid == true {
+            result = observation
+            displayTracks = tracks
         }
         if researchEnabled, let frame {
             journal.record(frame: frame, observation: observation, state: advisory.state,
@@ -516,7 +529,7 @@ final class AdaptiveDepthManager: ObservableObject {
             calibrationQuality = nil
         }
         guard active, !stopping, sourceStarted else { return }
-        if manualSource == nil, AVCaptureDevice.authorizationStatus(for: .video) == .authorized,
+        if manualSource == nil, !competitionMiDaS, AVCaptureDevice.authorizationStatus(for: .video) == .authorized,
            let next = policy.transition(from: mode, at: now, hot: hot, pressure: deviceState.pressure) {
             switchSource(next, reason: policy.transitionReason)
             return
@@ -581,7 +594,7 @@ final class AdaptiveDepthManager: ObservableObject {
     }
 
     private func sourceFailed(_ reason: String) {
-        if manualSource == nil, AVCaptureDevice.authorizationStatus(for: .video) == .authorized,
+        if manualSource == nil, !competitionMiDaS, AVCaptureDevice.authorizationStatus(for: .video) == .authorized,
            let next = policy.transition(from: mode, at: CACurrentMediaTime(), hot: hot, failed: true) {
             journal.switchOutcome(mode, outcome: reason)
             switchSource(next, reason: reason)

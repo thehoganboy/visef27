@@ -198,7 +198,12 @@ struct Replay {
                     if variant != "B3-S" || decision.state != .clear {
                         candidate = arbiter.coordinate(obstacleResult: observed, kinematicsResult: risk, advisory: advisory)
                     }
-                } else { advisory = DirectionalAdvisory(state: "UNAVAILABLE") }
+                } else {
+                    advisory = DirectionalAdvisory(state: "UNAVAILABLE")
+                    if currentCloseHazard(observed) {
+                        candidate = arbiter.coordinate(obstacleResult: observed, kinematicsResult: risk)
+                    }
+                }
             } else if full {
                 decision = termination.update(at: row.capture_s, valid: false, observedIDs: [],
                     trackingHazard: false, corridorClear: false, verified: variant != "B3-S")

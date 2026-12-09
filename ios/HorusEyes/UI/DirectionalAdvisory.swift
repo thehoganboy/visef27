@@ -307,7 +307,7 @@ func estimateDirectionalAdvisory(
     }
 
     // Clear observation with no detected obstacles (P0-02 & P0-B)
-    if profiles.isEmpty && (supportedDistance(at: 0) ?? 0) >= 75 {
+    if profiles.isEmpty {
         var centerSupported = false
         var centerCoverageOk = false
         var candDist = (validC && zCenter.isFinite && zCenter > 0) ? zCenter : Double.nan

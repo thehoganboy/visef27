@@ -125,7 +125,8 @@ struct MiDaSSpatialAnalysis {
         meanLuma: Float,
         sourceTimestamp: Double = ProcessInfo.processInfo.systemUptime
     ) -> ObstacleDetectionResult {
-        let rawDisparity = rawDisparity.map { pchip.contains($0) ? $0 : .nan }
+        // Giữ bằng chứng vật cản quá gần; miền đo vẫn được kiểm tra riêng khi xác nhận đường đi.
+        let rawDisparity = rawDisparity.map { $0.isFinite && $0 > 0 ? $0 : .nan }
         // Step 1: Lens Saturation check (>25% center area >= 800.0 raw)
         let centerBoxX1 = Int(Double(gridW) * 0.25)
         let centerBoxX2 = Int(Double(gridW) * 0.75)
@@ -149,7 +150,7 @@ struct MiDaSSpatialAnalysis {
 
         let centerSatRatio = centerTotal > 0 ? Float(centerSatCount) / Float(centerTotal) : 0.0
         if centerSatRatio >= Config.saturationCenterRatio {
-            let satDist = pchip.measure(Self.percentile(centerValues.filter { $0.isFinite && $0 > Config.saturationRawThreshold }, 0.90))
+            let satDist = pchip.interpolate(Self.percentile(centerValues.filter { $0.isFinite && $0 > Config.saturationRawThreshold }, 0.90))
             let satBbox = (x: w / 4, y: h / 4, w: w / 2, h: h / 2)
             let satObs = SingleObstacle(
                 id: 1, x: w / 2, y: h / 2, bbox: satBbox, pan: 0.0,
@@ -333,7 +334,8 @@ struct MiDaSSpatialAnalysis {
         var detectedObstacles = [SingleObstacle]()
         for (idx, cl) in clusters.prefix(3).enumerated() {
             let clRaw = Self.percentile(cl.rawVals, 0.90)
-            let clDist = pchip.measure(clRaw)
+            let clDist = clRaw >= Config.calibrationNodes.last!.0 ? pchip.interpolate(clRaw) : pchip.measure(clRaw)
+            guard clDist.isFinite else { continue }
             let clProx = distToProximity(distCM: clDist)
 
             let centerX = (cl.minX + cl.maxX) / 2
@@ -396,7 +398,7 @@ struct MiDaSSpatialAnalysis {
 
         let bins = computeSpatialBins(rawDisparity: rawDisparity, w: w, h: h, detectedObstacles: detectedObstacles)
         let validBinsCount = bins.filter { $0.isValid }.count
-        let isResultValid = validBinsCount >= 3
+        let isResultValid = validBinsCount >= 3 || detectedObstacles.contains { $0.distCM.isFinite && $0.distCM > 0 }
 
         return ObstacleDetectionResult(
             x: primaryObs.x,
@@ -585,5 +587,12 @@ extension WarningTermination {
         return update(at: time, valid: valid, observedIDs: observed,
             trackingHazard: kinematics.hazardState == "COASTING_HAZARD",
             corridorClear: centerClear && advisory.reasonCode == "AVAILABLE_FORWARD", verified: verified)
+    }
+}
+
+// Bằng chứng vật cản hiện tại được dùng cho cảnh báo ngay cả khi chưa xác nhận hướng đi.
+func currentCloseHazard(_ observation: ObstacleDetectionResult) -> Bool {
+    observation.isValid && !observation.isZeroLuxBlind && observation.allObstacles.contains {
+        $0.distCM.isFinite && $0.distCM > 0 && $0.distCM < Config.distDangerCM
     }
 }
