@@ -79,6 +79,7 @@ final class AdaptiveDepthManager: ObservableObject {
     private var stereoDiagnosticReady = false
     private var lastStereoPreviewAt: Double = 0
     @Published var active = false
+    @Published private(set) var multiObjectTTC = false
     @Published private(set) var lifecycle: PerceptionLifecycle = .paused
     @Published private(set) var readiness: DepthReadiness = .captureReady
     @Published private(set) var risk: PerceptionRisk = .unknown
@@ -321,6 +322,7 @@ final class AdaptiveDepthManager: ObservableObject {
         sequence += 1
         let frameId = sequence
         let evaluate = enabled
+        let multi = multiObjectTTC
         let captureFPS: Double? = captureInterval > 0 ? 1 / captureInterval : nil
         lock.unlock()
 
@@ -349,7 +351,7 @@ final class AdaptiveDepthManager: ObservableObject {
                     }
                     obs = measured
                     kinematics = self.kin.compute(obstacleResult: measured, frameId: frameId, timestamp: capturedAt,
-                        aeSettleRemaining: settle, imuYawRateRadS: rate)
+                        aeSettleRemaining: settle, imuYawRateRadS: rate, multiObject: multi)
                 }
             }
             let inferenceMS = (CACurrentMediaTime() - began) * 1000 + (frame?.captureProcessingMS ?? 0)
@@ -461,7 +463,9 @@ final class AdaptiveDepthManager: ObservableObject {
             if (!qualityValid || event.state == .caution) && !stop {
                 withhold(qualityValid ? event.reason : "OBSERVATION_DEGRADED", at: timestamp, now: now,
                     resetDirection: !qualityValid)
-                if currentCloseHazard(observation) {
+                if currentCloseHazard(observation) || (kinematics.perObjectTTC != nil && observation.allObstacles.contains {
+                    kinematics.ttc(for: $0, in: observation) <= Config.ttcWarning
+                }) {
                     clearStatusCue()
                     selected = budget.coordinate(obstacleResult: observation, kinematicsResult: kinematics)
                     if let selected { outputAudio(selected) }
@@ -584,6 +588,15 @@ final class AdaptiveDepthManager: ObservableObject {
         if resetDirection { coordinator = AdvisoryCoordinator() }
         advisory = DirectionalAdvisory(state: "UNAVAILABLE", sourceTimestamp: timestamp, reasonCode: reason)
         indicateUnavailable(now: now)
+    }
+
+    func setMultiObjectTTC(_ value: Bool) {
+        guard multiObjectTTC != value else { return }
+        lock.lock()
+        multiObjectTTC = value
+        lock.unlock()
+        resetEvidence(active)
+        policy.begin(at: CACurrentMediaTime())
     }
 
     func toggle() { setActive(!active) }

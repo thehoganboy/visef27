@@ -276,7 +276,7 @@ final class AuditoryBudgetManager {
 
         var scored = [(score: Float, rawScore: Float, obs: SingleObstacle, ttc: Float)]()
         for obs in allObstacles {
-            let obsTtc = (obs.pan == obstacleResult.pan && obs.distCM == obstacleResult.distCM) ? ttc : Float.infinity
+            let obsTtc = kinematicsResult.ttc(for: obs, in: obstacleResult)
             let corridorWeight: Float = abs(obs.pan) <= 0.25 ? 1.5 : 1
             let rawScore = corridorWeight * AuditoryBudgetManager.computeThreatScore(
                 ttc: obsTtc, proximity: obs.proximity, distCM: obs.distCM, uncertainty: obs.uncertaintyScore
@@ -385,14 +385,14 @@ final class AuditoryBudgetManager {
         return BudgetDecision(
             isActive: true,
             pan: outputPan,
-            proximity: winnerObs.proximity,
+            proximity: winnerTtc <= Config.ttcCritical && kinematicsResult.perObjectTTC != nil ? 1 : winnerObs.proximity,
             distCM: winnerObs.distCM,
             ttc: winnerTtc,
             priorityScore: winnerScore,
             volumeFactor: volumeFactor,
             safeDirection: finalSafeDir,
             cueMode: cueMode,
-            threatLevel: isTopCritical ? "CRITICAL" : threatLevel,
+            threatLevel: (DistanceRisk.classify(winnerObs.distCM) == .critical || winnerTtc <= Config.ttcCritical) ? "CRITICAL" : threatLevel,
             suppressedCount: suppressedCount,
             hazardID: winnerObs.id
         )

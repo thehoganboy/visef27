@@ -12,6 +12,7 @@ struct SingleObstacle: Identifiable {
     let uncertaintyScore: Float
     let isWall: Bool
     var componentID: Int? = nil
+    var measuredBox: (x: Int, y: Int, w: Int, h: Int)? = nil
 }
 
 struct SpatialBin {
@@ -369,7 +370,10 @@ struct MiDaSSpatialAnalysis {
                 distCM: clDist,
                 modeText: mText,
                 uncertaintyScore: 0.12,
-                isWall: false
+                isWall: false,
+                measuredBox: (x: screenX, y: screenY,
+                    w: max(1, Int(Float(cl.maxX - cl.minX + 1) / Float(gridW) * Float(w))),
+                    h: max(1, Int(Float(cl.maxY - cl.minY + 1) / Float(gridH) * Float(h))))
             ))
         }
 
@@ -566,6 +570,17 @@ struct MiDaSSpatialAnalysis {
     }
 }
 
+// Chiếu bề rộng hành lang 55 cm theo cự ly; không dùng khung vẽ đã nới rộng.
+func walkingCorridorIntersects(_ object: SingleObstacle, in observation: ObstacleDetectionResult) -> Bool {
+    guard object.distCM.isFinite, object.distCM > 0, observation.camWidth > 0 else { return true }
+    let cx = Double(observation.geometry?.cx ?? Float(observation.camWidth) / 2)
+    let fx = Double(observation.geometry?.fx ?? Float(cx / tan(32.5 * Double.pi / 180)))
+    guard fx.isFinite, fx > 0 else { return true }
+    let half = fx * 27.5 / Double(object.distCM)
+    let box = object.measuredBox ?? object.bbox
+    return Double(box.x + box.w) >= cx - half && Double(box.x) <= cx + half
+}
+
 func confirmedStop(_ observation: ObstacleDetectionResult, kinematics: KinematicsResult,
                    advisory: DirectionalAdvisory) -> Bool {
     advisory.status == .stop &&
@@ -577,7 +592,7 @@ extension WarningTermination {
                            advisory: DirectionalAdvisory, valid: Bool, sectors: [Float?],
                            verified: Bool = true) -> Decision {
         var observed = Set(observation.allObstacles.lazy.filter {
-            $0.distCM < Config.distWarningCM || $0.id == observation.primaryTrackID && kinematics.primaryTTC <= Config.ttcWarning
+            $0.distCM < Config.distWarningCM || (kinematics.perObjectTTC != nil ? kinematics.ttc(for: $0, in: observation) <= Config.ttcWarning : $0.id == observation.primaryTrackID && kinematics.primaryTTC <= Config.ttcWarning)
         }.map(\.id))
         if observation.isOverheadHazard || observation.isDropOffHazard ||
             (observed.isEmpty && confirmedStop(observation, kinematics: kinematics, advisory: advisory)) {

@@ -2,7 +2,7 @@ name: Build Unsigned iOS IPA (iPhone 14 Sideloadly)
 
 on:
   push:
-    branches: [ main, master, feature/demo-ready-unified-ux, feature/ios-trimode-depth-prototype, feature/vampior-final-integration ]
+    branches: [ main, master, feature/demo-ready-unified-ux, feature/ios-trimode-depth-prototype, feature/vampior-final-integration, feature/vampior-multi-object-ttc ]
   workflow_dispatch:
 
 concurrency:

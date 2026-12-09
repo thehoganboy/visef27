@@ -70,6 +70,7 @@ import CoreGraphics
         precondition(KinematicsEngine.approachRate(times: sampleTimes, ranges: [110, 105, 100, 95, 25]) == nil,
             "The current range must agree with the track before it is used for TTC")
         precondition(KinematicsEngine.approachRate(times: sampleTimes, ranges: [60, 60, 60, 60, 60]) == nil)
+        multiObjectRegression()
         nativeMetricDepthTests()
         finalIntegrationScenarios()
         metricTrackingReplay()
@@ -98,6 +99,40 @@ import CoreGraphics
         testFinalDeviceReadinessAudioSync()
         testObstacleAvoidanceHotfixScenarios()
         testCenterCorridorFirstHotfixScenarios()
+    }
+
+    static func multiObjectRegression() {
+        let engine = KinematicsEngine(), budget = AuditoryBudgetManager()
+        var result: KinematicsResult?
+        var observation = obs(50)
+        for i in 0..<5 {
+            let a = SingleObstacle(id: 1,x:96,y:128,bbox:(80,100,32,50),pan:0,
+                proximity:0.8,distCM:50,modeText:"OBSTACLE",uncertaintyScore:0.1,isWall:false)
+            let b = SingleObstacle(id: 2,x:110,y:100,bbox:(99,85,22,30),pan:0.14,
+                proximity:0,distCM:250-Float(i)*12.5,modeText:"OBSTACLE",
+                uncertaintyScore:0.1,isWall:false)
+            observation = obs(50)
+            observation.allObstacles = [a,b]
+            observation.primaryTrackID = 1
+            observation.timestamp = 10+Double(i)*0.05
+            result = engine.compute(obstacleResult:observation,frameId:UInt64(i+1),timestamp:observation.timestamp,
+                aeSettleRemaining:0,multiObject:true)
+        }
+        let risk = result!
+        precondition(risk.perObjectTTC?[1] == nil, "Stationary A must not invent TTC")
+        precondition(abs((risk.perObjectTTC?[2] ?? 0)-0.8)<0.02, "B should have independent 0.8s TTC")
+        let selected = budget.coordinate(obstacleResult:observation,kinematicsResult:risk)
+        precondition(selected.hazardID == 2 && selected.threatLevel == "CRITICAL", "Approaching B must preempt stationary A")
+        let rotated = engine.compute(obstacleResult:observation,frameId:6,timestamp:10.25,
+            aeSettleRemaining:0,imuYawRateRadS:0.4,multiObject:true)
+        precondition(rotated.perObjectTTC?.isEmpty == true)
+        let regular = engine.compute(obstacleResult:observation,frameId:7,timestamp:10.30,aeSettleRemaining:0)
+        precondition(regular.perObjectTTC == nil)
+        let edge = SingleObstacle(id:3,x:180,y:120,bbox:(155,100,50,60),pan:0.9,
+            proximity:0.5,distCM:100,modeText:"OBSTACLE",uncertaintyScore:0.1,isWall:false,
+            measuredBox:(177,110,4,8))
+        precondition(!walkingCorridorIntersects(edge,in:observation))
+        print("PASS independent TTC, distant critical priority, rotation and measured corridor footprint")
     }
 
     static func finalIntegrationScenarios() {

@@ -19,11 +19,20 @@ struct KinematicsResult {
     let threats: [String: SectorThreat]
     let safeDirection: String   // "STOP", "NONE"
     let isEvading: Bool
-    let threatLevel: String     // "CRITICAL", "WARNING", "SAFE", "UNRESOLVED_HAZARD"
+    var threatLevel: String     // "CRITICAL", "WARNING", "SAFE", "UNRESOLVED_HAZARD"
     let guidanceState: String
-    let hazardState: String     // "INITIALIZING", "OBSERVED_HAZARD", "COASTING_HAZARD", "LOST_UNRESOLVED", "OBSERVED_LOW_RISK"
+    var hazardState: String     // "INITIALIZING", "OBSERVED_HAZARD", "COASTING_HAZARD", "LOST_UNRESOLVED", "OBSERVED_LOW_RISK"
     let lostUnresolvedTimestamp: Double
     let timestamp: Double
+    var perObjectTTC: [Int: Float]? = nil
+    var perObjectVelocity: [Int: Float] = [:]
+
+    func ttc(for object: SingleObstacle, in observation: ObstacleDetectionResult) -> Float {
+        if let perObjectTTC {
+            return walkingCorridorIntersects(object, in: observation) ? perObjectTTC[object.id] ?? .infinity : .infinity
+        }
+        return object.pan == observation.pan && object.distCM == observation.distCM ? primaryTTC : .infinity
+    }
 }
 
 final class KinematicsEngine {
@@ -49,9 +58,67 @@ final class KinematicsEngine {
     private let coastingDurationSec: Double = 0.60
     private var hazardState: String = "INITIALIZING"
 
+    private struct RangeHistory {
+        var times: [Double] = []
+        var ranges: [Float] = []
+        var pan: Float = 0
+        var velocity: Float = 0
+    }
+    private var objectHistory: [Int: RangeHistory] = [:]
+
     init() {}
 
+    // Bản thường giữ nguyên TTC cũ; multi tính riêng theo ID đã tracking.
     func compute(
+        obstacleResult: ObstacleDetectionResult, frameId: UInt64, timestamp: Double,
+        aeSettleRemaining: Int, userWalkSpeedCmS: Float = Config.userWalkSpeedCmS,
+        imuYawRateRadS: Float = 0.0, multiObject: Bool = false
+    ) -> KinematicsResult {
+        var result = computeLegacy(obstacleResult: obstacleResult, frameId: frameId, timestamp: timestamp,
+            aeSettleRemaining: aeSettleRemaining, userWalkSpeedCmS: userWalkSpeedCmS, imuYawRateRadS: imuYawRateRadS)
+        guard multiObject else { objectHistory.removeAll(); return result }
+        result.perObjectTTC = [:]
+        guard obstacleResult.isValid, !obstacleResult.isZeroLuxBlind, timestamp.isFinite,
+              abs(imuYawRateRadS) < 0.15, aeSettleRemaining == 0 else {
+            objectHistory.removeAll()
+            return result
+        }
+        let current = obstacleResult.allObstacles
+        let ids = Set(current.map(\.id))
+        objectHistory = objectHistory.filter { ids.contains($0.key) }
+        for object in current where object.id > 0 && object.distCM.isFinite && object.distCM > 0 {
+            var h = objectHistory[object.id] ?? RangeHistory()
+            if let last = h.times.last, timestamp <= last || timestamp - last > 0.25 || abs(h.pan - object.pan) > 0.15 {
+                h = RangeHistory()
+            }
+            h.times.append(timestamp)
+            h.ranges.append(object.distCM)
+            h.pan = object.pan
+            if h.times.count > Config.motionHistoryLen {
+                h.times.removeFirst()
+                h.ranges.removeFirst()
+            }
+            if let velocity = Self.approachRate(times: h.times, ranges: h.ranges) {
+                h.velocity = h.velocity > 0 ? Config.velocitySmoothing * velocity + (1 - Config.velocitySmoothing) * h.velocity : velocity
+                result.perObjectTTC?[object.id] = object.distCM / max(h.velocity, Config.ttcEpsilon)
+                result.perObjectVelocity[object.id] = h.velocity
+            } else {
+                h.velocity = 0
+            }
+            objectHistory[object.id] = h
+        }
+        let dynamic = current.filter { result.ttc(for: $0, in: obstacleResult) <= Config.ttcWarning }
+        if dynamic.contains(where: { result.ttc(for: $0, in: obstacleResult) <= Config.ttcCritical }) {
+            result.threatLevel = "CRITICAL"
+            result.hazardState = "OBSERVED_HAZARD"
+        } else if !dynamic.isEmpty && result.threatLevel != "CRITICAL" {
+            result.threatLevel = "WARNING"
+            result.hazardState = "OBSERVED_HAZARD"
+        }
+        return result
+    }
+
+    private func computeLegacy(
         obstacleResult: ObstacleDetectionResult,
         frameId: UInt64,
         timestamp: Double,
