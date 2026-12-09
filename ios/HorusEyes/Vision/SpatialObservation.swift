@@ -592,24 +592,24 @@ func distantMotionCandidates(frame: DepthFrame, observation: ObstacleDetectionRe
           frame.centimeters.count == w * h else { return [] }
     let y0 = h / 5, y1 = h * 65 / 100
     let values = frame.centimeters
-    var visited = Set<Int>()
+    var visited = [Bool](repeating: false, count: values.count)
     var result: [SingleObstacle] = []
     func usable(_ i: Int) -> Bool { values[i].isFinite && values[i] >= 150 && values[i] < 350 }
     for y in y0..<y1 {
         for x in 0..<w {
             let seed = y * w + x
-            guard usable(seed), !visited.contains(seed) else { continue }
+            guard usable(seed), !visited[seed] else { continue }
             var q = [seed], head = 0, boundary = 0
-            visited.insert(seed)
+            visited[seed] = true
             while head < q.count {
                 let i = q[head]; head += 1
                 let ix = i % w, iy = i / w
                 for (nx, ny) in [(ix-1,iy),(ix+1,iy),(ix,iy-1),(ix,iy+1)] where nx >= 0 && nx < w && ny >= y0 && ny < y1 {
                     let j = ny*w+nx
-                    if values[j].isFinite && values[j] - values[i] >= max(25, values[i]*0.15) { boundary += 1 }
-                    if usable(j) && !visited.contains(j) && abs(values[j]-values[i]) <= max(12,values[i]*0.08)
+                    if values[j].isFinite && values[j] <= 350 && values[j] - values[i] >= max(25, values[i]*0.15) { boundary += 1 }
+                    if usable(j) && !visited[j] && abs(values[j]-values[i]) <= max(12,values[i]*0.08)
                         && abs(values[j]-values[seed]) <= max(20,values[seed]*0.12) {
-                        visited.insert(j); q.append(j)
+                        visited[j] = true; q.append(j)
                     }
                 }
             }
@@ -635,7 +635,7 @@ func distantMotionCandidates(frame: DepthFrame, observation: ObstacleDetectionRe
             }
         }
     }
-    return Array(result.sorted { $0.distCM < $1.distCM }.prefix(3))
+    return Array(result.sorted { $0.distCM < $1.distCM }.prefix(48)) // Same association budget as the separate tracker.
 }
 
 func supportedBinDistance(_ bins: [SpatialBin], at angle: Double, corridorAware: Bool) -> Double? {

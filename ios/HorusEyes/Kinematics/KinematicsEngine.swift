@@ -75,6 +75,9 @@ final class KinematicsEngine {
     }
     private var objectHistory: [Int: RangeHistory] = [:]
 
+    private static let minimumPanGate: Float = 0.15
+    private static let maxPanPerSecond: Float = 0.8
+    private static let crossingHorizon = 0.5
     static let trackLifetime = 0.45 // Match MetricObstacleTracker reassociation.
 
     func resetMultiHistory() { objectHistory.removeAll() }
@@ -104,7 +107,7 @@ final class KinematicsEngine {
         }
         for object in current where object.id > 0 && object.distCM.isFinite && object.distCM > 0 {
             var h = objectHistory[object.id] ?? RangeHistory()
-            if let last = h.times.last, abs(h.pan - object.pan) > max(0.15, Float(timestamp - last) * 0.8) {
+            if let last = h.times.last, abs(h.pan - object.pan) > max(Self.minimumPanGate, Float(timestamp - last) * Self.maxPanPerSecond) {
                 h = RangeHistory()
             }
             let priorTime = h.times.last
@@ -125,8 +128,11 @@ final class KinematicsEngine {
                 if let priorTime, let olderPan, ttc <= Config.ttcWarning,
                    abs(olderPan) > abs(priorPan), abs(priorPan) > abs(object.pan),
                    olderPan * object.pan > 0 {
-                    let horizon = min(Double(ttc), 0.5)
-                    let panTravel = Double(object.pan - priorPan) * horizon / (timestamp - priorTime)
+                    let horizon = min(Double(ttc), Self.crossingHorizon)
+                    let olderTime = h.times[h.times.count - 3]
+                    let speed = min(Double(abs(object.pan - priorPan)) / (timestamp - priorTime),
+                                    Double(abs(priorPan - olderPan)) / (priorTime - olderTime))
+                    let panTravel = (object.pan > 0 ? -speed : speed) * horizon
                     let offset = panTravel * Double(obstacleResult.camWidth) / 2
                     if walkingCorridorIntersects(object, in: obstacleResult, lateralSweepPixels: offset) {
                         result.crossingIDs.insert(object.id)
