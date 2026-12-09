@@ -2,7 +2,7 @@ name: Build Unsigned iOS IPA (iPhone 14 Sideloadly)
 
 on:
   push:
-    branches: [ main, master, feature/demo-ready-unified-ux, feature/ios-trimode-depth-prototype ]
+    branches: [ main, master, feature/demo-ready-unified-ux, feature/ios-trimode-depth-prototype, feature/vampior-final-integration ]
   workflow_dispatch:
 
 concurrency:
@@ -26,22 +26,30 @@ jobs:
 
       - name: Run portable depth prototype tests
         run: |
-          swiftc ios/HorusEyes/Vision/DepthFrame.swift ios/tests/DepthPrototypeTests.swift -o /tmp/depth-prototype
+          swiftc ios/HorusEyes/Vision/DepthFrame.swift test/ios/DepthPrototypeTests.swift -o /tmp/depth-prototype
           /tmp/depth-prototype
-          swiftc ios/HorusEyes/Vision/DepthFrame.swift ios/HorusEyes/Vision/StereoCalibration.swift ios/tests/StereoCalibrationTests.swift -o /tmp/stereo-calibration
+          swiftc ios/HorusEyes/Vision/DepthFrame.swift ios/HorusEyes/Vision/DepthSourcePolicy.swift test/ios/DepthSourcePolicyTests.swift -o /tmp/depth-policy
+          /tmp/depth-policy
+          swiftc ios/HorusEyes/Vision/DepthFrame.swift ios/HorusEyes/Vision/StereoCalibration.swift test/ios/StereoCalibrationTests.swift -o /tmp/stereo-calibration
           /tmp/stereo-calibration
-          swiftc ios/HorusEyes/Vision/DepthFrame.swift ios/HorusEyes/Vision/StereoNegotiation.swift ios/tests/StereoNegotiationTests.swift -o /tmp/stereo-negotiation
+          swiftc ios/HorusEyes/Vision/DepthFrame.swift ios/HorusEyes/Vision/StereoNegotiation.swift test/ios/StereoNegotiationTests.swift -o /tmp/stereo-negotiation
           /tmp/stereo-negotiation
-          swiftc ios/HorusEyes/Vision/DepthFrame.swift ios/HorusEyes/Vision/StereoPairing.swift ios/tests/StereoPairingTests.swift -o /tmp/stereo-pairing
+          swiftc ios/HorusEyes/Vision/DepthFrame.swift ios/HorusEyes/Vision/StereoPairing.swift test/ios/StereoPairingTests.swift -o /tmp/stereo-pairing
           /tmp/stereo-pairing
-          swiftc -O ios/HorusEyes/Vision/DepthFrame.swift ios/HorusEyes/Vision/DenseStereo.swift ios/tests/DenseStereoTests.swift -o /tmp/dense-stereo
+          swiftc -O ios/HorusEyes/Vision/DepthFrame.swift ios/HorusEyes/Vision/DenseStereo.swift test/ios/DenseStereoTests.swift -o /tmp/dense-stereo
           /tmp/dense-stereo
+
+      - name: Verify clearance and rendered audio accounting
+        run: |
+          swiftc ios/HorusEyes/Config.swift ios/HorusEyes/Math/PchipInterpolator.swift ios/HorusEyes/Vision/DepthFrame.swift ios/HorusEyes/Budget/WarningPolicy.swift test/ios/WarningPolicyTests.swift -o /tmp/warning-policy
+          /tmp/warning-policy
 
       - name: Set up Python 3.10
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
           cache: 'pip'
+          cache-dependency-path: python/requirements.txt
 
       - name: Install CoreML Exporter Dependencies
         run: |
@@ -51,7 +59,13 @@ jobs:
       - name: Run synthetic Stereo calibration fixture
         run: |
           pip install "opencv-python-headless==4.11.0.86"
-          PYTHONDONTWRITEBYTECODE=1 python ios/tests/test_stereo_calibration_fixture.py
+          PYTHONDONTWRITEBYTECODE=1 python -m test.ios.test_stereo_calibration_fixture
+
+      - name: Exercise both research replay commands
+        run: |
+          python -m pip install 'matplotlib<4' pytest 'av>=16' 'pandas>=2.1' 'openpyxl>=3.1'
+          git fetch origin d51ddec021db65507864cc8007646182b4712b75 49d5fb5ad2a20eba493b94fbb382b697c5de44f1 --depth=1
+          python -m pytest -q -s test/python/test_experiment_replay.py test/python/test_video_experiments.py test/python/test_guidance_hotfix.py test/python/test_midas_baseline.py
 
       - name: Pre-cache MiDaS PyTorch Weights and Architecture
         run: |
@@ -78,7 +92,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "=== Compiling native Swift behavior regressions ==="
-          swiftc ios/HorusEyes/Config.swift ios/HorusEyes/Math/PchipInterpolator.swift ios/HorusEyes/Vision/DepthEngine.swift ios/HorusEyes/Vision/DepthFrame.swift ios/HorusEyes/Vision/MetricSpatialObservation.swift ios/HorusEyes/Kinematics/KinematicsEngine.swift ios/HorusEyes/Budget/AuditoryBudgetManager.swift ios/HorusEyes/UI/DirectionalAdvisory.swift ios/tests/BehaviorTests.swift -o /tmp/horus-behavior 2>&1 | tee swiftc.log || {
+          swiftc ios/HorusEyes/Config.swift ios/HorusEyes/Math/PchipInterpolator.swift ios/HorusEyes/Vision/SpatialObservation.swift ios/HorusEyes/Vision/DepthFrame.swift ios/HorusEyes/Vision/MetricSpatialObservation.swift ios/HorusEyes/Vision/MetricObstacleTracker.swift ios/HorusEyes/Kinematics/KinematicsEngine.swift ios/HorusEyes/Budget/AuditoryBudgetManager.swift ios/HorusEyes/Budget/WarningPolicy.swift ios/HorusEyes/UI/DirectionalAdvisory.swift test/ios/BehaviorTests.swift -o /tmp/horus-behavior 2>&1 | tee swiftc.log || {
             echo "FATAL: swiftc compilation failed"
             cat swiftc.log
             exit 1
@@ -172,7 +186,7 @@ jobs:
 
           # Ensure Info.plist has strictly resolved values for Sideloadly / AltStore
           python3 -c "
-          import plistlib
+          import os, plistlib
           p = 'Payload/HorusEyes.app/Info.plist'
           with open(p, 'rb') as f:
               pl = plistlib.load(f)
@@ -182,7 +196,8 @@ jobs:
           pl['CFBundleDisplayName'] = 'VAMPIOR'
           pl['CFBundleDevelopmentRegion'] = 'en'
           pl['CFBundleShortVersionString'] = '3.1'
-          pl['CFBundleVersion'] = '1'
+          pl['CFBundleVersion'] = os.environ['GITHUB_RUN_NUMBER']
+          pl['VAMPIORCommit'] = os.environ['GITHUB_SHA']
           pl['CFBundlePackageType'] = 'APPL'
           pl['LSRequiresIPhoneOS'] = True
           pl['MinimumOSVersion'] = '16.0'
@@ -199,6 +214,7 @@ jobs:
           echo "=== Verified Final App Info.plist ==="
           plutil -p Payload/HorusEyes.app/Info.plist
           zip -qq -r HorusEyes_iPhone14Pro.ipa Payload
+          test -f Payload/HorusEyes.app/Settings.bundle/Root.plist
           unzip -tq HorusEyes_iPhone14Pro.ipa
           lipo Payload/HorusEyes.app/HorusEyes -verify_arch arm64
           ls -la HorusEyes_iPhone14Pro.ipa

@@ -41,7 +41,6 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
     private var darkFrameCount: Int = 0
     private var blindFrameCount: Int = 0
     private var isTorchForcedManual: Bool = false
-    private var lastTorchToggleTime: CFTimeInterval = 0.0
 
     // FPS Meter
     private var fpsCounter: Int = 0
@@ -75,15 +74,23 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
     }
 
     // ── Safe Lazy Session Setup ───────────────────────────────────────────────
-    private func setupCaptureSessionIfNeeded(request: Int, completion: @escaping () -> Void) {
+    private func setupCaptureSessionIfNeeded(request: Int, completion: @escaping (Bool) -> Void) {
         sessionQueue.async { [weak self] in
             guard let self, self.wantsCapture, self.captureRequest == request else { return }
             guard !self.isSessionConfigured else {
-                completion()
+                completion(true)
                 return
             }
 
             self.captureSession.beginConfiguration()
+            var addedInput: AVCaptureDeviceInput?
+            defer {
+                if !self.isSessionConfigured, let addedInput {
+                    self.captureSession.removeInput(addedInput)
+                }
+                self.captureSession.commitConfiguration()
+                completion(self.isSessionConfigured)
+            }
             if self.captureSession.canSetSessionPreset(.hd1280x720) {
                 self.captureSession.sessionPreset = .hd1280x720
             } else {
@@ -92,17 +99,14 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
 
             guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) else {
                 print("[HorusEyes] Notice: Back camera device not found.")
-                self.captureSession.commitConfiguration()
-                completion()
                 return
             }
-            self.videoDevice = device
 
             do {
                 let input = try AVCaptureDeviceInput(device: device)
-                if self.captureSession.canAddInput(input) {
-                    self.captureSession.addInput(input)
-                }
+                guard self.captureSession.canAddInput(input) else { return }
+                self.captureSession.addInput(input)
+                addedInput = input
 
                 // Lock to 30 FPS safely if supported
                 do {
@@ -123,6 +127,7 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
                 }
             } catch {
                 print("[HorusEyes] Error configuring camera input: \(error)")
+                return
             }
 
             let videoOutput = AVCaptureVideoDataOutput()
@@ -141,9 +146,8 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
             ]
             videoOutput.setSampleBufferDelegate(self, queue: self.sessionQueue)
 
-            if self.captureSession.canAddOutput(videoOutput) {
-                self.captureSession.addOutput(videoOutput)
-            }
+            guard self.captureSession.canAddOutput(videoOutput) else { return }
+            self.captureSession.addOutput(videoOutput)
 
             if let connection = videoOutput.connection(with: .video) {
                 if connection.isVideoOrientationSupported {
@@ -154,14 +158,13 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
                 }
             }
 
-            self.captureSession.commitConfiguration()
+            self.videoDevice = device
             self.isSessionConfigured = true
-            completion()
         }
     }
 
     // ── Safe Permission & Startup ─────────────────────────────────────────────
-    func start() {
+    func start(onFailure: @escaping (String) -> Void) {
         sessionQueue.async { [weak self] in
             guard let self else { return }
             self.wantsCapture = true
@@ -169,26 +172,35 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
             let request = self.captureRequest
             switch AVCaptureDevice.authorizationStatus(for: .video) {
             case .authorized:
-                self.prepareCapture(request: request)
+                self.prepareCapture(request: request, onFailure: onFailure)
             case .notDetermined:
                 AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
-                    guard granted else { return }
-                    self?.prepareCapture(request: request)
+                    if granted {
+                        self?.prepareCapture(request: request, onFailure: onFailure)
+                    } else {
+                        DispatchQueue.main.async { onFailure("Camera access denied") }
+                    }
                 }
             default:
-                break
+                DispatchQueue.main.async { onFailure("Camera access denied") }
             }
         }
     }
 
-    private func prepareCapture(request: Int) {
-        setupCaptureSessionIfNeeded(request: request) { [weak self] in
+    private func prepareCapture(request: Int, onFailure: @escaping (String) -> Void) {
+        setupCaptureSessionIfNeeded(request: request) { [weak self] configured in
             guard let self else { return }
-            self.sessionQueue.async {
-                guard self.wantsCapture, self.captureRequest == request, !self.captureSession.isRunning else { return }
-                self.captureSession.startRunning()
-                self.lastFpsTimestamp = CACurrentMediaTime()
+            guard configured else {
+                DispatchQueue.main.async { onFailure("Camera configuration failed") }
+                return
             }
+            guard !self.captureSession.isRunning else { return }
+            self.captureSession.startRunning()
+            guard self.captureSession.isRunning else {
+                DispatchQueue.main.async { onFailure("Camera session did not start") }
+                return
+            }
+            self.lastFpsTimestamp = CACurrentMediaTime()
         }
     }
 
@@ -200,6 +212,14 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
                 if self.captureSession.isRunning {
                     self.setHardwareTorch(on: false)
                     self.captureSession.stopRunning()
+                }
+                if self.isSessionConfigured {
+                    self.captureSession.beginConfiguration()
+                    for input in self.captureSession.inputs { self.captureSession.removeInput(input) }
+                    for output in self.captureSession.outputs { self.captureSession.removeOutput(output) }
+                    self.captureSession.commitConfiguration()
+                    self.videoDevice = nil
+                    self.isSessionConfigured = false
                 }
             }
             if let completion { DispatchQueue.main.async(execute: completion) }
@@ -258,7 +278,10 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
             lastFpsTimestamp = now
         }
 
-        onFrameProcessed?(pixelBuffer, frameId, aeSettleFramesRemaining, luma, now)
+        guard let clock = captureSession.synchronizationClock else { return }
+        let captured = CMSyncConvertTime(CMSampleBufferGetPresentationTimeStamp(sampleBuffer),
+                                         from: clock, to: CMClockGetHostTimeClock()).seconds
+        onFrameProcessed?(pixelBuffer, frameId, aeSettleFramesRemaining, luma, captured)
     }
 
     // ── Fast Plane 0 Luma Computation (Planar & Non-Planar Crash-Proof) ─────
@@ -356,17 +379,17 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
 
         do {
             try device.lockForConfiguration()
+            defer { device.unlockForConfiguration() }
             if on {
                 try device.setTorchModeOn(level: AVCaptureDevice.maxAvailableTorchLevel)
             } else {
                 device.torchMode = .off
             }
-            device.unlockForConfiguration()
 
+            self.aeSettleFramesRemaining = Config.flashAeSettleFrames
             DispatchQueue.main.async { [weak self] in
                 guard let self = self else { return }
                 self.isTorchActive = on
-                self.aeSettleFramesRemaining = Config.flashAeSettleFrames
                 self.onTorchToggled?(on)
             }
         } catch {
@@ -380,22 +403,15 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
     }
 
     // ── Manual Override Toggle ────────────────────────────────────────────────
-    func toggleManualTorch() {
-        let now = CACurrentMediaTime()
-        // P1-E: Debounce rapid repeated taps (250ms guard) to prevent desynchronization
-        guard now - lastTorchToggleTime >= 0.25 else { return }
-        // Manual toggle is accepted only during an active guidance session
-        guard isGuidanceActive else { return }
-        lastTorchToggleTime = now
-        hapticGenerator.impactOccurred()
-        let token = sessionGeneration
-        sessionQueue.async { [weak self] in
-            guard let self = self else { return }
-            // Ensure manual torch action cannot race with session stop/restart and guidance remains active
-            guard self.sessionGeneration == token && self.guidanceActiveInternal else { return }
-            let newState = !self.isTorchActive
-            self.isTorchForcedManual = true // Lock manual choice for this running session
-            self.setHardwareTorch(on: newState)
+    func cameraState(toggle: Bool, completion: @escaping (CaptureDeviceState) -> Void) {
+        sessionQueue.async {
+            let device = self.captureSession.isRunning ? self.videoDevice : nil
+            if toggle, let device, device.isTorchAvailable {
+                self.isTorchForcedManual = true
+                self.setHardwareTorch(on: !device.isTorchActive)
+            }
+            let state = CaptureDeviceState.read(device)
+            DispatchQueue.main.async { completion(state) }
         }
     }
 

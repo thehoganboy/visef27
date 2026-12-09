@@ -45,9 +45,9 @@ object Config {
     const val SATURATION_DIST_CM: Float = 13.0f
 
     // ── Distance Safety Thresholds (cm) — Cập nhật dịch ngưỡng an toàn ──
-    const val DIST_CRITICAL_CM: Float = 40.0f     // < 40cm: Cực kỳ nguy hiểm, khẩn cấp tối đa
-    const val DIST_DANGER_CM: Float = 80.0f       // 40 - 80cm: Vùng nguy hiểm va chạm tĩnh
-    const val DIST_WARNING_CM: Float = 140.0f     // 80 - 140cm: Vùng cảnh báo tiếp cận
+    const val DIST_CRITICAL_CM: Float = 30.0f
+    const val DIST_DANGER_CM: Float = 70.0f
+    const val DIST_WARNING_CM: Float = 150.0f
     const val DIST_ALERT_CM: Float = 200.0f       // 140 - 200cm: Vùng lưu ý (CAUTION)
     const val DIST_SAFE_CM: Float = 250.0f        // > 250cm: Không gian an toàn tuyệt đối
 

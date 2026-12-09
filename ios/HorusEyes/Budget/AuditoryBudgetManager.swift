@@ -17,6 +17,29 @@ struct BudgetDecision {
     let cueMode: String          // "SHARP_PING", "ACOUSTIC_BLUR", "SYSTEM_FAULT_TONE", "MUTED"
     let threatLevel: String
     let suppressedCount: Int
+    var hazardID: Int? = nil
+
+    var renderRequest: WarningCueRequest? {
+        guard isActive, volumeFactor.isFinite, volumeFactor > 0 else { return nil }
+        let effective = pow(max(0, min(1, proximity)), Config.proximityPower)
+        let critical = threatLevel == "CRITICAL"
+        let mode: Int
+        switch cueMode {
+        case "SHARP_PING": mode = 0
+        case "ACOUSTIC_BLUR": mode = 1
+        case "SYSTEM_FAULT_TONE": mode = 2
+        case "CAUTION_REMINDER": mode = 4
+        default: return nil
+        }
+        let interval = effective >= 0.7
+            ? 0.35 - (0.35 - Config.beepIntervalMin) * (effective - 0.7) / 0.3
+            : Config.beepIntervalMax - (Config.beepIntervalMax - 0.35) * effective / 0.7
+        let frequency = mode == 2 ? Config.faultToneFreqHi
+            : mode == 4 ? 300 : Config.freqMin + (Config.freqMax - Config.freqMin) * effective
+        return WarningCueRequest(mode: mode, hazardID: hazardID, critical: critical,
+            duration: mode == 2 ? 0.12 : Double(Config.beepDuration), interval: mode == 2 ? 2.5 : Double(interval),
+            gain: min(1, volumeFactor), frequency: frequency, pan: max(-1, min(1, pan)))
+    }
 }
 
 final class AuditoryBudgetManager {
@@ -254,7 +277,8 @@ final class AuditoryBudgetManager {
         var scored = [(score: Float, rawScore: Float, obs: SingleObstacle, ttc: Float)]()
         for obs in allObstacles {
             let obsTtc = (obs.pan == obstacleResult.pan && obs.distCM == obstacleResult.distCM) ? ttc : Float.infinity
-            let rawScore = AuditoryBudgetManager.computeThreatScore(
+            let corridorWeight: Float = abs(obs.pan) <= 0.25 ? 1.5 : 1
+            let rawScore = corridorWeight * AuditoryBudgetManager.computeThreatScore(
                 ttc: obsTtc, proximity: obs.proximity, distCM: obs.distCM, uncertainty: obs.uncertaintyScore
             )
             let isCurrentActive = (currentActiveId != nil && currentActiveId == obs.id)
@@ -262,11 +286,18 @@ final class AuditoryBudgetManager {
             scored.append((effectiveScore, rawScore, obs, obsTtc))
         }
 
-        scored.sort { $0.score > $1.score }
+        func isCritical(_ item: (score: Float, rawScore: Float, obs: SingleObstacle, ttc: Float)) -> Bool {
+            DistanceRisk.classify(item.obs.distCM) == .critical || item.ttc <= Config.ttcCritical
+        }
+        scored.sort {
+            if isCritical($0) != isCritical($1) { return isCritical($0) }
+            if $0.score == $1.score { return $0.obs.id < $1.obs.id }
+            return $0.score > $1.score
+        }
         let top = scored.first!
 
         // CRITICAL Preemption: If obstacle is critical (TTC <= 1.0s or Z <= 40cm), preempt immediately
-        let isTopCritical = (top.ttc <= Config.ttcCritical || top.obs.distCM <= Config.distCriticalCM)
+        let isTopCritical = isCritical(top)
         let winnerObs: SingleObstacle
         let winnerTtc: Float
         let winnerScore: Float
@@ -305,11 +336,11 @@ final class AuditoryBudgetManager {
                 winnerTtc = top.ttc
                 winnerScore = top.rawScore
             } else {
-                // Keep existing obstacle
                 activeHoldCounter += 1
-                winnerObs = top.obs
-                winnerTtc = top.ttc
-                winnerScore = top.rawScore
+                let held = scored.first { $0.obs.id == currentActiveId } ?? top
+                winnerObs = held.obs
+                winnerTtc = held.ttc
+                winnerScore = held.rawScore
             }
         }
 
@@ -361,8 +392,9 @@ final class AuditoryBudgetManager {
             volumeFactor: volumeFactor,
             safeDirection: finalSafeDir,
             cueMode: cueMode,
-            threatLevel: threatLevel,
-            suppressedCount: suppressedCount
+            threatLevel: isTopCritical ? "CRITICAL" : threatLevel,
+            suppressedCount: suppressedCount,
+            hazardID: winnerObs.id
         )
     }
 }

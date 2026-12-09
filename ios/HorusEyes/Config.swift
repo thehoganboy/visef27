@@ -37,9 +37,9 @@ enum Config {
     ]
 
     // ── Distance Thresholds (cm) ─────────────────────────────────────────────
-    static let distCriticalCM: Float = 40.0
-    static let distDangerCM:   Float = 80.0
-    static let distWarningCM:  Float = 140.0
+    static let distCriticalCM: Float = 30.0
+    static let distDangerCM:   Float = 70.0
+    static let distWarningCM:  Float = 150.0
     static let distAlertCM:    Float = 200.0
     static let distSafeCM:     Float = 250.0
 

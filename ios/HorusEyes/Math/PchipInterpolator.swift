@@ -5,7 +5,6 @@
 // ════════════════════════════════════════════════════════════════════════════════
 
 import Foundation
-import Accelerate
 
 /// Monotone Piecewise Cubic Hermite Interpolating Polynomial.
 /// Converts MiDaS raw disparity → metric distance (cm) with zero overshoot.
@@ -71,6 +70,12 @@ final class PchipInterpolator {
 
         ms = tangents
     }
+
+    func contains(_ raw: Float) -> Bool {
+        raw.isFinite && raw >= xs[0] && raw <= xs[n - 1]
+    }
+
+    func measure(_ raw: Float) -> Float { contains(raw) ? evaluate(raw) : .nan }
 
     /// Evaluate the interpolant at a single raw disparity value.
     /// Input is clamped to [xs.first, xs.last]; NaN/Inf returns 350.0 (safe far).

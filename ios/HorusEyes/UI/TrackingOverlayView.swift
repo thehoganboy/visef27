@@ -2,65 +2,52 @@ import SwiftUI
 
 struct TrackingOverlayView: View {
     let result: ObstacleDetectionResult?
-    let threatLevel: String
-    let mode: DepthMode
-    var isStop: Bool = false
+    let tracks: [MetricObstacleTracker.Track]
 
     var body: some View {
         Canvas { context, size in
             guard let result = result, result.isValid else { return }
             guard result.camWidth > 0, result.camHeight > 0, size.width > 0, size.height > 0 else { return }
-            let scale = min(size.width / CGFloat(result.camWidth), size.height / CGFloat(result.camHeight))
+            let scale = max(size.width / CGFloat(result.camWidth), size.height / CGFloat(result.camHeight))
             guard scale.isFinite, scale > 0 else { return }
             let ox = (size.width - CGFloat(result.camWidth) * scale) / 2
             let oy = (size.height - CGFloat(result.camHeight) * scale) / 2
             guard ox.isFinite, oy.isFinite else { return }
 
-            let isEffectiveStop = isStop
-            let primaryColor: Color = isEffectiveStop ? Color(red: 1.0, green: 0.23, blue: 0.19) :
-                                      threatLevel == "WARNING" ? Color(red: 1.0, green: 0.58, blue: 0.0) :
-                                      Color(red: 0.95, green: 0.95, blue: 0.97)
-
-            var labels: [CGRect] = []
+            var drawn = 0
             let bounds = CGRect(origin: .zero, size: size).insetBy(dx: 6, dy: 6)
-            for obstacle in result.allObstacles.prefix(12) {
-                let box = obstacle.bbox
-                let l = ox + CGFloat(box.x) * scale
-                let t = oy + CGFloat(box.y) * scale
-                let r = l + CGFloat(box.w) * scale
-                let b = t + CGFloat(box.h) * scale
+            for obstacle in tracks.sorted(by: {
+                if $0.isCritical != $1.isCritical { return $0.isCritical }
+                if $0.isWall != $1.isWall { return !$0.isWall }
+                return ($0.distanceCM.isFinite ? $0.distanceCM : .infinity) < ($1.distanceCM.isFinite ? $1.distanceCM : .infinity)
+            }) {
+                let box = obstacle.box
+                let l = ox + box.minX * scale
+                let t = oy + box.minY * scale
+                let r = ox + box.maxX * scale
+                let b = oy + box.maxY * scale
                 guard l.isFinite, t.isFinite, r.isFinite, b.isFinite, r > l, b > t else { continue }
-                let leg = min(26, min(r - l, b - t) / 2.8)
+                let visible = CGRect(x: l, y: t, width: r - l, height: b - t).intersection(bounds)
+                guard !visible.isNull, !visible.isEmpty else { continue }
+                let color: Color = obstacle.isCritical ? .red
+                    : (obstacle.distanceCM <= Config.distDangerCM ? .orange : .white)
+                let leg = min(26, min(visible.width, visible.height) / 2.8)
+                let corners: [(x: CGFloat, y: CGFloat, dx: CGFloat, dy: CGFloat)] = [
+                    (visible.minX, visible.minY, 1, 1), (visible.maxX, visible.minY, -1, 1),
+                    (visible.minX, visible.maxY, 1, -1), (visible.maxX, visible.maxY, -1, -1)
+                ]
                 var path = Path()
-                for (x, y, dx, dy) in [(l, t, CGFloat(1), CGFloat(1)), (r, t, -1, 1), (l, b, 1, -1), (r, b, -1, -1)] {
+                for (x, y, dx, dy) in corners {
                     path.move(to: CGPoint(x: x + dx * leg, y: y))
                     path.addLine(to: CGPoint(x: x, y: y))
                     path.addLine(to: CGPoint(x: x, y: y + dy * leg))
                 }
 
-                // Pass 1: Outer dark outline for maximum contrast against bright scenes
-                context.stroke(path, with: .color(Color.black.opacity(0.85)), style: StrokeStyle(lineWidth: 7.0, lineCap: .round, lineJoin: .round))
-
-                // Pass 2: Vivid inner colored stroke
-                context.stroke(path, with: .color(primaryColor), style: StrokeStyle(lineWidth: 4.5, lineCap: .round, lineJoin: .round))
-                let text = context.resolve(Text(mode.distanceLabel(obstacle.distCM))
-                    .font(.caption.weight(.semibold).monospacedDigit()).foregroundColor(.white))
-                let measured = text.measure(in: size)
-                let w = measured.width + 12, h = measured.height + 6
-                guard w <= bounds.width, h <= bounds.height else { continue }
-                let positions = [
-                    CGPoint(x: l, y: t - h - 4), CGPoint(x: l, y: b + 4),
-                    CGPoint(x: r + 4, y: t), CGPoint(x: l + 4, y: t + 5)
-                ]
-                for position in positions {
-                    let box = CGRect(x: min(max(position.x, bounds.minX), bounds.maxX - w),
-                                     y: min(max(position.y, bounds.minY), bounds.maxY - h), width: w, height: h)
-                    guard !labels.contains(where: { $0.insetBy(dx: -3, dy: -3).intersects(box) }) else { continue }
-                    context.fill(Path(roundedRect: box, cornerRadius: 5), with: .color(.black.opacity(0.82)))
-                    context.draw(text, at: CGPoint(x: box.midX, y: box.midY))
-                    labels.append(box)
-                    break
-                }
+                context.stroke(path, with: .color(.black.opacity(0.85)), style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+                context.stroke(path, with: .color(color.opacity(obstacle.isCritical ? 1 : 0.75 + Double(obstacle.confidence) * 0.25)),
+                    style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                drawn += 1
+                if drawn == 4 { break }
             }
         }
         .allowsHitTesting(false)
