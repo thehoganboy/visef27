@@ -249,6 +249,30 @@ import CoreGraphics
             width: width, height: height, centimeters: crowded, confidence: [], detail: "Four far components")
         precondition(distantMotionCandidates(frame: four, observation: noNear).count == 4)
 
+        var distantTracker = MetricObstacleTracker()
+        let slowEngine = KinematicsEngine()
+        var stableID: Int?
+        for i in 0..<4 {
+            let cm = Float(295 - i * 40)
+            let time = 30 + Double(i) * 0.32
+            let values = depth.map { $0 == 200 ? cm : $0 }
+            let sample = DepthFrame(source: .midas, timestamp: time, geometry: frame.geometry,
+                width: width, height: height, centimeters: values, confidence: [], detail: "Slow capture")
+            var view = noNear
+            view.timestamp = time
+            let detections = distantMotionCandidates(frame: sample, observation: view)
+            let update = distantTracker.update(detections, timestamp: time, imageSize: CGSize(width: 192, height: 256), yawRate: 0)
+            precondition(update.observations.count == 1)
+            var tracked = update.observations[0]
+            tracked.id += 1_000_000
+            precondition(stableID == nil || stableID == tracked.id)
+            stableID = tracked.id
+            view.motionCandidates = [tracked]
+            let risk = slowEngine.compute(obstacleResult: view, frameId: UInt64(i+1), timestamp: time, aeSettleRemaining: 0, multiObject: true)
+            if i >= 2 {
+                precondition(abs((risk.perObjectTTC?[tracked.id] ?? 0) - cm / 125) < 0.001)
+            }
+        }
         let rotated = engine.compute(obstacleResult:observation,frameId:6,timestamp:10.25,
             aeSettleRemaining:0,imuYawRateRadS:0.4,multiObject:true)
         precondition(rotated.perObjectTTC?.isEmpty == true)

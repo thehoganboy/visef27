@@ -664,7 +664,8 @@ func confirmedStop(_ observation: ObstacleDetectionResult, kinematics: Kinematic
     guard observation.isValid, !observation.isZeroLuxBlind, advisory.status == .stop else { return false }
     return observation.isOverheadHazard || observation.isDropOffHazard ||
         advisory.reasonCode == "DYNAMIC_COLLISION_RISK" ||
-        (kinematics.threatLevel == "CRITICAL" && advisory.reasonCode == "CRITICAL_OBSTACLE")
+        (kinematics.threatLevel == "CRITICAL" &&
+            (advisory.reasonCode == "CRITICAL_OBSTACLE" || advisory.reasonCode == "CORRIDOR_OBSTRUCTED"))
 }
 
 extension WarningTermination {
