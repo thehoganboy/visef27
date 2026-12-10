@@ -76,9 +76,9 @@ final class KinematicsEngine {
     private var objectHistory: [Int: RangeHistory] = [:]
 
     private static let minimumPanGate: Float = 0.15
-    private static let maxPanPerSecond: Float = 0.8
+    private static let maxPanPerSecond: Float = Config.refinedTTC ? 0.8 : 0
     private static let crossingHorizon = 0.5
-    static let trackLifetime = 0.45 // Match MetricObstacleTracker reassociation.
+    static let trackLifetime = Config.refinedTTC ? 0.45 : 0.25 // Match MetricObstacleTracker reassociation.
 
     func resetMultiHistory() { objectHistory.removeAll() }
 
@@ -100,7 +100,8 @@ final class KinematicsEngine {
             return result
         }
         let current = obstacleResult.allObstacles + obstacleResult.motionCandidates
-        objectHistory = objectHistory.filter { _, history in
+        objectHistory = objectHistory.filter { id, history in
+            if !Config.refinedTTC && !current.contains(where: { $0.id == id }) { return false }
             guard let last = history.times.last else { return false }
             let gap = timestamp - last
             return gap > 0 && gap <= Self.trackLifetime
@@ -125,7 +126,7 @@ final class KinematicsEngine {
                 h.velocity = h.velocity > 0 ? Config.velocitySmoothing * velocity + (1 - Config.velocitySmoothing) * h.velocity : velocity
                 let ttc = object.distCM / max(h.velocity, Config.ttcEpsilon)
                 result.perObjectTTC?[object.id] = ttc
-                if let priorTime, let olderPan, ttc <= Config.ttcWarning,
+                if Config.refinedTTC, let priorTime, let olderPan, ttc <= Config.ttcWarning,
                    abs(olderPan) > abs(priorPan), abs(priorPan) > abs(object.pan),
                    olderPan * object.pan > 0 {
                     let horizon = min(Double(ttc), Self.crossingHorizon)

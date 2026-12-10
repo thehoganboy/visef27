@@ -69,7 +69,7 @@ struct ObservationQualityGate {
             lastTime = nil
             return false
         }
-        if lastTime.map({ time <= $0 || time - $0 > 0.75 }) ?? true { degradedSince = nil }
+        if lastTime.map({ time <= $0 || time - $0 > (Config.refinedCoverage ? 0.75 : 0.25) }) ?? true { degradedSince = nil }
         lastTime = time
         if ObservationQuality.permits(source: source, rgb: rgb, age: age, yawRate: yawRate,
               wellSupported: wellSupported, settling: settling, stereoSkewMS: stereoSkewMS) {
@@ -97,7 +97,7 @@ struct WarningTermination {
 
     static let clearanceFrames = 3
     static let clearanceSeconds = 0.10
-    static let maxFrameGap = 0.45
+    static let maxFrameGap = Config.refinedCoverage ? 0.45 : 0.25
 
     private var hazardIDs: Set<Int> = []
     private var warning = false

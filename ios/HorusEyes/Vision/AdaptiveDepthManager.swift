@@ -504,8 +504,10 @@ final class AdaptiveDepthManager: ObservableObject {
             let event = termination.evaluate(at: timestamp, observation: observation, kinematics: kinematics,
                 advisory: advisory, valid: qualityValid, sectors: frame?.fiveSectorP10 ?? [], corridorAware: true)
             terminationDecision = event
-            if !qualityValid && !stop {
-                withhold("OBSERVATION_DEGRADED", at: timestamp, now: now)
+            let clearanceHold = !Config.refinedCoverage && event.state == .caution &&
+                (advisory.status != .available || event.retainingWarning)
+            if (!qualityValid || clearanceHold) && !stop {
+                withhold(qualityValid ? event.reason : "OBSERVATION_DEGRADED", at: timestamp, now: now)
                 if currentCloseHazard(observation) || (kinematics.perObjectTTC != nil && kinematics.candidates(in: observation).contains {
                     kinematics.ttc(for: $0, in: observation) <= Config.ttcWarning
                 }) {

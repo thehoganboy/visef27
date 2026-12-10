@@ -199,7 +199,7 @@ func estimateDirectionalAdvisory(
 
     // Priority 4 — Immediate frontal collision (< 25cm) under CRITICAL threat forces emergency STOP
     if threat == "CRITICAL" {
-        let lateralOnly = corridorAware && !obs.allObstacles.isEmpty && obs.allObstacles.allSatisfy {
+        let lateralOnly = Config.refinedCorridor && corridorAware && !obs.allObstacles.isEmpty && obs.allObstacles.allSatisfy {
             $0.measuredBox != nil && !walkingCorridorIntersects($0, in: obs)
         }
         let centerMeasuredClear = lateralOnly &&
@@ -251,7 +251,7 @@ func estimateDirectionalAdvisory(
         let zVal: Double
         if isDistValid {
             zVal = max(10.0, Double(o.distCM))
-            let lateral = corridorAware && zVal >= Double(Config.distDangerCM) &&
+            let lateral = Config.refinedCorridor && corridorAware && zVal >= Double(Config.distDangerCM) &&
                 o.measuredBox != nil && !walkingCorridorIntersects(o, in: obs)
             marginDeg = min(25.0, max(lateral ? 3.5 : 4.0, atan2(lateral ? 18.0 : 20.0, zVal) * 180.0 / .pi))
             cMarginDeg = max(3.5, atan2(15.0, zVal) * 180.0 / .pi)

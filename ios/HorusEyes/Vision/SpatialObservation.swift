@@ -625,6 +625,7 @@ func distantMotionCandidates(frame: DepthFrame, observation: ObstacleDetectionRe
                 let n = near.measuredBox ?? near.bbox
                 let sharedWidth = max(0, min(bx+bw,n.x+n.w) - max(bx,n.x))
                 let sharedHeight = max(0, min(by+bh,n.y+n.h) - max(by,n.y))
+                if !Config.refinedTTC { return sharedWidth > 0 && sharedHeight > 0 }
                 return abs(near.distCM - d) <= max(20, d * 0.12) &&
                     2 * sharedWidth * sharedHeight >= min(bw * bh, max(1, n.w * n.h))
             }
@@ -635,7 +636,7 @@ func distantMotionCandidates(frame: DepthFrame, observation: ObstacleDetectionRe
             }
         }
     }
-    return Array(result.sorted { $0.distCM < $1.distCM }.prefix(48)) // Same association budget as the separate tracker.
+    return Array(result.sorted { $0.distCM < $1.distCM }.prefix(Config.refinedTTC ? 48 : 3))
 }
 
 func supportedBinDistance(_ bins: [SpatialBin], at angle: Double, corridorAware: Bool) -> Double? {
@@ -651,8 +652,9 @@ func supportedBinDistance(_ bins: [SpatialBin], at angle: Double, corridorAware:
         core += max(0, min(upper, angle + 2.5) - max(lower, angle - 2.5))
         near = min(near, Double(bin.distCM))
     }
-    if corridorAware && !rayObserved { return nil }
-    return corridor >= (corridorAware ? 7.0 : 7.5) && core >= (corridorAware ? 4.0 : 4.5) && near.isFinite ? near : nil
+    let localCoverage = corridorAware && Config.refinedCoverage
+    if localCoverage && !rayObserved { return nil }
+    return corridor >= (localCoverage ? 7.0 : 7.5) && core >= (localCoverage ? 4.0 : 4.5) && near.isFinite ? near : nil
 }
 
 func localForwardSupport(_ bins: [SpatialBin]) -> Bool {

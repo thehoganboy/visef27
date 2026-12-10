@@ -6,6 +6,11 @@
 import Foundation
 
 enum Config {
+    // Xcode launch arguments also work with the native --refinement-replay executable.
+    static let refinedTTC = !CommandLine.arguments.contains("--baseline-ttc")
+    static let refinedCoverage = !CommandLine.arguments.contains("--baseline-guidance")
+    static let refinedCorridor = !CommandLine.arguments.contains("--baseline-corridor")
+
     // ── Camera & Video Stream ─────────────────────────────────────────────────
     static let camWidth:  Int = 640
     static let camHeight: Int = 480
