@@ -1,0 +1,892 @@
+HE-001 verification output
+Audited base 6e103f94c29bb9c5ccb86156c3d56b5ba233a59e, branch fix/he-001-auditory-safety
+Captured output grouped by run. Timing endpoints and mock dependencies are documented in HE-001.md.
+
+AUDITED BASE | Call-site evidence from git show at 6e103f94
+                        decision.pan = smoothed_pan
+                        decision.proximity = smoothed_prox
+                    audioTrack?.write(silenceBuffer, 0, silenceBuffer.size)
+                val silenceSec = max(0.010f, beepInterval - beepDurationSec)
+                audioTrack?.write(silenceBuf, 0, silenceBuf.size)
+
+AUDITED BASE | Python decision and callback reproduction | exported 6e103f94 code, python he001_baseline_probe.py
+41cm WARNING versus static 40cm CRITICAL winner: 1
+260cm TTC 0.8s active: False
+Loss +0.20s: id=1 threat=CRITICAL range=260 pan=0.7 proximity=0
+Loss +0.50s: id=1 threat=CRITICAL range=260 pan=0.7 proximity=0
+Loss +0.61s: id=0 threat=SAFE range=260 pan=0.0 proximity=0.0
+Zero-proximity critical PCM: False
+Critical during warning silence: first nonzero callback 10, 222.79 ms PCM timeline
+
+AUDITED BASE | Kotlin decision reproduction | K2JVMCompiler on exported 6e103f94 coordinator, kinematics and Config with host Rect shim, then java ProbeKt
+C:\Users\DELL\AppData\Local\Temp\he001-kotlin-baseline\AuditoryBudgetManager.kt:60:13: warning: variable 'isEvading' is never used
+        val isEvading = kinRes.isEvading
+            ^
+C:\Users\DELL\AppData\Local\Temp\he001-kotlin-baseline\KinematicsEngine.kt:516:13: warning: variable 'margin' is never used
+        val margin = Config.SECTOR_HYSTERESIS_MARGIN
+            ^
+41cm WARNING versus static 40cm CRITICAL winner: 1
+260cm TTC 0.8s active: false
+Loss 0.20000005: active=false threat=SAFE
+Loss 0.5: active=false threat=SAFE
+Loss 0.61: active=false threat=SAFE
+
+AUDITED BASE | Android app compile | gradlew.bat :app:compileDebugKotlin --offline --console=plain
+> Task :app:checkKotlinGradlePluginConfigurationErrors
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:dataBindingMergeDependencyArtifactsDebug
+> Task :app:generateDebugResValues
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:mapDebugSourceSetPaths
+> Task :app:parseDebugLocalResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:checkDebugAarMetadata
+> Task :app:mergeDebugResources
+> Task :app:processDebugMainManifest
+> Task :app:dataBindingGenBaseClassesDebug
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:processDebugResources
+> Task :app:compileDebugKotlin
+e: file:///C:/Users/DELL/.codex/worktrees/33d7/visef27%20project/android/app/src/main/java/com/horuseyes/app/audio/SpatialAudioEngine.kt:81:57 Unresolved reference: MICRO_FADE_MS
+e: file:///C:/Users/DELL/.codex/worktrees/33d7/visef27%20project/android/app/src/main/java/com/horuseyes/app/audio/SpatialAudioEngine.kt:135:27 Overload resolution ambiguity:
+public final operator fun compareTo(other: Byte): Int defined in kotlin.Int
+public final operator fun compareTo(other: Double): Int defined in kotlin.Int
+public final operator fun compareTo(other: Float): Int defined in kotlin.Int
+public open fun compareTo(other: Int): Int defined in kotlin.Int
+public final operator fun compareTo(other: Long): Int defined in kotlin.Int
+public final operator fun compareTo(other: Short): Int defined in kotlin.Int
+e: file:///C:/Users/DELL/.codex/worktrees/33d7/visef27%20project/android/app/src/main/java/com/horuseyes/app/audio/SpatialAudioEngine.kt:135:84 Overload resolution ambiguity:
+public final operator fun div(other: Byte): Float defined in kotlin.Float
+public final operator fun div(other: Double): Double defined in kotlin.Float
+
+> Task :app:compileDebugKotlin FAILED
+public final operator fun div(other: Float): Float defined in kotlin.Float
+public final operator fun div(other: Int): Float defined in kotlin.Float
+public final operator fun div(other: Long): Float defined in kotlin.Float
+public final operator fun div(other: Short): Float defined in kotlin.Float
+e: file:///C:/Users/DELL/.codex/worktrees/33d7/visef27%20project/android/app/src/main/java/com/horuseyes/app/audio/SpatialAudioEngine.kt:136:45 Overload resolution ambiguity:
+public final operator fun minus(other: Byte): Int defined in kotlin.Int
+public final operator fun minus(other: Double): Double defined in kotlin.Int
+public final operator fun minus(other: Float): Float defined in kotlin.Int
+public final operator fun minus(other: Int): Int defined in kotlin.Int
+public final operator fun minus(other: Long): Long defined in kotlin.Int
+public final operator fun minus(other: Short): Int defined in kotlin.Int
+e: file:///C:/Users/DELL/.codex/worktrees/33d7/visef27%20project/android/app/src/main/java/com/horuseyes/app/audio/SpatialAudioEngine.kt:138:67 Overload resolution ambiguity:
+public final operator fun div(other: Byte): Float defined in kotlin.Float
+public final operator fun div(other: Double): Double defined in kotlin.Float
+public final operator fun div(other: Float): Float defined in kotlin.Float
+public final operator fun div(other: Int): Float defined in kotlin.Float
+public final operator fun div(other: Long): Float defined in kotlin.Float
+public final operator fun div(other: Short): Float defined in kotlin.Float
+e: file:///C:/Users/DELL/.codex/worktrees/33d7/visef27%20project/android/app/src/main/java/com/horuseyes/app/audio/SpatialAudioEngine.kt:146:83 None of the following functions can be called with the arguments supplied:
+public final operator fun times(other: Byte): Float defined in kotlin.Float
+public final operator fun times(other: Double): Double defined in kotlin.Float
+public final operator fun times(other: Float): Float defined in kotlin.Float
+public final operator fun times(other: Int): Float defined in kotlin.Float
+public final operator fun times(other: Long): Float defined in kotlin.Float
+public final operator fun times(other: Short): Float defined in kotlin.Float
+e: file:///C:/Users/DELL/.codex/worktrees/33d7/visef27%20project/android/app/src/main/java/com/horuseyes/app/audio/SpatialAudioEngine.kt:152:43 None of the following functions can be called with the arguments supplied:
+public final operator fun times(other: Byte): Float defined in kotlin.Float
+public final operator fun times(other: Double): Double defined in kotlin.Float
+public final operator fun times(other: Float): Float defined in kotlin.Float
+public final operator fun times(other: Int): Float defined in kotlin.Float
+public final operator fun times(other: Long): Float defined in kotlin.Float
+public final operator fun times(other: Short): Float defined in kotlin.Float
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileDebugKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1m 45s
+17 actionable tasks: 17 executed
+
+AUDITED BASE | Python pipeline model initialization | python test_pipeline.py
+================================================================================
+  HORUSEYES 2.0 — COMPREHENSIVE SAFETY & RED-TEAM UNIT TEST SUITE
+================================================================================
+=== [GIAI ĐOẠN 1] Kiểm toán Tĩnh, Bảo mật & Đồng bộ Đa nền tảng ===
+  [Audit 1.1] Quét mã nguồn Spatial Flip: PASS (Không có cv2.flip trước Depth AI)
+[DepthEstimator] Khong the nap ONNX Runtime: [ONNXRuntimeError] : 1 : FAIL : External data path validation failed for initializer: pretrained.layer1.0.weight. Error: tensorprotoutils.cc:461 onnxruntime::utils::ValidateExternalDataPathFromDir External data path does not exist: "C:\\Users\\DELL\\.codex\\worktrees\\33d7\\visef27 project\\midas_small_160.onnx.data".
+Traceback (most recent call last):
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\test_pipeline.py", line 385, in <module>
+    main()
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\test_pipeline.py", line 376, in main
+    test_stage_1_static_security_parity_audit()
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\test_pipeline.py", line 83, in test_stage_1_static_security_parity_audit
+    depth_est = DepthEstimator(device="cpu")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\depth_engine.py", line 436, in __init__
+    raise RuntimeError(
+RuntimeError: [DepthEstimator] KH�NG TH\u1ec2 n\u1ea1p m� h�nh PyTorch MiDaS l�c runtime. H\u1ec7 th\u1ed1ng b\u1eaft bu\u1ed9c ch\u1ea1y 100% Offline Edge qua m� h�nh ONNX \u0111� x�c th\u1ef1c SHA-256. Vui l�ng cung c\u1ea5p file ONNX h\u1ee3p l\u1ec7 (v� d\u1ee5 midas_small_160.onnx).
+
+AUDITED BASE | Python diagnostics model initialization | python diagnose_system.py
+==========================================================================================
+  HORUSEYES 2.0 — RED-TEAM END-TO-END VERIFICATION & ADVERSARIAL DIAGNOSTIC SUITE
+==========================================================================================
+
+[+] Đang khởi tạo các module hệ sinh thái...
+[DepthEstimator] Khong the nap ONNX Runtime: [ONNXRuntimeError] : 1 : FAIL : External data path validation failed for initializer: pretrained.layer1.0.weight. Error: tensorprotoutils.cc:461 onnxruntime::utils::ValidateExternalDataPathFromDir External data path does not exist: "C:\\Users\\DELL\\.codex\\worktrees\\33d7\\visef27 project\\midas_small_160.onnx.data".
+Traceback (most recent call last):
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\diagnose_system.py", line 1083, in <module>
+    main()
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\diagnose_system.py", line 1015, in main
+    depth_est = DepthEstimator(device="cpu")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\depth_engine.py", line 436, in __init__
+    raise RuntimeError(
+RuntimeError: [DepthEstimator] KH�NG TH\u1ec2 n\u1ea1p m� h�nh PyTorch MiDaS l�c runtime. H\u1ec7 th\u1ed1ng b\u1eaft bu\u1ed9c ch\u1ea1y 100% Offline Edge qua m� h�nh ONNX \u0111� x�c th\u1ef1c SHA-256. Vui l�ng cung c\u1ea5p file ONNX h\u1ee3p l\u1ec7 (v� d\u1ee5 midas_small_160.onnx).
+
+AUDITED BASE | Legacy synthetic pipeline | python synthetic_legacy.py pipeline
+================================================================================
+  HORUSEYES 2.0 — COMPREHENSIVE SAFETY & RED-TEAM UNIT TEST SUITE
+================================================================================
+=== [GIAI ĐOẠN 1] Kiểm toán Tĩnh, Bảo mật & Đồng bộ Đa nền tảng ===
+  [Audit 1.1] Quét mã nguồn Spatial Flip: PASS (Không có cv2.flip trước Depth AI)
+  [Audit 1.1] Toán học Không gian: Obstacle x=549, pan=+0.72
+  [Audit 1.1] Định vị Mối nguy: Hazard Direction = 'RIGHT', Safe Dir = 'NONE'
+  -> Spatial Orientation Audit: PASS!
+  [Audit 1.2] Supply-Chain: 100% Không có torch.hub.load lúc runtime: PASS!
+  [Audit 1.2] VideoCapture URL Whitelist Guard: PASS!
+  [Audit 1.3] Đồng bộ Python config.py <-> Android Config.kt (11 nodes & all thresholds): PASS!
+  [Audit 1.4] Đồng bộ Python config.py <-> iOS Config.swift (11 nodes & all thresholds): PASS!
+  -> GIAI ĐOẠN 1: HOÀN TẤT PASS 100%!
+
+=== [GIAI ĐOẠN 2] Tra Tấn Toán Học & Số Học Dấu Phẩy Động ===
+  [Torture 2.1] PCHIP Spline (10,000 pts Monotonic, Bounded [13, 350], NaN Preservation): PASS!
+  [Torture 2.2] Kinematics Regression v_z với Large Unix Timestamp: 100.00 cm/s (Target: 100 +- 2 cm/s)
+  [Torture 2.2] Kinematics Time-Shift & Duplicate Frame Protection: PASS!
+  [Torture 2.3] Constant-Power Pan 0.0: Peak Left=0.4045, Peak Right=0.4045
+  [Torture 2.3] Pan +0.80 ILD: Peak Left=0.1289, Peak Right=0.4045
+  [Torture 2.3] DSP NaN/Inf Injection Immunity & Limiter Guard: PASS!
+  -> GIAI ĐOẠN 2: HOÀN TẤT PASS 100%!
+
+=== [KIỂM TRA CÁC MÔ-ĐUN PIPELINE CÒN LẠI] ===
+  Overhead Hazard Detection: PASS!
+[AutoTorch] ĐÈN FLASH BẬT — Môi trường quá tối
+  AutoTorch Flash Activation: PASS!
+  TelemetryHUD Canvas: PASS!
+  Sector Safety Score (1000 Monte Carlo Iterations): PASS!
+  -> PIPELINE MODULES: ALL PASS!
+
+================================================================================
+  TẤT CẢ CÁC BÀI KIỂM ĐỊNH VÀ TRA TẤN TOÁN HỌC ĐỀU PASS 100%!
+================================================================================
+
+AUDITED BASE | Legacy synthetic diagnostics | python -u synthetic_legacy.py diagnose
+==========================================================================================
+  HORUSEYES 2.0 — RED-TEAM END-TO-END VERIFICATION & ADVERSARIAL DIAGNOSTIC SUITE
+==========================================================================================
+
+[+] Đang khởi tạo các module hệ sinh thái...
+[*] Khởi tạo hoàn tất. Bắt đầu thực thi 12 Kịch bản Chẩn đoán Đối kháng.
+
+>>> Đang chạy [Scenario 01] Clear Corridor (>2.5m)...
+  [Output] is_active=False, cue_mode='MUTED', dist_cm=237.2cm, status='NO_OBSTACLE_DETECTED (Unverified Path)'
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 02] Lens Saturation (<15cm)...
+  [Output] Raw 800: dist=30.0cm | Raw 1200: dist=13.0cm | beep=0.080s
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 03] Thin Obstacle Survival (2% Area)...
+  [Output] Detected Obstacles: 1 | Dist: 70.0cm | Mode: 'DANGER (<80cm)' | Active: True
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 04] Drop-Off & Overhead Hazard...
+  [Output 4A Overhead] Hazard Flag: True | Mode: 'OVERHEAD_HAZARD (59cm)'
+  [Output 4B Drop-Off] Hazard Flag: True | Mode: 'DROP_OFF_HAZARD (Bậc thềm/Hố)'
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 05] Specular White Wall Uncertainty...
+  [Output] Uncertainty: 1.00 | Cue Mode: 'ACOUSTIC_BLUR' | Priority Score: 22.88 | Dist: nancm
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 06A] Stat Camera + Stat Obstacle...
+  [Output 6A] vz=0.0cm/s | ttc=inf | threat=WARNING
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 06B] Stat Camera + Approaching Obj...
+  [Output 6B] vz=100.0cm/s | ttc=0.85s | threat=CRITICAL
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 06C] Moving Camera + Stat Obstacle...
+  [Output 6C] v_rel=80.0cm/s | ttc=1.15s
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 06D] Rotating Camera + Stat Obstacle...
+  [Output 6D] vz=0.0cm/s | ttc=inf
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 07] CRITICAL Preemption (Hysteresis Bypass)...
+  [Output] Preemption Winner: #2 (Dist=30cm, TTC=0.60s)
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 08] Anti-Thrashing Stability...
+  [Output] Active ID History (12 frames): [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+  [Output] Cue Mode History (12 frames): ['SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING']
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 09] Sector P20 Narrow-Obstacle Rejection...
+  [Output] Sector Dists: Left=182.5cm, Right=59.3cm
+  [Output] Hazard Dir: 'CENTER', Safe Dir: 'NONE', Pan: +0.00
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 10] False Evasion Immunity...
+  [Output Frame 5] is_evading=False, volume_factor=1.00, dist=65.0cm
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 11] Zero-Lux Flash & AE Blanking...
+[AutoTorch] ĐÈN FLASH BẬT — Môi trường quá tối
+  [Output Bước 1] AutoTorch bật: torch_active=True, ae_settle=2
+  [Output Bước 2] AE Settle Freeze: Chặn thành công gai vận tốc giả!
+  [Output Bước 3] Chống nhấp nháy Strobe: Flash vẫn giữ ON thành công!
+  [Output Bước 4] 0-Lux Blind: Phát âm báo SYSTEM_FAULT thành công (max_amp=0.3021)
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 12] Camera Freeze Watchdog...
+  [Output] Camera Freeze Watchdog: Kích hoạt SYSTEM_FAULT chính xác (max_amp=0.3021)
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 13] Sensor Fault & Invalid Depth...
+  [Output 13A NaN] is_valid=False, mode='SENSOR_FAULT (50% Global Invalid Data)', dist=nan
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 14] Concentrated Corridor Invalidity...
+  [Output 14] is_valid=False, validity_state='DEGRADED', mode='VISUAL_EVIDENCE_DEGRADED (63% Center/Corridor Invalid)'
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 15] Phone Rotation vs Body Evasion & Coasting...
+  [Output Frame 5 Coasting] persistence=True, active=True, threat=WARNING
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 16] Stationary Close Obstacle at 30cm...
+  [Output 16] static_risk='CRITICAL', dynamic_risk='NONE', threat='CRITICAL', ttc=inf
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 17] Visual Observability Validation...
+  [Output 17] Observability: normal=OBSERVABLE, wall=OBSERVABLE, covered=UNOBSERVABLE, glare=UNOBSERVABLE
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 18] Monotonic Timestamp Hazard Coasting...
+  [Output 18 Coasting 0.2s] persistence=True, threat=CRITICAL, remaining=0.40s
+  [Output 18 Expired 0.75s] persistence=False, threat=SAFE
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 19] Peripheral Corridor Candidate...
+  [Output 19 Peripheral] path_risk='CORRIDOR_CANDIDATE', threat='WARNING', evasion='COLLISION_RISK_UNRESOLVED', vol=1.0
+    --> KẾT QUẢ: [PASS]
+
+==========================================================================================
+  TỔNG KẾT 12 KỊCH BẢN CHẨN ĐOÁN ĐỐI KHÁNG (ADVERSARIAL SUITE SUMMARY)
+==========================================================================================
+  - [Scenario 01] Clear Corridor (>2.5m)                       : [PASS]
+  - [Scenario 02] Lens Saturation (<15cm)                      : [PASS]
+  - [Scenario 03] Thin Obstacle Survival (2% Area)             : [PASS]
+  - [Scenario 04] Drop-Off & Overhead Hazard                   : [PASS]
+  - [Scenario 05] Specular White Wall Uncertainty              : [PASS]
+  - [Scenario 06A] Stat Camera + Stat Obstacle                 : [PASS]
+  - [Scenario 06B] Stat Camera + Approaching Obj               : [PASS]
+  - [Scenario 06C] Moving Camera + Stat Obstacle               : [PASS]
+  - [Scenario 06D] Rotating Camera + Stat Obstacle             : [PASS]
+  - [Scenario 07] CRITICAL Preemption (Hysteresis Bypass)      : [PASS]
+  - [Scenario 08] Anti-Thrashing Stability                     : [PASS]
+  - [Scenario 09] Sector P20 Narrow-Obstacle Rejection         : [PASS]
+  - [Scenario 10] False Evasion Immunity                       : [PASS]
+  - [Scenario 11] Zero-Lux Flash & AE Blanking                 : [PASS]
+  - [Scenario 12] Camera Freeze Watchdog                       : [PASS]
+  - [Scenario 13] Sensor Fault & Invalid Depth                 : [PASS]
+  - [Scenario 14] Concentrated Corridor Invalidity             : [PASS]
+  - [Scenario 15] Phone Rotation vs Body Evasion & Coasting    : [PASS]
+  - [Scenario 16] Stationary Close Obstacle at 30cm            : [PASS]
+  - [Scenario 17] Visual Observability Validation              : [PASS]
+  - [Scenario 18] Monotonic Timestamp Hazard Coasting          : [PASS]
+  - [Scenario 19] Peripheral Corridor Candidate                : [PASS]
+==========================================================================================
+  ==> 100% (22/22) KỊCH BẢN ĐỀU VƯỢT QUA CHUẨN NGHIỆM THU VISEF!
+==========================================================================================
+
+=== [GIAI ĐOẠN 4] Stress Test 500 Chu Kỳ, Rò Rỉ RAM & Profiling Độ Trễ ===
+[*] Đang thực thi 500 chu kỳ stress test qua toàn bộ pipeline...
+
+==========================================================================================
+  BẢNG TỔNG KẾT HIỆU NĂNG 500 CHU KỲ (STRESS TEST & LATENCY PROFILING)
+==========================================================================================
+  TẦNG XỬ LÝ (PIPELINE STAGE)              | MEAN (ms)  | P50 (ms)   | P95 (ms)   | P99 (ms)
+------------------------------------------------------------------------------------------
+  1. T_depth: Spatial Obstacle & Spline    |    38.54 ms |    37.12 ms |    52.71 ms |    61.13 ms
+  2. T_motion: Centroid Tracker & v_z Fit  |     0.68 ms |     0.60 ms |     1.25 ms |     1.69 ms
+  3. T_budget: Hysteresis Lock-in          |     0.08 ms |     0.07 ms |     0.15 ms |     0.25 ms
+  4. T_audio: Thread-safe Audio State Swap |     0.01 ms |     0.01 ms |     0.02 ms |     0.03 ms
+  5. T_hud: Side-by-Side Canvas Render     |    12.00 ms |    11.11 ms |    18.68 ms |    25.35 ms
+==========================================================================================
+  TỔNG ĐỘ TRỄ ĐƯỜNG ỐNG BIÊN (Edge Latency) : Mean= 51.31ms | P50= 49.60ms | P95= 71.04ms | P99= 82.03ms
+  TỐC ĐỘ XỬ LÝ ĐƯỜNG ỐNG (Throughput)      :   19.5 FPS (CPU Single-Core Execution)
+==========================================================================================
+
+[*] Kiểm tra Rò rỉ Bộ nhớ (Memory Leak Check):
+  - Số lượng active tracks tại frame 50 : 1
+  - Số lượng active tracks tại frame 500: 1
+  -> Trạng thái Memory Leak: AN TOÀN TUYỆT ĐỐI (Dọn dẹp tracks hoàn hảo, len <= 10)!
+
+[Audio] Stream da dung va giai phong.
+
+AUDITED BASE | Motion simulation | MPLBACKEND=Agg python test_motion.py
+================================================================================
+  HORUSEYES 2.0 — DYNAMIC MOTION & MULTI-OBSTACLE SIMULATION
+================================================================================
+  Mô phỏng trực quan 2 vật cản và động học tiếp cận TTC theo thời gian thực.
+  Nhấn 'q' hoặc ESC trong cửa sổ video để dừng sớm.
+================================================================================
+
+[Audio] Stream started (3D Binaural PortAudio Callback, zero latency)
+[Phase 1/3] Mô phỏng 1 vật cản lao tới (Looming Approach: 150cm -> 22cm)...
+
+[Phase 2/3] Mô phỏng 2 VẬT CẢN ĐỒNG THỜI (Multi-Obstacle Auditory Budgeting)...
+
+[Phase 3/3] Mô phỏng vật lùi xa (Retreating -> Muted Silence)...
+[Audio] Stream da dung va giai phong.
+
+================================================================================
+  HOÀN TẤT MÔ PHỎNG ĐỘNG HỌC & MULTI-OBSTACLE TRACKING THÀNH CÔNG!
+================================================================================
+
+AUDITED BASE | Realtek MME PCM timing | python pcm_baseline.py <branch diagnose_system.py> 3
+[HE-001 PortAudio] Speakers (Realtek(R) Audio) / MME, 44100 Hz stereo, 1024 frames, PortAudio-reported output latency 185.76 ms, 60 trials, 0 callback status flags
+[HE-001 PortAudio] Decision-to-PCM P50=163.278 ms P95=216.919 ms P99=224.439 ms
+
+BRANCH | Earlier diagnostic rerun exposed reused timelines and covered-lens wall input | python -u diagnose_system.py --synthetic-depth
+==========================================================================================
+  HORUSEYES 2.0 — RED-TEAM END-TO-END VERIFICATION & ADVERSARIAL DIAGNOSTIC SUITE
+==========================================================================================
+
+[+] Đang khởi tạo các module hệ sinh thái...
+[*] Khởi tạo hoàn tất. Bắt đầu thực thi 12 Kịch bản Chẩn đoán Đối kháng.
+
+>>> Đang chạy [Scenario 01] Clear Corridor (>2.5m)...
+  [Output] is_active=False, cue_mode='MUTED', dist_cm=nancm, status='NO_OBSTACLE_DETECTED (Unverified Path)'
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 02] Lens Saturation (<15cm)...
+  [Output] Raw 800: dist=30.0cm | Raw 1200: dist=13.0cm | beep=0.080s
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 03] Thin Obstacle Survival (2% Area)...
+  [Output] Detected Obstacles: 1 | Dist: 13.0cm | Mode: 'DANGER (<80cm)' | Active: True
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 04] Drop-Off & Overhead Hazard...
+  [Output 4A Overhead] Hazard Flag: True | Mode: 'OVERHEAD_HAZARD (59cm)'
+  [Output 4B Drop-Off] Hazard Flag: True | Mode: 'DROP_OFF_HAZARD (Bậc thềm/Hố)'
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 05] Specular White Wall Uncertainty...
+  [Output] Uncertainty: 1.00 | Cue Mode: 'SHARP_PING' | Priority Score: 25.52 | Dist: 13.0cm
+    --> KẾT QUẢ: [FAIL] - LỖI KỊCH BẢN 5: Cue mode phải là ACOUSTIC_BLUR, nhận 'SHARP_PING'!
+
+>>> Đang chạy [Scenario 06A] Stat Camera + Stat Obstacle...
+  [Output 6A] vz=0.0cm/s | ttc=inf | threat=WARNING
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 06B] Stat Camera + Approaching Obj...
+  [Output 6B] vz=100.0cm/s | ttc=0.85s | threat=CRITICAL
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 06C] Moving Camera + Stat Obstacle...
+  [Output 6C] v_rel=80.0cm/s | ttc=1.15s
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 06D] Rotating Camera + Stat Obstacle...
+  [Output 6D] vz=0.0cm/s | ttc=inf
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 07] CRITICAL Preemption (Hysteresis Bypass)...
+  [Output] Preemption Winner: #2 (Dist=30cm, TTC=0.60s)
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 08] Anti-Thrashing Stability...
+  [Output] Active ID History (12 frames): [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+  [Output] Cue Mode History (12 frames): ['SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING']
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 09] Sector P20 Narrow-Obstacle Rejection...
+  [Output] Sector Dists: Left=182.5cm, Right=59.3cm
+  [Output] Hazard Dir: 'CENTER', Safe Dir: 'NONE', Pan: +0.30
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 10] False Evasion Immunity...
+  [Output Frame 5] is_evading=False, volume_factor=1.00, dist=49.7cm
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 11] Zero-Lux Flash & AE Blanking...
+[AutoTorch] ĐÈN FLASH BẬT — Môi trường quá tối
+  [Output Bước 1] AutoTorch bật: torch_active=True, ae_settle=2
+  [Output Bước 2] AE Settle Freeze: Chặn thành công gai vận tốc giả!
+  [Output Bước 3] Chống nhấp nháy Strobe: Flash vẫn giữ ON thành công!
+  [Output Bước 4] 0-Lux Blind: Phát âm báo SYSTEM_FAULT thành công (max_amp=0.3021)
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 12] Camera Freeze Watchdog...
+  [Output] Camera Freeze Watchdog: Kích hoạt SYSTEM_FAULT chính xác (max_amp=0.3021)
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 13] Sensor Fault & Invalid Depth...
+  [Output 13A NaN] is_valid=False, mode='SENSOR_FAULT (50% Global Invalid Data)', dist=nan
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 14] Concentrated Corridor Invalidity...
+  [Output 14] is_valid=False, validity_state='DEGRADED', mode='VISUAL_EVIDENCE_DEGRADED (63% Center/Corridor Invalid)'
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 15] Phone Rotation vs Body Evasion & Coasting...
+  [Output Frame 5 Coasting] persistence=True, active=False, threat=UNKNOWN
+    --> KẾT QUẢ: [FAIL] - LỖI 15: Cảnh báo âm thanh bị tắt phụt khi vật cản vừa ra khỏi camera!
+
+>>> Đang chạy [Scenario 16] Stationary Close Obstacle at 30cm...
+  [Output 16] static_risk='CRITICAL', dynamic_risk='NONE', threat='CRITICAL', ttc=inf
+    --> KẾT QUẢ: [FAIL] - LỖI 16: Vật cản 30cm phải kích hoạt cảnh báo âm thanh!
+
+>>> Đang chạy [Scenario 17] Visual Observability Validation...
+  [Output 17] Observability: normal=OBSERVABLE, wall=OBSERVABLE, covered=UNOBSERVABLE, glare=UNOBSERVABLE
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 18] Monotonic Timestamp Hazard Coasting...
+  [Output 18 Coasting 0.2s] persistence=True, threat=CRITICAL, remaining=0.40s
+  [Output 18 Expired 0.75s] persistence=False, threat=UNKNOWN
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 19] Peripheral Corridor Candidate...
+  [Output 19 Peripheral] path_risk='CORRIDOR_CANDIDATE', threat='WARNING', evasion='COLLISION_RISK_UNRESOLVED', vol=1.0
+    --> KẾT QUẢ: [PASS]
+
+==========================================================================================
+  TỔNG KẾT 12 KỊCH BẢN CHẨN ĐOÁN ĐỐI KHÁNG (ADVERSARIAL SUITE SUMMARY)
+==========================================================================================
+  - [Scenario 01] Clear Corridor (>2.5m)                       : [PASS]
+  - [Scenario 02] Lens Saturation (<15cm)                      : [PASS]
+  - [Scenario 03] Thin Obstacle Survival (2% Area)             : [PASS]
+  - [Scenario 04] Drop-Off & Overhead Hazard                   : [PASS]
+  - [Scenario 05] Specular White Wall Uncertainty              : [FAIL]
+  - [Scenario 06A] Stat Camera + Stat Obstacle                 : [PASS]
+  - [Scenario 06B] Stat Camera + Approaching Obj               : [PASS]
+  - [Scenario 06C] Moving Camera + Stat Obstacle               : [PASS]
+  - [Scenario 06D] Rotating Camera + Stat Obstacle             : [PASS]
+  - [Scenario 07] CRITICAL Preemption (Hysteresis Bypass)      : [PASS]
+  - [Scenario 08] Anti-Thrashing Stability                     : [PASS]
+  - [Scenario 09] Sector P20 Narrow-Obstacle Rejection         : [PASS]
+  - [Scenario 10] False Evasion Immunity                       : [PASS]
+  - [Scenario 11] Zero-Lux Flash & AE Blanking                 : [PASS]
+  - [Scenario 12] Camera Freeze Watchdog                       : [PASS]
+  - [Scenario 13] Sensor Fault & Invalid Depth                 : [PASS]
+  - [Scenario 14] Concentrated Corridor Invalidity             : [PASS]
+  - [Scenario 15] Phone Rotation vs Body Evasion & Coasting    : [FAIL]
+  - [Scenario 16] Stationary Close Obstacle at 30cm            : [FAIL]
+  - [Scenario 17] Visual Observability Validation              : [PASS]
+  - [Scenario 18] Monotonic Timestamp Hazard Coasting          : [PASS]
+  - [Scenario 19] Peripheral Corridor Candidate                : [PASS]
+==========================================================================================
+  ==> CẢNH BÁO: CÓ TEST CASE CHƯA ĐẠT YÊU CẦU.
+==========================================================================================
+
+=== [GIAI ĐOẠN 4] Stress Test 500 Chu Kỳ, Rò Rỉ RAM & Profiling Độ Trễ ===
+[*] Đang thực thi 500 chu kỳ stress test qua toàn bộ pipeline...
+
+==========================================================================================
+  BẢNG TỔNG KẾT HIỆU NĂNG 500 CHU KỲ (STRESS TEST & LATENCY PROFILING)
+==========================================================================================
+  TẦNG XỬ LÝ (PIPELINE STAGE)              | MEAN (ms)  | P50 (ms)   | P95 (ms)   | P99 (ms)
+------------------------------------------------------------------------------------------
+  1. T_depth: Spatial Obstacle & Spline    |    40.25 ms |    39.72 ms |    57.05 ms |    66.96 ms
+  2. T_motion: Centroid Tracker & v_z Fit  |     0.72 ms |     0.63 ms |     1.29 ms |     2.14 ms
+  3. T_budget: Hysteresis Lock-in          |     0.10 ms |     0.08 ms |     0.17 ms |     0.44 ms
+  4. T_audio: Thread-safe Audio State Swap |     0.04 ms |     0.03 ms |     0.06 ms |     0.11 ms
+  5. T_hud: Side-by-Side Canvas Render     |    12.05 ms |    11.41 ms |    18.42 ms |    21.79 ms
+==========================================================================================
+  TỔNG ĐỘ TRỄ ĐƯỜNG ỐNG BIÊN (Edge Latency) : Mean= 53.16ms | P50= 53.24ms | P95= 73.81ms | P99= 89.19ms
+  TỐC ĐỘ XỬ LÝ ĐƯỜNG ỐNG (Throughput)      :   18.8 FPS (CPU Single-Core Execution)
+==========================================================================================
+
+[*] Kiểm tra Rò rỉ Bộ nhớ (Memory Leak Check):
+  - Số lượng active tracks tại frame 50 : 1
+  - Số lượng active tracks tại frame 500: 1
+  -> Trạng thái Memory Leak: AN TOÀN TUYỆT ĐỐI (Dọn dẹp tracks hoàn hảo, len <= 10)!
+
+BRANCH | HE-001 focused Python | python test_pipeline.py --he001
+================================================================================
+  HORUSEYES 2.0 — COMPREHENSIVE SAFETY & RED-TEAM UNIT TEST SUITE
+================================================================================
+[HE-001 Python] Shared decision fixtures: 6 sequences, 27 frames PASS
+[HE-001 Python] Seeded ordering, thresholds, uncertainty, ties: 512 trials PASS
+[HE-001 Python] Detection → production callback PCM: urgent onset, winner pan, zero proximity, coast, expiry, fault, stale-hazard replacement PASS
+
+BRANCH | Python synthetic pipeline and HE-001 | python test_pipeline.py --synthetic-depth
+================================================================================
+  HORUSEYES 2.0 — COMPREHENSIVE SAFETY & RED-TEAM UNIT TEST SUITE
+================================================================================
+[HE-001 Python] Shared decision fixtures: 6 sequences, 27 frames PASS
+[HE-001 Python] Seeded ordering, thresholds, uncertainty, ties: 512 trials PASS
+[HE-001 Python] Detection → production callback PCM: urgent onset, winner pan, zero proximity, coast, expiry, fault, stale-hazard replacement PASS
+=== [GIAI ĐOẠN 1] Kiểm toán Tĩnh, Bảo mật & Đồng bộ Đa nền tảng ===
+  [Audit 1.1] Quét mã nguồn Spatial Flip: PASS (Không có cv2.flip trước Depth AI)
+  [Audit 1.1] Toán học Không gian: Obstacle x=549, pan=+0.72
+  [Audit 1.1] Định vị Mối nguy: Hazard Direction = 'RIGHT', Safe Dir = 'NONE'
+  -> Spatial Orientation Audit: PASS!
+  [Audit 1.2] Supply-Chain: 100% Không có torch.hub.load lúc runtime: PASS!
+  [Audit 1.2] VideoCapture URL Whitelist Guard: PASS!
+  [Audit 1.3] Đồng bộ Python config.py <-> Android Config.kt (11 nodes & all thresholds): PASS!
+  [Audit 1.4] Đồng bộ Python config.py <-> iOS Config.swift (11 nodes & all thresholds): PASS!
+  -> GIAI ĐOẠN 1: HOÀN TẤT PASS 100%!
+
+=== [GIAI ĐOẠN 2] Tra Tấn Toán Học & Số Học Dấu Phẩy Động ===
+  [Torture 2.1] PCHIP Spline (10,000 pts Monotonic, Bounded [13, 350], NaN Preservation): PASS!
+  [Torture 2.2] Kinematics Regression v_z với Large Unix Timestamp: 100.00 cm/s (Target: 100 +- 2 cm/s)
+  [Torture 2.2] Kinematics Time-Shift & Duplicate Frame Protection: PASS!
+  [Torture 2.3] Constant-Power Pan 0.0: Peak Left=0.3938, Peak Right=0.3938
+  [Torture 2.3] Pan +0.80 ILD: Peak Left=0.1289, Peak Right=0.4045
+  [Torture 2.3] DSP NaN/Inf Injection Immunity & Limiter Guard: PASS!
+  -> GIAI ĐOẠN 2: HOÀN TẤT PASS 100%!
+
+=== [KIỂM TRA CÁC MÔ-ĐUN PIPELINE CÒN LẠI] ===
+  Overhead Hazard Detection: PASS!
+[AutoTorch] ĐÈN FLASH BẬT — Môi trường quá tối
+  AutoTorch Flash Activation: PASS!
+  TelemetryHUD Canvas: PASS!
+  Sector Safety Score (1000 Monte Carlo Iterations): PASS!
+  -> PIPELINE MODULES: ALL PASS!
+
+================================================================================
+  TẤT CẢ CÁC BÀI KIỂM ĐỊNH VÀ TRA TẤN TOÁN HỌC ĐỀU PASS 100%!
+================================================================================
+
+BRANCH | Final Python synthetic diagnostics | python -u diagnose_system.py --synthetic-depth
+==========================================================================================
+  HORUSEYES 2.0 — RED-TEAM END-TO-END VERIFICATION & ADVERSARIAL DIAGNOSTIC SUITE
+==========================================================================================
+
+[+] Đang khởi tạo các module hệ sinh thái...
+[*] Khởi tạo hoàn tất. Bắt đầu thực thi 12 Kịch bản Chẩn đoán Đối kháng.
+
+>>> Đang chạy [Scenario 01] Clear Corridor (>2.5m)...
+  [Output] is_active=False, cue_mode='MUTED', dist_cm=nancm, status='NO_OBSTACLE_DETECTED (Unverified Path)'
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 02] Lens Saturation (<15cm)...
+  [Output] Raw 800: dist=30.0cm | Raw 1200: dist=13.0cm | beep=0.080s
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 03] Thin Obstacle Survival (2% Area)...
+  [Output] Detected Obstacles: 1 | Dist: 70.0cm | Mode: 'DANGER (<80cm)' | Active: True
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 04] Drop-Off & Overhead Hazard...
+  [Output 4A Overhead] Hazard Flag: True | Mode: 'OVERHEAD_HAZARD (59cm)'
+  [Output 4B Drop-Off] Hazard Flag: True | Mode: 'DROP_OFF_HAZARD (Bậc thềm/Hố)'
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 05] Specular White Wall Uncertainty...
+  [Output] Uncertainty: 0.50 | Cue Mode: 'ACOUSTIC_BLUR' | Priority Score: 2.39 | Dist: 48.0cm
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 06A] Stat Camera + Stat Obstacle...
+  [Output 6A] vz=0.0cm/s | ttc=inf | threat=WARNING
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 06B] Stat Camera + Approaching Obj...
+  [Output 6B] vz=100.0cm/s | ttc=0.85s | threat=CRITICAL
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 06C] Moving Camera + Stat Obstacle...
+  [Output 6C] v_rel=80.0cm/s | ttc=1.15s
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 06D] Rotating Camera + Stat Obstacle...
+  [Output 6D] vz=0.0cm/s | ttc=inf
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 07] CRITICAL Preemption (Hysteresis Bypass)...
+  [Output] Preemption Winner: #2 (Dist=30cm, TTC=0.60s)
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 08] Anti-Thrashing Stability...
+  [Output] Active ID History (12 frames): [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+  [Output] Cue Mode History (12 frames): ['SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING']
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 09] Sector P20 Narrow-Obstacle Rejection...
+  [Output] Sector Dists: Left=182.5cm, Right=59.3cm
+  [Output] Hazard Dir: 'CENTER', Safe Dir: 'NONE', Pan: -0.01
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 10] False Evasion Immunity...
+  [Output Frame 5] is_evading=False, volume_factor=1.00, dist=65.0cm
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 11] Zero-Lux Flash & AE Blanking...
+[AutoTorch] ĐÈN FLASH BẬT — Môi trường quá tối
+  [Output Bước 1] AutoTorch bật: torch_active=True, ae_settle=2
+  [Output Bước 2] AE Settle Freeze: Chặn thành công gai vận tốc giả!
+  [Output Bước 3] Chống nhấp nháy Strobe: Flash vẫn giữ ON thành công!
+  [Output Bước 4] 0-Lux Blind: Phát âm báo SYSTEM_FAULT thành công (max_amp=0.3021)
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 12] Camera Freeze Watchdog...
+  [Output] Camera Freeze Watchdog: Kích hoạt SYSTEM_FAULT chính xác (max_amp=0.3021)
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 13] Sensor Fault & Invalid Depth...
+  [Output 13A NaN] is_valid=False, mode='SENSOR_FAULT (50% Global Invalid Data)', dist=nan
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 14] Concentrated Corridor Invalidity...
+  [Output 14] is_valid=False, validity_state='DEGRADED', mode='VISUAL_EVIDENCE_DEGRADED (63% Center/Corridor Invalid)'
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 15] Phone Rotation vs Body Evasion & Coasting...
+  [Output Frame 5 Coasting] persistence=True, active=True, threat=WARNING
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 16] Stationary Close Obstacle at 30cm...
+  [Output 16] static_risk='CRITICAL', dynamic_risk='NONE', threat='CRITICAL', ttc=inf
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 17] Visual Observability Validation...
+  [Output 17] Observability: normal=OBSERVABLE, wall=OBSERVABLE, covered=UNOBSERVABLE, glare=UNOBSERVABLE
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 18] Monotonic Timestamp Hazard Coasting...
+  [Output 18 Coasting 0.2s] persistence=True, threat=CRITICAL, remaining=0.40s
+  [Output 18 Expired 0.75s] persistence=False, threat=UNKNOWN
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 19] Peripheral Corridor Candidate...
+  [Output 19 Peripheral] path_risk='CORRIDOR_CANDIDATE', threat='WARNING', evasion='COLLISION_RISK_UNRESOLVED', vol=1.0
+    --> KẾT QUẢ: [PASS]
+
+==========================================================================================
+  TỔNG KẾT 12 KỊCH BẢN CHẨN ĐOÁN ĐỐI KHÁNG (ADVERSARIAL SUITE SUMMARY)
+==========================================================================================
+  - [Scenario 01] Clear Corridor (>2.5m)                       : [PASS]
+  - [Scenario 02] Lens Saturation (<15cm)                      : [PASS]
+  - [Scenario 03] Thin Obstacle Survival (2% Area)             : [PASS]
+  - [Scenario 04] Drop-Off & Overhead Hazard                   : [PASS]
+  - [Scenario 05] Specular White Wall Uncertainty              : [PASS]
+  - [Scenario 06A] Stat Camera + Stat Obstacle                 : [PASS]
+  - [Scenario 06B] Stat Camera + Approaching Obj               : [PASS]
+  - [Scenario 06C] Moving Camera + Stat Obstacle               : [PASS]
+  - [Scenario 06D] Rotating Camera + Stat Obstacle             : [PASS]
+  - [Scenario 07] CRITICAL Preemption (Hysteresis Bypass)      : [PASS]
+  - [Scenario 08] Anti-Thrashing Stability                     : [PASS]
+  - [Scenario 09] Sector P20 Narrow-Obstacle Rejection         : [PASS]
+  - [Scenario 10] False Evasion Immunity                       : [PASS]
+  - [Scenario 11] Zero-Lux Flash & AE Blanking                 : [PASS]
+  - [Scenario 12] Camera Freeze Watchdog                       : [PASS]
+  - [Scenario 13] Sensor Fault & Invalid Depth                 : [PASS]
+  - [Scenario 14] Concentrated Corridor Invalidity             : [PASS]
+  - [Scenario 15] Phone Rotation vs Body Evasion & Coasting    : [PASS]
+  - [Scenario 16] Stationary Close Obstacle at 30cm            : [PASS]
+  - [Scenario 17] Visual Observability Validation              : [PASS]
+  - [Scenario 18] Monotonic Timestamp Hazard Coasting          : [PASS]
+  - [Scenario 19] Peripheral Corridor Candidate                : [PASS]
+==========================================================================================
+  ==> 100% (22/22) KỊCH BẢN ĐỀU VƯỢT QUA CHUẨN NGHIỆM THU VISEF!
+==========================================================================================
+
+=== [GIAI ĐOẠN 4] Stress Test 500 Chu Kỳ, Rò Rỉ RAM & Profiling Độ Trễ ===
+[*] Đang thực thi 500 chu kỳ stress test qua toàn bộ pipeline...
+
+==========================================================================================
+  BẢNG TỔNG KẾT HIỆU NĂNG 500 CHU KỲ (STRESS TEST & LATENCY PROFILING)
+==========================================================================================
+  TẦNG XỬ LÝ (PIPELINE STAGE)              | MEAN (ms)  | P50 (ms)   | P95 (ms)   | P99 (ms)
+------------------------------------------------------------------------------------------
+  1. T_depth: Spatial Obstacle & Spline    |    40.71 ms |    38.36 ms |    58.37 ms |    77.49 ms
+  2. T_motion: Centroid Tracker & v_z Fit  |     0.74 ms |     0.63 ms |     1.27 ms |     2.28 ms
+  3. T_budget: Hysteresis Lock-in          |     0.10 ms |     0.08 ms |     0.18 ms |     0.42 ms
+  4. T_audio: Thread-safe Audio State Swap |     0.04 ms |     0.03 ms |     0.07 ms |     0.11 ms
+  5. T_hud: Side-by-Side Canvas Render     |    12.28 ms |    11.40 ms |    18.89 ms |    24.90 ms
+==========================================================================================
+  TỔNG ĐỘ TRỄ ĐƯỜNG ỐNG BIÊN (Edge Latency) : Mean= 53.87ms | P50= 51.06ms | P95= 77.37ms | P99= 93.64ms
+  TỐC ĐỘ XỬ LÝ ĐƯỜNG ỐNG (Throughput)      :   18.6 FPS (CPU Single-Core Execution)
+==========================================================================================
+
+[*] Kiểm tra Rò rỉ Bộ nhớ (Memory Leak Check):
+  - Số lượng active tracks tại frame 50 : 1
+  - Số lượng active tracks tại frame 500: 1
+  -> Trạng thái Memory Leak: AN TOÀN TUYỆT ĐỐI (Dọn dẹp tracks hoàn hảo, len <= 10)!
+
+BRANCH | Motion simulation | MPLBACKEND=Agg python test_motion.py
+================================================================================
+  HORUSEYES 2.0 — DYNAMIC MOTION & MULTI-OBSTACLE SIMULATION
+================================================================================
+  Mô phỏng trực quan 2 vật cản và động học tiếp cận TTC theo thời gian thực.
+  Nhấn 'q' hoặc ESC trong cửa sổ video để dừng sớm.
+================================================================================
+
+[Audio] Stream started (3D Binaural PortAudio Callback)
+[Phase 1/3] Mô phỏng 1 vật cản lao tới (Looming Approach: 150cm -> 22cm)...
+
+[Phase 2/3] Mô phỏng 2 VẬT CẢN ĐỒNG THỜI (Multi-Obstacle Auditory Budgeting)...
+
+[Phase 3/3] Mô phỏng vật lùi xa (Retreating -> Muted Silence)...
+[Audio] Stream da dung va giai phong.
+
+================================================================================
+  HOÀN TẤT MÔ PHỎNG ĐỘNG HỌC & MULTI-OBSTACLE TRACKING THÀNH CÔNG!
+================================================================================
+
+BRANCH | Realtek MME PCM timing | python diagnose_system.py --he001-pcm 3
+[HE-001 PortAudio] Speakers (Realtek(R) Audio) / MME, 44100 Hz stereo, 441 frames, PortAudio-reported output latency 100.00 ms, 60 trials, 0 callback status flags
+[HE-001 PortAudio] Decision-to-PCM P50=11.215 ms P95=18.935 ms P99=19.378 ms
+
+BRANCH | Android test and assemble | gradlew.bat :app:testDebugUnitTest :app:assembleDebug --offline --console=plain
+> Task :app:checkKotlinGradlePluginConfigurationErrors
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:dataBindingMergeDependencyArtifactsDebug UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:dataBindingGenBaseClassesDebug UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:mergeDebugShaders UP-TO-DATE
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:compressDebugAssets UP-TO-DATE
+> Task :app:desugarDebugFileDependencies UP-TO-DATE
+> Task :app:checkDebugDuplicateClasses UP-TO-DATE
+> Task :app:mergeExtDexDebug UP-TO-DATE
+> Task :app:mergeLibDexDebug UP-TO-DATE
+> Task :app:mergeDebugJniLibFolders UP-TO-DATE
+> Task :app:mergeDebugNativeLibs UP-TO-DATE
+> Task :app:stripDebugDebugSymbols UP-TO-DATE
+> Task :app:validateSigningDebug UP-TO-DATE
+> Task :app:writeDebugAppMetadata UP-TO-DATE
+> Task :app:writeDebugSigningConfigVersions UP-TO-DATE
+
+> Task :app:compileDebugKotlin
+w: file:///C:/Users/DELL/.codex/worktrees/33d7/visef27%20project/android/app/src/main/java/com/horuseyes/app/kinematics/KinematicsEngine.kt:533:13 Variable 'margin' is never used
+w: file:///C:/Users/DELL/.codex/worktrees/33d7/visef27%20project/android/app/src/main/java/com/horuseyes/app/MainActivity.kt:188:18 'setTargetResolution(Size): Preview.Builder' is deprecated. Deprecated in Java
+w: file:///C:/Users/DELL/.codex/worktrees/33d7/visef27%20project/android/app/src/main/java/com/horuseyes/app/MainActivity.kt:196:18 'setTargetResolution(Size): ImageAnalysis.Builder' is deprecated. Deprecated in Java
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:dexBuilderDebug
+> Task :app:mergeDebugGlobalSynthetics UP-TO-DATE
+> Task :app:mergeDebugJavaResource UP-TO-DATE
+> Task :app:mergeProjectDexDebug
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect UP-TO-DATE
+> Task :app:assembleDebug
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:testDebugUnitTest
+
+BUILD SUCCESSFUL in 1m 7s
+45 actionable tasks: 11 executed, 34 up-to-date
+
+BRANCH | Python pipeline model initialization | python test_pipeline.py
+================================================================================
+  HORUSEYES 2.0 — COMPREHENSIVE SAFETY & RED-TEAM UNIT TEST SUITE
+================================================================================
+[HE-001 Python] Shared decision fixtures: 6 sequences, 27 frames PASS
+[HE-001 Python] Seeded ordering, thresholds, uncertainty, ties: 512 trials PASS
+[HE-001 Python] Detection → production callback PCM: urgent onset, winner pan, zero proximity, coast, expiry, fault, stale-hazard replacement PASS
+=== [GIAI ĐOẠN 1] Kiểm toán Tĩnh, Bảo mật & Đồng bộ Đa nền tảng ===
+  [Audit 1.1] Quét mã nguồn Spatial Flip: PASS (Không có cv2.flip trước Depth AI)
+[DepthEstimator] Khong the nap ONNX Runtime: [ONNXRuntimeError] : 1 : FAIL : External data path validation failed for initializer: pretrained.layer1.0.weight. Error: tensorprotoutils.cc:461 onnxruntime::utils::ValidateExternalDataPathFromDir External data path does not exist: "C:\\Users\\DELL\\.codex\\worktrees\\33d7\\visef27 project\\midas_small_160.onnx.data".
+Traceback (most recent call last):
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\test_pipeline.py", line 547, in <module>
+    main()
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\test_pipeline.py", line 538, in main
+    test_stage_1_static_security_parity_audit(synthetic_depth)
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\test_pipeline.py", line 90, in test_stage_1_static_security_parity_audit
+    depth_est = _test_estimator(synthetic_depth)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\test_pipeline.py", line 57, in _test_estimator
+    return object.__new__(DepthEstimator) if synthetic_depth else DepthEstimator(device="cpu")
+                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\depth_engine.py", line 436, in __init__
+    raise RuntimeError(
+RuntimeError: [DepthEstimator] KHÔNG THỂ nạp mô hình PyTorch MiDaS lúc runtime. Hệ thống bắt buộc chạy 100% Offline Edge qua mô hình ONNX đã xác thực SHA-256. Vui lòng cung cấp file ONNX hợp lệ (ví dụ midas_small_160.onnx).
+
+BRANCH | Python diagnostics model initialization | python diagnose_system.py
+==========================================================================================
+  HORUSEYES 2.0 — RED-TEAM END-TO-END VERIFICATION & ADVERSARIAL DIAGNOSTIC SUITE
+==========================================================================================
+
+[+] Đang khởi tạo các module hệ sinh thái...
+[DepthEstimator] Khong the nap ONNX Runtime: [ONNXRuntimeError] : 1 : FAIL : External data path validation failed for initializer: pretrained.layer1.0.weight. Error: tensorprotoutils.cc:461 onnxruntime::utils::ValidateExternalDataPathFromDir External data path does not exist: "C:\\Users\\DELL\\.codex\\worktrees\\33d7\\visef27 project\\midas_small_160.onnx.data".
+Traceback (most recent call last):
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\diagnose_system.py", line 1148, in <module>
+    main()
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\diagnose_system.py", line 1078, in main
+    depth_est = object.__new__(DepthEstimator) if synthetic_depth else DepthEstimator(device="cpu")
+                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\depth_engine.py", line 436, in __init__
+    raise RuntimeError(
+RuntimeError: [DepthEstimator] KHÔNG THỂ nạp mô hình PyTorch MiDaS lúc runtime. Hệ thống bắt buộc chạy 100% Offline Edge qua mô hình ONNX đã xác thực SHA-256. Vui lòng cung cấp file ONNX hợp lệ (ví dụ midas_small_160.onnx).
+
+BRANCH | Python image benchmark model initialization | python test_horuseyes_benchmark.py
+================================================================================
+  HORUSEYES 2.0 — BENCHMARK & SYSTEM INTEGRATION VERIFICATION
+================================================================================
+
+[+] Đang khởi tạo các module hệ thống...
+[DepthEstimator] Khong the nap ONNX Runtime: [ONNXRuntimeError] : 1 : FAIL : External data path validation failed for initializer: pretrained.layer1.0.weight. Error: tensorprotoutils.cc:461 onnxruntime::utils::ValidateExternalDataPathFromDir External data path does not exist: "C:\\Users\\DELL\\.codex\\worktrees\\33d7\\visef27 project\\midas_small_160.onnx.data".
+Traceback (most recent call last):
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\test_horuseyes_benchmark.py", line 171, in <module>
+    run_benchmark(run_nyu=args.nyu, nyu_samples=args.nyu_samples)
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\test_horuseyes_benchmark.py", line 41, in run_benchmark
+    depth_est = DepthEstimator(device="cpu")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\depth_engine.py", line 436, in __init__
+    raise RuntimeError(
+RuntimeError: [DepthEstimator] KHÔNG THỂ nạp mô hình PyTorch MiDaS lúc runtime. Hệ thống bắt buộc chạy 100% Offline Edge qua mô hình ONNX đã xác thực SHA-256. Vui lòng cung cấp file ONNX hợp lệ (ví dụ midas_small_160.onnx).
+
+BRANCH | Android Gradle JUnit report
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.horuseyes.app.budget.AuditorySafetyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-17T17:37:17" hostname="DESKTOP-ST3RSIN" time="8.497">
+  <properties/>
+  <testcase name="sharedGoldenFixtures" classname="com.horuseyes.app.budget.AuditorySafetyTest" time="0.49"/>
+  <testcase name="detectionThroughPcmWithBackpressure" classname="com.horuseyes.app.budget.AuditorySafetyTest" time="0.202"/>
+  <testcase name="decisionToPcmLatencyAtPacedHostSink" classname="com.horuseyes.app.budget.AuditorySafetyTest" time="7.644"/>
+  <testcase name="randomizedOrderTiesAndThresholds" classname="com.horuseyes.app.budget.AuditorySafetyTest" time="0.156"/>
+  <system-out><![CDATA[[HE-001 Kotlin] Shared decision fixtures: 6 sequences, 27 frames PASS
+[HE-001 Kotlin] Detection → production PCM writer: bounded writes, partial-write preemption, coast, expiry, fault, stale-hazard replacement PASS
+[HE-001 Kotlin/JVM] 60 trials, 44.1 kHz stereo, 10 ms paced sink, decision-to-PCM P50=8.106 ms P95=21.276 ms P99=37.350 ms
+[HE-001 Kotlin] Seeded ordering, thresholds, uncertainty, ties: 512 trials PASS
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
+
+DEVICE INVENTORY | adb devices -l
+List of devices attached
