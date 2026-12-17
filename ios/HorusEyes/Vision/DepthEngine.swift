@@ -94,6 +94,12 @@ final class DepthEngine: ObservableObject {
             return blindResult
         }
 
+        let quality = visualQuality(pixelBuffer)
+        guard quality == "OBSERVABLE" else {
+            var result = unavailable(width: width,height: height)
+            result.qualityState = quality
+            return result
+        }
         if vnModel == nil && startTime >= nextModelAttempt {
             setupCoreMLModel()
             nextModelAttempt = CACurrentMediaTime()+Config.healthRetry
@@ -123,6 +129,22 @@ final class DepthEngine: ObservableObject {
         }
 
         return result
+    }
+
+    private func visualQuality(_ buffer: CVPixelBuffer) -> String {
+        CVPixelBufferLockBaseAddress(buffer,.readOnly)
+        defer { CVPixelBufferUnlockBaseAddress(buffer,.readOnly) }
+        guard let base = CVPixelBufferGetBaseAddressOfPlane(buffer,0) else { return "UNKNOWN" }
+        let width = CVPixelBufferGetWidthOfPlane(buffer,0)
+        let height = CVPixelBufferGetHeightOfPlane(buffer,0)
+        guard width > 0 && height > 0 else { return "UNKNOWN" }
+        let stride = CVPixelBufferGetBytesPerRowOfPlane(buffer,0)
+        let bytes = base.assumingMemoryBound(to: UInt8.self)
+        var samples = [UInt8](repeating: 0,count: gridW*gridH)
+        for y in 0..<gridH { for x in 0..<gridW {
+            samples[y*gridW+x] = bytes[min(height-1,y*height/gridH)*stride+min(width-1,x*width/gridW)]
+        }}
+        return lumaQuality(samples,width: gridW,height: gridH)
     }
 
     private func unavailable(width: Int, height: Int) -> ObstacleDetectionResult {

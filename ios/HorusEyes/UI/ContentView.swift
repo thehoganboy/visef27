@@ -20,6 +20,7 @@ struct ContentView: View {
 
     // ── Observable Pipeline Telemetry (Internal States) ───────────────────────
     @State private var isSystemPaused: Bool = false
+    @State private var isAudioMuted = false
     @State private var selectedDecision = BudgetDecision()
     @State private var trackedResult: ObstacleDetectionResult?
     @State private var safeDirection: String = "NONE"
@@ -119,7 +120,7 @@ struct ContentView: View {
                                 .frame(width: 8, height: 8)
                                 .shadow(color: warningColor, radius: 4)
 
-                            Text(healthPhase.rawValue)
+                            Text(healthPhase.rawValue + (isAudioMuted ? " · MUTED" : ""))
                                 .font(.system(size: 11, weight: .black, design: .rounded))
                                 .foregroundColor(warningColor)
                         }
@@ -174,6 +175,18 @@ struct ContentView: View {
                         Spacer()
 
                         // Right: Pause / Resume Button
+                        Button {
+                            isAudioMuted.toggle()
+                            supervisor.setMuted(isAudioMuted)
+                        } label: {
+                            Label(isAudioMuted ? "TẮT ÂM" : "ÂM THANH",
+                                  systemImage: isAudioMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                                .font(.system(size: 11,weight: .heavy))
+                                .foregroundColor(.cyan)
+                                .padding(12)
+                                .background(Color.black.opacity(0.80))
+                                .cornerRadius(14)
+                        }
                         Button(action: togglePauseState) {
                             HStack(spacing: 8) {
                                 Image(systemName: isSystemPaused ? "play.fill" : "pause.fill")
