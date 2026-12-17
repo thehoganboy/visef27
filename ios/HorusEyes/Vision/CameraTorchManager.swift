@@ -24,6 +24,7 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
     private var videoDevice: AVCaptureDevice?
     private let sessionQueue = DispatchQueue(label: "com.visef.horuseyes.cameraQueue", qos: .userInitiated)
     private var isSessionConfigured: Bool = false
+    private var desiredRunning = false
 
     // Watchdog & Timing
     private var lastFrameTimestamp: CFTimeInterval = 0.0
@@ -69,7 +70,7 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
     // ── Safe Lazy Session Setup ───────────────────────────────────────────────
     private func setupCaptureSessionIfNeeded(completion: @escaping () -> Void) {
         sessionQueue.async { [weak self] in
-            guard let self = self else { return }
+            guard let self = self, self.desiredRunning else { return }
             guard !self.isSessionConfigured else {
                 completion()
                 return
@@ -143,6 +144,7 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
 
     // ── Safe Permission & Startup ─────────────────────────────────────────────
     func start() {
+        sessionQueue.async { [weak self] in self?.desiredRunning = true }
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized:
             setupCaptureSessionIfNeeded { [weak self] in
@@ -167,7 +169,7 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
 
     private func startRunningSession() {
         sessionQueue.async { [weak self] in
-            guard let self = self, !self.captureSession.isRunning else { return }
+            guard let self = self, self.desiredRunning, !self.captureSession.isRunning else { return }
             self.captureSession.startRunning()
             self.lastFpsTimestamp = CACurrentMediaTime()
         }
@@ -185,16 +187,22 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
                 self.recoveryPending = false
                 self.recoveryLock.unlock()
             }
-            if self.isSessionConfigured {
-                self.captureSession.stopRunning()
-                self.captureSession.startRunning()
-            } else { self.start() }
+            guard self.desiredRunning, AVCaptureDevice.authorizationStatus(for: .video) == .authorized else { return }
+            self.captureSession.stopRunning()
+            self.captureSession.beginConfiguration()
+            self.captureSession.inputs.forEach { self.captureSession.removeInput($0) }
+            self.captureSession.outputs.forEach { self.captureSession.removeOutput($0) }
+            self.captureSession.commitConfiguration()
+            self.isSessionConfigured = false
+            self.setupCaptureSessionIfNeeded { [weak self] in self?.startRunningSession() }
         }
     }
 
     func stop() {
         sessionQueue.async { [weak self] in
-            guard let self = self, self.captureSession.isRunning else { return }
+            guard let self = self else { return }
+            self.desiredRunning = false
+            guard self.captureSession.isRunning else { return }
             self.setHardwareTorch(on: false)
             self.captureSession.stopRunning()
         }
