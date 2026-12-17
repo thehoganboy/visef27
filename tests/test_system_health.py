@@ -43,10 +43,13 @@ class HealthChecks(unittest.TestCase):
     def test_invalid_sector_and_quality_are_rejected(self):
         from test_pipeline import _he001_detection
         for sector in ("LEFT", "CENTER", "RIGHT"):
-            for invalid in (float("nan"), float("inf")):
+            for invalid in (float("nan"), float("inf"), -float("inf")):
                 scene = _he001_detection([])
                 scene.sector_dists[sector] = invalid
                 self.assertIsNotNone(inference_health_error(scene))
+            scene = _he001_detection([])
+            del scene.sector_dists[sector]
+            self.assertIsNotNone(inference_health_error(scene))
         for quality in ("DEGRADED", "UNOBSERVABLE", "UNKNOWN"):
             scene = _he001_detection([])
             scene.quality_state = quality

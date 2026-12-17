@@ -172,6 +172,14 @@ class SystemHealthTest {
         val depth = DepthResult(raw, width, height, 250f, 0f, 0f, 0f, false,
             mapOf("LEFT" to 250f, "CENTER" to 250f, "RIGHT" to 250f), emptyList())
         assertNull(VisualEvidence.error(depth))
+        for (sector in listOf("LEFT", "CENTER", "RIGHT")) {
+            for (invalid in listOf(Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY)) {
+                assertEquals("INFERENCE_ERROR", VisualEvidence.error(depth.copy(
+                    sectorDists = depth.sectorDists + (sector to invalid))))
+            }
+            assertEquals("INFERENCE_ERROR", VisualEvidence.error(depth.copy(
+                sectorDists = depth.sectorDists - sector)))
+        }
         raw.fill(Float.NaN)
         assertEquals("INFERENCE_ERROR", VisualEvidence.error(depth))
         raw.fill(250f)

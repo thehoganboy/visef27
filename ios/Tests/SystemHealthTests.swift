@@ -118,11 +118,23 @@ final class SystemHealthTests: XCTestCase {
             observation.qualityState = flag
             XCTAssertNotNil(inferenceHealthError(observation))
         }
-        let invalid = ObstacleDetectionResult(x: 0,y: 0,bbox: (0,0,0,0),pan: 0,proximity: 0,
-            distCM: 250,modeText: "OBJECT",uncertaintyScore: 0,isWall: false,
-            sectorDists: ["LEFT":.nan,"CENTER":250,"RIGHT":250],allObstacles: [],
-            isZeroLuxBlind: false,isOverheadHazard: false,isDropOffHazard: false,camWidth: 640,camHeight: 480)
-        XCTAssertNotNil(inferenceHealthError(invalid))
+        for sector in ["LEFT","CENTER","RIGHT"] {
+            for invalidValue in [Float.nan,Float.infinity,-Float.infinity] {
+                var sectors: [String:Float] = ["LEFT":250,"CENTER":250,"RIGHT":250]
+                sectors[sector] = invalidValue
+                let invalid = ObstacleDetectionResult(x: 0,y: 0,bbox: (0,0,0,0),pan: 0,proximity: 0,
+                    distCM: 250,modeText: "OBJECT",uncertaintyScore: 0,isWall: false,
+                    sectorDists: sectors,allObstacles: [],isZeroLuxBlind: false,
+                    isOverheadHazard: false,isDropOffHazard: false,camWidth: 640,camHeight: 480)
+                XCTAssertNotNil(inferenceHealthError(invalid))
+            }
+            let missing = ObstacleDetectionResult(x: 0,y: 0,bbox: (0,0,0,0),pan: 0,proximity: 0,
+                distCM: 250,modeText: "OBJECT",uncertaintyScore: 0,isWall: false,
+                sectorDists: ["LEFT":250,"CENTER":250,"RIGHT":250].filter { $0.key != sector },
+                allObstacles: [],isZeroLuxBlind: false,isOverheadHazard: false,
+                isDropOffHazard: false,camWidth: 640,camHeight: 480)
+            XCTAssertNotNil(inferenceHealthError(missing))
+        }
         XCTAssertEqual(lumaQuality([UInt8](repeating: 3,count: 64*48),width: 64,height: 48),"UNOBSERVABLE")
         var wall = [UInt8](repeating: 180,count: 64*48)
         for i in wall.indices {
