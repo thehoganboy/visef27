@@ -2,120 +2,118 @@ package com.horuseyes.app.vision
 
 import android.graphics.Bitmap
 import android.graphics.Matrix
-import android.os.SystemClock
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import com.horuseyes.app.Config
-import com.horuseyes.app.audio.SpatialAudioEngine
 import com.horuseyes.app.budget.AuditoryBudgetManager
 import com.horuseyes.app.budget.BudgetDecision
+import com.horuseyes.app.health.SystemHealth
+import com.horuseyes.app.health.Ticket
 import com.horuseyes.app.kinematics.KinematicsEngine
 import com.horuseyes.app.kinematics.KinematicsResult
+import java.util.concurrent.Executor
+import java.util.concurrent.atomic.AtomicLong
 
-interface TelemetryListener {
-    fun onTelemetryUpdate(
-        depthResult: DepthResult,
-        kinematicsResult: KinematicsResult,
-        decision: BudgetDecision,
-        fps: Float,
-        latencyMs: Float
-    )
-}
+internal data class Telemetry(
+    val key: Long, val depth: DepthResult, val kinematics: KinematicsResult,
+    val decision: BudgetDecision, val fps: Float, val latencyMs: Float
+)
 
-/**
- * CameraX ImageAnalysis Analyzer xử lý luồng khung hình thời gian thực.
- * Pipeline: CameraX -> YUV to Bitmap -> Rotate to Portrait -> Scale to 192x256 ->
- *           MiDaS ONNX -> Kinematics TTC & Tracker -> Auditory Budget -> Audio Synthesizer -> UI Overlay.
- */
-class CameraAnalyzer(
-    private val depthEngine: DepthEngine,
-    private val kinematicsEngine: KinematicsEngine,
-    private val budgetManager: AuditoryBudgetManager,
-    private val audioEngine: SpatialAudioEngine,
-    private val listener: TelemetryListener? = null
+/** CameraX ingress stays independent of the single inference executor. */
+internal class CameraAnalyzer(
+    private val health: SystemHealth,
+    private val sequence: AtomicLong,
+    private val sourceTimestamp: AtomicLong,
+    private val inferenceExecutor: Executor,
+    private val model: () -> DepthEngine?,
+    private val scale: () -> Float,
+    private val modelFailed: () -> Unit,
+    private val onTelemetry: (Telemetry) -> Unit
 ) : ImageAnalysis.Analyzer {
+    @Volatile var enabled = true
 
-    @Volatile
-    var isRunning: Boolean = true
+    private var lastTimestamp: Long? = null
+    private var fps = 30f
+    private var generation: Long? = null
+    private var kinematics = KinematicsEngine()
+    private var budget = AuditoryBudgetManager()
+    private val pixels = IntArray(Config.INPUT_WIDTH * Config.INPUT_HEIGHT)
 
-    private var lastTimestampNanos: Long? = null
-    private var fpsEma: Float = 30.0f
-    private val inW = Config.INPUT_WIDTH   // 192
-    private val inH = Config.INPUT_HEIGHT  // 256
-
-    override fun analyze(imageProxy: ImageProxy) {
-        if (!isRunning) {
-            imageProxy.close()
-            return
-        }
-        val tStart = SystemClock.elapsedRealtimeNanos()
-        var observationTimestamp: Double? = null
-
+    override fun analyze(image: ImageProxy) {
+        var ticket: Ticket? = null
         try {
-            val nowNanos = imageProxy.imageInfo.timestamp
-            val previousTimestamp = lastTimestampNanos
-            if (previousTimestamp != null && nowNanos <= previousTimestamp) return
-            lastTimestampNanos = nowNanos
-            val timestampSec = nowNanos / 1_000_000_000.0
-            observationTimestamp = timestampSec
-
-            // 1. Chuyển đổi ImageProxy sang Bitmap ARGB_8888 và căn chỉnh góc quay chuẩn portrait
-            val rawBitmap = imageProxy.toBitmap()
-            val rotationDegrees = imageProxy.imageInfo.rotationDegrees
-
-            val alignedBitmap = if (rotationDegrees != 0) {
-                val matrix = Matrix().apply { postRotate(rotationDegrees.toFloat()) }
-                Bitmap.createBitmap(rawBitmap, 0, 0, rawBitmap.width, rawBitmap.height, matrix, true)
-            } else {
-                rawBitmap
-            }
-
-            // 2. Co dãn chính xác về tỷ lệ 3:4 chuẩn Portrait (192 x 256)
-            val inputBitmap = if (alignedBitmap.width != inW || alignedBitmap.height != inH) {
-                Bitmap.createScaledBitmap(alignedBitmap, inW, inH, true)
-            } else {
-                alignedBitmap
-            }
-
-            // 4. Suy luận độ sâu & Phân đoạn không gian (Perception)
-            val depthResult = depthEngine.inferDepth(inputBitmap)
-
-            // 5. Theo dõi động học Centroid + TTC Prediction (Kinematics)
-            val kinematicsResult = kinematicsEngine.compute(depthResult, timestampSec)
-
-            // 6. Điều phối ngân sách thính giác nhận thức (Decision)
-            val decision = budgetManager.coordinate(depthResult, kinematicsResult)
-
-            // 7. Cập nhật trạng thái âm thanh 3D Binaural (Actuation)
-            audioEngine.updateState(decision)
-
-            // 8. Đo đạc FPS và Độ trễ đường ống biên (Profiling)
-            val tEnd = SystemClock.elapsedRealtimeNanos()
-            val latencyMs = (tEnd - tStart) / 1_000_000.0f
-
-            if (previousTimestamp != null) {
-                val dtSec = (nowNanos - previousTimestamp) / 1_000_000_000.0f
-                if (dtSec > 0.001f) {
-                    val instantFps = 1.0f / dtSec
-                    fpsEma = 0.20f * instantFps + 0.80f * fpsEma
-                }
-            }
-
-            // 9. Bắn thông báo cập nhật Telemetry UI
-            listener?.onTelemetryUpdate(
-                depthResult,
-                kinematicsResult,
-                decision,
-                fpsEma,
-                latencyMs
+            if (!enabled) return
+            val timestamp = image.imageInfo.timestamp
+            val previous = lastTimestamp
+            val lastSource = sourceTimestamp.get()
+            if (timestamp <= 0 || timestamp <= lastSource) return
+            sourceTimestamp.set(timestamp)
+            lastTimestamp = timestamp
+            val capturedAt = health.clock()
+            val key = sequence.incrementAndGet()
+            val rgba = image.planes.firstOrNull()
+            val visible = rgba != null && VisualEvidence.visibleRgba(
+                rgba.buffer, image.width, image.height, rgba.rowStride, rgba.pixelStride
             )
+            if (!health.cameraFrame(key, capturedAt, visible)) return
+            val engine = model() ?: return
+            val accepted = health.begin(key, capturedAt) ?: return
+            ticket = accepted
 
-        } catch (e: Exception) {
-            audioEngine.updateState(budgetManager.coordinateFault(observationTimestamp))
-            e.printStackTrace()
+            val raw = image.toBitmap()
+            val rotation = image.imageInfo.rotationDegrees
+            val aligned = if (rotation == 0) raw else Bitmap.createBitmap(
+                raw, 0, 0, raw.width, raw.height, Matrix().apply { postRotate(rotation.toFloat()) }, true
+            )
+            val input = Bitmap.createScaledBitmap(aligned, Config.INPUT_WIDTH, Config.INPUT_HEIGHT, true)
+            if (previous != null) {
+                val dt = (timestamp - previous) / 1e9
+                if (dt > 0.001) fps = 0.20f * (1.0 / dt).toFloat() + 0.80f * fps
+            }
+            val frameFps = fps
+            inferenceExecutor.execute { runInference(accepted, engine, input, frameFps) }
+        } catch (failure: Exception) {
+            ticket?.let { health.finish(it, error = "INFERENCE_ERROR") }
+            android.util.Log.e("CameraAnalyzer", "Frame preparation failed", failure)
         } finally {
-            // Luôn đóng ImageProxy để tránh nghẽn luồng CameraX
-            imageProxy.close()
+            image.close()
+        }
+    }
+
+    private fun runInference(ticket: Ticket, engine: DepthEngine, input: Bitmap, fps: Float) {
+        try {
+            if (!health.canComplete(ticket)) return
+            input.getPixels(pixels, 0, input.width, 0, 0, input.width, input.height)
+            if (!VisualEvidence.observable(pixels, input.width, input.height)) {
+                health.finish(ticket, error = "VISUAL_EVIDENCE")
+                return
+            }
+            engine.scaleFactor = scale()
+            val depth = engine.inferDepth(input)
+            if (!health.canComplete(ticket)) return
+            val error = VisualEvidence.error(depth)
+            if (error != null) {
+                health.finish(ticket, error = error)
+                return
+            }
+            if (generation != ticket.generation) {
+                kinematics = KinematicsEngine()
+                budget = AuditoryBudgetManager()
+                generation = ticket.generation
+            }
+            val motion = kinematics.compute(depth, ticket.capturedAt)
+            val decision = budget.coordinate(depth, motion)
+            if (health.finish(ticket, decision)) {
+                onTelemetry(Telemetry(ticket.key, depth, motion, decision, fps,
+                    ((health.clock() - ticket.capturedAt) * 1000).toFloat()))
+            } else generation = null
+        } catch (failure: Exception) {
+            health.finish(ticket, error = "INFERENCE_ERROR")
+            generation = null
+            modelFailed()
+            android.util.Log.e("CameraAnalyzer", "Inference failed", failure)
+        } finally {
+            health.discard(ticket)
         }
     }
 }

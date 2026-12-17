@@ -6,6 +6,7 @@ import android.media.AudioTrack
 import android.os.Build
 import android.util.Log
 import com.horuseyes.app.Config
+import com.horuseyes.app.health.SystemHealth
 import com.horuseyes.app.budget.BudgetDecision
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -145,42 +146,112 @@ internal class PcmScheduler(private val sink: PcmSink, private val random: Rando
     private fun encode(sample: Double): Short = (tanh(sample / limiter) * limiter * 32767).toInt().toShort()
 }
 
-class SpatialAudioEngine {
+internal interface AudioSession : PcmSink, AutoCloseable
+
+/** The playback owner releases a failed session before opening another one. */
+internal class AudioSupervisor(
+    private val health: SystemHealth?,
+    private val open: () -> AudioSession,
+    private val clock: () -> Double,
+    private val logFailure: (Exception) -> Unit = {}
+) : AutoCloseable {
+    private var session: AudioSession? = null
+    private var pcm: PcmScheduler? = null
+    private var retryAt = Double.NEGATIVE_INFINITY
+    private var lastProgress = 0.0
+
+    fun step(decision: BudgetDecision, muted: Boolean): Int {
+        if (clock() < retryAt) return 0
+        return try {
+            if (pcm == null) {
+                close()
+                val opened = open()
+                session = opened
+                pcm = PcmScheduler(opened)
+                lastProgress = clock()
+            }
+            val writer = checkNotNull(pcm)
+            writer.decision = health?.output() ?: decision
+            writer.muted = muted
+            val written = writer.writeNextBlock()
+            if (written < 0) error("AudioTrack write failed: $written")
+            if (written > 0) {
+                lastProgress = clock()
+                health?.audioProgress()
+            } else if (clock() >= lastProgress + Config.HEALTH_DEADLINE_SEC) {
+                error("AudioTrack write stalled")
+            }
+            written
+        } catch (failure: Exception) {
+            health?.audioFailure()
+            logFailure(failure)
+            try {
+                close()
+            } catch (closeFailure: Exception) {
+                logFailure(closeFailure)
+            }
+            retryAt = clock() + Config.HEALTH_RETRY_SEC
+            0
+        }
+    }
+
+    override fun close() {
+        pcm = null
+        session?.close()
+        session = null
+    }
+
+    fun idleDelayMs(): Long = if (pcm == null) Config.HEALTH_CHECK_MS else 5L
+}
+
+class SpatialAudioEngine(private val health: SystemHealth? = null) {
     private val scope = CoroutineScope(Dispatchers.IO)
     private var playbackJob: Job? = null
 
     @Volatile private var currentDecision = BudgetDecision()
     @Volatile private var muted = false
 
-    fun start() {
+    @Synchronized fun start() {
         if (playbackJob?.isCompleted == false) return
         playbackJob = scope.launch {
-            val track = createAudioTrack()
+            val supervisor = AudioSupervisor(health, ::openAudio, { System.nanoTime() / 1e9 }) {
+                Log.e("SpatialAudioEngine", "Playback unavailable", it)
+            }
             try {
-                track.play()
-                val scheduler = PcmScheduler(object : PcmSink {
-                    override fun write(pcm: ShortArray, offset: Int, samples: Int): Int =
-                        track.write(pcm, offset, samples, AudioTrack.WRITE_NON_BLOCKING)
-
-                    override fun discardQueuedPcm() {
-                        track.pause()
-                        track.flush()
-                        track.play()
-                    }
-                })
                 while (isActive) {
-                    scheduler.decision = currentDecision
-                    scheduler.muted = muted
-                    val written = scheduler.writeNextBlock()
-                    if (written < 0) {
-                        Log.e("SpatialAudioEngine", "AudioTrack write failed with code " + written)
-                        break
-                    }
-                    if (written == 0) delay(2)
+                    if (supervisor.step(currentDecision, muted) == 0) delay(supervisor.idleDelayMs())
                 }
             } finally {
-                track.release()
+                try {
+                    supervisor.close()
+                } catch (failure: Exception) {
+                    Log.e("SpatialAudioEngine", "Playback close failed", failure)
+                }
             }
+        }
+    }
+
+    private fun openAudio(): AudioSession {
+        val track = createAudioTrack()
+        try {
+            check(track.state == AudioTrack.STATE_INITIALIZED)
+            if (Build.VERSION.SDK_INT >= 31) track.setStartThresholdInFrames(PcmScheduler.BLOCK_FRAMES)
+            track.play()
+        } catch (failure: Exception) {
+            track.release()
+            throw failure
+        }
+        return object : AudioSession {
+            override fun write(pcm: ShortArray, offset: Int, samples: Int): Int =
+                track.write(pcm, offset, samples, AudioTrack.WRITE_NON_BLOCKING)
+
+            override fun discardQueuedPcm() {
+                track.pause()
+                track.flush()
+                track.play()
+            }
+
+            override fun close() = track.release()
         }
     }
 
@@ -207,9 +278,6 @@ class SpatialAudioEngine {
             .setTransferMode(AudioTrack.MODE_STREAM)
             .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
             .build()
-            .also { track ->
-                if (Build.VERSION.SDK_INT >= 31) track.setStartThresholdInFrames(PcmScheduler.BLOCK_FRAMES)
-            }
     }
 
     fun updateState(decision: BudgetDecision) {
@@ -222,7 +290,7 @@ class SpatialAudioEngine {
 
     fun isMuted(): Boolean = muted
 
-    fun stop() {
+    @Synchronized fun stop() {
         playbackJob?.cancel()
     }
 }

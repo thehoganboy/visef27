@@ -14,6 +14,8 @@ Engine phát âm thanh không gian 3D Binaural phi khối:
 """
 
 import math
+import threading
+import time
 from dataclasses import dataclass, replace
 import numpy as np
 
@@ -58,9 +60,17 @@ class SpatialAudioEngine:
 
     BLOCK_FRAMES = min(config.AUDIO_BLOCKSIZE, config.AUDIO_SAMPLE_RATE // 100)
 
-    def __init__(self, *, open_stream=True):
+    def __init__(self, *, open_stream=True, health=None, clock=time.monotonic):
         self.has_hardware = False
         self.stream = None
+        self.health = health
+        self._clock = clock
+        self._last_callback = None
+        self._retry_at = -math.inf
+        self._driver_failed = False
+        self._stop = threading.Event()
+        self._worker = None
+        self._lifecycle = threading.Lock()
 
         # Atomic state reference — trao đổi bằng gán tuple/object (GIL-safe)
         self._state = _AudioState()
@@ -112,59 +122,92 @@ class SpatialAudioEngine:
                 blocksize=self.BLOCK_FRAMES,
                 latency="low",
                 dtype="float32",
-                callback=self._audio_callback,
+                callback=self._stream_callback,
             )
             self.has_hardware = True
         except Exception as e:
             print(f"[Audio] Canh bao: Khong the mo thiet bi am thanh ({e}). Chay che do im lang.")
             self.has_hardware = False
 
-    def _try_restart_stream(self):
-        """Tự động khôi phục luồng âm thanh nếu driver ngắt kết nối."""
+    def _stream_callback(self, outdata, frames, time_info, status):
         try:
-            if self.stream is not None:
-                try:
-                    self.stream.close()
-                except Exception:
-                    pass
-            self._init_stream()
-            if self.has_hardware and self.stream is not None:
-                self.stream.start()
-                print("[Audio] Stream đã được khôi phục tự động.")
-        except Exception as e:
-            print(f"[Audio] Không thể khôi phục stream: {e}")
-            self.has_hardware = False
+            if self.health is not None:
+                self.update_state(self.health.output())
+            self._audio_callback(outdata, frames, time_info, status)
+            self._last_callback = self._clock()
+            if self.health is not None:
+                self.health.audio_progress()
+        except Exception:
+            outdata.fill(0)
+            self._driver_failed = True
+            if self.health is not None:
+                self.health.audio_failure()
+            raise
+
+    def _close_stream(self):
+        if self.stream is not None:
+            self.stream.close()
+            self.stream = None
+        self.has_hardware = False
 
     def check_stream_health(self):
-        """Kiểm tra và tự động khôi phục stream nếu cần. Gọi từ vòng lặp chính."""
-        if not self.has_hardware or self.stream is None:
-            return
+        """One maintenance step. The owner thread alone opens, closes and retries."""
+        now = self._clock()
         try:
-            if not self.stream.active:
-                print("[Audio] Stream bị ngắt! Đang khôi phục...")
-                self._try_restart_stream()
+            active = self.stream is not None and self.stream.active and not self._driver_failed
         except Exception:
-            pass
+            active = False
+        if active and self._last_callback is not None and now < self._last_callback + config.HEALTH_DEADLINE_SEC:
+            return
+        if self.health is not None:
+            self.health.audio_failure()
+        if now < self._retry_at or self._stop.is_set():
+            return
+        self._retry_at = now + config.HEALTH_RETRY_SEC
+        try:
+            self._close_stream()
+            self._init_stream()
+            if self.stream is not None:
+                self._driver_failed = False
+                self._last_callback = self._clock()  # allowance to start callbacks, not a health heartbeat
+                self.stream.start()
+        except Exception as error:
+            self._driver_failed = True
+            self.has_hardware = False
+            print(f"[Audio] {error}")
+        finally:
+            # A slow driver call must not cause an immediate retry on return.
+            self._retry_at = self._clock() + config.HEALTH_RETRY_SEC
+
+    def _supervise(self):
+        try:
+            while not self._stop.is_set():
+                self.check_stream_health()
+                self._stop.wait(config.HEALTH_CHECK_SEC)
+        finally:
+            try:
+                self._close_stream()
+            except Exception as error:
+                print(f"[Audio] {error}")
 
     def start(self):
-        """Khởi động luồng phát âm thanh non-blocking."""
-        if self.has_hardware and self.stream is not None:
-            try:
-                self.stream.start()
-                print("[Audio] Stream started (3D Binaural PortAudio Callback)")
-            except Exception as e:
-                print(f"[Audio] Loi khoi dong audio stream: {e}")
-                self.has_hardware = False
+        with self._lifecycle:
+            if self._worker is None or not self._worker.is_alive():
+                self._stop.clear()
+                self._worker = threading.Thread(target=self._supervise, name="AudioSupervisor", daemon=True)
+                self._worker.start()
 
     def stop(self):
-        """Dừng và giải phóng audio stream."""
-        if self.has_hardware and self.stream is not None:
-            try:
-                self.stream.stop()
-                self.stream.close()
-                print("[Audio] Stream da dung va giai phong.")
-            except Exception:
-                pass
+        with self._lifecycle:
+            self._stop.set()
+            worker = self._worker
+            if worker is None:
+                try:
+                    self._close_stream()
+                except Exception as error:
+                    print(f"[Audio] {error}")
+                return
+        worker.join(timeout=1.5)
 
     def update_decision(self, decision: BudgetDecision):
         """Cập nhật trạng thái âm học từ Auditory Budget Manager."""

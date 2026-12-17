@@ -262,6 +262,15 @@ class ObstacleDetectionResult:
     quality_reasons: List[str] = field(default_factory=list)
 
 
+def inference_health_error(result: ObstacleDetectionResult) -> Optional[str]:
+    """Translate existing evidence diagnostics into the pipeline health interface."""
+    if result.quality_state in ("DEGRADED", "UNOBSERVABLE") or result.validity_state in ("DEGRADED", "UNOBSERVABLE"):
+        return "VISUAL_EVIDENCE"
+    if not result.is_valid or result.is_zero_lux_blind or not math.isfinite(result.dist_cm):
+        return "INFERENCE_ERROR"
+    return None
+
+
 def assess_visual_observability(frame_bgr: Optional[np.ndarray]) -> Tuple[str, List[str], dict]:
     """
     Directive 01B-A+ Task A+3: Đánh giá độ quan sát thị giác (Visual Observability).
