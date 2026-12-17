@@ -114,7 +114,7 @@ final class SystemHealthTests: XCTestCase {
         observation.sourceTrusted = false
         XCTAssertEqual(inferenceHealthError(observation),"VISUAL_EVIDENCE")
         observation.sourceTrusted = true
-        for flag in ["DEGRADED","UNOBSERVABLE","UNKNOWN"] {
+        for flag in ["DEGRADED","UNOBSERVABLE","UNKNOWN","FAULT","UNVERIFIED",""] {
             observation.qualityState = flag
             XCTAssertNotNil(inferenceHealthError(observation))
         }

@@ -264,7 +264,7 @@ class ObstacleDetectionResult:
 
 def inference_health_error(result: ObstacleDetectionResult) -> Optional[str]:
     """Translate existing evidence diagnostics into the pipeline health interface."""
-    if result.quality_state in ("DEGRADED", "UNOBSERVABLE", "UNKNOWN") or result.validity_state in ("DEGRADED", "UNOBSERVABLE", "UNKNOWN"):
+    if result.quality_state != "OBSERVABLE" or result.validity_state in ("DEGRADED", "UNOBSERVABLE", "UNKNOWN"):
         return "VISUAL_EVIDENCE"
     if not result.is_valid or result.is_zero_lux_blind or not math.isfinite(result.dist_cm) or result.validity_state != "VALID" or result.mode_text.startswith("SENSOR_"):
         return "INFERENCE_ERROR"

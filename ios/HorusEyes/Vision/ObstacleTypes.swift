@@ -46,7 +46,7 @@ func isRealObstacle(_ obstacle: SingleObstacle) -> Bool {
 
 
 func inferenceHealthError(_ scene: ObstacleDetectionResult) -> String? {
-    if !scene.sourceTrusted || ["DEGRADED","UNOBSERVABLE","UNKNOWN"].contains(scene.qualityState) ||
+    if !scene.sourceTrusted || scene.qualityState != "OBSERVABLE" ||
         ["DEGRADED","UNOBSERVABLE","UNKNOWN"].contains(scene.validityState) { return "VISUAL_EVIDENCE" }
     if !scene.isValid || scene.isZeroLuxBlind || !scene.distCM.isFinite || scene.validityState != "VALID" ||
         scene.modeText.hasPrefix("SENSOR_") ||

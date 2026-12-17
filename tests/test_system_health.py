@@ -50,7 +50,7 @@ class HealthChecks(unittest.TestCase):
             scene = _he001_detection([])
             del scene.sector_dists[sector]
             self.assertIsNotNone(inference_health_error(scene))
-        for quality in ("DEGRADED", "UNOBSERVABLE", "UNKNOWN"):
+        for quality in ("DEGRADED", "UNOBSERVABLE", "UNKNOWN", "FAULT", "UNVERIFIED", ""):
             scene = _he001_detection([])
             scene.quality_state = quality
             self.assertIsNotNone(inference_health_error(scene))
