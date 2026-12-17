@@ -1,0 +1,18 @@
+{
+  "checked_at_utc": "2026-12-17 19:31:27 UTC",
+  "branch": "fix/he-002-cross-platform",
+  "requested_revision": "2a9b63cc39a416665b4478d58fe6b9aeea61d369",
+  "source_revision": "960b3106ad77cfd35f824303f39190c6ba7b3068",
+  "run_url": "https://github.com/thehoganboy/visef27/actions/runs/50138482853",
+  "jobs": [
+    {
+      "id": 154604364956,
+      "name": "ios-parity",
+      "status": "queued",
+      "conclusion": null,
+      "run_id": 50138482853,
+      "logs_url": null,
+      "steps": null
+    }
+  ]
+}
