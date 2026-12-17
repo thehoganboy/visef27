@@ -31,6 +31,7 @@ targets:
       - path: HorusEyes
         excludes:
           - "*.md"
+      - path: AudioMailbox/AudioMailbox.c
     info:
       path: HorusEyes/Info.plist
       properties:
@@ -49,6 +50,8 @@ targets:
         NSMotionUsageDescription: "HorusEyes uses motion sensors to distinguish head turns from obstacle approach."
     settings:
       base:
+        HEADER_SEARCH_PATHS: "$(SRCROOT)/AudioMailbox/include"
+        SWIFT_OBJC_BRIDGING_HEADER: HorusEyes/Audio/AudioBridge.h
         PRODUCT_BUNDLE_IDENTIFIER: com.visef.horuseyes
         INFOPLIST_FILE: HorusEyes/Info.plist
         GENERATE_INFOPLIST_FILE: NO

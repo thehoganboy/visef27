@@ -1,0 +1,268 @@
+import XCTest
+import AudioMailbox
+@testable import HorusSafety
+
+final class AuditorySafetyTests: XCTestCase {
+    func obstacle(_ id: Int, _ distance: Float, pan: Float = 0, proximity: Float = 0.8,
+                  uncertainty: Float = 0.1, mode: String = "OBJECT") -> SingleObstacle {
+        SingleObstacle(id: id, x: 80+id*200, y: 100, bbox: (55+id*200,75,50,50),
+            pan: pan, proximity: proximity, distCM: distance, modeText: mode,
+            uncertaintyScore: uncertainty, isWall: false)
+    }
+    func scene(_ obstacles: [SingleObstacle], distance: Float = 250, fault: Bool = false) -> ObstacleDetectionResult {
+        ObstacleDetectionResult(x: 0, y: 0, bbox: (0,0,1,1), pan: 0, proximity: 0, distCM: distance,
+            modeText: fault ? "SENSOR_FAULT" : "OBJECT", uncertaintyScore: 0.1, isWall: false,
+            sectorDists: ["LEFT":250,"CENTER":250,"RIGHT":250], allObstacles: obstacles,
+            isZeroLuxBlind: fault, isOverheadHazard: false, isDropOffHazard: false,
+            camWidth: 640, camHeight: 480)
+    }
+    func number(_ value: Any) -> Float {
+        if value is NSNull { return .infinity }
+        if let n = value as? NSNumber { return n.floatValue }
+        return Float(value as! String)!
+    }
+    func assertNumber(_ actual: Float, _ expected: Float, file: StaticString = #filePath, line: UInt = #line) {
+        if expected.isNaN { XCTAssertTrue(actual.isNaN,file: file,line: line) }
+        else { XCTAssertEqual(actual,expected,file: file,line: line) }
+    }
+
+    func testSharedFixtures() throws {
+        let path = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("tests/golden_test_cases.json")
+        let document = try JSONSerialization.jsonObject(with: Data(contentsOf: path)) as! [String:Any]
+        let cases = document["he001_cases"] as! [[String:Any]]
+        var count = 0
+        for testCase in cases {
+            let budget = AuditoryBudgetManager()
+            var snapshot = BudgetDecision()
+            var previous: Double?
+            for frame in testCase["frames"] as! [[String:Any]] {
+                let at = (frame["at"] as? NSNumber)?.doubleValue ?? Double(frame["at"] as! String)!
+                let rows = frame["candidates"] as! [[Any]]
+                let observations = rows.map { row in
+                    obstacle(Int(number(row[0])),number(row[1]),pan: number(row[3]),proximity: number(row[4]),
+                        uncertainty: number(row[5]),mode: row.count > 6 ? row[6] as! String : "OBJECT")
+                }
+                var kin = KinematicsResult(threatLevel: frame["global_threat"] as? String ?? "WARNING",
+                    frameTimestamp: at)
+                for (index, obs) in observations.enumerated() {
+                    let ttc = number(rows[index][2])
+                    kin.obstacleTTCs[obs.id] = ttc
+                    kin.obstacleVzs[obs.id] = ttc.isFinite ? 123 : 0
+                }
+                let result = budget.coordinate(obstacleResult: scene(observations,
+                    distance: frame["scene_range"].map(number) ?? 250, fault: frame["fault"] as? Bool ?? false),
+                    kinematicsResult: kin)
+                let expected = frame["expect"] as! [Any]
+                let id = Int(number(expected[0]))
+                XCTAssertEqual(result.activeObstacleID,id,"\(testCase["id"]!) \(at)")
+                XCTAssertEqual(result.threatLevel,expected[1] as! String)
+                XCTAssertEqual(result.evidenceState,expected[2] as! String)
+                XCTAssertEqual(result.isActive,id != 0)
+                XCTAssertEqual(result.safeDirection,"NONE")
+                XCTAssertEqual(result.volumeFactor,id == 0 ? 0 : 1)
+                if result.evidenceState == "CURRENT" && previous != at {
+                    let index = observations.firstIndex { $0.id == id }!
+                    let obs = observations[index]
+                    assertNumber(result.pan,obs.pan.isFinite ? obs.pan : 0)
+                    assertNumber(result.proximity,obs.proximity.isFinite ? obs.proximity : 0)
+                    assertNumber(result.distCM,obs.distCM)
+                    assertNumber(result.ttc,number(rows[index][2]))
+                    XCTAssertFalse(result.suppressedObstacles.contains { $0.id == id })
+                    snapshot = result
+                } else if result.evidenceState == "STALE" {
+                    assertNumber(result.pan,snapshot.pan)
+                    assertNumber(result.proximity,snapshot.proximity)
+                    assertNumber(result.distCM,snapshot.distCM)
+                    assertNumber(result.ttc,snapshot.ttc)
+                    XCTAssertEqual(result.cueMode,snapshot.cueMode)
+                    XCTAssertGreaterThan(result.evidenceAgeSeconds,0)
+                } else if id == 0 {
+                    XCTAssertEqual(result.guidanceState,"PATH_UNVERIFIED")
+                    XCTAssertEqual(result.sensorFault,result.evidenceState == "FAULT")
+                    XCTAssertTrue(result.ttc.isNaN)
+                }
+                previous = at
+                count += 1
+            }
+        }
+        print("[HE-001 iOS] Shared fixtures \(cases.count) sequences, \(count) frames PASS")
+    }
+
+    func test512RandomizedOrderBoundaryAndTies() {
+        var seed: UInt64 = 1001
+        func next(_ bound: Int) -> Int {
+            seed = seed &* 6364136223846793005 &+ 1
+            return Int((seed >> 32) % UInt64(bound))
+        }
+        for _ in 0..<512 {
+            let distance: Float = [39.999,40,40.001,260][next(4)]
+            let ttc: Float = [0.8,1,1.001,.infinity][next(4)]
+            let warning = obstacle(2,41,pan: -0.6,proximity: 0.98)
+            let other = obstacle(3,distance,pan: 0.6,proximity: 0,uncertainty: Float(next(1000))/1000)
+            let budget = AuditoryBudgetManager()
+            _ = budget.coordinate(obstacleResult: scene([warning]),
+                kinematicsResult: KinematicsResult(obstacleTTCs: [2:1.01],frameTimestamp: 0))
+            let observations = next(2) == 0 ? [warning,other] : [other,warning]
+            let decision = budget.coordinate(obstacleResult: scene(observations),
+                kinematicsResult: KinematicsResult(obstacleTTCs: [2:1.01,3:ttc],frameTimestamp: 0.1))
+            let critical = distance <= 40 || ttc <= 1
+            XCTAssertEqual(decision.activeObstacleID,critical ? 3 : 2)
+            XCTAssertEqual(decision.threatLevel,critical ? "CRITICAL" : "WARNING")
+            let a = obstacle(3,40,uncertainty: 0.99)
+            let b = obstacle(8,40,uncertainty: 0.01)
+            let tied = budget.coordinate(obstacleResult: scene(next(2) == 0 ? [a,b] : [b,a]),
+                kinematicsResult: KinematicsResult(obstacleTTCs: [3:.infinity,8:.infinity],frameTimestamp: 0.2))
+            XCTAssertEqual(tied.activeObstacleID,3)
+        }
+        print("[HE-001 iOS] 512 seeded ordering, boundary, uncertainty, tie trials PASS")
+    }
+
+    func testTrackingAndDetectionToPCM() {
+        let engine = KinematicsEngine()
+        let budget = AuditoryBudgetManager()
+        let mailbox = AudioDecisionMailbox()
+        let renderer = HazardPCMRenderer(mailbox: mailbox,sampleRate: 44100)
+        var left = [Float](repeating: 0,count: 441)
+        var right = left
+        func pcm() -> (Float,Float) {
+            left.withUnsafeMutableBufferPointer { l in
+                right.withUnsafeMutableBufferPointer { r in
+                    renderer.render(left: l.baseAddress!,right: r.baseAddress!,frames: 441)
+                }
+            }
+            XCTAssertTrue(left.allSatisfy { $0.isFinite && abs($0) <= 1 })
+            XCTAssertTrue(right.allSatisfy { $0.isFinite && abs($0) <= 1 })
+            return (left.map(abs).max()!,right.map(abs).max()!)
+        }
+        func process(_ observations: [SingleObstacle], _ at: Double, _ frame: UInt64) -> BudgetDecision {
+            var result = scene(observations)
+            let kin = engine.compute(obstacleResult: result,frameId: frame,timestamp: at,aeSettleRemaining: 0)
+            result.allObstacles = kin.trackedObstacles
+            let decision = budget.coordinate(obstacleResult: result,kinematicsResult: kin)
+            mailbox.publish(decision)
+            return decision
+        }
+        let warning = obstacle(1,65,pan: -1,proximity: 0.05)
+        _ = process([warning],0,1)
+        XCTAssertGreaterThan(pcm().0,0.01)
+        for _ in 0..<9 { _ = pcm() }
+        XCTAssertLessThan(pcm().0,0.0001)
+        let critical = obstacle(2,35,pan: 1,proximity: 0)
+        let selected = process([warning,critical],0.1,2)
+        XCTAssertEqual(selected.pan,1)
+        XCTAssertEqual(selected.proximity,0)
+        XCTAssertEqual(selected.ttc,.infinity)
+        XCTAssertEqual(selected.threatLevel,"CRITICAL")
+        var output = pcm()
+        XCTAssertGreaterThan(output.1,output.0*4)
+        XCTAssertGreaterThan(output.1,0.01)
+        XCTAssertEqual(process([],0.7,2).activeObstacleID,selected.activeObstacleID)
+        XCTAssertEqual(process([],0.1,3).evidenceState,"CURRENT")
+        for (frame,at) in [(UInt64(3),0.3),(UInt64(4),0.6)] {
+            let retained = process([],at,frame)
+            XCTAssertEqual(retained.evidenceState,"STALE")
+            XCTAssertEqual(retained.pan,selected.pan)
+            XCTAssertEqual(retained.distCM,35)
+            XCTAssertEqual(retained.ttc,.infinity)
+            var peak: Float = 0
+            for _ in 0..<35 { peak = max(peak,pcm().1) }
+            XCTAssertGreaterThan(peak,0.01)
+        }
+        XCTAssertEqual(process([],0.71,5).threatLevel,"UNKNOWN")
+        XCTAssertEqual(pcm().0,0)
+        _ = process([critical],1,6)
+        _ = process([],1.2,7)
+        let replacement = process([obstacle(0,39,pan: -1)],1.3,8)
+        XCTAssertEqual(replacement.evidenceState,"CURRENT")
+        XCTAssertNotEqual(replacement.activeObstacleID,selected.activeObstacleID)
+        output = pcm()
+        XCTAssertGreaterThan(output.0,output.1*4)
+        let fault = BudgetDecision(evidenceState: "FAULT",sensorFault: true)
+        mailbox.publish(fault)
+        output = pcm()
+        XCTAssertGreaterThan(output.0,0.01)
+        XCTAssertEqual(output.0,output.1)
+        print("[HE-001 iOS] Production detection → tracking → coordinator → PCM preemption/coast/expiry/fault PASS")
+    }
+
+    func testTrackIDsSurviveReorderingAndTTCAreIndependent() {
+        let engine = KinematicsEngine()
+        var firstID = 0
+        var secondID = 0
+        var final = KinematicsResult()
+        for i in 0..<8 {
+            let approaching = obstacle(1,Float(150-i*6),pan: -0.5)
+            let stationary = obstacle(2,35,pan: 0.5)
+            final = engine.compute(obstacleResult: scene(i%2 == 0 ? [approaching,stationary] : [stationary,approaching]),
+                frameId: UInt64(i+1),timestamp: 100+Double(i)*0.05,aeSettleRemaining: 0)
+            let a = final.trackedObstacles.first { $0.pan < 0 }!.id
+            let b = final.trackedObstacles.first { $0.pan > 0 }!.id
+            if i == 0 { firstID = a; secondID = b }
+            XCTAssertEqual(a,firstID)
+            XCTAssertEqual(b,secondID)
+        }
+        XCTAssertTrue(final.obstacleTTCs[firstID]!.isFinite)
+        XCTAssertEqual(final.obstacleTTCs[secondID],.infinity)
+        XCTAssertEqual(final.obstacleVzs[secondID],0)
+        let duplicate = engine.compute(obstacleResult: scene([]),frameId: 9,timestamp: 100.35,aeSettleRemaining: 0)
+        XCTAssertEqual(duplicate.obstacleTTCs,final.obstacleTTCs)
+        print("[HE-001 iOS] Stable tracks, independent TTC, repeated timestamps PASS")
+    }
+
+    func testConcurrentMailboxCoherence() {
+        let mailbox = AudioDecisionMailbox()
+        let finished = expectation(description: "producer finished")
+        DispatchQueue.global().async {
+            for i in 1...20000 {
+                mailbox.publish(BudgetDecision(isActive: true,pan: i%2 == 0 ? 1 : -1,
+                    proximity: i%2 == 0 ? 1 : 0,ttc: Float(i),activeObstacleID: i))
+                if i%17 == 0 { mailbox.earcon(1) }
+            }
+            finished.fulfill()
+        }
+        var snapshot = HEAudioSnapshot()
+        for _ in 0..<20000 {
+            mailbox.read(into: &snapshot)
+            if snapshot.obstacle_id > 0 {
+                XCTAssertEqual(snapshot.ttc,Float(snapshot.obstacle_id))
+                XCTAssertEqual(snapshot.pan,snapshot.obstacle_id%2 == 0 ? 1 : -1)
+                XCTAssertEqual(snapshot.proximity,snapshot.obstacle_id%2 == 0 ? 1 : 0)
+            }
+        }
+        wait(for: [finished],timeout: 5)
+        print("[HE-001 iOS] 20,000 concurrent publications/read attempts yielded coherent snapshots PASS")
+    }
+
+    func testDecisionToPCMHostBenchmark() {
+        let mailbox = AudioDecisionMailbox()
+        let renderer = HazardPCMRenderer(mailbox: mailbox,sampleRate: 44100)
+        var left = [Float](repeating: 0,count: 441)
+        var right = left
+        let warning = BudgetDecision(isActive: true,pan: -1,proximity: 0.05,ttc: .infinity,
+            volumeFactor: 1,cueMode: "SHARP_PING",threatLevel: "WARNING",activeObstacleID: 1)
+        let critical = BudgetDecision(isActive: true,pan: 1,proximity: 0,ttc: 0.8,
+            volumeFactor: 1,cueMode: "SHARP_PING",threatLevel: "CRITICAL",activeObstacleID: 2)
+        func render() {
+            left.withUnsafeMutableBufferPointer { l in
+                right.withUnsafeMutableBufferPointer { r in
+                    renderer.render(left: l.baseAddress!,right: r.baseAddress!,frames: 441)
+                }
+            }
+        }
+        var samples: [Double] = []
+        for _ in 0..<60 {
+            mailbox.publish(warning)
+            for _ in 0..<10 { render() }
+            let start = ProcessInfo.processInfo.systemUptime
+            mailbox.publish(critical)
+            render()
+            XCTAssertGreaterThan(right.map(abs).max()!,0.01)
+            samples.append((ProcessInfo.processInfo.systemUptime-start)*1000)
+        }
+        samples.sort()
+        print(String(format: "[HE-001 iOS HOST] 60 synchronous publication-to-first-PCM-block trials, 44.1 kHz, 441 frames P50=%.3f ms P95=%.3f ms P99=%.3f ms",
+            samples[29],samples[56],samples[59]))
+    }
+}
