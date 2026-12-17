@@ -19,6 +19,7 @@ Cứng hóa toàn diện:
 import sys
 import time
 import argparse
+from dataclasses import replace
 import cv2
 import numpy as np
 
@@ -33,9 +34,18 @@ import config
 from video_capture import ThreadedCamera
 from depth_engine import DepthEstimator
 from motion_ttc import KinematicsEngine
-from auditory_budget import AuditoryBudgetManager, BudgetDecision
+from auditory_budget import AuditoryBudgetManager
 from audio_synth import SpatialAudioEngine
 from telemetry_gui import TelemetryHUD
+
+
+def process_detection(obs_res, timestamp, kinematics_engine, budget_manager, audio_engine=None,
+                      *, frame_id=None, ae_settle_counter=0, muted=False):
+    kinematics = kinematics_engine.compute(obs_res, timestamp, frame_id, ae_settle_counter)
+    decision = budget_manager.coordinate(obs_res, kinematics)
+    if audio_engine is not None:
+        audio_engine.update_decision(replace(decision, is_active=False, cue_mode="MUTED") if muted else decision)
+    return kinematics, decision
 
 
 def parse_args():
@@ -140,8 +150,7 @@ def main():
     is_paused = False
     is_muted = False
 
-    smoothed_pan  = 0.0
-    smoothed_prox = 0.0
+    last_processed_frame_id = None
 
     last_depth_norm = None
     last_obs_res = None
@@ -168,7 +177,7 @@ def main():
 
             if not cam_healthy or is_zero_lux_blind:
                 if audio_engine is not None:
-                    audio_engine.set_fault_mode("SYSTEM_FAULT")
+                    audio_engine.set_fault_mode("SYSTEM_FAULT" if not cam_healthy else "NONE")
                 watchdog_warn_counter += 1
                 if watchdog_warn_counter % 30 == 1:
                     if not cam_healthy:
@@ -192,7 +201,9 @@ def main():
                 audio_engine.check_stream_health()
 
             # B5. Xử lý thuật toán thị giác & động học (KHÔNG lật gương ảnh gốc)
-            if not is_paused:
+            if not is_paused and (last_kinematics_res is None or (
+                frame_id != last_processed_frame_id and frame_ts > last_kinematics_res.frame_timestamp
+            )):
                 # Suy luận bản đồ độ sâu trên khung hình thực tế
                 depth_norm, depth_raw = depth_estimator.infer_depth(frame)
                 last_depth_norm = depth_norm
@@ -203,54 +214,23 @@ def main():
                 )
                 last_obs_res = obs_res
 
-                # Làm mịn temporal cho âm thanh (Fast Attack, Smooth Release)
-                if obs_res.proximity > smoothed_prox:
-                    smoothed_prox = obs_res.proximity
-                else:
-                    smoothed_prox = smoothed_prox * 0.70 + obs_res.proximity * 0.30
-
-                smoothed_pan = smoothed_pan * 0.65 + obs_res.pan * 0.35
-
-                # Động học chuyển động & TTC (truyền frame_id và ae_settle_counter)
-                ae_settle = lighting_status.get("ae_settle_counter", 0)
-                kinematics_res = kinematics_engine.compute(
-                    obs_res, frame_ts, frame_id=frame_id, ae_settle_counter=ae_settle
+                kinematics_res, decision = process_detection(
+                    obs_res, frame_ts, kinematics_engine, budget_manager, audio_engine,
+                    frame_id=frame_id, ae_settle_counter=lighting_status.get("ae_settle_counter", 0),
+                    muted=is_muted,
                 )
                 last_kinematics_res = kinematics_res
-
-                # Điều phối ngân sách thính giác cực hạn (Auditory Budget <= 1 stream)
-                decision = budget_manager.coordinate(obs_res, kinematics_res)
                 last_decision = decision
-
-                # Cập nhật Audio Synthesizer (non-blocking)
-                if audio_engine is not None:
-                    if is_muted or not decision.is_active:
-                        muted_dec = BudgetDecision(
-                            threat_level="SAFE",
-                            cue_mode="MUTED",
-                            dist_cm=float("inf"),
-                            is_active=False
-                        )
-                        audio_engine.update_decision(muted_dec)
-                    else:
-                        decision.pan = smoothed_pan
-                        decision.proximity = smoothed_prox
-                        audio_engine.update_decision(decision)
+                last_processed_frame_id = frame_id
             else:
-                # Khi đang PAUSED: Mute âm thanh hoàn toàn
-                if audio_engine is not None:
-                    muted_dec = BudgetDecision(
-                        threat_level="SAFE",
-                        cue_mode="MUTED",
-                        dist_cm=float("inf"),
-                        is_active=False
-                    )
-                    audio_engine.update_decision(muted_dec)
-
                 depth_norm = last_depth_norm if last_depth_norm is not None else np.zeros((frame.shape[0], frame.shape[1]), dtype=np.uint8)
                 obs_res = last_obs_res if last_obs_res is not None else depth_estimator.detect_obstacle(depth_norm, depth_norm.astype(np.float32))
                 kinematics_res = last_kinematics_res if last_kinematics_res is not None else kinematics_engine.compute(obs_res, frame_ts)
                 decision = last_decision if last_decision is not None else budget_manager.coordinate(obs_res, kinematics_res)
+                if audio_engine is not None:
+                    audio_engine.update_decision(
+                        replace(decision, is_active=False, cue_mode="MUTED") if is_paused or is_muted else decision
+                    )
 
             # B6. Tính toán FPS và độ trễ chu trình
             loop_end = time.perf_counter()

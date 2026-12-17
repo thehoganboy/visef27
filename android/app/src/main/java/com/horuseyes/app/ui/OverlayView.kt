@@ -215,6 +215,7 @@ class OverlayView @JvmOverloads constructor(
         }
 
         val dRes = depthResult ?: return
+        val audioDecision = decision ?: return
         val kRes = kinematicsResult ?: return
 
         // Căn chỉnh khung hình chuẩn tỷ lệ CameraX FILL_CENTER
@@ -229,9 +230,12 @@ class OverlayView @JvmOverloads constructor(
         fun toScreenY(y: Float): Float = offsetY + y * scale
 
         val allObs = dRes.allObstacles
+        val primaryObs = allObs.find {
+            audioDecision.isActive && audioDecision.evidenceState == "CURRENT" && it.id == audioDecision.activeObstacleId
+        }
 
         // ── 1. Trường hợp không phát hiện vật cản nào (Phòng trống / Thoáng an toàn >1.5m) ──
-        if (allObs.isEmpty()) {
+        if (primaryObs == null) {
             val safePillW = 500f
             val safePillH = 54f
             val safePillX = (viewW - safePillW) / 2f
@@ -240,14 +244,18 @@ class OverlayView @JvmOverloads constructor(
 
             canvas.drawRoundRect(safeRect, 27f, 27f, guidanceBgPaint)
             canvas.drawRoundRect(safeRect, 27f, 27f, guidanceBorderPaint)
-            canvas.drawText("● AN TOÀN — ĐƯỜNG THOÁNG (>1.5m)", viewW / 2f, safePillY + 38f, safeBannerPaint)
+            val status = when {
+                audioDecision.evidenceState == "STALE" -> "CẢNH BÁO — VỊ TRÍ CUỐI"
+                audioDecision.sensorFault -> "LỖI CẢM BIẾN"
+                else -> "ĐƯỜNG CHƯA XÁC MINH"
+            }
+            canvas.drawText(status, viewW / 2f, safePillY + 38f, safeBannerPaint)
             return
         }
 
         // ── 2. Vẽ các mục tiêu phụ (Secondary Obstacles) trước để không che mục tiêu chính ──
         if (allObs.size > 1) {
-            for (i in 1 until allObs.size) {
-                val secObs = allObs[i]
+            for (secObs in audioDecision.suppressedObstacles) {
                 val sLeft = toScreenX(secObs.bbox.left.toFloat())
                 val sTop = toScreenY(secObs.bbox.top.toFloat())
                 val sRight = toScreenX(secObs.bbox.right.toFloat())
@@ -281,7 +289,6 @@ class OverlayView @JvmOverloads constructor(
         }
 
         // ── 3. Vẽ mục tiêu chính (Primary Threat Target) ──
-        val primaryObs = allObs.first()
         val pLeft = toScreenX(primaryObs.bbox.left.toFloat())
         val pTop = toScreenY(primaryObs.bbox.top.toFloat())
         val pRight = toScreenX(primaryObs.bbox.right.toFloat())
@@ -290,11 +297,11 @@ class OverlayView @JvmOverloads constructor(
 
         val pDetail = kRes.trackDetails[primaryObs.id]
         val pMotion = pDetail?.motionStatus ?: "STATIC"
-        val pVz = pDetail?.vzSmooth ?: (kRes.obstacleVzs[primaryObs.id] ?: 0f)
-        val pTtc = pDetail?.ttc ?: (kRes.obstacleTtcs[primaryObs.id] ?: Float.POSITIVE_INFINITY)
+        val pVz = audioDecision.velocityZ
+        val pTtc = audioDecision.ttc
 
-        val isCritical = kRes.threatLevel == "CRITICAL" || primaryObs.distCm <= Config.DIST_CRITICAL_CM
-        val isWarning = kRes.threatLevel == "WARNING" || pMotion == "APPROACHING" || primaryObs.distCm <= Config.DIST_DANGER_CM
+        val isCritical = audioDecision.threatLevel == "CRITICAL"
+        val isWarning = audioDecision.threatLevel == "WARNING"
 
         // Bảng màu trạng thái
         val themeColor = when {
@@ -347,7 +354,7 @@ class OverlayView @JvmOverloads constructor(
         val statusPrefix = when {
             isCritical -> "● NGUY HIỂM"
             isWarning -> "▲ CẢNH BÁO"
-            else -> "✓ AN TOÀN"
+            else -> "CHƯA XÁC MINH"
         }
 
         val motionText = when (pMotion) {
@@ -357,7 +364,8 @@ class OverlayView @JvmOverloads constructor(
         }
 
         val ttcText = if (pTtc < 10.0f) " | TTC: ${String.format(Locale.US, "%.1fs", pTtc)}" else ""
-        val badgeText = "[#${primaryObs.id}] $statusPrefix: ${primaryObs.distCm.toInt()}cm | $motionText$ttcText"
+        val range = if (audioDecision.distCm.isFinite()) "${audioDecision.distCm.toInt()}cm" else "--"
+        val badgeText = "[#${primaryObs.id}] $statusPrefix: $range | $motionText$ttcText"
 
         val textWidth = badgeTextPaint.measureText(badgeText)
         val badgeH = 46f
@@ -372,7 +380,7 @@ class OverlayView @JvmOverloads constructor(
         canvas.drawText(badgeText, pLeft + 14f, badgeTop + 32f, badgeTextPaint)
 
         // ── 4. Chỉ dẫn hướng né an toàn (Safe Escape Direction Pill) & Deadlock STOP ──
-        if (kRes.guidanceState == "HAZARD_BLOCKED" || kRes.safeDirection == "STOP") {
+        if (audioDecision.guidanceState == "HAZARD_BLOCKED (STOP)") {
             val stopW = 520f
             val stopH = 64f
             val stopY = viewH - 240f
@@ -388,19 +396,19 @@ class OverlayView @JvmOverloads constructor(
             canvas.drawRoundRect(stopRect, 32f, 32f, guidanceBorderPaint)
             guidanceTextPaint.color = stopTextColor
             canvas.drawText("[STOP - PATH BLOCKED]", midX, stopY + 43f, guidanceTextPaint)
-        } else if (kRes.threatLevel != "SAFE") {
+        } else if (audioDecision.isActive) {
             val guideW = 460f
             val guideH = 56f
             val guideY = viewH - 240f
             val midX = viewW * 0.5f
 
-            val hazardDir = if (dRes.pan < -0.33f) "BÊN TRÁI" else if (dRes.pan > 0.33f) "BÊN PHẢI" else "TRỰC DIỆN"
-            val distCmInt = dRes.distCm.toInt()
-            val hazardText = "MỐI NGUY: $hazardDir (${distCmInt}cm)"
+            val pan = audioDecision.pan
+            val hazardDir = if (pan < -0.33f) "BÊN TRÁI" else if (pan > 0.33f) "BÊN PHẢI" else "TRỰC DIỆN"
+            val hazardText = "MỐI NGUY: $hazardDir ($range)"
 
             val escRect = RectF((viewW - guideW) / 2f, guideY, (viewW + guideW) / 2f, guideY + guideH)
             canvas.drawRoundRect(escRect, 28f, 28f, guidanceBgPaint)
-            val bannerColor = if (kRes.threatLevel == "CRITICAL") Color.parseColor("#FF1744") else Color.parseColor("#FFA000")
+            val bannerColor = if (isCritical) Color.parseColor("#FF1744") else Color.parseColor("#FFA000")
             guidanceBorderPaint.color = bannerColor
             guidanceBorderPaint.strokeWidth = 3f
             canvas.drawRoundRect(escRect, 28f, 28f, guidanceBorderPaint)

@@ -10,6 +10,12 @@ import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 
+internal const val COASTING_DURATION_SEC = 0.60
+
+internal fun isRealObstacle(obstacle: Obstacle): Boolean =
+    !obstacle.modeText.startsWith("NO_OBSTACLE") && !obstacle.modeText.startsWith("SAFE") &&
+        !obstacle.modeText.startsWith("SENSOR_") && !obstacle.modeText.startsWith("VISUAL_EVIDENCE_DEGRADED")
+
 data class SectorThreat(
     val name: String,
     val distCm: Float,
@@ -40,7 +46,9 @@ data class KinematicsResult(
     val obstacleVzs: Map<Int, Float>,
     val trackDetails: Map<Int, TrackDetail>,
     val sectorScores: Map<String, Float> = mapOf("LEFT" to 0.5f, "RIGHT" to 0.5f),
-    val guidanceState: String = "ESCAPE_RIGHT"
+    val guidanceState: String = "PATH_UNVERIFIED",
+    val frameTimestamp: Double? = null,
+    val obstacleThreats: Map<Int, String> = emptyMap()
 )
 
 /**
@@ -334,6 +342,8 @@ internal class LightweightCentroidTracker(
 class KinematicsEngine {
 
     private var prevTimestamp: Float = 0f
+    private var timeOrigin: Double? = null
+    private var lastResult: KinematicsResult? = null
     private var prevDistCm: Float? = null
     private var prevPan: Float = 0f
     private var prevSectorDists: Map<String, Float>? = null
@@ -346,16 +356,22 @@ class KinematicsEngine {
     private var lastEvasionDir = "NONE"
     private var dirHysteresisFrames = 0
 
-    fun compute(depthRes: DepthResult, timestamp: Float): KinematicsResult {
-        val now = timestamp
-        val dt = if (prevTimestamp > 0.0f && now > prevTimestamp) {
+    fun compute(depthRes: DepthResult, timestamp: Double): KinematicsResult {
+        val previous = lastResult
+        if (!timestamp.isFinite()) return previous ?: KinematicsResult(
+            Float.NaN, Float.NaN, emptyMap(), "NONE", false, "UNKNOWN", emptyMap(), emptyMap(), emptyMap()
+        )
+        if (previous?.frameTimestamp?.let { timestamp <= it } == true) return previous
+        val origin = timeOrigin ?: timestamp.also { timeOrigin = it }
+        val now = (timestamp - origin).toFloat()
+        val dt = if (previous != null && now > prevTimestamp) {
             (now - prevTimestamp).coerceIn(0.010f, 1.200f)
         } else {
             1.0f / 30.0f
         }
 
         val secDists = depthRes.sectorDists
-        val allObs = depthRes.allObstacles
+        val allObs = depthRes.allObstacles.filter { isRealObstacle(it) && it.distCm.isFinite() && it.distCm > 0f }
 
         // Cập nhật Centroid Tracker
         val obsVzs = tracker.update(allObs, now)
@@ -379,15 +395,16 @@ class KinematicsEngine {
                 primaryTtc = Float.POSITIVE_INFINITY,
                 primaryVelocityZ = 0f,
                 threats = threats,
-                safeDirection = "CLEAR",
+                safeDirection = "NONE",
                 isEvading = false,
-                threatLevel = "SAFE",
+                threatLevel = "UNKNOWN",
                 obstacleTtcs = emptyMap(),
                 obstacleVzs = emptyMap(),
                 trackDetails = emptyMap(),
                 sectorScores = mapOf("LEFT" to 0.5f, "RIGHT" to 0.5f),
-                guidanceState = "CLEAR_FORWARD"
-            )
+                guidanceState = "PATH_UNVERIFIED",
+                frameTimestamp = timestamp
+            ).also { lastResult = it }
         }
 
         // Tính TTC & Mức độ đe dọa cho từng vật thể (Chuẩn Python motion_ttc.py)
@@ -589,7 +606,9 @@ class KinematicsEngine {
             obstacleVzs = obsVzs,
             trackDetails = trackDetails,
             sectorScores = sectorScores,
-            guidanceState = guidanceState
-        )
+            guidanceState = guidanceState,
+            frameTimestamp = timestamp,
+            obstacleThreats = obsThreats
+        ).also { lastResult = it }
     }
 }

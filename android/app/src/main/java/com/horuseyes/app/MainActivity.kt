@@ -249,18 +249,19 @@ class MainActivity : AppCompatActivity(), TelemetryListener {
                 latencyMs
             )
 
-            val statusStr = when (kinematicsResult.threatLevel) {
+            val statusStr = when (decision.threatLevel) {
                 "CRITICAL" -> "● NGUY HIỂM"
                 "WARNING" -> "▲ CẢNH BÁO"
-                else -> "✓ AN TOÀN"
-            }
+                else -> if (decision.sensorFault) "LỖI CẢM BIẾN" else "ĐƯỜNG CHƯA XÁC MINH"
+            } + if (decision.evidenceState == "STALE") " (VỊ TRÍ CUỐI)" else ""
+            val range = if (decision.distCm.isFinite()) String.format(Locale.US, "%.0fcm", decision.distCm) else "--"
 
             binding.tvTelemetry.text = String.format(
                 Locale.US,
-                "FPS: %.0f | Trễ: %.0fms | Cự ly: %.0fcm | %s",
+                "FPS: %.0f | Trễ: %.0fms | Cự ly: %s | %s",
                 fps,
                 latencyMs,
-                depthResult.distCm,
+                range,
                 statusStr
             )
 
@@ -278,7 +279,7 @@ class MainActivity : AppCompatActivity(), TelemetryListener {
                 centerDist,
                 rightDist,
                 rScore,
-                kinematicsResult.guidanceState
+                decision.guidanceState
             )
         }
     }

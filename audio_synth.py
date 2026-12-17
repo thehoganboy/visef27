@@ -14,7 +14,7 @@ Engine phát âm thanh không gian 3D Binaural phi khối:
 """
 
 import math
-import threading
+from dataclasses import dataclass, replace
 import numpy as np
 
 try:
@@ -28,20 +28,19 @@ from auditory_budget import BudgetDecision
 
 
 # Immutable state tuple cho atomic reference swap
+@dataclass(frozen=True, slots=True)
 class _AudioState:
-    __slots__ = ('pan', 'proximity', 'freq', 'active', 'volume_factor',
-                 'cue_mode', 'ttc', 'fault_mode')
-    def __init__(self, pan=0.0, proximity=0.0, freq=350.0, active=False,
-                 volume_factor=1.0, cue_mode="SHARP_PING", ttc=float("inf"),
-                 fault_mode="NONE"):
-        self.pan = pan
-        self.proximity = proximity
-        self.freq = freq
-        self.active = active
-        self.volume_factor = volume_factor
-        self.cue_mode = cue_mode
-        self.ttc = ttc
-        self.fault_mode = fault_mode  # "NONE", "SYSTEM_FAULT", "EARCON_PAUSE", etc.
+    pan: float = 0.0
+    proximity: float = 0.0
+    freq: float = 350.0
+    active: bool = False
+    volume_factor: float = 1.0
+    cue_mode: str = "SHARP_PING"
+    ttc: float = math.inf
+    fault_mode: str = "NONE"
+    critical: bool = False
+    active_obstacle_id: int = 0
+    sensor_fault: bool = False
 
 
 def _safe_float(val, default=0.0):
@@ -57,7 +56,9 @@ class SpatialAudioEngine:
     Sử dụng atomic reference swap thay vì Lock trong callback.
     """
 
-    def __init__(self):
+    BLOCK_FRAMES = min(config.AUDIO_BLOCKSIZE, config.AUDIO_SAMPLE_RATE // 100)
+
+    def __init__(self, *, open_stream=True):
         self.has_hardware = False
         self.stream = None
 
@@ -78,6 +79,7 @@ class SpatialAudioEngine:
         # Bộ đếm nhịp beep
         self._beep_timer = 0.0
         self._beep_on    = False
+        self._playback_key = None
 
         # Fault tone state
         self._fault_phase = 0.0
@@ -94,7 +96,8 @@ class SpatialAudioEngine:
         self._lp_state_l  = 0.0
         self._lp_state_r  = 0.0
 
-        self._init_stream()
+        if open_stream:
+            self._init_stream()
 
     def _init_stream(self):
         """Khởi tạo stream âm thanh phần cứng với xử lý ngoại lệ an toàn."""
@@ -106,7 +109,8 @@ class SpatialAudioEngine:
             self.stream = sd.OutputStream(
                 samplerate=config.AUDIO_SAMPLE_RATE,
                 channels=config.AUDIO_CHANNELS,
-                blocksize=config.AUDIO_BLOCKSIZE,
+                blocksize=self.BLOCK_FRAMES,
+                latency="low",
                 dtype="float32",
                 callback=self._audio_callback,
             )
@@ -147,7 +151,7 @@ class SpatialAudioEngine:
         if self.has_hardware and self.stream is not None:
             try:
                 self.stream.start()
-                print("[Audio] Stream started (3D Binaural PortAudio Callback, zero latency)")
+                print("[Audio] Stream started (3D Binaural PortAudio Callback)")
             except Exception as e:
                 print(f"[Audio] Loi khoi dong audio stream: {e}")
                 self.has_hardware = False
@@ -168,35 +172,27 @@ class SpatialAudioEngine:
 
     def update_state(self, decision: BudgetDecision):
         """Atomic state update — thread-safe qua GIL reference swap."""
-        if not self.has_hardware:
-            return
-
-        if not decision.is_active or decision.proximity <= 0.005:
-            self._state = _AudioState(active=False, fault_mode=self._state.fault_mode)
-            return
-
-        effective_prox = float(decision.proximity ** config.PROXIMITY_POWER)
+        proximity = max(0.0, min(1.0, _safe_float(decision.proximity)))
+        effective_prox = proximity ** config.PROXIMITY_POWER
         freq = float(config.FREQ_MIN + (config.FREQ_MAX - config.FREQ_MIN) * effective_prox)
 
         self._state = _AudioState(
             pan=float(decision.pan),
             proximity=effective_prox,
             freq=freq,
-            active=True,
+            active=decision.is_active and decision.cue_mode != "MUTED",
             volume_factor=float(decision.volume_factor),
             cue_mode=str(decision.cue_mode),
             ttc=float(decision.ttc),
             fault_mode=self._state.fault_mode,
+            critical=decision.threat_level == "CRITICAL",
+            active_obstacle_id=decision.active_obstacle_id,
+            sensor_fault=decision.sensor_fault,
         )
 
     def set_fault_mode(self, mode: str):
         """Đặt chế độ âm báo lỗi: 'SYSTEM_FAULT' hoặc 'NONE'."""
-        old = self._state
-        self._state = _AudioState(
-            pan=old.pan, proximity=old.proximity, freq=old.freq,
-            active=old.active, volume_factor=old.volume_factor,
-            cue_mode=old.cue_mode, ttc=old.ttc, fault_mode=mode
-        )
+        self._state = replace(self._state, fault_mode=mode)
 
     def play_earcon(self, earcon_type: str):
         """Kích hoạt earcon xác nhận thao tác. earcon_type: 'PAUSE','MUTE','FLASH_ON','FLASH_OFF'."""
@@ -216,10 +212,11 @@ class SpatialAudioEngine:
         if not state.active:
             return float("inf")
 
-        prox = state.proximity
-        ttc = state.ttc
+        return self._beep_interval(state.proximity, state.ttc, state.critical)
 
-        if prox >= 0.70 or ttc <= config.TTC_CRITICAL:
+    @staticmethod
+    def _beep_interval(prox, ttc, critical):
+        if critical or prox >= 0.70 or ttc <= config.TTC_CRITICAL:
             t = max(0.0, min(1.0, (prox - 0.70) / 0.30))
             if ttc <= config.TTC_CRITICAL:
                 t = max(t, 1.0 - (ttc / config.TTC_CRITICAL))
@@ -252,6 +249,21 @@ class SpatialAudioEngine:
 
         # Atomic state read (GIL-safe, no lock needed)
         state = self._state
+        critical = state.active and state.critical
+        fault = state.fault_mode == "SYSTEM_FAULT" or (state.sensor_fault and not critical)
+        hazard = state.active and not fault
+        playback_key = (hazard, state.active_obstacle_id if hazard else 0, critical and hazard, fault)
+        if playback_key != self._playback_key:
+            self._playback_key = playback_key
+            self._beep_timer = 0.0
+            self._beep_on = hazard
+            self._fault_timer = 0.0
+            self._curr_gain_l = self._curr_gain_r = 0.0
+            self._curr_freq = _safe_float(state.freq, config.FREQ_MIN)
+            self._history_buf.fill(0.0)
+            self._lp_state_l = self._lp_state_r = 0.0
+        if critical:
+            self._earcon_active = False
 
         # ── Earcon overlay ──
         earcon_signal = np.zeros(frames, dtype=np.float32)
@@ -268,7 +280,7 @@ class SpatialAudioEngine:
                     break
 
         # ── System Fault Tone (440→330Hz dual pulse) ──
-        if state.fault_mode == "SYSTEM_FAULT":
+        if fault:
             spf = 1.0 / config.AUDIO_SAMPLE_RATE
             fault_signal = np.zeros(frames, dtype=np.float32)
             for i in range(frames):
@@ -298,7 +310,8 @@ class SpatialAudioEngine:
             return
 
         # ── Nếu không active và gain đã tắt hết → im lặng ──
-        if not state.active and self._curr_gain_l < 1e-4 and self._curr_gain_r < 1e-4 and not self._earcon_active:
+        if not state.active and not self._earcon_active and not np.any(earcon_signal):
+            self._curr_gain_l = self._curr_gain_r = 0.0
             outdata.fill(0.0)
             return
 
@@ -315,16 +328,7 @@ class SpatialAudioEngine:
         ttc = _safe_float(state.ttc, float("inf"))
 
         # ── 1. Tính chu kỳ nhịp beep ──
-        if t_prox >= 0.70 or ttc <= config.TTC_CRITICAL:
-            t_val = max(0.0, min(1.0, (t_prox - 0.70) / 0.30))
-            if ttc <= config.TTC_CRITICAL:
-                t_val = max(t_val, 1.0 - (ttc / config.TTC_CRITICAL))
-            beep_interval = 0.35 - (0.35 - config.BEEP_INTERVAL_MIN) * t_val
-        else:
-            t_val = max(0.0, min(1.0, t_prox / 0.70))
-            beep_interval = config.BEEP_INTERVAL_MAX - (config.BEEP_INTERVAL_MAX - 0.35) * t_val
-
-        beep_interval = max(config.BEEP_INTERVAL_MIN, beep_interval)
+        beep_interval = self._beep_interval(t_prox, ttc, critical)
 
         # ── 2. Constant-Power Panning + ILD ──
         # Tại trung tâm (p=0): cả 2 tai = 1.0 (0dB) — vật ngay trước mặt nghe rõ nhất
@@ -436,7 +440,7 @@ class SpatialAudioEngine:
 
         # ── 7. ITD delay & ILD gain ramp ──
         extended = np.concatenate([self._history_buf, shaped])
-        self._history_buf = shaped[-config.MAX_ITD_SAMPLES:].copy()
+        self._history_buf = extended[-config.MAX_ITD_SAMPLES:].copy()
 
         ch_l = (extended[config.MAX_ITD_SAMPLES - delay_l : config.MAX_ITD_SAMPLES - delay_l + frames] * gain_l_ramp).astype(np.float32)
         ch_r = (extended[config.MAX_ITD_SAMPLES - delay_r : config.MAX_ITD_SAMPLES - delay_r + frames] * gain_r_ramp).astype(np.float32)

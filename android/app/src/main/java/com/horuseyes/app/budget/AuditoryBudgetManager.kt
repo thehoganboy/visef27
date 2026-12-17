@@ -1,187 +1,204 @@
 package com.horuseyes.app.budget
 
 import com.horuseyes.app.Config
+import com.horuseyes.app.kinematics.COASTING_DURATION_SEC
 import com.horuseyes.app.kinematics.KinematicsResult
+import com.horuseyes.app.kinematics.isRealObstacle
 import com.horuseyes.app.vision.DepthResult
 import com.horuseyes.app.vision.Obstacle
 import kotlin.math.max
+import kotlin.math.pow
 
-/**
- * Quyết định phân phối ngân sách âm học duy nhất cho người dùng khiếm thị.
- */
 data class BudgetDecision(
-    val isActive: Boolean,
-    val pan: Float,
-    val proximity: Float,
-    val distCm: Float,
-    val ttc: Float,
-    val velocityZ: Float = 0f,
-    val priorityScore: Float,
-    val volumeFactor: Float,
-    val safeDirection: String,
-    val guidanceState: String = "ESCAPE_RIGHT",
-    val cueMode: String,
-    val suppressedCount: Int,
-    val activeObstacleId: Int,
-    val threatLevel: String = "SAFE",
-    val suppressedObstacles: List<Obstacle> = emptyList()
+    val isActive: Boolean = false,
+    val pan: Float = 0f,
+    val proximity: Float = 0f,
+    val distCm: Float = Float.NaN,
+    val ttc: Float = Float.NaN,
+    val velocityZ: Float = Float.NaN,
+    val priorityScore: Float = 0f,
+    val volumeFactor: Float = 0f,
+    val safeDirection: String = "NONE",
+    val guidanceState: String = "PATH_UNVERIFIED",
+    val cueMode: String = "MUTED",
+    val suppressedCount: Int = 0,
+    val activeObstacleId: Int = 0,
+    val threatLevel: String = "UNKNOWN",
+    val suppressedObstacles: List<Obstacle> = emptyList(),
+    val evidenceState: String = "UNVERIFIED",
+    val sensorFault: Boolean = false,
+    val evidenceAgeSeconds: Double = 0.0
 )
 
-/**
- * Bộ điều phối ngân sách thính giác nhận thức độ bất định (Auditory Budget Manager).
- * Áp dụng ràng buộc cứng: Tối đa 1 luồng âm thanh active để tránh quá tải nhận thức.
- * Tương đồng 100% với auditory_budget.py.
- */
+/** Allocates one hazard stream by safety class, then by priority. */
 class AuditoryBudgetManager {
+    private data class Candidate(
+        val obstacle: Obstacle,
+        val distCm: Float,
+        val ttc: Float,
+        val proximity: Float,
+        val threat: String,
+        val score: Double
+    )
 
     private var currentActiveId: Int? = null
-    private var activeHoldCounter: Int = 0
+    private var activeHoldCounter = 0
     private var pendingSwitchId: Int? = null
-    private var pendingSwitchCounter: Int = 0
+    private var pendingSwitchCounter = 0
+    private var currentCueMode = "MUTED"
+    private var lastTimestamp: Double? = null
+    private var lastDecision = BudgetDecision()
+    private var lastHazard: BudgetDecision? = null
+    private var lastSeen: Double? = null
 
-    companion object {
-        fun computeThreatScore(ttc: Float, proximity: Float, uncertainty: Float): Float {
-            val kinetic = if (ttc < Float.POSITIVE_INFINITY) {
-                (1.0f / max(ttc, Config.TTC_EPSILON)) * (1.0f - 0.3f * uncertainty)
-            } else {
-                0.0f
-            }
-            val proxBias = 0.20f * proximity
-            return kinetic + proxBias
+    private fun candidate(obstacle: Obstacle, kinematics: KinematicsResult): Candidate {
+        val dist = obstacle.distCm.takeIf { it.isFinite() && it > 0f } ?: Float.NaN
+        val ttc = kinematics.obstacleTtcs[obstacle.id]?.takeIf { it >= 0f } ?: Float.NaN
+        val prox = obstacle.proximity.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
+        val ordinaryThreat = kinematics.obstacleThreats[obstacle.id] ?:
+            if (dist < Config.DIST_WARNING_CM || ttc <= Config.TTC_WARNING) "WARNING" else "SAFE"
+        val threat = when {
+            dist <= Config.DIST_CRITICAL_CM || ttc <= Config.TTC_CRITICAL -> "CRITICAL"
+            dist < Config.DIST_SAFE_CM && ordinaryThreat == "WARNING" -> "WARNING"
+            dist.isNaN() || ttc.isNaN() -> "UNKNOWN"
+            else -> "SAFE"
         }
+        val kinetic = if (ttc.isFinite()) 1.0 / max(ttc.toDouble(), Config.TTC_EPSILON.toDouble()) else 0.0
+        val static = if (dist.isFinite()) (80.0 / max(10.0, dist.toDouble())).pow(1.5) else 0.0
+        return Candidate(obstacle, dist, ttc, prox, threat, kinetic + static + 0.25 * prox)
     }
 
-    fun coordinate(depthRes: DepthResult, kinRes: KinematicsResult): BudgetDecision {
-        val distCm = depthRes.distCm
-        val ttc = kinRes.primaryTtc
-        val threatLevel = kinRes.threatLevel
-        val safeDir = kinRes.safeDirection
-        val allObs = depthRes.allObstacles
-        val isEvading = kinRes.isEvading
+    private fun resetSwitch(activeId: Int? = null) {
+        currentActiveId = activeId
+        activeHoldCounter = if (activeId == null) 0 else 1
+        pendingSwitchId = null
+        pendingSwitchCounter = 0
+    }
 
-        // ── 1. Quy tắc Triệt tiêu thính giác (Suppression Filter - Im lặng tuyệt đối) ──
-        if (threatLevel == "SAFE" ||
-            allObs.isEmpty() ||
-            distCm >= Config.DIST_SAFE_CM ||
-            (distCm >= Config.DIST_ALERT_CM && ttc > Config.TTC_WARNING)
-        ) {
-            currentActiveId = null
-            activeHoldCounter = 0
-            pendingSwitchId = null
-            pendingSwitchCounter = 0
-
-            return BudgetDecision(
-                isActive = false,
-                pan = 0f,
-                proximity = 0f,
-                distCm = distCm,
-                ttc = Float.POSITIVE_INFINITY,
-                velocityZ = 0f,
-                priorityScore = 0f,
-                volumeFactor = 0f,
-                safeDirection = safeDir,
-                guidanceState = kinRes.guidanceState,
-                cueMode = "MUTED",
-                suppressedCount = allObs.size,
-                activeObstacleId = 0,
-                threatLevel = "SAFE",
-                suppressedObstacles = allObs
-            )
+    private fun select(eligible: List<Candidate>): Candidate {
+        val critical = eligible.filter { it.threat == "CRITICAL" }
+        if (critical.isNotEmpty()) {
+            val winner = critical.maxWith(compareBy({ it.score }, { -it.obstacle.id }))
+            resetSwitch(winner.obstacle.id)
+            return winner
         }
 
-        // ── 2. Đánh giá điểm ưu tiên (Threat Score) cho từng ứng viên ──
-        val scoredList = ArrayList<Triple<Float, Obstacle, Float>>() // <effectiveScore, obs, ottc>
-        for (o in allObs) {
-            val ottc = kinRes.obstacleTtcs[o.id] ?: Float.POSITIVE_INFINITY
-            val rawScore = computeThreatScore(ottc, o.proximity, o.uncertaintyScore)
-            val isCurrentActive = (currentActiveId != null && o.id == currentActiveId)
-            val effectiveScore = if (isCurrentActive) rawScore * Config.HYSTERESIS_BOOST else rawScore
-            scoredList.add(Triple(effectiveScore, o, ottc))
+        val top = eligible.maxWith(compareBy(
+            { it.score * if (it.obstacle.id == currentActiveId) Config.HYSTERESIS_BOOST else 1f },
+            { -it.obstacle.id }
+        ))
+        val current = eligible.find { it.obstacle.id == currentActiveId }
+        if (current == null) {
+            resetSwitch(top.obstacle.id)
+            return top
         }
-
-        scoredList.sortByDescending { it.first }
-        val topCandidate = scoredList[0]
-        val topObs = topCandidate.second
-        val topTtc = topCandidate.third
-
-        // ── 3. Cơ chế Hysteresis Lock-in chuyển mạch chống chập chờn ──
-        val winnerObs: Obstacle
-        val winnerTtc: Float
-
-        if (currentActiveId == null) {
-            currentActiveId = topObs.id
-            activeHoldCounter = 1
-            pendingSwitchId = null
-            pendingSwitchCounter = 0
-            winnerObs = topObs
-            winnerTtc = topTtc
-        } else if (topObs.id == currentActiveId) {
+        if (top === current) {
             activeHoldCounter++
             pendingSwitchId = null
             pendingSwitchCounter = 0
-            winnerObs = topObs
-            winnerTtc = topTtc
-        } else {
-            if (pendingSwitchId == topObs.id) {
-                pendingSwitchCounter++
-            } else {
-                pendingSwitchId = topObs.id
-                pendingSwitchCounter = 1
+            return current
+        }
+
+        if (pendingSwitchId != top.obstacle.id) {
+            pendingSwitchId = top.obstacle.id
+            pendingSwitchCounter = 0
+        }
+        pendingSwitchCounter++
+        if (pendingSwitchCounter >= Config.SWITCH_CONFIRM_FRAMES ||
+            (activeHoldCounter >= Config.MIN_HOLD_FRAMES && pendingSwitchCounter >= 2)
+        ) {
+            resetSwitch(top.obstacle.id)
+            return top
+        }
+        activeHoldCounter++
+        return current
+    }
+
+    fun coordinate(depthRes: DepthResult, kinRes: KinematicsResult): BudgetDecision {
+        val sensorFault = !depthRes.distCm.isFinite() || depthRes.sectorDists.values.any { !it.isFinite() } ||
+            depthRes.allObstacles.any {
+                it.modeText.startsWith("SENSOR_") || it.modeText.startsWith("VISUAL_EVIDENCE_DEGRADED")
             }
+        return coordinate(depthRes.allObstacles, kinRes, sensorFault)
+    }
 
-            val canSwitch = (pendingSwitchCounter >= Config.SWITCH_CONFIRM_FRAMES) ||
-                    (activeHoldCounter >= Config.MIN_HOLD_FRAMES && pendingSwitchCounter >= 2)
+    fun coordinateFault(timestamp: Double?): BudgetDecision = coordinate(
+        emptyList(), KinematicsResult(
+            Float.NaN, Float.NaN, emptyMap(), "NONE", false, "UNKNOWN", emptyMap(), emptyMap(), emptyMap(),
+            frameTimestamp = timestamp
+        ), sensorFault = true
+    )
 
-            if (canSwitch) {
-                currentActiveId = topObs.id
-                activeHoldCounter = 1
-                pendingSwitchId = null
-                pendingSwitchCounter = 0
-                winnerObs = topObs
-                winnerTtc = topTtc
-            } else {
-                activeHoldCounter++
-                val currObs = allObs.find { it.id == currentActiveId } ?: topObs
-                winnerObs = currObs
-                winnerTtc = kinRes.obstacleTtcs[winnerObs.id] ?: topTtc
+    private fun coordinate(obstacles: List<Obstacle>, kinRes: KinematicsResult, sensorFault: Boolean): BudgetDecision {
+        val timestamp = kinRes.frameTimestamp
+        if (timestamp != null && !timestamp.isFinite()) return lastDecision
+        val previous = lastTimestamp
+        if (timestamp != null && previous != null && timestamp <= previous) return lastDecision
+
+        val candidates = obstacles.filter(::isRealObstacle).map { candidate(it, kinRes) }
+        val eligible = candidates.filter { it.threat == "WARNING" || it.threat == "CRITICAL" }
+
+        val stale = lastHazard
+        val seen = lastSeen
+        val missing = stale != null && (sensorFault || candidates.none {
+            it.obstacle.id == stale.activeObstacleId && it.threat != "UNKNOWN" && it.distCm.isFinite()
+        })
+        val decision = if (stale != null && missing && timestamp != null && seen != null &&
+            timestamp <= seen + COASTING_DURATION_SEC &&
+            (eligible.isEmpty() || (stale.threatLevel == "CRITICAL" && eligible.none { it.threat == "CRITICAL" }))
+        ) {
+            resetSwitch()
+            stale.copy(
+                evidenceState = "STALE", evidenceAgeSeconds = timestamp - seen, sensorFault = sensorFault,
+                safeDirection = "NONE", guidanceState = "HAZARD_DETECTED",
+                suppressedObstacles = candidates.map { it.obstacle }, suppressedCount = candidates.size
+            )
+        } else if (eligible.isNotEmpty()) {
+            val winner = select(eligible)
+            val obstacle = winner.obstacle
+            val uncertainty = obstacle.uncertaintyScore
+            val cueMode = when {
+                !uncertainty.isFinite() || uncertainty >= Config.UNCERTAINTY_BLUR_THRESHOLD -> "ACOUSTIC_BLUR"
+                uncertainty <= Config.UNCERTAINTY_SHARP_THRESHOLD || currentCueMode == "MUTED" -> "SHARP_PING"
+                else -> currentCueMode
             }
-        }
-
-        // ── 4. Điều phối Panning 3D (Định vị Mối nguy Trực tiếp - FIX-M01 & TASK 01A-2) ──
-        val pan = if (safeDir == "STOP" || kinRes.guidanceState.contains("BLOCKED")) {
-            0.0f
+            currentCueMode = cueMode
+            val guidance = when (kinRes.guidanceState) {
+                "HAZARD_BLOCKED (STOP)", "DROP_OFF_WARNING" -> kinRes.guidanceState
+                else -> "HAZARD_DETECTED"
+            }
+            val suppressed = candidates.filter { it.obstacle.id != obstacle.id }.map { it.obstacle }
+            BudgetDecision(
+                isActive = true, pan = obstacle.pan.takeIf { it.isFinite() }?.coerceIn(-1f, 1f) ?: 0f,
+                proximity = winner.proximity, distCm = winner.distCm, ttc = winner.ttc,
+                priorityScore = winner.score.toFloat(), volumeFactor = 1f,
+                safeDirection = if (kinRes.safeDirection == "STOP") "STOP" else "NONE",
+                guidanceState = guidance, cueMode = cueMode, suppressedCount = suppressed.size,
+                threatLevel = winner.threat, activeObstacleId = obstacle.id,
+                velocityZ = kinRes.obstacleVzs[obstacle.id]?.takeIf { it.isFinite() } ?: Float.NaN,
+                suppressedObstacles = suppressed, evidenceState = "CURRENT", sensorFault = sensorFault
+            ).also {
+                // Keep the exact audible winner and its last confirmed timestamp.
+                if (!sensorFault) {
+                    lastHazard = it
+                    lastSeen = timestamp
+                }
+            }
         } else {
-            winnerObs.pan.coerceIn(-1.0f, 1.0f)
+            resetSwitch()
+            currentCueMode = "MUTED"
+            lastHazard = null
+            lastSeen = null
+            val observedSafe = !missing && !sensorFault && candidates.isNotEmpty() && candidates.all { it.threat == "SAFE" }
+            BudgetDecision(
+                threatLevel = if (observedSafe) "SAFE" else "UNKNOWN",
+                evidenceState = if (sensorFault) "FAULT" else "UNVERIFIED",
+                sensorFault = sensorFault, suppressedCount = candidates.size,
+                suppressedObstacles = candidates.map { it.obstacle }
+            )
         }
-
-        // ── 5. Mã hóa âm học theo độ bất định AI ──
-        val cueMode = if (winnerObs.uncertaintyScore >= Config.UNCERTAINTY_BLUR_THRESHOLD) {
-            "ACOUSTIC_BLUR"
-        } else {
-            "SHARP_PING"
-        }
-
-        // Directive 01B Task A2: Bảo toàn 100% âm lượng cảnh báo, không giảm âm lượng khi xoay điện thoại
-        val volumeFactor = 1.0f
-        val activeVz = kinRes.obstacleVzs[winnerObs.id] ?: kinRes.primaryVelocityZ
-        val suppressedList = allObs.filter { it.id != winnerObs.id }
-
-        return BudgetDecision(
-            isActive = true,
-            pan = pan,
-            proximity = winnerObs.proximity,
-            distCm = winnerObs.distCm,
-            ttc = winnerTtc,
-            velocityZ = activeVz,
-            priorityScore = 1.0f,
-            volumeFactor = volumeFactor,
-            safeDirection = safeDir,
-            guidanceState = kinRes.guidanceState,
-            cueMode = cueMode,
-            suppressedCount = suppressedList.size,
-            activeObstacleId = winnerObs.id,
-            threatLevel = threatLevel,
-            suppressedObstacles = suppressedList
-        )
+        lastTimestamp = timestamp
+        lastDecision = decision
+        return decision
     }
 }

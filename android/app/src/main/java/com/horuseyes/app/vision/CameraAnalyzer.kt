@@ -38,7 +38,7 @@ class CameraAnalyzer(
     @Volatile
     var isRunning: Boolean = true
 
-    private var lastTimestampNanos: Long = 0L
+    private var lastTimestampNanos: Long? = null
     private var fpsEma: Float = 30.0f
     private val inW = Config.INPUT_WIDTH   // 192
     private val inH = Config.INPUT_HEIGHT  // 256
@@ -49,8 +49,16 @@ class CameraAnalyzer(
             return
         }
         val tStart = SystemClock.elapsedRealtimeNanos()
+        var observationTimestamp: Double? = null
 
         try {
+            val nowNanos = imageProxy.imageInfo.timestamp
+            val previousTimestamp = lastTimestampNanos
+            if (previousTimestamp != null && nowNanos <= previousTimestamp) return
+            lastTimestampNanos = nowNanos
+            val timestampSec = nowNanos / 1_000_000_000.0
+            observationTimestamp = timestampSec
+
             // 1. Chuyển đổi ImageProxy sang Bitmap ARGB_8888 và căn chỉnh góc quay chuẩn portrait
             val rawBitmap = imageProxy.toBitmap()
             val rotationDegrees = imageProxy.imageInfo.rotationDegrees
@@ -69,10 +77,6 @@ class CameraAnalyzer(
                 alignedBitmap
             }
 
-            // 3. Đo mốc thời gian liên tục (giây)
-            val nowNanos = System.nanoTime()
-            val timestampSec = nowNanos / 1_000_000_000.0f
-
             // 4. Suy luận độ sâu & Phân đoạn không gian (Perception)
             val depthResult = depthEngine.inferDepth(inputBitmap)
 
@@ -89,14 +93,13 @@ class CameraAnalyzer(
             val tEnd = SystemClock.elapsedRealtimeNanos()
             val latencyMs = (tEnd - tStart) / 1_000_000.0f
 
-            if (lastTimestampNanos > 0L) {
-                val dtSec = (nowNanos - lastTimestampNanos) / 1_000_000_000.0f
+            if (previousTimestamp != null) {
+                val dtSec = (nowNanos - previousTimestamp) / 1_000_000_000.0f
                 if (dtSec > 0.001f) {
                     val instantFps = 1.0f / dtSec
                     fpsEma = 0.20f * instantFps + 0.80f * fpsEma
                 }
             }
-            lastTimestampNanos = nowNanos
 
             // 9. Bắn thông báo cập nhật Telemetry UI
             listener?.onTelemetryUpdate(
@@ -108,6 +111,7 @@ class CameraAnalyzer(
             )
 
         } catch (e: Exception) {
+            audioEngine.updateState(budgetManager.coordinateFault(observationTimestamp))
             e.printStackTrace()
         } finally {
             // Luôn đóng ImageProxy để tránh nghẽn luồng CameraX
