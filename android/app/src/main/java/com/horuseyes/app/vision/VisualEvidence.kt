@@ -73,7 +73,7 @@ internal object VisualEvidence {
         val width = depth.width
         val height = depth.height
         if (width < 10 || height < 10 || depth.rawDisparity.size != width * height ||
-            !depth.distCm.isFinite() || depth.sectorDists.values.any { !it.isFinite() }
+            !depth.distCm.isFinite() || listOf("LEFT", "CENTER", "RIGHT").any { depth.sectorDists[it]?.isFinite() != true }
         ) return "INFERENCE_ERROR"
 
         val centerTop = (height * 0.20).toInt()

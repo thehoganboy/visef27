@@ -57,6 +57,7 @@ class SystemHealth:
         self.proof = None
         self.latest_decision = BudgetDecision()
         self.last_critical = None
+        self.critical_generation = None
         self.inference_error = None
         self.audio_recovered_at = None
         self.paused = False
@@ -155,14 +156,27 @@ class SystemHealth:
                 return False
             if decision is None:
                 raise ValueError("A successful inference requires an auditory decision")
+            if decision.sensor_fault or decision.evidence_state == "FAULT":
+                self.inference_error = "VISUAL_EVIDENCE"
+                self._invalidate()
+                return False
             self.inference_error = None
             self.proof = ticket
             self.latest_decision = decision
             if decision.is_active and decision.threat_level == "CRITICAL":
                 if decision.evidence_state == "CURRENT":
                     self.last_critical = (ticket.captured_at, decision)
-            else:
-                self.last_critical = None
+                    self.critical_generation = ticket.generation
+            elif self.last_critical is not None:
+                seen_at, hazard = self.last_critical
+                verified_update = (
+                    decision.evidence_state == "CURRENT"
+                    and ticket.generation == self.critical_generation
+                    and decision.active_obstacle_id == hazard.active_obstacle_id
+                    and decision.threat_level in ("WARNING", "SAFE")
+                )
+                if self.clock() >= seen_at + COASTING_DURATION_SEC or verified_update:
+                    self.last_critical = None
             return True
 
     def snapshot(self):
@@ -197,11 +211,16 @@ class SystemHealth:
             reasons.append("CAMERA")
         if audio_failed:
             reasons.append("AUDIO")
+        retained = self.last_critical is not None and (
+            self.latest_decision.evidence_state != "CURRENT"
+            or self.latest_decision.active_obstacle_id != self.last_critical[1].active_obstacle_id
+            or self.latest_decision.threat_level != "CRITICAL"
+        )
         expired_coast = self.latest_decision.evidence_state == "STALE" and (
             self.last_critical is None or now >= self.last_critical[0] + COASTING_DURATION_SEC
         )
         evidence_error = self.inference_error or ("VISUAL_EVIDENCE" if self.camera_unobservable else None)
-        if evidence_error is None and expired_coast:
+        if evidence_error is None and (expired_coast or retained):
             evidence_error = "TRACK_LOST"
         if evidence_error:
             reasons.append(evidence_error)

@@ -15,4 +15,6 @@ void he_mailbox_publish(HEAudioMailbox *box, HEAudioSnapshot value);
 void he_mailbox_earcon(HEAudioMailbox *box, int32_t type);
 /* Exactly one try. On contention the renderer keeps its previous coherent value. */
 int he_mailbox_read(HEAudioMailbox *box, HEAudioSnapshot *output);
+void he_mailbox_progress(HEAudioMailbox *box);
+uint64_t he_mailbox_progress_count(HEAudioMailbox *box);
 #endif

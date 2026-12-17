@@ -16,6 +16,7 @@ final class DepthEngine: ObservableObject {
     @Published var lastResult: ObstacleDetectionResult?
     @Published var inferenceLatencyMs: Float = 0.0
 
+    private var nextModelAttempt: Double = 0
     private var mlModel: MLModel?
     private var vnModel: VNCoreMLModel?
     private let pchip: PchipInterpolator
@@ -26,7 +27,7 @@ final class DepthEngine: ObservableObject {
 
     init() {
         self.pchip = PchipInterpolator(nodes: Config.calibrationNodes)
-        setupCoreMLModel()
+        // Model loading belongs to the inference owner, after the watchdog starts.
     }
 
     // ── Setup Core ML (computeUnits = .all for 16-core Apple Neural Engine) ────
@@ -39,16 +40,14 @@ final class DepthEngine: ObservableObject {
         if let modelUrl = Bundle.main.url(forResource: "DepthModel", withExtension: "mlmodelc") {
             loadModel(at: modelUrl, configuration: configuration)
         } else if let pkgUrl = Bundle.main.url(forResource: "DepthModel", withExtension: "mlpackage") {
-            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-                do {
-                    let compiledUrl = try MLModel.compileModel(at: pkgUrl)
-                    self?.loadModel(at: compiledUrl, configuration: configuration)
-                } catch {
-                    print("[HorusEyes] Error compiling DepthModel.mlpackage: \(error)")
-                }
+            do {
+                let compiledUrl = try MLModel.compileModel(at: pkgUrl)
+                loadModel(at: compiledUrl, configuration: configuration)
+            } catch {
+                print("[CoreML] Compilation failed: \(error)")
             }
         } else {
-            print("[HorusEyes] Notice: DepthModel not bundled yet; using native high-precision spatial fallback.")
+            print("[HorusEyes] Notice: DepthModel not bundled yet; metric evidence unavailable.")
         }
     }
 
@@ -95,12 +94,23 @@ final class DepthEngine: ObservableObject {
             return blindResult
         }
 
-        // Generate disparity map (via CoreML ANE Vision or Native Spatial Fallback)
-        let rawDisparity = inferDisparity(pixelBuffer: pixelBuffer)
+        if vnModel == nil && startTime >= nextModelAttempt {
+            setupCoreMLModel()
+            nextModelAttempt = CACurrentMediaTime()+Config.healthRetry
+        }
+        guard let rawDisparity = inferDisparity(pixelBuffer: pixelBuffer),
+              disparityHealthError(rawDisparity,width: gridW,height: gridH) == nil else {
+            vnModel = nil
+            mlModel = nil
+            nextModelAttempt = CACurrentMediaTime()+Config.healthRetry
+            return unavailable(width: width,height: height)
+        }
 
         // Execute Spatial Engine v8 Rules
         let result = evaluateSpatialEngineV8(
-            rawDisparity: rawDisparity,
+            rawDisparity: rawDisparity.map {
+                $0.isNaN ? 175 : $0 == .infinity ? 1200 : $0 == -.infinity ? 135 : $0
+            },
             w: width,
             h: height,
             meanLuma: meanLuma
@@ -115,8 +125,20 @@ final class DepthEngine: ObservableObject {
         return result
     }
 
+    private func unavailable(width: Int, height: Int) -> ObstacleDetectionResult {
+        var result = ObstacleDetectionResult(x: 0,y: 0,bbox: (0,0,0,0),pan: 0,proximity: 0,
+            distCM: .nan,modeText: "SENSOR_FAULT (Core ML unavailable)",uncertaintyScore: 1,isWall: false,
+            sectorDists: ["LEFT":.nan,"CENTER":.nan,"RIGHT":.nan],allObstacles: [],
+            isZeroLuxBlind: false,isOverheadHazard: false,isDropOffHazard: false,
+            camWidth: width,camHeight: height)
+        result.isValid = false
+        result.sourceTrusted = false
+        result.qualityState = "DEGRADED"
+        return result
+    }
+
     // ── Disparity Inference ───────────────────────────────────────────────────
-    private func inferDisparity(pixelBuffer: CVPixelBuffer) -> [Float] {
+    private func inferDisparity(pixelBuffer: CVPixelBuffer) -> [Float]? {
         if let vn = self.vnModel {
             var extractedGrid: [Float]?
             let request = VNCoreMLRequest(model: vn) { [weak self] req, err in
@@ -137,8 +159,8 @@ final class DepthEngine: ObservableObject {
             }
         }
 
-        // Native Spatial Disparity Estimator from Plane 0 (Multi-frequency Sobel + Texture)
-        return computeNativeSpatialDisparityFallback(pixelBuffer: pixelBuffer)
+        // Texture/Sobel output has no verified metric-depth basis.
+        return nil
     }
 
     private func extractDisparityGrid(from multiArray: MLMultiArray) -> [Float] {

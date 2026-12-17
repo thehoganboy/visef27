@@ -28,6 +28,7 @@ class SystemHealth(
     private var inflight: Ticket? = null
     private var proof: Ticket? = null
     private var latestDecision = BudgetDecision()
+    private var criticalGeneration: Long? = null
     private var lastCritical: Pair<Double, BudgetDecision>? = null
     private var inferenceError: String? = null
     private var audioRecoveredAt: Double? = null
@@ -124,12 +125,27 @@ class SystemHealth(
             return false
         }
         requireNotNull(decision)
+        if (decision.sensorFault || decision.evidenceState == "FAULT") {
+            inferenceError = "VISUAL_EVIDENCE"
+            invalidate()
+            return false
+        }
         inferenceError = null
         proof = ticket
         latestDecision = decision
         if (decision.isActive && decision.threatLevel == "CRITICAL") {
-            if (decision.evidenceState == "CURRENT") lastCritical = ticket.capturedAt to decision
-        } else lastCritical = null
+            if (decision.evidenceState == "CURRENT") {
+                lastCritical = ticket.capturedAt to decision
+                criticalGeneration = ticket.generation
+            }
+        } else {
+            lastCritical?.let { (at, hazard) ->
+                val verifiedUpdate = ticket.generation == criticalGeneration && decision.evidenceState == "CURRENT" &&
+                    decision.activeObstacleId == hazard.activeObstacleId &&
+                    decision.threatLevel in listOf("WARNING", "SAFE")
+                if (clock() >= at + COASTING_DURATION_SEC || verifiedUpdate) lastCritical = null
+            }
+        }
         return true
     }
 
@@ -151,11 +167,15 @@ class SystemHealth(
         val working = inflight?.let { now < it.capturedAt + deadline } == true
         val overdue = inflight != null && !working
         val inferenceFailed = overdue || (!fresh && !working && now >= (current?.capturedAt ?: startedAt) + deadline)
+        val retained = lastCritical?.let { (_, hazard) ->
+            latestDecision.evidenceState != "CURRENT" ||
+                latestDecision.activeObstacleId != hazard.activeObstacleId || latestDecision.threatLevel != "CRITICAL"
+        } == true
         val expiredCoast = latestDecision.evidenceState == "STALE" &&
             lastCritical?.let { now < it.first + COASTING_DURATION_SEC } != true
         val evidenceError = inferenceError ?: when {
             cameraUnobservable -> "VISUAL_EVIDENCE"
-            expiredCoast -> "TRACK_LOST"
+            expiredCoast || retained -> "TRACK_LOST"
             else -> null
         }
         val reasons = buildList {

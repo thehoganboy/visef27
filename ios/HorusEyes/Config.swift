@@ -6,6 +6,9 @@
 import Foundation
 
 enum Config {
+    static let healthDeadline: Double = 0.50
+    static let healthCheck: Double = 0.05
+    static let healthRetry: Double = 1.0
     static let coastingDuration: Double = 0.60
     static let pcmBlockDuration: Double = 0.010
     // ── Camera & Video Stream ─────────────────────────────────────────────────

@@ -12,7 +12,7 @@ import numpy as np
 import config
 from audio_synth import SpatialAudioEngine
 from auditory_budget import BudgetDecision
-from depth_engine import ObstacleDetectionResult
+from depth_engine import ObstacleDetectionResult, inference_health_error
 from main import DesktopInference, _watch_health
 from system_health import Phase, SystemHealth
 from video_capture import ThreadedCamera
@@ -40,6 +40,18 @@ def cue(decision):
 
 
 class HealthChecks(unittest.TestCase):
+    def test_invalid_sector_and_quality_are_rejected(self):
+        from test_pipeline import _he001_detection
+        for sector in ("LEFT", "CENTER", "RIGHT"):
+            for invalid in (float("nan"), float("inf")):
+                scene = _he001_detection([])
+                scene.sector_dists[sector] = invalid
+                self.assertIsNotNone(inference_health_error(scene))
+        for quality in ("DEGRADED", "UNOBSERVABLE", "UNKNOWN"):
+            scene = _he001_detection([])
+            scene.quality_state = quality
+            self.assertIsNotNone(inference_health_error(scene))
+
     def test_fresh_loss_result_cannot_extend_retained_hazard(self):
         clock = Clock()
         health = SystemHealth(audio_enabled=False, clock=clock)
@@ -90,6 +102,17 @@ class HealthChecks(unittest.TestCase):
                             self.assertFalse(health.finish(current, error=value))
                         else:
                             self.assertTrue(health.finish(current, critical() if value == "CRITICAL" else BudgetDecision()))
+                    elif event in ("fault_decision", "warning_update"):
+                        key, value = arg
+                        self.assertTrue(health.camera_frame(key, at))
+                        ticket_now = health.begin(key, at)
+                        if event == "fault_decision":
+                            decision = BudgetDecision(sensor_fault=value == "sensor",
+                                evidence_state="FAULT" if value == "evidence" else "CURRENT")
+                            self.assertFalse(health.finish(ticket_now, decision))
+                        else:
+                            decision = replace(critical(), threat_level="WARNING", active_obstacle_id=value)
+                            self.assertTrue(health.finish(ticket_now, decision))
                     elif event == "reject_frame":
                         self.assertFalse(health.camera_frame(arg[0], float(arg[1])))
                     elif event == "obscured":

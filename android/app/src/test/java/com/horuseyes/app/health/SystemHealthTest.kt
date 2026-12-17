@@ -87,6 +87,19 @@ class SystemHealthTest {
                         if (event == "invalid") assertFalse(label, health.finish(current, error = value))
                         else assertTrue(label, health.finish(current, if (value == "CRITICAL") critical() else BudgetDecision()))
                     }
+                    "fault_decision", "warning_update" -> {
+                        val key = arg.asJsonArray[0].asLong
+                        check(health.cameraFrame(key, at))
+                        val current = checkNotNull(health.begin(key, at))
+                        if (event == "fault_decision") {
+                            val value = arg.asJsonArray[1].asString
+                            assertFalse(health.finish(current, BudgetDecision(sensorFault = value == "sensor",
+                                evidenceState = if (value == "evidence") "FAULT" else "CURRENT")))
+                        } else {
+                            assertTrue(health.finish(current, critical().copy(threatLevel = "WARNING",
+                                activeObstacleId = arg.asJsonArray[1].asInt)))
+                        }
+                    }
                     "reject_frame" -> assertFalse(label,
                         health.cameraFrame(arg.asJsonArray[0].asLong, arg.asJsonArray[1].asDouble))
                     "obscured" -> assertTrue(label, health.cameraFrame(arg.asLong, at, visible = false))

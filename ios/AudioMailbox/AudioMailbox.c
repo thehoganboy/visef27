@@ -3,11 +3,12 @@
 #include <stdlib.h>
 struct HEAudioMailbox {
     atomic_flag held;
+    atomic_uint_fast64_t progress;
     HEAudioSnapshot value;
 };
 HEAudioMailbox *he_mailbox_create(void) {
     HEAudioMailbox *box = calloc(1, sizeof(*box));
-    if (box) atomic_flag_clear(&box->held);
+    if (box) { atomic_flag_clear(&box->held); atomic_init(&box->progress, 0); }
     return box;
 }
 void he_mailbox_destroy(HEAudioMailbox *box) { free(box); }
@@ -29,4 +30,12 @@ int he_mailbox_read(HEAudioMailbox *box, HEAudioSnapshot *output) {
     *output = box->value;
     atomic_flag_clear_explicit(&box->held, memory_order_release);
     return 1;
+}
+
+
+void he_mailbox_progress(HEAudioMailbox *box) {
+    atomic_fetch_add_explicit(&box->progress, 1, memory_order_relaxed);
+}
+uint64_t he_mailbox_progress_count(HEAudioMailbox *box) {
+    return atomic_load_explicit(&box->progress, memory_order_relaxed);
 }

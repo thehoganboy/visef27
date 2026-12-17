@@ -27,6 +27,9 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
 
     // Watchdog & Timing
     private var lastFrameTimestamp: CFTimeInterval = 0.0
+    private var lastSourceTimestamp: Double?
+    private let recoveryLock = NSLock()
+    private var recoveryPending = false
     private var frameId: UInt64 = 0
     private var torchActivationTimestamp: CFTimeInterval = 0.0
     private(set) var aeSettleFramesRemaining: Int = 0
@@ -44,7 +47,7 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
     private let hapticGenerator = UIImpactFeedbackGenerator(style: .heavy)
 
     // Callbacks
-    var onFrameProcessed: ((_ pixelBuffer: CVPixelBuffer, _ frameId: UInt64, _ aeSettle: Int, _ luma: Float) -> Void)?
+    var onFrameProcessed: ((_ pixelBuffer: CVPixelBuffer, _ frameId: UInt64, _ aeSettle: Int, _ luma: Float, _ capturedAt: Double) -> Void)?
     var onTorchToggled: ((_ isOn: Bool) -> Void)?
 
     // ── Health Watchdog ────────────────────────────────────────────────────────
@@ -170,6 +173,25 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
         }
     }
 
+    func requestRecovery() {
+        recoveryLock.lock()
+        guard !recoveryPending else { recoveryLock.unlock(); return }
+        recoveryPending = true
+        recoveryLock.unlock()
+        sessionQueue.async { [weak self] in
+            guard let self = self else { return }
+            defer {
+                self.recoveryLock.lock()
+                self.recoveryPending = false
+                self.recoveryLock.unlock()
+            }
+            if self.isSessionConfigured {
+                self.captureSession.stopRunning()
+                self.captureSession.startRunning()
+            } else { self.start() }
+        }
+    }
+
     func stop() {
         sessionQueue.async { [weak self] in
             guard let self = self, self.captureSession.isRunning else { return }
@@ -204,11 +226,13 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
         didOutput sampleBuffer: CMSampleBuffer,
         from connection: AVCaptureConnection
     ) {
-        let now = CACurrentMediaTime()
+        let source = CMTimeGetSeconds(CMSampleBufferGetPresentationTimeStamp(sampleBuffer))
+        guard source.isFinite, lastSourceTimestamp.map({ source > $0 }) != false,
+              let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+        lastSourceTimestamp = source
+        let now = Double(DispatchTime.now().uptimeNanoseconds)/1e9
         lastFrameTimestamp = now
         frameId += 1
-
-        guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
 
         // Fast Luma extraction from Plane 0 (Y channel)
         let luma = calculateMeanLuma(pixelBuffer: pixelBuffer)
@@ -234,7 +258,7 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
             lastFpsTimestamp = now
         }
 
-        onFrameProcessed?(pixelBuffer, frameId, aeSettleFramesRemaining, luma)
+        onFrameProcessed?(pixelBuffer, frameId, aeSettleFramesRemaining, luma, now)
     }
 
     // ── Fast Plane 0 Luma Computation ─────────────────────────────────────────

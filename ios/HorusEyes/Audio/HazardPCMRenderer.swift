@@ -22,6 +22,8 @@ final class AudioDecisionMailbox {
         value.blur = decision.cueMode == "ACOUSTIC_BLUR" ? 1 : 0
         he_mailbox_publish(storage,value)
     }
+    func rendered() { he_mailbox_progress(storage) }
+    var progressCount: UInt64 { he_mailbox_progress_count(storage) }
     func earcon(_ type: Int32) { he_mailbox_earcon(storage,type) }
     func read(into snapshot: inout HEAudioSnapshot) { _ = he_mailbox_read(storage,&snapshot) }
 }
