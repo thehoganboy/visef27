@@ -1,230 +1,177 @@
-// HorusEyes 2.0 — KinematicsEngine.swift
-// ════════════════════════════════════════════════════════════════════════════════
-// Real-Time Kinematics & Time-To-Collision (TTC) Engine with Ego-Motion Compensation
-// ════════════════════════════════════════════════════════════════════════════════
-
 import Foundation
 
 struct SectorThreat {
-    let name: String            // "LEFT", "CENTER", "RIGHT"
+    let name: String
     let distCM: Float
-    let velocityZ: Float        // cm/s (positive = approaching)
-    let ttc: Float              // seconds, Float.infinity if safe
-    let threatLevel: String     // "CRITICAL", "WARNING", "SAFE"
+    let velocityZ: Float
+    let ttc: Float
+    let threatLevel: String
 }
 
 struct KinematicsResult {
-    let primaryTTC: Float
-    let primaryVelocityZ: Float
-    let threats: [String: SectorThreat]
-    let safeDirection: String   // "STOP", "NONE"
-    let isEvading: Bool
-    let threatLevel: String     // "CRITICAL", "WARNING", "SAFE"
-    let guidanceState: String
+    var primaryTTC: Float = .infinity
+    var primaryVelocityZ: Float = 0
+    var threats: [String: SectorThreat] = [:]
+    var safeDirection = "NONE"
+    var isEvading = false
+    var threatLevel = "UNKNOWN"
+    var guidanceState = "PATH_UNVERIFIED"
+    var obstacleTTCs: [Int: Float] = [:]
+    var obstacleVzs: [Int: Float] = [:]
+    var obstacleThreats: [Int: String] = [:]
+    var frameTimestamp: Double? = nil
+    var trackedObstacles: [SingleObstacle] = []
 }
 
 final class KinematicsEngine {
-    // Sliding History for Primary Obstacle (N = 8)
-    private var historyT: [Double] = []
-    private var historyD: [Float] = []
-    private var historyPan: [Float] = []
-    private let historyCapacity = Config.motionHistoryLen
+    private struct Track {
+        var obstacle: SingleObstacle
+        var times: [Double] = []
+        var distances: [Float] = []
+        var velocity: Float = 0
+        var missing = 0
+    }
+    private var tracks: [Int: Track] = [:]
+    private var nextID = 1
+    private var lastFrameID: UInt64?
+    private var cached: KinematicsResult?
 
-    // Track State
-    private var lastFrameId: UInt64 = 0
-    private var smoothedVz: Float = 0.0
-    private var lastSafeDirection: String = "RIGHT"
-    private var cachedResult: KinematicsResult?
-
-    init() {}
+    // Classify every candidate before any auditory score is applied.
+    static func threat(distance: Float, ttc: Float) -> String {
+        if (distance.isFinite && distance > 0 && distance <= Config.distCriticalCM) ||
+            (ttc >= 0 && ttc <= Config.ttcCritical) { return "CRITICAL" }
+        if (distance.isFinite && distance > 0 && distance < Config.distWarningCM) ||
+            (ttc >= 0 && ttc <= Config.ttcWarning) { return "WARNING" }
+        return distance.isFinite && distance > 0 && !ttc.isNaN ? "SAFE" : "UNKNOWN"
+    }
 
     func compute(
-        obstacleResult: ObstacleDetectionResult,
-        frameId: UInt64,
-        timestamp: Double,
-        aeSettleRemaining: Int,
-        userWalkSpeedCmS: Float = Config.userWalkSpeedCmS,
-        imuYawRateRadS: Float = 0.0
+        obstacleResult: ObstacleDetectionResult, frameId: UInt64, timestamp: Double,
+        aeSettleRemaining: Int, userWalkSpeedCmS: Float = Config.userWalkSpeedCmS,
+        imuYawRateRadS: Float = 0
     ) -> KinematicsResult {
-        // Guard against duplicate frames or flash AE settling window
-        if frameId <= lastFrameId || aeSettleRemaining > 0 {
-            if let cached = cachedResult {
-                return cached
+        guard timestamp.isFinite else { return cached ?? KinematicsResult() }
+        if let previous = cached, let at = previous.frameTimestamp,
+            timestamp <= at || lastFrameID.map({ frameId <= $0 }) == true { return previous }
+        lastFrameID = frameId
+
+        let observations = obstacleResult.allObstacles.filter {
+            isRealObstacle($0) && $0.distCM.isFinite && $0.distCM > 0
+        }
+        // Global greedy centroid/IoU assignment, independent of detection rank IDs.
+        var edges: [(cost: Double, id: Int, index: Int)] = []
+        for (id, track) in tracks {
+            for (index, obstacle) in observations.enumerated() {
+                let distance = hypot(Double(obstacle.x - track.obstacle.x), Double(obstacle.y - track.obstacle.y))
+                let a = track.obstacle.bbox
+                let b = obstacle.bbox
+                let intersection = max(0, min(a.x+a.w,b.x+b.w)-max(a.x,b.x)) *
+                    max(0, min(a.y+a.h,b.y+b.h)-max(a.y,b.y))
+                let union = a.w*a.h + b.w*b.h - intersection
+                let iou = union > 0 ? Double(intersection) / Double(union) : 0
+                let radius = max(160, 0.45 * hypot(Double(a.w), Double(a.h)))
+                let cost = distance / radius * 0.70 + (1-iou) * 0.30
+                if cost <= 1.2 && (distance <= radius || iou >= 0.05) {
+                    edges.append((cost,id,index))
+                }
             }
         }
-        lastFrameId = frameId
-
-        let distZ = obstacleResult.distCM
-        let pan = obstacleResult.pan
-
-        // Update sliding window
-        historyT.append(timestamp)
-        historyD.append(distZ)
-        historyPan.append(pan)
-
-        if historyT.count > historyCapacity {
-            historyT.removeFirst()
-            historyD.removeFirst()
-            historyPan.removeFirst()
+        edges.sort {
+            if $0.cost != $1.cost { return $0.cost < $1.cost }
+            if $0.id != $1.id { return $0.id < $1.id }
+            return $0.index < $1.index
         }
-
-        // Linear regression with shifted time-origin: t_tilde_i = t_i - t_0
-        var rawVz: Float = 0.0
-        let n = historyT.count
-        if n >= 3 {
-            let t0 = historyT[0]
-            var sumT: Double = 0.0
-            var sumD: Double = 0.0
-            for i in 0..<n {
-                sumT += (historyT[i] - t0)
-                sumD += Double(historyD[i])
+        var assigned: [Int: Int] = [:]
+        var used = Set<Int>()
+        for edge in edges where assigned[edge.index] == nil && !used.contains(edge.id) {
+            assigned[edge.index] = edge.id
+            used.insert(edge.id)
+        }
+        var result = KinematicsResult(frameTimestamp: timestamp)
+        for (index, detection) in observations.enumerated() {
+            let id: Int
+            if let matched = assigned[index] { id = matched } else { id = nextID; nextID += 1 }
+            var obstacle = detection
+            obstacle.id = id
+            var track = tracks[id] ?? Track(obstacle: obstacle)
+            track.obstacle = obstacle
+            track.missing = 0
+            track.times.append(timestamp)
+            track.distances.append(obstacle.distCM)
+            if track.times.count > Config.motionHistoryLen {
+                track.times.removeFirst()
+                track.distances.removeFirst()
             }
-            let meanT = sumT / Double(n)
-            let meanD = sumD / Double(n)
-
-            var num: Double = 0.0
-            var den: Double = 0.0
-            for i in 0..<n {
-                let dt = (historyT[i] - t0) - meanT
-                let dd = Double(historyD[i]) - meanD
-                num += dt * dd
-                den += dt * dt
+            if aeSettleRemaining == 0 { track.velocity = velocity(track) }
+            var ttc = Float.infinity
+            let displacement = (track.distances.first ?? obstacle.distCM) - obstacle.distCM
+            let spread = (track.distances.max() ?? 0) - (track.distances.min() ?? 0)
+            if displacement >= Config.minNetDisplacementCM && spread >= Config.motionDispThresholdCM &&
+                track.velocity >= Config.vzMinApproachCmS && obstacle.distCM < Config.distSafeCM {
+                ttc = max(0.05, min(10, obstacle.distCM / track.velocity))
             }
-
-            if den > 1e-9 {
-                let slope = Float(num / den)
-                // Negative slope in distance means closing approach (positive vz)
-                rawVz = -slope
-            }
+            result.obstacleTTCs[id] = ttc
+            result.obstacleVzs[id] = track.velocity
+            result.obstacleThreats[id] = Self.threat(distance: obstacle.distCM, ttc: ttc)
+            result.trackedObstacles.append(obstacle)
+            tracks[id] = track
+            used.insert(id)
+        }
+        for id in Array(tracks.keys) where !used.contains(id) {
+            tracks[id]!.missing += 1
+            if tracks[id]!.missing > 4 { tracks.removeValue(forKey: id) }
         }
 
-        // Deadband filter (Config.vzDeadbandCmS = 20.0 cm/s)
-        if rawVz < Config.vzDeadbandCmS {
-            rawVz = 0.0
+        let rank = ["CRITICAL": 0, "WARNING": 1, "UNKNOWN": 2, "SAFE": 3]
+        let primary = result.trackedObstacles.sorted {
+            let a = rank[result.obstacleThreats[$0.id] ?? "UNKNOWN"]!
+            let b = rank[result.obstacleThreats[$1.id] ?? "UNKNOWN"]!
+            if a != b { return a < b }
+            let at = result.obstacleTTCs[$0.id]!
+            let bt = result.obstacleTTCs[$1.id]!
+            if at != bt { return at < bt }
+            if $0.distCM != $1.distCM { return $0.distCM < $1.distCM }
+            return $0.id < $1.id
+        }.first
+        if let primary = primary {
+            result.primaryTTC = result.obstacleTTCs[primary.id]!
+            result.primaryVelocityZ = result.obstacleVzs[primary.id]!
+            result.threatLevel = result.obstacleThreats[primary.id]!
+            result.guidanceState = "HAZARD_DETECTED"
         }
-
-        // Exponential smoothing
-        let alpha = Config.velocitySmoothing
-        smoothedVz = alpha * rawVz + (1.0 - alpha) * smoothedVz
-
-        // Relative range rate (FIX-M04: loại bỏ gán ép 120cm/s cho vật tĩnh)
-        let effectiveVz = smoothedVz
-
-        // Calculate primary TTC
-        let primaryTTC: Float
-        if distZ <= Config.distCriticalCM {
-            primaryTTC = 0.5
-        } else if effectiveVz > Config.vzMinApproachCmS {
-            primaryTTC = max(0.1, distZ / effectiveVz)
-        } else {
-            primaryTTC = Float.infinity
+        for name in ["LEFT", "CENTER", "RIGHT"] {
+            let distance = obstacleResult.sectorDists[name] ?? .nan
+            result.threats[name] = SectorThreat(name: name, distCM: distance, velocityZ: 0,
+                ttc: .infinity, threatLevel: Self.threat(distance: distance, ttc: .infinity))
         }
-
-        // Threat level determination
-        let threatLevel: String
-        if distZ <= Config.distCriticalCM || primaryTTC <= Config.ttcCritical {
-            threatLevel = "CRITICAL"
-        } else if distZ <= Config.distDangerCM || primaryTTC <= Config.ttcWarning {
-            threatLevel = "DANGER"
-        } else if distZ <= Config.distWarningCM {
-            threatLevel = "WARNING"
-        } else {
-            threatLevel = "SAFE"
+        if ["LEFT", "CENTER", "RIGHT"].allSatisfy({
+            (obstacleResult.sectorDists[$0] ?? .infinity) <= Config.distCriticalCM
+        }) {
+            result.safeDirection = "STOP"
+            result.guidanceState = "HAZARD_BLOCKED (STOP)"
         }
-
-        // 3-Sector Threat Analysis
-        let distL = obstacleResult.sectorDists["LEFT"] ?? 250.0
-        let distC = obstacleResult.sectorDists["CENTER"] ?? 250.0
-        let distR = obstacleResult.sectorDists["RIGHT"] ?? 250.0
-
-        let vzL = (pan < -0.20) ? smoothedVz : 0.0
-        let vzC = (abs(pan) <= 0.20) ? effectiveVz : 0.0
-        let vzR = (pan > 0.20) ? smoothedVz : 0.0
-
-        let ttcL = (distL <= Config.distCriticalCM) ? 0.5 : (vzL > 20.0 ? distL / vzL : Float.infinity)
-        let ttcC = (distC <= Config.distCriticalCM) ? 0.5 : (vzC > 20.0 ? distC / vzC : Float.infinity)
-        let ttcR = (distR <= Config.distCriticalCM) ? 0.5 : (vzR > 20.0 ? distR / vzR : Float.infinity)
-
-        let threatL = SectorThreat(
-            name: "LEFT", distCM: distL, velocityZ: vzL, ttc: ttcL,
-            threatLevel: sectorThreatLevel(dist: distL, ttc: ttcL)
-        )
-        let threatC = SectorThreat(
-            name: "CENTER", distCM: distC, velocityZ: vzC, ttc: ttcC,
-            threatLevel: sectorThreatLevel(dist: distC, ttc: ttcC)
-        )
-        let threatR = SectorThreat(
-            name: "RIGHT", distCM: distR, velocityZ: vzR, ttc: ttcR,
-            threatLevel: sectorThreatLevel(dist: distR, ttc: ttcR)
-        )
-
-        let threats: [String: SectorThreat] = [
-            "LEFT": threatL,
-            "CENTER": threatC,
-            "RIGHT": threatR
-        ]
-
-        // Safe Direction Selection with Hysteresis
-        let safeDir: String
-        let guidanceState: String
-
-        if distC <= Config.distCriticalCM && distL <= Config.distCriticalCM && distR <= Config.distCriticalCM {
-            safeDir = "STOP"
-            guidanceState = "HAZARD_BLOCKED (STOP)"
-        } else if obstacleResult.allObstacles.count > 0 || distC < Config.distWarningCM {
-            safeDir = "NONE"
-            guidanceState = "HAZARD_DETECTED"
-        } else {
-            safeDir = "NONE"
-            guidanceState = "PATH_UNVERIFIED"
-        }
-        lastSafeDirection = safeDir
-
-        // Directive 01B-A+ Task A+1: Không triệt tiêu cảnh báo chỉ vì quay camera/IMU pan.
-        // isEvading giữ nguyên false trong camera-only để bảo toàn 100% cảnh báo an toàn.
-        let isEvading = false
-
-        let result = KinematicsResult(
-            primaryTTC: primaryTTC,
-            primaryVelocityZ: smoothedVz,
-            threats: threats,
-            safeDirection: safeDir,
-            isEvading: isEvading,
-            threatLevel: threatLevel,
-            guidanceState: guidanceState
-        )
-
-        cachedResult = result
+        // Existing IMU collection and camera-only evasion policy stay intact.
+        result.isEvading = false
+        cached = result
         return result
     }
 
-    private func sectorThreatLevel(dist: Float, ttc: Float) -> String {
-        if dist <= Config.distCriticalCM || ttc <= Config.ttcCritical {
-            return "CRITICAL"
-        } else if dist <= Config.distDangerCM || ttc <= Config.ttcWarning {
-            return "WARNING"
-        } else {
-            return "SAFE"
+    private func velocity(_ track: Track) -> Float {
+        guard track.times.count >= 3 else { return 0 }
+        let origin = track.times[0]
+        let ts = track.times.map { $0 - origin }
+        let meanT = ts.reduce(0,+) / Double(ts.count)
+        let meanD = track.distances.reduce(0,+) / Float(ts.count)
+        var numerator = 0.0
+        var denominator = 0.0
+        for i in ts.indices {
+            let dt = ts[i] - meanT
+            numerator += dt * Double(track.distances[i] - meanD)
+            denominator += dt * dt
         }
-    }
-
-    private func computeSectorSafetyScore(medianDist: Float, ttc: Float, maxVz: Float) -> Float {
-        let w1 = Config.safetyWClearance
-        let w2 = Config.safetyWTtc
-        let w3 = Config.safetyWVz
-
-        let cDist = min(1.0, max(0.0, medianDist / 250.0))
-        let sClearance = cDist
-
-        let sTtcThreat: Float
-        if ttc.isFinite && ttc > 0.0 {
-            sTtcThreat = min(1.0, max(0.0, (1.0 / max(ttc, 0.2)) / 5.0))
-        } else {
-            sTtcThreat = 0.0
-        }
-
-        let sVzPenalty = min(1.0, max(0.0, max(0.0, maxVz) / 100.0))
-        let rawScore = w1 * sClearance - w2 * sTtcThreat - w3 * sVzPenalty
-        return min(1.0, max(0.0, rawScore))
+        guard denominator > 1e-9 else { return track.velocity }
+        let raw = Float(-numerator / denominator)
+        let filtered = abs(raw) < Config.vzDeadbandCmS ? 0 : raw
+        return Config.velocitySmoothing * filtered + (1-Config.velocitySmoothing) * track.velocity
     }
 }

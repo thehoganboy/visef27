@@ -1,229 +1,176 @@
-// HorusEyes 2.0 — AuditoryBudgetManager.swift
-// ════════════════════════════════════════════════════════════════════════════════
-// Strict Single-Stream Auditory Budgeting + CRITICAL Preemption + Uncertainty Hysteresis
-// ════════════════════════════════════════════════════════════════════════════════
-
 import Foundation
 
 struct BudgetDecision {
-    let isActive: Bool
-    let pan: Float
-    let proximity: Float
-    let distCM: Float
-    let ttc: Float
-    let priorityScore: Float
-    let volumeFactor: Float
-    let safeDirection: String
-    let cueMode: String          // "SHARP_PING", "ACOUSTIC_BLUR", "SYSTEM_FAULT_TONE", "MUTED"
-    let threatLevel: String
-    let suppressedCount: Int
+    var isActive = false
+    var pan: Float = 0
+    var proximity: Float = 0
+    var distCM: Float = .nan
+    var ttc: Float = .nan
+    var priorityScore: Float = 0
+    var volumeFactor: Float = 0
+    var safeDirection = "NONE"
+    var cueMode = "MUTED"
+    var threatLevel = "UNKNOWN"
+    var suppressedCount = 0
+    var guidanceState = "PATH_UNVERIFIED"
+    var activeObstacleID = 0
+    var velocityZ: Float = .nan
+    var evidenceState = "UNVERIFIED"
+    var sensorFault = false
+    var evidenceAgeSeconds: Double = 0
+    var suppressedObstacles: [SingleObstacle] = []
 }
 
 final class AuditoryBudgetManager {
-    // Single Stream Arbitration
-    private var currentActiveId: Int? = nil
-    private var activeHoldCounter: Int = 0
-    private var pendingSwitchId: Int? = nil
-    private var pendingSwitchCounter: Int = 0
+    private struct Candidate {
+        let obstacle: SingleObstacle
+        let distance: Float
+        let ttc: Float
+        let proximity: Float
+        let threat: String
+        let score: Double
+    }
+    private var activeID: Int?
+    private var hold = 0
+    private var pendingID: Int?
+    private var pendingCount = 0
+    private var cue = "MUTED"
+    private var lastTimestamp: Double?
+    private var lastDecision = BudgetDecision()
+    private var lastHazard: BudgetDecision?
+    private var lastSeen: Double?
 
-    // Uncertainty Hysteresis Memory
-    private var currentCueMode: String = "SHARP_PING"
-
-    // Configuration Constants
-    private let hysteresisBoost: Float = 1.15
-    private let minHoldFrames: Int = 5
-    private let switchConfirmFrames: Int = 3
-
-    init() {}
-
-    // Threat Score Calculation: 1/TTC + 1/Z^1.5 (NO penalty reduction on high uncertainty)
-    static func computeThreatScore(
-        ttc: Float,
-        proximity: Float,
-        distCM: Float,
-        uncertainty: Float = 0.0
-    ) -> Float {
-        let kinetic: Float
-        if ttc.isFinite && ttc > 0.0 {
-            kinetic = 1.0 / max(ttc, Config.ttcEpsilon)
-        } else {
-            kinetic = 0.0
-        }
-
-        let safeDist = max(10.0, distCM)
-        let staticRisk = pow(80.0 / safeDist, 1.5)
-        let proxBias = 0.25 * proximity
-
-        return kinetic + staticRisk + proxBias
+    private func reset(_ id: Int? = nil) {
+        activeID = id
+        hold = id == nil ? 0 : 1
+        pendingID = nil
+        pendingCount = 0
     }
 
-    func coordinate(
-        obstacleResult: ObstacleDetectionResult,
-        kinematicsResult: KinematicsResult
-    ) -> BudgetDecision {
-        let distCM = obstacleResult.distCM
-        let ttc = kinematicsResult.primaryTTC
-        let threatLevel = kinematicsResult.threatLevel
-        let safeDir = kinematicsResult.safeDirection
-        _ = obstacleResult.uncertaintyScore
-        let isEvading = kinematicsResult.isEvading
-
-        // ── 0. Sensor Fault / 0-Lux Blind Override ────────────────────────────
-        if obstacleResult.isZeroLuxBlind || obstacleResult.modeText.contains("SENSOR_BLIND") {
-            return BudgetDecision(
-                isActive: true,
-                pan: 0.0,
-                proximity: 1.0,
-                distCM: 0.0,
-                ttc: 0.0,
-                priorityScore: 99.0,
-                volumeFactor: 1.0,
-                safeDirection: "STOP",
-                cueMode: "SYSTEM_FAULT_TONE",
-                threatLevel: "CRITICAL",
-                suppressedCount: 0
-            )
-        }
-
-        // ── 1. Total Auditory Suppression Rule ────────────────────────────────
-        // Complete silence if in safe region to prevent cognitive fatigue
-        let isSuppressed = (threatLevel == "SAFE" || distCM >= Config.distSafeCM ||
-                            obstacleResult.modeText.hasPrefix("SAFE") ||
-                            (distCM >= Config.distAlertCM && ttc > Config.ttcWarning))
-
-        if isSuppressed {
-            currentActiveId = nil
-            activeHoldCounter = 0
-            pendingSwitchId = nil
-            pendingSwitchCounter = 0
-            currentCueMode = "MUTED"
-
-            return BudgetDecision(
-                isActive: false,
-                pan: 0.0,
-                proximity: 0.0,
-                distCM: distCM,
-                ttc: Float.infinity,
-                priorityScore: 0.0,
-                volumeFactor: 0.0,
-                safeDirection: safeDir,
-                cueMode: "MUTED",
-                threatLevel: "SAFE",
-                suppressedCount: max(1, obstacleResult.allObstacles.count)
-            )
-        }
-
-        // ── 2. Single-Stream Allocation with CRITICAL Preemption ──────────────
-        let allObstacles = obstacleResult.allObstacles.isEmpty ? [
-            SingleObstacle(
-                id: 1, x: obstacleResult.x, y: obstacleResult.y,
-                bbox: obstacleResult.bbox, pan: obstacleResult.pan,
-                proximity: obstacleResult.proximity, distCM: obstacleResult.distCM,
-                modeText: obstacleResult.modeText,
-                uncertaintyScore: obstacleResult.uncertaintyScore,
-                isWall: obstacleResult.isWall
-            )
-        ] : obstacleResult.allObstacles
-
-        var scored = [(score: Float, rawScore: Float, obs: SingleObstacle, ttc: Float)]()
-        for obs in allObstacles {
-            let obsTtc = ttc
-            let rawScore = AuditoryBudgetManager.computeThreatScore(
-                ttc: obsTtc, proximity: obs.proximity, distCM: obs.distCM, uncertainty: obs.uncertaintyScore
-            )
-            let isCurrentActive = (currentActiveId != nil && currentActiveId == obs.id)
-            let effectiveScore = isCurrentActive ? (rawScore * hysteresisBoost) : rawScore
-            scored.append((effectiveScore, rawScore, obs, obsTtc))
-        }
-
-        scored.sort { $0.score > $1.score }
-        let top = scored.first!
-
-        // CRITICAL Preemption: If obstacle is critical (TTC <= 1.0s or Z <= 40cm), preempt immediately
-        let isTopCritical = (top.ttc <= Config.ttcCritical || top.obs.distCM <= Config.distCriticalCM)
-        let winnerObs: SingleObstacle
-        let winnerTtc: Float
-        let winnerScore: Float
-
-        if isTopCritical && (currentActiveId != top.obs.id) {
-            currentActiveId = top.obs.id
-            activeHoldCounter = 1
-            pendingSwitchId = nil
-            pendingSwitchCounter = 0
-            winnerObs = top.obs
-            winnerTtc = top.ttc
-            winnerScore = top.rawScore
-        } else if currentActiveId == nil || currentActiveId == top.obs.id {
-            currentActiveId = top.obs.id
-            activeHoldCounter += 1
-            pendingSwitchId = nil
-            pendingSwitchCounter = 0
-            winnerObs = top.obs
-            winnerTtc = top.ttc
-            winnerScore = top.rawScore
-        } else {
-            // New obstacle vying for audio stream
-            if pendingSwitchId == top.obs.id {
-                pendingSwitchCounter += 1
-            } else {
-                pendingSwitchId = top.obs.id
-                pendingSwitchCounter = 1
-            }
-
-            if pendingSwitchCounter >= switchConfirmFrames || (activeHoldCounter >= minHoldFrames && pendingSwitchCounter >= 2) {
-                currentActiveId = top.obs.id
-                activeHoldCounter = 1
-                pendingSwitchId = nil
-                pendingSwitchCounter = 0
-                winnerObs = top.obs
-                winnerTtc = top.ttc
-                winnerScore = top.rawScore
-            } else {
-                // Keep existing obstacle
-                activeHoldCounter += 1
-                winnerObs = top.obs
-                winnerTtc = top.ttc
-                winnerScore = top.rawScore
-            }
-        }
-
-        // ── 3. Direct Spatial Hazard Localization (FIX-M01 & TASK 01A-2) ──────
-        let outputPan: Float
-        if safeDir == "STOP" {
-            outputPan = 0.0
-        } else {
-            outputPan = max(Float(-1.0), min(Float(1.0), winnerObs.pan))
-        }
-
-        // ── 4. Full Warning Volume Preservation (Directive 01B Task A2) ──────
-        // Do not attenuate warning volume solely based on camera rotation
-        let volumeFactor: Float = 1.0
-
-        // ── 5. Uncertainty Hysteresis [0.38, 0.48] ───────────────────────────
-        let cueMode: String
-        if winnerObs.uncertaintyScore >= Config.uncertaintyBlurOn {
-            cueMode = "ACOUSTIC_BLUR"
-        } else if winnerObs.uncertaintyScore <= Config.uncertaintyBlurOff {
-            cueMode = "SHARP_PING"
-        } else {
-            cueMode = currentCueMode
-        }
-        currentCueMode = cueMode
-
-        let suppressedCount = max(0, allObstacles.count - 1)
-
-        return BudgetDecision(
-            isActive: true,
-            pan: outputPan,
-            proximity: winnerObs.proximity,
-            distCM: winnerObs.distCM,
-            ttc: winnerTtc,
-            priorityScore: winnerScore,
-            volumeFactor: volumeFactor,
-            safeDirection: safeDir,
-            cueMode: cueMode,
-            threatLevel: threatLevel,
-            suppressedCount: suppressedCount
+    private func candidate(_ obstacle: SingleObstacle, _ kin: KinematicsResult) -> Candidate {
+        let distance = obstacle.distCM.isFinite && obstacle.distCM > 0 ? obstacle.distCM : .nan
+        let inputTTC = kin.obstacleTTCs[obstacle.id] ?? .nan
+        let ttc: Float = inputTTC >= 0 ? inputTTC : .nan
+        let proximity: Float = obstacle.proximity.isFinite ? max(0,min(1,obstacle.proximity)) : 0
+        let ordinary = kin.obstacleThreats[obstacle.id] ?? (
+            distance < Config.distWarningCM || ttc <= Config.ttcWarning ? "WARNING" : "SAFE"
         )
+        let threat: String
+        if distance <= Config.distCriticalCM || ttc <= Config.ttcCritical { threat = "CRITICAL" }
+        else if distance < Config.distSafeCM && ordinary == "WARNING" { threat = "WARNING" }
+        else if distance.isNaN || ttc.isNaN { threat = "UNKNOWN" }
+        else { threat = "SAFE" }
+        let kinetic = ttc.isFinite ? 1 / max(Double(ttc),Double(Config.ttcEpsilon)) : 0
+        let staticRisk = distance.isFinite ? pow(80 / max(10,Double(distance)),1.5) : 0
+        return Candidate(obstacle: obstacle, distance: distance, ttc: ttc, proximity: proximity,
+            threat: threat, score: kinetic + staticRisk + 0.25 * Double(proximity))
+    }
+
+    private func select(_ eligible: [Candidate]) -> Candidate {
+        let critical = eligible.filter { $0.threat == "CRITICAL" }
+        if let winner = critical.sorted(by: {
+            $0.score == $1.score ? $0.obstacle.id < $1.obstacle.id : $0.score > $1.score
+        }).first {
+            reset(winner.obstacle.id)
+            return winner
+        }
+        let top = eligible.sorted {
+            let a = $0.score * ($0.obstacle.id == activeID ? 1.15 : 1)
+            let b = $1.score * ($1.obstacle.id == activeID ? 1.15 : 1)
+            return a == b ? $0.obstacle.id < $1.obstacle.id : a > b
+        }[0]
+        guard let current = eligible.first(where: { $0.obstacle.id == activeID }) else {
+            reset(top.obstacle.id)
+            return top
+        }
+        if top.obstacle.id == activeID {
+            hold += 1
+            pendingID = nil
+            pendingCount = 0
+            return current
+        }
+        if pendingID != top.obstacle.id { pendingID = top.obstacle.id; pendingCount = 0 }
+        pendingCount += 1
+        if pendingCount >= 3 || (hold >= 5 && pendingCount >= 2) {
+            reset(top.obstacle.id)
+            return top
+        }
+        hold += 1
+        return current
+    }
+
+    func coordinate(obstacleResult scene: ObstacleDetectionResult, kinematicsResult kin: KinematicsResult) -> BudgetDecision {
+        let at = kin.frameTimestamp
+        if let at = at {
+            if !at.isFinite { return lastDecision }
+            if let previous = lastTimestamp, at <= previous { return lastDecision }
+        }
+        let candidates = scene.allObstacles.filter(isRealObstacle).map { candidate($0, kin) }
+        let eligible = candidates.filter { $0.threat == "CRITICAL" || $0.threat == "WARNING" }
+        let fault = scene.isZeroLuxBlind || !scene.isValid || !scene.distCM.isFinite ||
+            scene.sectorDists.values.contains { !$0.isFinite } ||
+            scene.modeText.hasPrefix("SENSOR_") || scene.modeText.hasPrefix("VISUAL_EVIDENCE_DEGRADED") ||
+            scene.allObstacles.contains { $0.modeText.hasPrefix("SENSOR_") }
+        let missing = lastHazard.map { stale in
+            fault || !candidates.contains {
+                $0.obstacle.id == stale.activeObstacleID && $0.threat != "UNKNOWN" && $0.distance.isFinite
+            }
+        } ?? false
+        var decision = BudgetDecision()
+        if let stale = lastHazard, missing, let at = at, let seen = lastSeen,
+            at <= seen + Config.coastingDuration &&
+            (eligible.isEmpty || (stale.threatLevel == "CRITICAL" && !eligible.contains { $0.threat == "CRITICAL" })) {
+            decision = stale
+            decision.evidenceState = "STALE"
+            decision.evidenceAgeSeconds = at - seen
+            decision.sensorFault = fault
+            decision.safeDirection = "NONE"
+            decision.guidanceState = "HAZARD_DETECTED"
+            decision.suppressedObstacles = candidates.map { $0.obstacle }
+            decision.suppressedCount = candidates.count
+            reset()
+        } else if !eligible.isEmpty {
+            let winner = select(eligible)
+            let obstacle = winner.obstacle
+            if !obstacle.uncertaintyScore.isFinite || obstacle.uncertaintyScore >= Config.uncertaintyBlurOn {
+                cue = "ACOUSTIC_BLUR"
+            } else if obstacle.uncertaintyScore <= Config.uncertaintyBlurOff || cue == "MUTED" {
+                cue = "SHARP_PING"
+            }
+            decision.isActive = true
+            decision.pan = obstacle.pan.isFinite ? max(-1,min(1,obstacle.pan)) : 0
+            decision.proximity = winner.proximity
+            decision.distCM = winner.distance
+            decision.ttc = winner.ttc
+            decision.priorityScore = Float(winner.score)
+            decision.volumeFactor = 1
+            decision.safeDirection = kin.safeDirection == "STOP" ? "STOP" : "NONE"
+            decision.guidanceState = ["HAZARD_BLOCKED (STOP)","DROP_OFF_WARNING"].contains(kin.guidanceState) ?
+                kin.guidanceState : "HAZARD_DETECTED"
+            decision.cueMode = cue
+            decision.threatLevel = winner.threat
+            decision.activeObstacleID = obstacle.id
+            decision.velocityZ = kin.obstacleVzs[obstacle.id] ?? .nan
+            decision.evidenceState = "CURRENT"
+            decision.sensorFault = fault
+            decision.suppressedObstacles = candidates.filter { $0.obstacle.id != obstacle.id }.map { $0.obstacle }
+            decision.suppressedCount = decision.suppressedObstacles.count
+            if !fault { lastHazard = decision; lastSeen = at }
+        } else {
+            reset()
+            cue = "MUTED"
+            lastHazard = nil
+            lastSeen = nil
+            if !missing && !fault && !candidates.isEmpty && candidates.allSatisfy({ $0.threat == "SAFE" }) {
+                decision.threatLevel = "SAFE"
+            }
+            decision.sensorFault = fault
+            decision.evidenceState = fault ? "FAULT" : "UNVERIFIED"
+            decision.suppressedCount = candidates.count
+            decision.suppressedObstacles = candidates.map { $0.obstacle }
+        }
+        lastTimestamp = at
+        lastDecision = decision
+        return decision
     }
 }

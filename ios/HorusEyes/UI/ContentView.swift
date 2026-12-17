@@ -19,9 +19,14 @@ struct ContentView: View {
 
     // ── Observable Pipeline Telemetry (Internal States) ───────────────────────
     @State private var isSystemPaused: Bool = false
-    @State private var safeDirection: String = "RIGHT"
-    @State private var threatLevel: String = "SAFE"
-    @State private var guidanceState: String = "ESCAPE_RIGHT"
+    @State private var pipelineQueue = DispatchQueue(label: "HorusEyes.DecisionPipeline")
+    @State private var pipelineGeneration: UInt64 = 0
+    @State private var frameInFlight = false
+    @State private var selectedDecision = BudgetDecision()
+    @State private var trackedResult: ObstacleDetectionResult?
+    @State private var safeDirection: String = "NONE"
+    @State private var threatLevel: String = "UNKNOWN"
+    @State private var guidanceState: String = "PATH_UNVERIFIED"
     @State private var currentDistCM: Float = 250.0
     @State private var currentVz: Float = 0.0
     @State private var currentTTC: Float = Float.infinity
@@ -47,7 +52,7 @@ struct ContentView: View {
                 // LAYER 1: AR Bounding Boxes & Tracking Overlay (Cleaned)
                 // ════════════════════════════════════════════════════════════
                 TrackingOverlayView(
-                    result: depthEngine.lastResult,
+                    result: selectedDecision.evidenceState == "CURRENT" ? trackedResult : nil,
                     threatLevel: threatLevel,
                     safeDirection: safeDirection,
                     isPaused: isSystemPaused
@@ -82,19 +87,19 @@ struct ContentView: View {
                         Spacer()
 
                         // Center Escape Guidance Banner
-                        if !isSystemPaused, let res = depthEngine.lastResult {
-                            let isSafe = res.distCM >= Config.distSafeCM || res.modeText.hasPrefix("SAFE")
-                            let bannerColor = isSafe ? Color.green : colorForThreat(distCM: res.distCM)
+                        if !isSystemPaused, trackedResult != nil {
+                            let isSafe = !selectedDecision.isActive
+                            let bannerColor = isSafe ? Color.green : colorForThreat(distCM: selectedDecision.distCM)
                             HStack(spacing: 8) {
                                 Image(systemName: isSafe ? "checkmark.shield.fill" : "exclamationmark.triangle.fill")
                                     .font(.system(size: 12, weight: .bold))
                                     .foregroundColor(bannerColor)
                                 if isSafe {
-                                    Text("ĐƯỜNG THOÁNG (Chưa kiểm chứng)")
+                                    Text(selectedDecision.sensorFault ? "LỖI CẢM BIẾN" : "ĐƯỜNG CHƯA XÁC MINH")
                                         .font(.system(size: 12, weight: .black, design: .rounded))
                                         .foregroundColor(.white)
                                 } else {
-                                    Text("\(Int(res.distCM))cm • CẢNH BÁO \(hazardDirectionLabel(pan: res.pan))")
+                                    Text(hazardLabel)
                                         .font(.system(size: 12, weight: .black, design: .rounded))
                                         .foregroundColor(bannerColor)
                                 }
@@ -155,7 +160,7 @@ struct ContentView: View {
                         Spacer()
 
                         // Center: 3-Sector Clearance Meter
-                        if !isSystemPaused, let res = depthEngine.lastResult {
+                        if !isSystemPaused, let res = trackedResult {
                             HStack(spacing: 8) {
                                 sectorPill(title: "TRÁI", distCM: res.sectorDists["LEFT"] ?? 250.0)
                                 sectorPill(title: "GIỮA", distCM: res.sectorDists["CENTER"] ?? 250.0)
@@ -216,7 +221,7 @@ struct ContentView: View {
     // ── Sector Pill Subview ───────────────────────────────────────────────────
     private func sectorPill(title: String, distCM: Float) -> some View {
         let color = colorForThreat(distCM: distCM)
-        let distText = distCM >= Config.distSafeCM ? ">2.5m" : "\(Int(distCM))cm"
+        let distText = !distCM.isFinite ? "--" : distCM >= Config.distSafeCM ? ">2.5m" : "\(Int(distCM))cm"
         return HStack(spacing: 4) {
             Circle().fill(color).frame(width: 6, height: 6)
             Text("\(title): \(distText)")
@@ -252,48 +257,46 @@ struct ContentView: View {
 
         // 2. Link Camera Stream to Perception & Kinematics Loop
         cameraManager.onFrameProcessed = { pixelBuffer, frameId, aeSettle, luma in
-            guard !self.isSystemPaused else { return }
-
-            // Step 1: Spatial Depth Estimation + Multi-Obstacle Detection
-            let obsResult = self.depthEngine.processFrame(
-                pixelBuffer: pixelBuffer,
-                frameId: frameId,
-                aeSettleFramesRemaining: aeSettle,
-                meanLuma: luma,
-                isZeroLuxBlind: self.cameraManager.isZeroLuxBlind
-            )
-
-            // Step 2: Kinematics Centroid Tracking & TTC Computation
-            let now = CACurrentMediaTime()
-            let kinResult = self.kinematicsEngine.compute(
-                obstacleResult: obsResult,
-                frameId: frameId,
-                timestamp: now,
-                aeSettleRemaining: aeSettle,
-                userWalkSpeedCmS: self.imuManager.estimatedWalkSpeedCmS,
-                imuYawRateRadS: self.imuManager.yawRateRadS
-            )
-
-            // Step 3: Auditory Budget Coordination & Priority Arbitration
-            let decision = self.budgetManager.coordinate(
-                obstacleResult: obsResult,
-                kinematicsResult: kinResult
-            )
-
-            // Step 4: Spatial Audio & Acoustic Actuation
-            self.audioEngine.update(decision: decision)
-
-            // Step 5: Update Telemetry State on Main Thread
+            // UI and IMU values are sampled on their owning main thread.
             DispatchQueue.main.async {
-                self.safeDirection = kinResult.safeDirection
-                self.threatLevel = kinResult.threatLevel
-                self.guidanceState = kinResult.guidanceState
-                self.currentDistCM = decision.distCM
-                self.currentVz = kinResult.primaryVelocityZ
-                self.currentTTC = decision.ttc
-                self.currentUncertainty = obsResult.uncertaintyScore
-                self.currentCueMode = decision.cueMode
-                self.sectorDists = obsResult.sectorDists
+                guard !self.isSystemPaused, !self.frameInFlight else { return }
+                self.frameInFlight = true
+                let generation = self.pipelineGeneration
+                let now = CACurrentMediaTime()
+                let speed = self.imuManager.estimatedWalkSpeedCmS
+                let yaw = self.imuManager.yawRateRadS
+                let blind = self.cameraManager.isZeroLuxBlind
+                self.pipelineQueue.async {
+                    var observation = self.depthEngine.processFrame(
+                        pixelBuffer: pixelBuffer, frameId: frameId,
+                        aeSettleFramesRemaining: aeSettle, meanLuma: luma, isZeroLuxBlind: blind
+                    )
+                    let motion = self.kinematicsEngine.compute(
+                        obstacleResult: observation, frameId: frameId, timestamp: now,
+                        aeSettleRemaining: aeSettle, userWalkSpeedCmS: speed, imuYawRateRadS: yaw
+                    )
+                    observation.allObstacles = motion.trackedObstacles
+                    let decision = self.budgetManager.coordinate(obstacleResult: observation, kinematicsResult: motion)
+                    let tracked = observation
+                    DispatchQueue.main.async {
+                        self.frameInFlight = false
+                        guard !self.isSystemPaused, generation == self.pipelineGeneration else { return }
+                        self.audioEngine.update(decision: decision)
+                        self.selectedDecision = decision
+                        self.trackedResult = tracked
+                        self.safeDirection = decision.safeDirection
+                        self.threatLevel = decision.threatLevel
+                        self.guidanceState = decision.guidanceState
+                        self.currentDistCM = decision.distCM
+                        self.currentVz = decision.velocityZ
+                        self.currentTTC = decision.ttc
+                        self.currentUncertainty = tracked.allObstacles.first {
+                            $0.id == decision.activeObstacleID
+                        }?.uncertaintyScore ?? 1
+                        self.currentCueMode = decision.cueMode
+                        self.sectorDists = tracked.sectorDists
+                    }
+                }
             }
         }
 
@@ -304,6 +307,7 @@ struct ContentView: View {
     }
 
     private func stopPipeline() {
+        pipelineGeneration &+= 1
         cameraManager.stop()
         audioEngine.stop()
         imuManager.stopMotionTracking()
@@ -311,19 +315,26 @@ struct ContentView: View {
 
     // ── UI User Actions ───────────────────────────────────────────────────────
     private func togglePauseState() {
+        pipelineGeneration &+= 1
         isSystemPaused.toggle()
         if isSystemPaused {
             notificationFeedback.notificationOccurred(.warning)
             audioEngine.playEarcon(type: "PAUSE")
             audioEngine.update(decision: BudgetDecision(
-                isActive: false, pan: 0, proximity: 0, distCM: 250, ttc: .infinity,
+                isActive: false, pan: 0, proximity: 0, distCM: .nan, ttc: .nan,
                 priorityScore: 0, volumeFactor: 0, safeDirection: "STOP", cueMode: "MUTED",
-                threatLevel: "SAFE", suppressedCount: 0
+                threatLevel: "UNKNOWN", suppressedCount: 0
             ))
         } else {
             notificationFeedback.notificationOccurred(.success)
             audioEngine.playEarcon(type: "MUTE")
         }
+    }
+
+    private var hazardLabel: String {
+        let range = selectedDecision.distCM.isFinite ? String(format: "%.0fcm", selectedDecision.distCM) : "--"
+        let evidence = selectedDecision.evidenceState == "STALE" ? "VỊ TRÍ CUỐI" : "CẢNH BÁO"
+        return "\(range) • \(evidence) \(hazardDirectionLabel(pan: selectedDecision.pan))"
     }
 
     private func hazardDirectionLabel(pan: Float) -> String {
