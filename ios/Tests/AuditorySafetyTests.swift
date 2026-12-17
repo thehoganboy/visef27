@@ -255,11 +255,11 @@ final class AuditorySafetyTests: XCTestCase {
         for _ in 0..<60 {
             mailbox.publish(warning)
             for _ in 0..<10 { render() }
-            let start = ProcessInfo.processInfo.systemUptime
+            let start = DispatchTime.now().uptimeNanoseconds
             mailbox.publish(critical)
             render()
             XCTAssertGreaterThan(right.map(abs).max()!,0.01)
-            samples.append((ProcessInfo.processInfo.systemUptime-start)*1000)
+            samples.append(Double(DispatchTime.now().uptimeNanoseconds-start)/1e6)
         }
         samples.sort()
         print(String(format: "[HE-001 iOS HOST] 60 synchronous publication-to-first-PCM-block trials, 44.1 kHz, 441 frames P50=%.3f ms P95=%.3f ms P99=%.3f ms",

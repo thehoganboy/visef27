@@ -4,6 +4,9 @@ on:
     branches: [fix/he-001-ios-parity]
     paths: ['ios/**', 'tests/golden_test_cases.json', '.github/workflows/he001_ios_parity.yml']
   workflow_dispatch:
+concurrency:
+  group: he001-ios-parity-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   ios-parity:
     runs-on: macos-latest

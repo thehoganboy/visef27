@@ -87,7 +87,7 @@ struct ContentView: View {
                         Spacer()
 
                         // Center Escape Guidance Banner
-                        if !isSystemPaused, let res = trackedResult {
+                        if !isSystemPaused, trackedResult != nil {
                             let isSafe = !selectedDecision.isActive
                             let bannerColor = isSafe ? Color.green : colorForThreat(distCM: selectedDecision.distCM)
                             HStack(spacing: 8) {
@@ -221,7 +221,7 @@ struct ContentView: View {
     // ── Sector Pill Subview ───────────────────────────────────────────────────
     private func sectorPill(title: String, distCM: Float) -> some View {
         let color = colorForThreat(distCM: distCM)
-        let distText = distCM >= Config.distSafeCM ? ">2.5m" : "\(Int(distCM))cm"
+        let distText = !distCM.isFinite ? "--" : distCM >= Config.distSafeCM ? ">2.5m" : "\(Int(distCM))cm"
         return HStack(spacing: 4) {
             Circle().fill(color).frame(width: 6, height: 6)
             Text("\(title): \(distText)")
