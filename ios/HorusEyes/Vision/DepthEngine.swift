@@ -104,6 +104,8 @@ final class DepthEngine: ObservableObject {
             setupCoreMLModel()
             nextModelAttempt = CACurrentMediaTime()+Config.healthRetry
         }
+        // Frames during the retry interval must not postpone the next attempt.
+        guard vnModel != nil else { return unavailable(width: width,height: height) }
         guard let rawDisparity = inferDisparity(pixelBuffer: pixelBuffer),
               disparityHealthError(rawDisparity,width: gridW,height: gridH) == nil else {
             vnModel = nil
@@ -185,17 +187,15 @@ final class DepthEngine: ObservableObject {
         return nil
     }
 
-    private func extractDisparityGrid(from multiArray: MLMultiArray) -> [Float] {
+    private func extractDisparityGrid(from multiArray: MLMultiArray) -> [Float]? {
         let shape = multiArray.shape.map { $0.intValue }
-        let mW: Int
-        let mH: Int
-        if shape.count >= 2 {
-            mW = shape[shape.count - 1]
-            mH = shape[shape.count - 2]
-        } else {
-            mW = 256
-            mH = 256
-        }
+        guard shape.count >= 2 else { return nil }
+        let mW = shape[shape.count - 1]
+        let mH = shape[shape.count - 2]
+        let strides = multiArray.strides.map { $0.intValue }
+        guard mW > 0, mH > 0, mW <= multiArray.count / mH,
+              strides.last == 1, strides[strides.count-2] == mW,
+              [.float16,.float32,.double].contains(multiArray.dataType) else { return nil }
 
         var disparity = [Float](repeating: 200.0, count: gridW * gridH)
 
