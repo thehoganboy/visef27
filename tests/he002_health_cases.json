@@ -1,0 +1,64 @@
+{
+  "columns": ["monotonic_seconds", "event", "argument", "expected_phase", "expected_pcm"],
+  "cases": [
+    {"id": "startup-no-frame", "audio": false, "steps": [
+      [0, "tick", null, "INITIALIZING", "SILENCE"],
+      [0.49, "tick", null, "INITIALIZING", "SILENCE"],
+      [0.50, "tick", null, "FAULT", "FAULT"],
+      [0.55, "valid", [1, "NONE"], "OPERATIONAL", "SILENCE"]
+    ]},
+    {"id": "camera-freezes-on-critical", "audio": false, "steps": [
+      [0, "valid", [1, "CRITICAL"], "OPERATIONAL", "CRITICAL"],
+      [0.25, "reject_frame", [1, 0.25], "OPERATIONAL", "CRITICAL"],
+      [0.30, "reject_frame", [2, 0], "OPERATIONAL", "CRITICAL"],
+      [0.40, "reject_frame", [2, "NaN"], "OPERATIONAL", "CRITICAL"],
+      [0.50, "tick", null, "FAULT", "STALE_CRITICAL"],
+      [0.599, "tick", null, "FAULT", "STALE_CRITICAL"],
+      [0.60, "tick", null, "FAULT", "FAULT"],
+      [0.61, "valid", [2, "NONE"], "OPERATIONAL", "SILENCE"]
+    ]},
+    {"id": "inference-stall-with-advancing-camera", "audio": false, "steps": [
+      [0, "valid", [1, "CRITICAL"], "OPERATIONAL", "CRITICAL"],
+      [0.02, "work", 2, "OPERATIONAL", "CRITICAL"],
+      [0.40, "camera", 3, "OPERATIONAL", "CRITICAL"],
+      [0.52, "tick", null, "FAULT", "STALE_CRITICAL"],
+      [0.61, "tick", null, "FAULT", "FAULT"],
+      [0.62, "late", null, "FAULT", "FAULT"],
+      [0.63, "valid", [4, "NONE"], "OPERATIONAL", "SILENCE"]
+    ]},
+    {"id": "visual-fault-and-recovery", "audio": false, "steps": [
+      [0, "valid", [1, "CRITICAL"], "OPERATIONAL", "CRITICAL"],
+      [0.1, "invalid", [2, "VISUAL_EVIDENCE"], "DEGRADED", "STALE_CRITICAL"],
+      [0.2, "invalid", [3, "INFERENCE_ERROR"], "FAULT", "STALE_CRITICAL"],
+      [0.6, "invalid", [4, "VISUAL_EVIDENCE"], "DEGRADED", "FAULT"],
+      [0.7, "valid", [5, "CRITICAL"], "OPERATIONAL", "CRITICAL"]
+    ]},
+    {"id": "audio-startup-and-reconnect", "audio": true, "steps": [
+      [0, "valid", [1, "NONE"], "INITIALIZING", "SILENCE"],
+      [0.1, "audio_fault", null, "FAULT", "FAULT"],
+      [0.2, "audio_pcm", null, "RECOVERING", "FAULT"],
+      [0.3, "valid", [2, "CRITICAL"], "OPERATIONAL", "CRITICAL"],
+      [0.4, "audio_fault", null, "FAULT", "STALE_CRITICAL"],
+      [0.8, "camera", 3, "FAULT", "STALE_CRITICAL"],
+      [0.95, "audio_pcm", null, "FAULT", "FAULT"],
+      [1.0, "valid", [4, "NONE"], "OPERATIONAL", "SILENCE"]
+    ]},
+    {"id": "capture-loses-visibility-during-inference", "audio": false, "steps": [
+      [0, "valid", [1, "CRITICAL"], "OPERATIONAL", "CRITICAL"],
+      [0.04, "work", 2, "OPERATIONAL", "CRITICAL"],
+      [0.07, "obscured", 3, "DEGRADED", "STALE_CRITICAL"],
+      [0.08, "late", null, "DEGRADED", "STALE_CRITICAL"],
+      [0.09, "valid", [4, "NONE"], "OPERATIONAL", "SILENCE"]
+    ]},
+    {"id": "pause-mute-and-fresh-resume", "audio": false, "steps": [
+      [0, "valid", [1, "CRITICAL"], "OPERATIONAL", "CRITICAL"],
+      [0.01, "mute", true, "OPERATIONAL", "SILENCE"],
+      [0.02, "mute", false, "OPERATIONAL", "CRITICAL"],
+      [0.03, "work", 2, "OPERATIONAL", "CRITICAL"],
+      [0.04, "pause", true, "PAUSED", "SILENCE"],
+      [0.08, "pause", false, "RECOVERING", "FAULT"],
+      [0.09, "late", null, "RECOVERING", "FAULT"],
+      [0.10, "valid", [3, "NONE"], "OPERATIONAL", "SILENCE"]
+    ]}
+  ]
+}
