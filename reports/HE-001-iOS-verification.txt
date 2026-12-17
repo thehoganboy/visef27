@@ -1,0 +1,311 @@
+HE-001-iOS verification output
+Accepted base 222cfe990d47e7eafdcac28e47ce87749312ff85
+Code revision 15ed24a19ab56d81dd1d3045ce4b975a13a5cf7c
+
+
+BASELINE | Swift compiler probe of Config/obstacle value types/kinematics/coordinator at 222cfe9
+C:\Users\DELL\AppData\Local\Temp\he001-ios-baseline\AuditoryBudgetManager.swift:69:13: warning: initialization of immutable value 'isEvading' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+
+ 67 |         let safeDir = kinematicsResult.safeDirection
+
+ 68 |         _ = obstacleResult.uncertaintyScore
+
+ 69 |         let isEvading = kinematicsResult.isEvading
+
+    |             `- warning: initialization of immutable value 'isEvading' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+
+ 70 |
+
+ 71 |         // ── 0. Sensor Fault / 0-Lux Blind Override ────────────────────────────
+
+
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+
+   Creating library C:\Users\DELL\AppData\Local\Temp\he001-ios-baseline\probe.lib and object C:\Users\DELL\AppData\Local\Temp\he001-ios-baseline\probe.exp
+
+baseline 41/40cm decision range 40.0
+baseline static 35cm TTC 0.5
+baseline coasting active false
+
+WINDOWS | swift test --package-path ios | initial debug, before high-resolution benchmark correction
+Building for debugging...
+[Computing dependencies]
+[Constructing description]
+[Pre-planning 1 / 154]
+[Planning deferred tasks]
+[Constructing 170 / 301]
+[8 / 52]
+[22 / 52]
+[30 / 53] HorusSafety
+[31 / 53] HorusSafety
+[37 / 59] AudioMailbox
+[38 / 59] HorusSafety
+[43 / 59] HorusSafety
+[43 / 60]
+[44 / 60] HorusSafetyTests-product
+[47 / 63] HorusSafetyTests-product
+[51 / 63] HorusSafetyTests-product
+C:\Users\DELL\AppData\Local\Programs\Swift\Platforms\6.4.3\Windows.platform\Developer\SDKs\Windows.sdk\usr\lib\swift\windows\WinSDK.swiftmodule\x86_64-unknown-windows-msvc.swiftmodule:1:1: warning: reference to type 'wchar_t' broken by a context change; 'wchar_t' was expected to be in '_Builtin_stddef', but now a candidate is found only in 'SwiftShims'
+
+1 | _Builtin_stddef.wchar_t
+
+  | |- warning: reference to type 'wchar_t' broken by a context change; 'wchar_t' was expected to be in '_Builtin_stddef', but now a candidate is found only in 'SwiftShims'
+
+  | |- note: the type was expected to be found in module '_Builtin_stddef' at 'C:\Users\DELL\AppData\Local\Programs\Swift\Toolchains\6.4.3+Asserts\usr\lib\swift\clang\include\module.modulemap'
+
+  | |- note: the type was actually found in module 'SwiftShims' at 'C:\Users\DELL\AppData\Local\Programs\Swift\Platforms\6.4.3\Windows.platform\Developer\SDKs\Windows.sdk\usr\lib\swift\shims\module.modulemap'
+
+  | `- note: declarations in the clang module '_Builtin_stddef' may be hidden by clang preprocessor macros
+
+<unknown>:0: note: attempting to recover from the previous modularization issue
+
+
+[51 / 63] HorusSafety
+C:\Users\DELL\AppData\Local\Programs\Swift\Platforms\6.4.3\Windows.platform\Developer\SDKs\Windows.sdk\usr\lib\swift\windows\WinSDK.swiftmodule\x86_64-unknown-windows-msvc.swiftmodule:1:1: warning: reference to type 'wchar_t' broken by a context change; 'wchar_t' was expected to be in '_Builtin_stddef', but now a candidate is found only in 'SwiftShims'
+
+1 | _Builtin_stddef.wchar_t
+
+  | |- warning: reference to type 'wchar_t' broken by a context change; 'wchar_t' was expected to be in '_Builtin_stddef', but now a candidate is found only in 'SwiftShims'
+
+  | |- note: the type was expected to be found in module '_Builtin_stddef' at 'C:\Users\DELL\AppData\Local\Programs\Swift\Toolchains\6.4.3+Asserts\usr\lib\swift\clang\include\module.modulemap'
+
+  | |- note: the type was actually found in module 'SwiftShims' at 'C:\Users\DELL\AppData\Local\Programs\Swift\Platforms\6.4.3\Windows.platform\Developer\SDKs\Windows.sdk\usr\lib\swift\shims\module.modulemap'
+
+  | `- note: declarations in the clang module '_Builtin_stddef' may be hidden by clang preprocessor macros
+
+<unknown>:0: note: attempting to recover from the previous modularization issue
+
+
+C:\Users\DELL\AppData\Local\Programs\Swift\Platforms\6.4.3\Windows.platform\Developer\SDKs\Windows.sdk\usr\lib\swift\windows\WinSDK.swiftmodule\x86_64-unknown-windows-msvc.swiftmodule:1:1: warning: reference to type 'wchar_t' broken by a context change; 'wchar_t' was expected to be in '_Builtin_stddef', but now a candidate is found only in 'SwiftShims'
+
+1 | _Builtin_stddef.wchar_t
+
+  | |- warning: reference to type 'wchar_t' broken by a context change; 'wchar_t' was expected to be in '_Builtin_stddef', but now a candidate is found only in 'SwiftShims'
+
+  | |- note: the type was expected to be found in module '_Builtin_stddef' at 'C:\Users\DELL\AppData\Local\Programs\Swift\Toolchains\6.4.3+Asserts\usr\lib\swift\clang\include\module.modulemap'
+
+  | |- note: the type was actually found in module 'SwiftShims' at 'C:\Users\DELL\AppData\Local\Programs\Swift\Platforms\6.4.3\Windows.platform\Developer\SDKs\Windows.sdk\usr\lib\swift\shims\module.modulemap'
+
+  | `- note: declarations in the clang module '_Builtin_stddef' may be hidden by clang preprocessor macros
+
+<unknown>:0: note: attempting to recover from the previous modularization issue
+
+
+C:\Users\DELL\AppData\Local\Programs\Swift\Platforms\6.4.3\Windows.platform\Developer\SDKs\Windows.sdk\usr\lib\swift\windows\WinSDK.swiftmodule\x86_64-unknown-windows-msvc.swiftmodule:1:1: warning: reference to type 'wchar_t' broken by a context change; 'wchar_t' was expected to be in '_Builtin_stddef', but now a candidate is found only in 'SwiftShims'
+
+1 | _Builtin_stddef.wchar_t
+
+  | |- warning: reference to type 'wchar_t' broken by a context change; 'wchar_t' was expected to be in '_Builtin_stddef', but now a candidate is found only in 'SwiftShims'
+
+  | |- note: the type was expected to be found in module '_Builtin_stddef' at 'C:\Users\DELL\AppData\Local\Programs\Swift\Toolchains\6.4.3+Asserts\usr\lib\swift\clang\include\module.modulemap'
+
+  | |- note: the type was actually found in module 'SwiftShims' at 'C:\Users\DELL\AppData\Local\Programs\Swift\Platforms\6.4.3\Windows.platform\Developer\SDKs\Windows.sdk\usr\lib\swift\shims\module.modulemap'
+
+  | `- note: declarations in the clang module '_Builtin_stddef' may be hidden by clang preprocessor macros
+
+<unknown>:0: note: attempting to recover from the previous modularization issue
+
+
+C:\Users\DELL\AppData\Local\Programs\Swift\Platforms\6.4.3\Windows.platform\Developer\SDKs\Windows.sdk\usr\lib\swift\windows\WinSDK.swiftmodule\x86_64-unknown-windows-msvc.swiftmodule:1:1: warning: reference to type 'wchar_t' broken by a context change; 'wchar_t' was expected to be in '_Builtin_stddef', but now a candidate is found only in 'SwiftShims'
+
+1 | _Builtin_stddef.wchar_t
+
+  | |- warning: reference to type 'wchar_t' broken by a context change; 'wchar_t' was expected to be in '_Builtin_stddef', but now a candidate is found only in 'SwiftShims'
+
+  | |- note: the type was expected to be found in module '_Builtin_stddef' at 'C:\Users\DELL\AppData\Local\Programs\Swift\Toolchains\6.4.3+Asserts\usr\lib\swift\clang\include\module.modulemap'
+
+  | |- note: the type was actually found in module 'SwiftShims' at 'C:\Users\DELL\AppData\Local\Programs\Swift\Platforms\6.4.3\Windows.platform\Developer\SDKs\Windows.sdk\usr\lib\swift\shims\module.modulemap'
+
+  | `- note: declarations in the clang module '_Builtin_stddef' may be hidden by clang preprocessor macros
+
+<unknown>:0: note: attempting to recover from the previous modularization issue
+
+
+[52 / 64] HorusSafety
+[54 / 64] HorusSafety
+[55 / 64] HorusSafety-product
+C:\Users\DELL\AppData\Local\Programs\Swift\Platforms\6.4.3\Windows.platform\Developer\SDKs\Windows.sdk\usr\lib\swift\windows\WinSDK.swiftmodule\x86_64-unknown-windows-msvc.swiftmodule:1:1: warning: reference to type 'wchar_t' broken by a context change; 'wchar_t' was expected to be in '_Builtin_stddef', but now a candidate is found only in 'SwiftShims'
+
+1 | _Builtin_stddef.wchar_t
+
+  | |- warning: reference to type 'wchar_t' broken by a context change; 'wchar_t' was expected to be in '_Builtin_stddef', but now a candidate is found only in 'SwiftShims'
+
+  | |- note: the type was expected to be found in module '_Builtin_stddef' at 'C:\Users\DELL\AppData\Local\Programs\Swift\Toolchains\6.4.3+Asserts\usr\lib\swift\clang\include\module.modulemap'
+
+  | |- note: the type was actually found in module 'SwiftShims' at 'C:\Users\DELL\AppData\Local\Programs\Swift\Platforms\6.4.3\Windows.platform\Developer\SDKs\Windows.sdk\usr\lib\swift\shims\module.modulemap'
+
+  | `- note: declarations in the clang module '_Builtin_stddef' may be hidden by clang preprocessor macros
+
+<unknown>:0: note: attempting to recover from the previous modularization issue
+
+
+[55 / 64] HorusSafetyTests-product
+[55 / 65] HorusSafetyTests-product
+[56 / 65] HorusSafetyTests-product
+[58 / 65] HorusSafetyTests-product
+[59 / 65] HorusSafetyTests-test-runner
+[60 / 66] HorusSafetyTests-test-runner
+[62 / 68] HorusSafetyTests-test-runner
+[66 / 68] HorusSafetyTests-test-runner
+[66 / 69] HorusSafetyTests-test-runner
+[67 / 69] HorusSafetyTests-test-runner
+[69 / 69] HorusSafetyTests-test-runner
+Build complete! (249.32 secs)
+warning: unable to create symbolic link at C:\Users\DELL\.codex\worktrees\33d7\visef27 project\ios\.build\debug: encountered an I/O error (code: 512) while reading C:\Users\DELL\.codex\worktrees\33d7\visef27 project\ios\.build\debug
+Test Suite 'All tests' started at 2026-12-18 01:45:53.830
+
+Test Suite 'Debug-windows-x86_64.xctest' started at 2026-12-18 01:45:54.039
+
+Test Suite 'AuditorySafetyTests' started at 2026-12-18 01:45:54.039
+
+Test Case 'AuditorySafetyTests.test512RandomizedOrderBoundaryAndTies' started at 2026-12-18 01:45:54.039
+
+[HE-001 iOS] 512 seeded ordering, boundary, uncertainty, tie trials PASS
+
+Test Case 'AuditorySafetyTests.test512RandomizedOrderBoundaryAndTies' passed (0.304 seconds)
+
+Test Case 'AuditorySafetyTests.testConcurrentMailboxCoherence' started at 2026-12-18 01:45:54.344
+
+[HE-001 iOS] 20,000 concurrent publications/read attempts yielded coherent snapshots PASS
+
+Test Case 'AuditorySafetyTests.testConcurrentMailboxCoherence' passed (0.121 seconds)
+
+Test Case 'AuditorySafetyTests.testDecisionToPCMHostBenchmark' started at 2026-12-18 01:45:54.465
+
+[HE-001 iOS HOST] 60 synchronous publication-to-first-PCM-block trials, 44.1 kHz, 441 frames P50=0.000 ms P95=15.000 ms P99=16.000 ms
+
+Test Case 'AuditorySafetyTests.testDecisionToPCMHostBenchmark' passed (0.476 seconds)
+
+Test Case 'AuditorySafetyTests.testSharedFixtures' started at 2026-12-18 01:45:54.941
+
+[HE-001 iOS] Shared fixtures 6 sequences, 27 frames PASS
+
+Test Case 'AuditorySafetyTests.testSharedFixtures' passed (0.116 seconds)
+
+Test Case 'AuditorySafetyTests.testTrackIDsSurviveReorderingAndTTCAreIndependent' started at 2026-12-18 01:45:55.057
+
+[HE-001 iOS] Stable tracks, independent TTC, repeated timestamps PASS
+
+Test Case 'AuditorySafetyTests.testTrackIDsSurviveReorderingAndTTCAreIndependent' passed (0.027 seconds)
+
+Test Case 'AuditorySafetyTests.testTrackingAndDetectionToPCM' started at 2026-12-18 01:45:55.084
+
+[HE-001 iOS] Production detection → tracking → coordinator → PCM preemption/coast/expiry/fault PASS
+
+Test Case 'AuditorySafetyTests.testTrackingAndDetectionToPCM' passed (0.524 seconds)
+
+Test Suite 'AuditorySafetyTests' passed at 2026-12-18 01:45:55.608
+
+	 Executed 6 tests, with 0 failures (0 unexpected) in 1.567 (1.567) seconds
+
+Test Suite 'Debug-windows-x86_64.xctest' passed at 2026-12-18 01:45:55.608
+
+	 Executed 6 tests, with 0 failures (0 unexpected) in 1.567 (1.567) seconds
+
+Test Suite 'All tests' passed at 2026-12-18 01:45:55.608
+
+	 Executed 6 tests, with 0 failures (0 unexpected) in 1.567 (1.567) seconds
+
+◊ Test run started.
+
+→ Testing Library Version: 6.4.3 (ba0861fb203553c)
+
+→ Target Platform: x86_64-unknown-windows-msvc
+
+√ Test run with 0 tests in 0 suites passed after 0.012 seconds.
+
+WINDOWS | swift test --package-path ios -c release
+Building for production...
+[Computing dependencies]
+[Provisioning 3 / 6]
+[Constructing description]
+[Pre-planning 1 / 154]
+[Planning deferred tasks]
+[Constructing 1 / 298]
+[Starting]
+[8 / 41] HorusSafetyTests-test-runner
+[14 / 41] HorusSafetyTests-product
+[21 / 41] HorusSafetyTests-test-runner
+[22 / 42] HorusSafety
+[23 / 42] HorusSafety
+[25 / 43] AudioMailbox
+[26 / 43] HorusSafety
+[32 / 44] HorusSafety
+[35 / 45] HorusSafety-product
+[35 / 45] HorusSafetyTests-product
+[39 / 45] HorusSafetyTests-product
+[41 / 46] HorusSafetyTests-test-runner
+[43 / 47] HorusSafetyTests-test-runner
+[47 / 47] HorusSafetyTests-test-runner
+Build complete! (189.59 secs)
+warning: unable to create symbolic link at C:\Users\DELL\.codex\worktrees\33d7\visef27 project\ios\.build\release: encountered an I/O error (code: 512) while reading C:\Users\DELL\.codex\worktrees\33d7\visef27 project\ios\.build\release
+Test Suite 'All tests' started at 2026-12-18 01:50:03.662
+
+Test Suite 'Release-windows-x86_64.xctest' started at 2026-12-18 01:50:03.670
+
+Test Suite 'AuditorySafetyTests' started at 2026-12-18 01:50:03.670
+
+Test Case 'AuditorySafetyTests.test512RandomizedOrderBoundaryAndTies' started at 2026-12-18 01:50:03.670
+
+[HE-001 iOS] 512 seeded ordering, boundary, uncertainty, tie trials PASS
+
+Test Case 'AuditorySafetyTests.test512RandomizedOrderBoundaryAndTies' passed (0.019 seconds)
+
+Test Case 'AuditorySafetyTests.testConcurrentMailboxCoherence' started at 2026-12-18 01:50:03.689
+
+[HE-001 iOS] 20,000 concurrent publications/read attempts yielded coherent snapshots PASS
+
+Test Case 'AuditorySafetyTests.testConcurrentMailboxCoherence' passed (0.009 seconds)
+
+Test Case 'AuditorySafetyTests.testDecisionToPCMHostBenchmark' started at 2026-12-18 01:50:03.698
+
+[HE-001 iOS HOST] 60 synchronous publication-to-first-PCM-block trials, 44.1 kHz, 441 frames P50=0.088 ms P95=0.258 ms P99=1.001 ms
+
+Test Case 'AuditorySafetyTests.testDecisionToPCMHostBenchmark' passed (0.041 seconds)
+
+Test Case 'AuditorySafetyTests.testSharedFixtures' started at 2026-12-18 01:50:03.739
+
+[HE-001 iOS] Shared fixtures 6 sequences, 27 frames PASS
+
+Test Case 'AuditorySafetyTests.testSharedFixtures' passed (0.007 seconds)
+
+Test Case 'AuditorySafetyTests.testTrackIDsSurviveReorderingAndTTCAreIndependent' started at 2026-12-18 01:50:03.746
+
+[HE-001 iOS] Stable tracks, independent TTC, repeated timestamps PASS
+
+Test Case 'AuditorySafetyTests.testTrackIDsSurviveReorderingAndTTCAreIndependent' passed (0.001 seconds)
+
+Test Case 'AuditorySafetyTests.testTrackingAndDetectionToPCM' started at 2026-12-18 01:50:03.747
+
+[HE-001 iOS] Production detection → tracking → coordinator → PCM preemption/coast/expiry/fault PASS
+
+Test Case 'AuditorySafetyTests.testTrackingAndDetectionToPCM' passed (0.004 seconds)
+
+Test Suite 'AuditorySafetyTests' passed at 2026-12-18 01:50:03.752
+
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.081 (0.081) seconds
+
+Test Suite 'Release-windows-x86_64.xctest' passed at 2026-12-18 01:50:03.752
+
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.081 (0.081) seconds
+
+Test Suite 'All tests' passed at 2026-12-18 01:50:03.752
+
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.081 (0.081) seconds
+
+◊ Test run started.
+
+→ Testing Library Version: 6.4.3 (ba0861fb203553c)
+
+→ Target Platform: x86_64-unknown-windows-msvc
+
+√ Test run with 0 tests in 0 suites passed after 0.001 seconds.
+
+PYTHON REGRESSION | python test_pipeline.py --he001
+================================================================================
+  HORUSEYES 2.0 — COMPREHENSIVE SAFETY & RED-TEAM UNIT TEST SUITE
+================================================================================
+[HE-001 Python] Shared decision fixtures: 6 sequences, 27 frames PASS
+[HE-001 Python] Seeded ordering, thresholds, uncertainty, ties: 512 trials PASS
+[HE-001 Python] Detection → production callback PCM: urgent onset, winner pan, zero proximity, coast, expiry, fault, stale-hazard replacement PASS
