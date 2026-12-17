@@ -124,7 +124,12 @@ final class SystemHealthTests: XCTestCase {
             isZeroLuxBlind: false,isOverheadHazard: false,isDropOffHazard: false,camWidth: 640,camHeight: 480)
         XCTAssertNotNil(inferenceHealthError(invalid))
         XCTAssertEqual(lumaQuality([UInt8](repeating: 3,count: 64*48),width: 64,height: 48),"UNOBSERVABLE")
-        let wall: [UInt8] = (0..<64*48).map { UInt8(174+12*($0%64)/64) }
+        var wall = [UInt8](repeating: 180,count: 64*48)
+        for i in wall.indices {
+            let column = i % 64
+            let level = 174 + (12 * column) / 64
+            wall[i] = UInt8(level)
+        }
         XCTAssertEqual(lumaQuality(wall,width: 64,height: 48),"OBSERVABLE")
         XCTAssertNil(disparityHealthError([Float](repeating: 250,count: 64*48),width: 64,height: 48))
         XCTAssertNotNil(disparityHealthError([Float](repeating: .nan,count: 64*48),width: 64,height: 48))
