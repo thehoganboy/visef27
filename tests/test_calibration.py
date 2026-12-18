@@ -4,6 +4,7 @@ from pathlib import Path
 import tempfile
 from unittest.mock import patch
 import numpy as np
+import cv2
 from calibration_methods import fit, predict, legacy
 from calibration_evaluation import Errors
 from calibrate_depth import split
@@ -11,6 +12,29 @@ import calibrate_depth
 
 
 class CalibrationTests(unittest.TestCase):
+    def test_raw_cache_checksum_and_model_binding(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            image, depth = root/'rgb.png',root/'depth.npy'
+            cv2.imwrite(str(image),np.zeros((4,4,3),np.uint8))
+            np.save(depth,np.ones((4,4),np.float32))
+            row = dict(rgb=image,depth=depth,unit='m',rgb_sha256='synthetic')
+            class FakeModel:
+                spec = {'sha256':calibrate_depth.MODEL_SHA,'preprocessing':{'fixture':True}}
+                calls = 0
+                def __init__(self, model): pass
+                def infer(self, image):
+                    self.calls += 1
+                    return np.ones((4,4),np.float32)
+            with patch.object(calibrate_depth,'ResearchDepthModel',FakeModel):
+                frames = calibrate_depth.Frames(root/'cache')
+                frames.read(row)
+                frames.read(row)
+                self.assertEqual(frames.model.calls,1)
+                next((root/'cache').glob('*.npy')).write_bytes(b'corrupt')
+                with self.assertRaisesRegex(ValueError,'Corrupt raw inference cache'):
+                    frames.read(row)
+
     def test_synthetic_full_pipeline_freezes_before_test(self):
         # Mathematical fixture only: never included in real-data result files.
         with tempfile.TemporaryDirectory() as directory:
