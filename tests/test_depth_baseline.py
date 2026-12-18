@@ -80,5 +80,24 @@ class BaselineTests(unittest.TestCase):
             (root/'weights.data').write_bytes(b'broken')
             with self.assertRaises(ValueError): verify('model.onnx',root)
 
+    def test_official_nyu_conversion_axis_and_scene(self):
+        import h5py
+        import subprocess
+        import sys
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            with h5py.File(root/'fixture.mat','w') as f:
+                # Synthetic arrays in the official v7.3 axis layout; not experimental data.
+                f['images'] = np.zeros((1,3,640,480),np.uint8)
+                f['depths'] = np.ones((1,640,480),np.float32)
+                scene = f.create_dataset('scene_name',data=np.array([[ord(c)] for c in 'room1'],np.uint16))
+                refs = f.create_dataset('scenes',(1,1),dtype=h5py.ref_dtype)
+                refs[0,0] = scene.ref
+            subprocess.run([sys.executable,str(ROOT/'prepare_nyu.py'),'--mat',str(root/'fixture.mat'),
+                            '--output',str(root/'prepared')],check=True)
+            rows = load_pairs(root/'prepared','nyu',root/'prepared/pairs.csv')
+            self.assertEqual(rows[0]['group'],'room1')
+            self.assertEqual(np.load(rows[0]['depth']).shape,(480,640))
+
 
 if __name__ == '__main__': unittest.main()

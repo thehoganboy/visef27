@@ -124,6 +124,7 @@ def main():
         bounds = [0] + report['thresholds_cm'] + [float('inf')]
         report.update(status='COMPLETED', calibration_compatibility=model.spec['calibration_compatibility'],
                       split_validation=split, metrics=metrics(gt, pred),
+                      calibration_fitting='NONE; existing PCHIP unchanged; historical training/test overlap UNVERIFIED',
                       zones=[dict(lower_cm=a, upper_cm=b if np.isfinite(b) else None,
                                   metrics=metrics(gt[(gt > a) & (gt <= b)], pred[(gt > a) & (gt <= b)]))
                              for a, b in zip(bounds[:-1], bounds[1:])],
