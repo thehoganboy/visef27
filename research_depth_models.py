@@ -35,6 +35,8 @@ class ResearchAdapter:
     def __init__(self, model_id, checkpoint=None, source=None, threads=2):
         self.model_id = model_id
         self.spec = json.loads(MANIFEST.read_text())[model_id]
+        if not self.spec.get('sha256'):
+            raise ValueError('Candidate unavailable: no verified checkpoint identity')
         self.preprocessing_identity = hashlib.sha256(json.dumps(self.spec['preprocessing'],sort_keys=True).encode()).hexdigest()
         self.identity = model_id+':'+self.spec['sha256']+':'+self.preprocessing_identity
         if model_id == 'B0':
@@ -60,6 +62,9 @@ class ResearchAdapter:
             self.torch = torch
             sys.path.insert(0,str(source/'metric_depth'))
             from depth_anything_v2.dpt import DepthAnythingV2
+            import inspect
+            if not Path(inspect.getfile(DepthAnythingV2)).resolve().is_relative_to(source/'metric_depth'):
+                raise ValueError('Pinned metric implementation shadowed by another depth package')
             self.model = DepthAnythingV2(encoder='vits',features=64,out_channels=[48,96,192,384],max_depth=20).eval().cpu()
             self.model.load_state_dict(torch.load(checkpoint,map_location='cpu',weights_only=True),strict=True)
         else:

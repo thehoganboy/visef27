@@ -7,7 +7,7 @@ import cv2
 import json
 from types import SimpleNamespace
 from near_range_geometry import ray_to_optical,geometry_partition
-from benchmark_model_selection import choose,evaluate
+from benchmark_model_selection import choose,evaluate,verify_runtime_thresholds
 from research_depth_models import ResearchAdapter
 from calibration_methods import predict,legacy
 from depth_baseline import project_disparity
@@ -81,6 +81,9 @@ class ModelSelectionTests(unittest.TestCase):
         self.assertGreater(ray[0,0],.4)
 
     def test_geometry_variants_share_partition(self):
+        verify_runtime_thresholds()
+        with patch('config.DIST_CRITICAL_CM',39):
+            with self.assertRaises(ValueError): verify_runtime_thresholds()
         self.assertEqual(geometry_partition('chair'),geometry_partition('chair'))
         families=('plane','pole','chair','box','table','low','overhead','corridor')
         self.assertEqual({geometry_partition(f) for f in families},{'calibration','validation','test'})
@@ -91,6 +94,8 @@ class ModelSelectionTests(unittest.TestCase):
         self.assertEqual(choose(rows,5,False),choose(rows,5,False))
 
     def test_bad_checkpoint_rejected_before_loading_framework(self):
+        with self.assertRaisesRegex(ValueError,'Candidate unavailable'):
+            ResearchAdapter('C2')
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/'bad.pth'; path.write_bytes(b'corrupt')
             with self.assertRaisesRegex(ValueError,'checksum'):

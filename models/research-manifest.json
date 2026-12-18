@@ -3,10 +3,34 @@
     "path": "android/app/src/main/assets/midas_small.onnx",
     "sha256": "0f6727bda50b289a803b8146cdf531dae409927600f017778d07828ba6f1f82d",
     "prediction_kind": "RELATIVE_INVERSE_DEPTH_WITH_UNVERIFIED_M0_PROJECTION",
-    "preprocessing": {"color":"RGB","shape":[1,3,256,192],"resize":"bilinear fixed","scale":0.00392156862745098,"mean":[0.485,0.456,0.406],"std":[0.229,0.224,0.225]},
-    "supported_projection_cm": [13,350],
+    "preprocessing": {
+      "color": "RGB",
+      "shape": [
+        1,
+        3,
+        256,
+        192
+      ],
+      "resize": "bilinear fixed",
+      "scale": 0.00392156862745098,
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ]
+    },
+    "supported_projection_cm": [
+      13,
+      350
+    ],
     "calibration_status": "UNVERIFIED",
-    "training_overlap": "UNKNOWN"
+    "training_overlap": "UNKNOWN",
+    "bytes": 66384550
   },
   "C1": {
     "name": "Depth Anything V2 Metric Hypersim Small",
@@ -19,19 +43,43 @@
     "code_license": "Apache-2.0 (pinned repository LICENSE)",
     "checkpoint_license": "Apache-2.0 (official model card)",
     "prediction_kind": "DIRECT_METRIC_DEPTH_METERS",
-    "preprocessing": {"color":"RGB","scale":0.00392156862745098,"mean":[0.485,0.456,0.406],"std":[0.229,0.224,0.225],"resize":"official cubic aspect-preserving lower-bound 518, multiples of 14","output_resize":"bilinear align_corners=True"},
-    "nominal_output_cm": [0,2000],
+    "preprocessing": {
+      "color": "RGB",
+      "scale": 0.00392156862745098,
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "resize": "official cubic aspect-preserving lower-bound 518, multiples of 14",
+      "output_resize": "bilinear align_corners=True"
+    },
+    "nominal_output_cm": [
+      0,
+      2000
+    ],
     "training_domain": "Hypersim metric fine-tuning; pretrained DINOv2/Depth Anything encoder; complete pretraining image overlap UNKNOWN",
     "calibration_status": "UNVERIFIED",
-    "outdoor_validated": false
+    "outdoor_validated": false,
+    "measurement_basis": "OPTICAL_AXIS_Z_METERS",
+    "basis_source": "Pinned metric_depth/dataset/hypersim.py:hypersim_distance_to_depth converts radial distance to axial depth"
   },
   "C2": {
     "name": "FastDepth",
     "repository": "https://github.com/dwofk/fast-depth",
     "official_weights_index": "http://datasets.lids.mit.edu/fastdepth/results/",
-    "status": "PENDING_FEASIBILITY",
+    "status": "BLOCKED",
     "training_domain": "NYU Depth V2; NYU zero-shot independence NOT_ESTABLISHED",
     "code_license": "MIT",
-    "checkpoint_license": "NOT_VERIFIED"
+    "checkpoint_license": "NOT_VERIFIED",
+    "source_revision": "e68492011609c9bfb7de6d402da5d1d201d95bd9",
+    "sha256": null,
+    "reason": "Official pretrained index times out on HTTP and HTTPS; no trustworthy checkpoint acquired",
+    "calibration_status": "UNVERIFIED"
   }
 }

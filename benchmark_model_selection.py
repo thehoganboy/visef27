@@ -6,10 +6,17 @@ from pathlib import Path
 import time
 import cv2
 import numpy as np
+import config
 from research_depth_models import ResearchAdapter
 from model_integrity import sha256
 from calibration_evaluation import Errors
 from depth_baseline import distance_bins
+
+
+def verify_runtime_thresholds():
+    actual=[config.DIST_CRITICAL_CM,config.DIST_DANGER_CM,config.DIST_WARNING_CM,config.DIST_ALERT_CM,config.DIST_SAFE_CM]
+    if actual != [40,80,140,200,250]:
+        raise ValueError('Runtime thresholds differ from frozen research protocol; define a new protocol')
 
 
 def choose(rows, limit, grouped):
@@ -22,6 +29,7 @@ def choose(rows, limit, grouped):
 
 
 def evaluate(rows, models, cache, common_cm=(13,350)):
+    verify_runtime_thresholds()
     accum={name:{domain:dict(overall=Errors(),zones=[Errors() for _ in range(6)],scenes={})
                  for domain in ('full','common_gt_range')} for name in models}
     times={name:[] for name in models}
