@@ -46,9 +46,16 @@ android {
     androidResources {
         noCompress.add("onnx")
     }
+
+    sourceSets.getByName("test").resources.srcDir(rootProject.file("../tests"))
+    // The JVM tests exercise the coordinator and PCM writer with an injected sink.
+    testOptions.unitTests.isReturnDefaultValues = true
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("com.google.code.gson:gson:2.10.1")
+
     // CameraX 1.3.4
     val cameraxVersion = "1.3.4"
     implementation("androidx.camera:camera-core:$cameraxVersion")

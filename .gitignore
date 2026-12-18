@@ -21,6 +21,7 @@ android/.gradle/
 android/app/build/
 android/local.properties
 ios/build/
+ios/.build/
 ios/DerivedData/
 ios/Payload/
 ios/*.xcodeproj

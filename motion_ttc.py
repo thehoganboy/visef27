@@ -26,6 +26,15 @@ import config
 from depth_engine import ObstacleDetectionResult, SingleObstacle
 
 
+COASTING_DURATION_SEC = 0.60
+
+
+def is_real_obstacle(obstacle: SingleObstacle) -> bool:
+    return not obstacle.mode_text.startswith((
+        "NO_OBSTACLE", "SAFE", "SENSOR_", "VISUAL_EVIDENCE_DEGRADED",
+    ))
+
+
 @dataclass
 class SectorThreat:
     name: str                     # "LEFT", "CENTER", "RIGHT"
@@ -60,6 +69,8 @@ class KinematicsResult:
     measurement_basis: str = "METRIC_ESTIMATED_UNVERIFIED" # Chuẩn đo lường monocular (Directive 01B Principle B)
     evasion_state: str = "COLLISION_RISK_UNRESOLVED" # Directive 01B-A+ Task A+1: CAMERA_ROTATION, POSSIBLE_RISK_REDUCTION, OBSERVED_RELATIVE_RECESSION, COLLISION_RISK_UNRESOLVED, EVASION_CONFIRMED
     coasting_time_remaining: float = 0.0 # Directive 01B-A+ Task A+2: Thời gian lưu vết còn lại (giây)
+    frame_timestamp: Optional[float] = None
+    obstacle_threats: Dict[int, str] = field(default_factory=dict)
 
 
 def compute_sector_safety_score(
@@ -388,7 +399,6 @@ class KinematicsEngine:
         self.last_hazard_dist = 250.0
         self.last_hazard_dir = "NONE"
         self.last_threat_level = "SAFE"
-        self.COASTING_DURATION_SEC = 0.60
 
     def compute(
         self,
@@ -403,19 +413,22 @@ class KinematicsEngine:
         """
         # Bỏ qua frame trùng lặp (Frame-ID Deduplication hoặc Timestamp không đổi)
         is_dup_frame = (frame_id is not None and frame_id == self.prev_frame_id)
-        is_dup_ts = (self.prev_timestamp > 0.0 and timestamp == self.prev_timestamp)
+        if not math.isfinite(timestamp):
+            return self.last_result or KinematicsResult(math.nan, math.nan, {}, "NONE", False, "UNKNOWN")
+        is_dup_ts = self.last_result is not None and timestamp <= self.prev_timestamp
         if (is_dup_frame or is_dup_ts) and self.last_result is not None:
             return self.last_result
 
         now = timestamp
-        if self.prev_timestamp > 0.0 and now > self.prev_timestamp:
+        if self.last_result is not None and now > self.prev_timestamp:
             dt = max(0.010, min(0.20, now - self.prev_timestamp))
         else:
             dt = 1.0 / config.DEFAULT_FPS
 
         freeze_vz = (ae_settle_counter > 0)
         sec_dists = obs_res.sector_dists
-        all_obs = obs_res.all_obstacles if obs_res.all_obstacles else []
+        all_obs = [o for o in (obs_res.all_obstacles or []) if is_real_obstacle(o)
+                   and math.isfinite(o.dist_cm) and o.dist_cm > 0.0]
 
         # ── 1. Cập nhật theo dõi vật cản & tính v_z qua hồi quy dịch thời gian ──
         obs_vzs = self.tracker.update(all_obs, now, freeze_vz=freeze_vz)
@@ -442,7 +455,9 @@ class KinematicsEngine:
             if frame_id is not None:
                 self.prev_frame_id = frame_id
 
-            if curr_dist <= dist_critical:
+            if not all_obs:
+                init_threat = "UNKNOWN"
+            elif curr_dist <= dist_critical:
                 init_threat = "CRITICAL"
             elif curr_dist < dist_warning:
                 init_threat = "WARNING"
@@ -503,10 +518,8 @@ class KinematicsEngine:
             self.guidance_state = init_guidance
             self.hazard_direction = init_hazard_dir
             self.sector_scores = init_sec_scores
-            self.last_threat_level = init_threat
-            self.last_hazard_dist = curr_dist
-            self.last_hazard_dir = init_hazard_dir
-            self.last_seen_timestamp = now
+            if obs_res.is_valid:
+                self._record_observed_hazard(all_obs, init_threat, init_hazard_dir, now)
 
             res = self._create_result(
                 curr_dist, 0.0, init_ttc, sec_dists, init_threat, init_safe_dir, False,
@@ -860,16 +873,15 @@ class KinematicsEngine:
         # ── TASK A+2: Thay thế Coasting đếm frame bằng Coasting theo thời gian thực (Monotonic Timestamp) ──
         # Đảm bảo độc lập với FPS (30 FPS hay 10 FPS đều giữ đúng 0.60 giây)
         # và TUYỆT ĐỐI KHÔNG tự động hạ cấp CRITICAL xuống WARNING khi mất dấu!
-        COASTING_DURATION_SEC = self.COASTING_DURATION_SEC
         hazard_persistence_active = False
         coasting_time_remaining = 0.0
 
         if threat_level == "SAFE" or len(all_obs) == 0:
             if self.last_threat_level in ["CRITICAL", "WARNING"] and self.last_hazard_dist <= 80.0:
-                elapsed_since_loss = now - self.last_seen_timestamp if self.last_seen_timestamp > 0.0 else 999.0
-                if 0.0 <= elapsed_since_loss <= COASTING_DURATION_SEC:
+                expiry = self.last_seen_timestamp + COASTING_DURATION_SEC
+                if now <= expiry:
                     hazard_persistence_active = True
-                    coasting_time_remaining = max(0.0, COASTING_DURATION_SEC - elapsed_since_loss)
+                    coasting_time_remaining = expiry - now
                     # Giữ nguyên mức đe dọa đã xác nhận: CRITICAL giữ nguyên CRITICAL!
                     threat_level = self.last_threat_level
                     hazard_dir = self.last_hazard_dir
@@ -880,12 +892,10 @@ class KinematicsEngine:
             else:
                 self.last_threat_level = "SAFE"
                 self.last_seen_timestamp = 0.0
-        else:
-            # Hazard is currently observed
-            self.last_threat_level = threat_level
-            self.last_hazard_dist = curr_dist
-            self.last_hazard_dir = hazard_dir
-            self.last_seen_timestamp = now
+            if not all_obs and not hazard_persistence_active:
+                threat_level = "UNKNOWN"
+        elif obs_res.is_valid:
+            self._record_observed_hazard(all_obs, threat_level, hazard_dir, now)
 
         # ── TASK A+1: Tách bạch rõ ràng các trạng thái né tránh (Directive 01B-A+) ──
         # Concepts to separate:
@@ -999,10 +1009,18 @@ class KinematicsEngine:
             effective_ego_vz=0.0, hazard_direction=hazard_dir, motion_state=primary_motion_state,
             primary_static_risk=p_static_risk, primary_dynamic_risk=p_dynamic_risk,
             primary_path_risk=p_path_risk, hazard_persistence_active=hazard_persistence_active,
-            evasion_state=evasion_state, coasting_time_remaining=coasting_time_remaining
+            evasion_state=evasion_state, coasting_time_remaining=coasting_time_remaining,
+            obstacle_threats=obs_threats,
         )
         self.last_result = res
         return res
+
+    def _record_observed_hazard(self, obstacles, threat, hazard_dir, timestamp):
+        if obstacles:
+            self.last_threat_level = threat
+            self.last_hazard_dist = min(o.dist_cm for o in obstacles)
+            self.last_hazard_dir = hazard_dir
+            self.last_seen_timestamp = timestamp
 
     def _create_result(
         self, dist_cm, vz, ttc, threats, threat_level, safe_dir, is_evading,
@@ -1011,7 +1029,7 @@ class KinematicsEngine:
         effective_ego_vz=0.0, hazard_direction="NONE", motion_state="UNKNOWN",
         primary_static_risk="SAFE", primary_dynamic_risk="NONE",
         primary_path_risk="CORRIDOR_CANDIDATE", hazard_persistence_active=False,
-        evasion_state="COLLISION_RISK_UNRESOLVED", coasting_time_remaining=0.0
+        evasion_state="COLLISION_RISK_UNRESOLVED", coasting_time_remaining=0.0, obstacle_threats=None
     ) -> KinematicsResult:
         if not isinstance(threats, dict):
             threats_dict = {
@@ -1043,5 +1061,7 @@ class KinematicsEngine:
             hazard_persistence_active=hazard_persistence_active,
             measurement_basis="METRIC_ESTIMATED_UNVERIFIED",
             evasion_state=evasion_state,
-            coasting_time_remaining=coasting_time_remaining
+            coasting_time_remaining=coasting_time_remaining,
+            frame_timestamp=self.prev_timestamp,
+            obstacle_threats=obstacle_threats or {},
         )

@@ -128,26 +128,32 @@ class TelemetryHUD:
         sec_scores = getattr(kinematics_res, "sector_scores", None) or {"LEFT": 0.50, "RIGHT": 0.50}
         l_score = float(sec_scores.get("LEFT", 0.50))
         r_score = float(sec_scores.get("RIGHT", 0.50))
-        guidance_state = getattr(kinematics_res, "guidance_state", "")
-        is_hazard_blocked = ("BLOCKED" in guidance_state or kinematics_res.safe_direction == "STOP")
+        guidance_state = decision.guidance_state
+        is_hazard_blocked = guidance_state == "HAZARD_BLOCKED (STOP)"
 
         # Màu sắc trạng thái theo mức độ nguy cơ
-        dist_cm = obs_res.dist_cm
-        proximity = obs_res.proximity
-        ttc = kinematics_res.primary_ttc
+        dist_cm = decision.dist_cm
+        proximity = decision.proximity
+        ttc = decision.ttc
+        stale = decision.evidence_state == "STALE"
+        range_text = f"{dist_cm:.0f}cm" if math.isfinite(dist_cm) else "--"
+        stale_label = " [LAST SEEN]" if stale else ""
 
         if is_hazard_blocked:
             status_text  = "BLOCKED: [STOP - PATH BLOCKED]"
             status_color = (0, 0, 255)
-        elif kinematics_res.threat_level == "CRITICAL":
-            status_text  = f"CRITICAL: {dist_cm:.0f}cm | TTC: {ttc:.1f}s"
+        elif decision.threat_level == "CRITICAL":
+            status_text  = f"CRITICAL: {range_text}{stale_label}"
             status_color = (0, 0, 255)
-        elif kinematics_res.threat_level == "WARNING":
-            status_text  = f"WARNING: {dist_cm:.0f}cm | TTC: {ttc:.1f}s"
+        elif decision.threat_level == "WARNING":
+            status_text  = f"WARNING: {range_text}{stale_label}"
+            status_color = (0, 150, 255)
+        elif decision.sensor_fault:
+            status_text = "SENSOR FAULT"
             status_color = (0, 150, 255)
         else:
-            status_text  = "SAFE: Clear Path (>250cm)"
-            status_color = (0, 230, 118)
+            status_text  = "PATH UNVERIFIED"
+            status_color = (150, 160, 175)
 
         # ── Vẽ các vật cản phụ bị triệt tiêu (SUPPRESSED TARGETS) ──
         if decision.suppressed_obstacles:
@@ -162,7 +168,8 @@ class TelemetryHUD:
                             (sbx, max(15, sby - 5)), cv2.FONT_HERSHEY_SIMPLEX, 0.38, supp_col, 1, cv2.LINE_AA)
 
         # ── Corner brackets khóa mục tiêu chính (ACTIVE TARGET) ──
-        ox, oy = map_x(obs_res.x), obs_res.y
+        selected = next((o for o in (obs_res.all_obstacles or []) if o.id == decision.active_obstacle_id), None)
+        show_target = decision.is_active and not stale and selected is not None
         lerp = max(0.0, min(1.0, proximity))
         cross_color = (
             int(50  + (0   - 50)  * lerp),
@@ -171,8 +178,9 @@ class TelemetryHUD:
         )
 
         radius = int(18 + 18 * lerp)
-        if proximity > 0.0:
-            bx, by, bw, bh = map_bbox(obs_res.bbox)
+        if show_target:
+            ox, oy = map_x(selected.x), selected.y
+            bx, by, bw, bh = map_bbox(selected.bbox)
             draw_corner_rect(rgb_panel, (bx, by), (bx + bw, by + bh), cross_color, 2, 18)
 
             cv2.circle(rgb_panel, (ox, oy), radius, cross_color, 1, cv2.LINE_AA)
@@ -181,7 +189,7 @@ class TelemetryHUD:
             cv2.line(rgb_panel, (ox, oy - 8), (ox, oy + 8), cross_color, 1, cv2.LINE_AA)
 
             act_id = getattr(decision, "active_obstacle_id", 1)
-            pvz = kinematics_res.primary_velocity_z
+            pvz = decision.velocity_z
             min_app = getattr(config, "VZ_MIN_APPROACH_CM_S", 20.0)
 
             if pvz >= min_app:
@@ -231,11 +239,10 @@ class TelemetryHUD:
                 cv2.rectangle(rgb_panel, (bx_txt - 14, banner_y - bh_txt - 10), (bx_txt + bw_txt + 14, banner_y + 12), (0, 0, 150), 1)
                 cv2.putText(rgb_panel, banner_text, (bx_txt, banner_y),
                             cv2.FONT_HERSHEY_SIMPLEX, 0.72, (0, 0, 180), 2, cv2.LINE_AA)
-        elif kinematics_res.threat_level != "SAFE":
-            hazard_dir = getattr(kinematics_res, "hazard_direction", "CENTER")
-            dist_val = int(obs_res.dist_cm) if not math.isnan(obs_res.dist_cm) else 0
-            banner_text = f"HAZARD DETECTED: {hazard_dir} ({dist_val}cm)"
-            banner_color = (0, 165, 255) if kinematics_res.threat_level == "WARNING" else (0, 0, 255)
+        elif decision.is_active:
+            hazard_dir = "LEFT" if decision.pan < -0.33 else "RIGHT" if decision.pan > 0.33 else "CENTER"
+            banner_text = f"HAZARD{stale_label}: {hazard_dir} ({range_text})"
+            banner_color = (0, 165, 255) if decision.threat_level == "WARNING" else (0, 0, 255)
             arrow_y = int(h * 0.52)
             (ew, eh), _ = cv2.getTextSize(banner_text, cv2.FONT_HERSHEY_SIMPLEX, 0.58, 2)
             cv2.rectangle(rgb_panel, (w // 2 - ew // 2 - 10, arrow_y - eh - 8),
@@ -286,14 +293,15 @@ class TelemetryHUD:
                         (card_x + 10, card_y + 57), cv2.FONT_HERSHEY_SIMPLEX, 0.38, (150, 160, 175), 1, cv2.LINE_AA)
 
         # Hàng 4: Cự ly, TTC, Vận tốc
-        ttc_disp = f"{ttc:.1f}s" if ttc < float("inf") else "inf"
-        cv2.putText(rgb_panel, f"Cự ly: {dist_cm:.0f}cm | TTC: {ttc_disp} | vz: {kinematics_res.primary_velocity_z:+.1f}cm/s",
+        ttc_disp = "--" if math.isnan(ttc) else f"{ttc:.1f}s" if math.isfinite(ttc) else "inf"
+        vz_disp = f"{decision.velocity_z:+.1f}cm/s" if math.isfinite(decision.velocity_z) else "--"
+        cv2.putText(rgb_panel, f"Cự ly: {range_text} | TTC: {ttc_disp} | vz: {vz_disp}",
                     (card_x + 10, card_y + 78), cv2.FONT_HERSHEY_SIMPLEX, 0.40,
                     (0, 255, 255) if proximity >= 0.70 else (200, 220, 240), 1, cv2.LINE_AA)
 
         # Hàng 5: Ngân sách & Cue Mode
         cue_desc = "PING" if decision.cue_mode == "SHARP_PING" else ("BLUR" if decision.cue_mode == "ACOUSTIC_BLUR" else "MUTED")
-        cv2.putText(rgb_panel, f"Ngân sách: 1 Active / {decision.suppressed_count} Supp | Cue: {cue_desc}",
+        cv2.putText(rgb_panel, f"Ngân sách: {int(decision.is_active)} Active / {decision.suppressed_count} Supp | Cue: {cue_desc}",
                     (card_x + 10, card_y + 98), cv2.FONT_HERSHEY_SIMPLEX, 0.38, (148, 163, 184), 1, cv2.LINE_AA)
 
         # Hàng 6: Thanh đo Sector Safety Score (L_Score / R_Score)
@@ -339,7 +347,7 @@ class TelemetryHUD:
                             cv2.FONT_HERSHEY_SIMPLEX, 0.35, (200, 200, 200), 1, cv2.LINE_AA)
 
         # Vòng tròn đánh dấu vật cản chính trên Heatmap
-        if proximity > 0.0:
+        if show_target:
             cv2.circle(depth_color, (ox, oy), radius, (255, 255, 255), 2, cv2.LINE_AA)
             cv2.circle(depth_color, (ox, oy), 3, (255, 255, 255), -1, cv2.LINE_AA)
             cv2.putText(depth_color, f"#{getattr(decision, 'active_obstacle_id', 1)}",

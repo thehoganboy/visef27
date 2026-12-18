@@ -9,19 +9,23 @@ import AVFoundation
 
 struct ContentView: View {
     // ── Pipeline Controllers ───────────────────────────────────────────────────
+    @Environment(\.scenePhase) private var scenePhase
+    @StateObject private var supervisor = PipelineSupervisor()
+    @State private var healthPhase = HealthPhase.INITIALIZING
     @StateObject private var cameraManager = CameraTorchManager()
     @StateObject private var depthEngine = DepthEngine()
     @StateObject private var imuManager = IMUManager()
     @StateObject private var audioEngine = SpatialAudioEngine()
 
-    private let kinematicsEngine = KinematicsEngine()
-    private let budgetManager = AuditoryBudgetManager()
 
     // ── Observable Pipeline Telemetry (Internal States) ───────────────────────
     @State private var isSystemPaused: Bool = false
-    @State private var safeDirection: String = "RIGHT"
-    @State private var threatLevel: String = "SAFE"
-    @State private var guidanceState: String = "ESCAPE_RIGHT"
+    @State private var isAudioMuted = false
+    @State private var selectedDecision = BudgetDecision()
+    @State private var trackedResult: ObstacleDetectionResult?
+    @State private var safeDirection: String = "NONE"
+    @State private var threatLevel: String = "UNKNOWN"
+    @State private var guidanceState: String = "PATH_UNVERIFIED"
     @State private var currentDistCM: Float = 250.0
     @State private var currentVz: Float = 0.0
     @State private var currentTTC: Float = Float.infinity
@@ -47,7 +51,7 @@ struct ContentView: View {
                 // LAYER 1: AR Bounding Boxes & Tracking Overlay (Cleaned)
                 // ════════════════════════════════════════════════════════════
                 TrackingOverlayView(
-                    result: depthEngine.lastResult,
+                    result: selectedDecision.evidenceState == "CURRENT" ? trackedResult : nil,
                     threatLevel: threatLevel,
                     safeDirection: safeDirection,
                     isPaused: isSystemPaused
@@ -82,19 +86,19 @@ struct ContentView: View {
                         Spacer()
 
                         // Center Escape Guidance Banner
-                        if !isSystemPaused, let res = depthEngine.lastResult {
-                            let isSafe = res.distCM >= Config.distSafeCM || res.modeText.hasPrefix("SAFE")
-                            let bannerColor = isSafe ? Color.green : colorForThreat(distCM: res.distCM)
+                        if !isSystemPaused {
+                            let isSafe = !selectedDecision.isActive
+                            let bannerColor = warningColor
                             HStack(spacing: 8) {
-                                Image(systemName: isSafe ? "checkmark.shield.fill" : "exclamationmark.triangle.fill")
+                                Image(systemName: "exclamationmark.triangle.fill")
                                     .font(.system(size: 12, weight: .bold))
                                     .foregroundColor(bannerColor)
                                 if isSafe {
-                                    Text("ĐƯỜNG THOÁNG (Chưa kiểm chứng)")
+                                    Text(selectedDecision.sensorFault ? "LỖI CẢM BIẾN" : "ĐƯỜNG CHƯA XÁC MINH")
                                         .font(.system(size: 12, weight: .black, design: .rounded))
                                         .foregroundColor(.white)
                                 } else {
-                                    Text("\(Int(res.distCM))cm • CẢNH BÁO \(hazardDirectionLabel(pan: res.pan))")
+                                    Text(hazardLabel)
                                         .font(.system(size: 12, weight: .black, design: .rounded))
                                         .foregroundColor(bannerColor)
                                 }
@@ -112,13 +116,13 @@ struct ContentView: View {
                         // Operational Status Capsule
                         HStack(spacing: 6) {
                             Circle()
-                                .fill(isSystemPaused ? Color.orange : (cameraManager.isZeroLuxBlind ? Color.red : Color.green))
+                                .fill(warningColor)
                                 .frame(width: 8, height: 8)
-                                .shadow(color: isSystemPaused ? Color.orange : Color.green, radius: 4)
+                                .shadow(color: warningColor, radius: 4)
 
-                            Text(isSystemPaused ? "TẠM DỪNG" : (cameraManager.isZeroLuxBlind ? "THIẾU SÁNG" : "ĐANG QUÉT"))
+                            Text(healthPhase.rawValue + (isAudioMuted ? " · MUTED" : ""))
                                 .font(.system(size: 11, weight: .black, design: .rounded))
-                                .foregroundColor(isSystemPaused ? .orange : (cameraManager.isZeroLuxBlind ? .red : .green))
+                                .foregroundColor(warningColor)
                         }
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
@@ -155,7 +159,7 @@ struct ContentView: View {
                         Spacer()
 
                         // Center: 3-Sector Clearance Meter
-                        if !isSystemPaused, let res = depthEngine.lastResult {
+                        if !isSystemPaused, let res = trackedResult {
                             HStack(spacing: 8) {
                                 sectorPill(title: "TRÁI", distCM: res.sectorDists["LEFT"] ?? 250.0)
                                 sectorPill(title: "GIỮA", distCM: res.sectorDists["CENTER"] ?? 250.0)
@@ -171,11 +175,23 @@ struct ContentView: View {
                         Spacer()
 
                         // Right: Pause / Resume Button
+                        Button {
+                            isAudioMuted.toggle()
+                            supervisor.setMuted(isAudioMuted)
+                        } label: {
+                            Label(isAudioMuted ? "TẮT ÂM" : "ÂM THANH",
+                                  systemImage: isAudioMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                                .font(.system(size: 11,weight: .heavy))
+                                .foregroundColor(.cyan)
+                                .padding(12)
+                                .background(Color.black.opacity(0.80))
+                                .cornerRadius(14)
+                        }
                         Button(action: togglePauseState) {
                             HStack(spacing: 8) {
                                 Image(systemName: isSystemPaused ? "play.fill" : "pause.fill")
                                     .font(.system(size: 16, weight: .black))
-                                    .foregroundColor(isSystemPaused ? .green : .orange)
+                                    .foregroundColor(isSystemPaused ? .cyan : .orange)
                                 Text(isSystemPaused ? "TIẾP TỤC" : "TẠM DỪNG")
                                     .font(.system(size: 11, weight: .heavy, design: .rounded))
                                     .foregroundColor(.white)
@@ -184,8 +200,8 @@ struct ContentView: View {
                             .padding(.vertical, 10)
                             .background(Color.black.opacity(0.80))
                             .cornerRadius(14)
-                            .overlay(RoundedRectangle(cornerRadius: 14).stroke(isSystemPaused ? Color.green : Color.orange.opacity(0.8), lineWidth: 1.2))
-                            .shadow(color: isSystemPaused ? Color.green.opacity(0.3) : Color.orange.opacity(0.25), radius: 8)
+                            .overlay(RoundedRectangle(cornerRadius: 14).stroke(isSystemPaused ? Color.cyan : Color.orange.opacity(0.8), lineWidth: 1.2))
+                            .shadow(color: isSystemPaused ? Color.cyan.opacity(0.3) : Color.orange.opacity(0.25), radius: 8)
                         }
                         .accessibilityLabel(isSystemPaused ? "Tiếp tục quét" : "Tạm dừng quét")
                     }
@@ -205,6 +221,22 @@ struct ContentView: View {
         .onDisappear {
             stopPipeline()
         }
+        .onChange(of: scenePhase) { phase in supervisor.setLifecycleActive(phase == .active) }
+        .onReceive(supervisor.$presentation) { presentation in
+            guard let presentation = presentation else { return }
+            let status = presentation.health
+            selectedDecision = status.decision
+            trackedResult = presentation.observation
+            healthPhase = status.phase
+            safeDirection = status.decision.safeDirection
+            threatLevel = status.decision.threatLevel
+            guidanceState = status.decision.guidanceState
+            currentDistCM = status.decision.distCM
+            currentVz = status.decision.velocityZ
+            currentTTC = status.decision.ttc
+            currentCueMode = status.decision.cueMode
+            sectorDists = presentation.observation?.sectorDists ?? [:]
+        }
         .onReceive(NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)) { _ in
             let orientation = UIApplication.shared.connectedScenes
                 .compactMap { $0 as? UIWindowScene }
@@ -215,8 +247,8 @@ struct ContentView: View {
 
     // ── Sector Pill Subview ───────────────────────────────────────────────────
     private func sectorPill(title: String, distCM: Float) -> some View {
-        let color = colorForThreat(distCM: distCM)
-        let distText = distCM >= Config.distSafeCM ? ">2.5m" : "\(Int(distCM))cm"
+        let color = warningColor
+        let distText = !distCM.isFinite ? "--" : distCM >= Config.distSafeCM ? ">2.5m" : "\(Int(distCM))cm"
         return HStack(spacing: 4) {
             Circle().fill(color).frame(width: 6, height: 6)
             Text("\(title): \(distText)")
@@ -229,101 +261,32 @@ struct ContentView: View {
         .clipShape(Capsule())
     }
 
-    private func colorForThreat(distCM: Float) -> Color {
-        if distCM <= Config.distCriticalCM {
-            return Color.red
-        } else if distCM <= Config.distDangerCM {
-            return Color.orange
-        } else if distCM <= Config.distWarningCM {
-            return Color.yellow
-        } else if distCM <= Config.distAlertCM {
-            return Color.cyan
-        } else {
-            return Color.green
+    private var warningColor: Color {
+        if selectedDecision.threatLevel == "CRITICAL" { return .red }
+        if selectedDecision.sensorFault || selectedDecision.evidenceState == "FAULT" { return .orange }
+        switch selectedDecision.threatLevel {
+        case "CRITICAL": return .red
+        case "WARNING": return .orange
+        default: return .gray
         }
     }
 
     // ── Pipeline Lifecycle ────────────────────────────────────────────────────
     private func startPipeline() {
-        // 1. Start Sensors & Audio lazily on Main Thread
-        audioEngine.start()
-        cameraManager.start()
-        imuManager.startMotionTracking()
-
-        // 2. Link Camera Stream to Perception & Kinematics Loop
-        cameraManager.onFrameProcessed = { pixelBuffer, frameId, aeSettle, luma in
-            guard !self.isSystemPaused else { return }
-
-            // Step 1: Spatial Depth Estimation + Multi-Obstacle Detection
-            let obsResult = self.depthEngine.processFrame(
-                pixelBuffer: pixelBuffer,
-                frameId: frameId,
-                aeSettleFramesRemaining: aeSettle,
-                meanLuma: luma,
-                isZeroLuxBlind: self.cameraManager.isZeroLuxBlind
-            )
-
-            // Step 2: Kinematics Centroid Tracking & TTC Computation
-            let now = CACurrentMediaTime()
-            let kinResult = self.kinematicsEngine.compute(
-                obstacleResult: obsResult,
-                frameId: frameId,
-                timestamp: now,
-                aeSettleRemaining: aeSettle,
-                userWalkSpeedCmS: self.imuManager.estimatedWalkSpeedCmS,
-                imuYawRateRadS: self.imuManager.yawRateRadS
-            )
-
-            // Step 3: Auditory Budget Coordination & Priority Arbitration
-            let decision = self.budgetManager.coordinate(
-                obstacleResult: obsResult,
-                kinematicsResult: kinResult
-            )
-
-            // Step 4: Spatial Audio & Acoustic Actuation
-            self.audioEngine.update(decision: decision)
-
-            // Step 5: Update Telemetry State on Main Thread
-            DispatchQueue.main.async {
-                self.safeDirection = kinResult.safeDirection
-                self.threatLevel = kinResult.threatLevel
-                self.guidanceState = kinResult.guidanceState
-                self.currentDistCM = decision.distCM
-                self.currentVz = kinResult.primaryVelocityZ
-                self.currentTTC = decision.ttc
-                self.currentUncertainty = obsResult.uncertaintyScore
-                self.currentCueMode = decision.cueMode
-                self.sectorDists = obsResult.sectorDists
-            }
-        }
-
-        // Link Torch Event to Earcon
-        cameraManager.onTorchToggled = { isOn in
-            self.audioEngine.playEarcon(type: isOn ? "FLASH_ON" : "FLASH_OFF")
-        }
+        supervisor.start(camera: cameraManager,depth: depthEngine,audio: audioEngine,imu: imuManager)
     }
-
     private func stopPipeline() {
-        cameraManager.stop()
-        audioEngine.stop()
-        imuManager.stopMotionTracking()
+        supervisor.stop(camera: cameraManager,audio: audioEngine,imu: imuManager)
     }
-
-    // ── UI User Actions ───────────────────────────────────────────────────────
     private func togglePauseState() {
         isSystemPaused.toggle()
-        if isSystemPaused {
-            notificationFeedback.notificationOccurred(.warning)
-            audioEngine.playEarcon(type: "PAUSE")
-            audioEngine.update(decision: BudgetDecision(
-                isActive: false, pan: 0, proximity: 0, distCM: 250, ttc: .infinity,
-                priorityScore: 0, volumeFactor: 0, safeDirection: "STOP", cueMode: "MUTED",
-                threatLevel: "SAFE", suppressedCount: 0
-            ))
-        } else {
-            notificationFeedback.notificationOccurred(.success)
-            audioEngine.playEarcon(type: "MUTE")
-        }
+        supervisor.setUserPaused(isSystemPaused)
+    }
+
+    private var hazardLabel: String {
+        let range = selectedDecision.distCM.isFinite ? String(format: "%.0fcm", selectedDecision.distCM) : "--"
+        let evidence = selectedDecision.evidenceState == "STALE" ? "VỊ TRÍ CUỐI" : "CẢNH BÁO"
+        return "\(range) • \(evidence) \(hazardDirectionLabel(pan: selectedDecision.pan))"
     }
 
     private func hazardDirectionLabel(pan: Float) -> String {

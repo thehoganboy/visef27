@@ -127,6 +127,9 @@ UNCERTAINTY_SHARP_THRESHOLD    = 0.38    # Hysteresis: quay về Sharp Ping khi 
 
 # ── 3D Binaural Spatial Audio Synthesis ───────────────────────────────────────
 AUDIO_SAMPLE_RATE  = 44100               # Hz
+HEALTH_DEADLINE_SEC = 0.50               # Camera, inference and audio progress deadlines
+HEALTH_CHECK_SEC = 0.05                  # Watchdog polling interval
+HEALTH_RETRY_SEC = 1.0                   # Minimum interval between device/model retries
 AUDIO_CHANNELS     = 2                   # Stereo
 AUDIO_BLOCKSIZE    = 1024                # Frames per callback
 MAX_ITD_SAMPLES    = 28                  # ~0.65ms trễ thời gian giữa 2 tai (chuẩn đầu người 17cm)

@@ -62,6 +62,8 @@ class DepthEngine(context: Context, modelAssetName: String = "midas_small.onnx")
 
     private val env: OrtEnvironment = OrtEnvironment.getEnvironment()
     private val session: OrtSession
+    private val sessionOptions: OrtSession.SessionOptions
+    private var sessionClosed = false
     private val interpolator = PchipInterpolator()
 
     val inW = Config.INPUT_WIDTH   // 192
@@ -81,12 +83,23 @@ class DepthEngine(context: Context, modelAssetName: String = "midas_small.onnx")
 
     init {
         val modelBytes = loadModelFromAssets(context, modelAssetName)
-        val opts = OrtSession.SessionOptions().apply {
-            setIntraOpNumThreads(4)
-            setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+        val opts = OrtSession.SessionOptions()
+        try {
+            opts.setIntraOpNumThreads(4)
+            opts.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+            val opened = env.createSession(modelBytes, opts)
+            try {
+                inputName = opened.inputNames.iterator().next()
+            } catch (failure: Throwable) {
+                opened.close()
+                throw failure
+            }
+            session = opened
+            sessionOptions = opts
+        } catch (failure: Throwable) {
+            opts.close()
+            throw failure
         }
-        session = env.createSession(modelBytes, opts)
-        inputName = session.inputNames.iterator().next()
     }
 
     private fun loadModelFromAssets(context: Context, assetName: String): ByteArray {
@@ -748,8 +761,11 @@ class DepthEngine(context: Context, modelAssetName: String = "midas_small.onnx")
         return list[index]
     }
 
-    override fun close() {
-        session.close()
-        env.close()
+    @Synchronized override fun close() {
+        if (!sessionClosed) {
+            session.close()
+            sessionClosed = true
+        }
+        sessionOptions.close()
     }
 }

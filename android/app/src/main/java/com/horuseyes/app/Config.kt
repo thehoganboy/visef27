@@ -5,6 +5,10 @@ package com.horuseyes.app
  * Ported with 100% mathematical parity from Python config.py for Android Native Edge execution.
  */
 object Config {
+    const val HEALTH_DEADLINE_SEC = 0.50
+    const val HEALTH_CHECK_MS = 50L
+    const val HEALTH_RETRY_SEC = 1.0
+
     // ── Perception & AI Inference Dimensions (Landscape 4:3) ──
     const val INPUT_WIDTH: Int = 256             // Chiều rộng input landscape (256)
     const val INPUT_HEIGHT: Int = 192            // Chiều cao input landscape (192, tỷ lệ 4:3 chuẩn Camera)

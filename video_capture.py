@@ -82,6 +82,7 @@ def _open_capture(source) -> cv2.VideoCapture:
         # Trên Windows, thử cv2.CAP_DSHOW trước để mở nhanh và mượt
         cap = cv2.VideoCapture(source, cv2.CAP_DSHOW)
         if not cap.isOpened():
+            cap.release()
             cap = cv2.VideoCapture(source)
     else:
         cap = cv2.VideoCapture(source)
@@ -298,138 +299,102 @@ class ThreadedCamera:
     Tích hợp AutoTorchController, Frame ID tracking, và Watchdog health check.
     """
 
-    def __init__(self, source=None):
-        self.raw_source = source
+    def __init__(self, source=None, *, health=None, open_capture=_open_capture, clock=time.monotonic):
         self.parsed_source = parse_camera_source(source)
-
-        if self.parsed_source is None:
-            # Auto-detect: thử lần lượt các index 0, 1, 2
-            self._cap = None
-            for idx in config.CAM_INDICES_TO_TRY:
-                try:
-                    self._cap = _open_capture(idx)
-                    self.parsed_source = idx
-                    break
-                except Exception:
-                    continue
-            if self._cap is None:
-                raise RuntimeError(
-                    f"[Camera] Không tìm thấy webcam nào khả dụng trong danh sách: {config.CAM_INDICES_TO_TRY}"
-                )
-        else:
-            self._cap = _open_capture(self.parsed_source)
-
+        self.health = health
+        self._open_capture = open_capture
+        self._clock = clock
         self._lock = threading.Lock()
-        self._latest_frame = None
-        self._latest_ts = 0.0
-        self._running = False
+        self._snapshot = (None, 0, 0.0, {})
+        self._stop = threading.Event()
         self._thread = None
-
-        # Frame ID tracking & Watchdog
-        self.frame_id = 0
-        self.frame_timestamp = time.monotonic()
-
-        # AutoTorch Controller
-        source_str = self.parsed_source if isinstance(self.parsed_source, str) else ""
-        self.torch_controller = AutoTorchController(source_url=source_str)
-
-        # Đọc frame đầu tiên
-        ret, frame = self._cap.read()
-        if ret and frame is not None:
-            resized = self._resize_frame(frame)
-            processed, lighting = self.torch_controller.process_frame(resized)
-            with self._lock:
-                self._latest_frame = processed
-                self._latest_ts = time.perf_counter()
-                self._lighting_status = lighting
-            self.frame_id = 1
-            self.frame_timestamp = time.monotonic()
+        source_url = self.parsed_source if isinstance(self.parsed_source, str) else ""
+        self.torch_controller = AutoTorchController(source_url=source_url)
 
     def start(self) -> "ThreadedCamera":
-        """Khởi động worker thread đọc frame liên tục."""
-        if self._running:
-            return self
-        self._running = True
-        self._thread = threading.Thread(
-            target=self._grab_loop,
-            name="CameraGrabber",
-            daemon=True
-        )
-        self._thread.start()
-        print("[Camera] Threaded grabber started (zero-latency mode)")
+        with self._lock:
+            if self._thread is None or not self._thread.is_alive():
+                self._stop.clear()
+                self._thread = threading.Thread(target=self._grab_loop, name="CameraGrabber", daemon=True)
+                self._thread.start()
         return self
 
-    def read(self):
-        """
-        Lấy frame mới nhất (non-blocking).
-        Returns:
-            (frame: np.ndarray | None, frame_id: int,
-             frame_timestamp: float, lighting_status: dict)
-        """
+    def read(self, *, after_id=None):
+        """Return one consistent frame, ID, capture timestamp and lighting snapshot."""
         with self._lock:
-            if self._latest_frame is not None:
-                return (self._latest_frame.copy(), self.frame_id,
-                        self._latest_ts, self._lighting_status.copy())
-            return (None, self.frame_id, self.frame_timestamp, {})
+            frame, frame_id, captured_at, lighting = self._snapshot
+        return (None if frame is None or frame_id == after_id else frame.copy(), frame_id, captured_at, lighting.copy())
 
-    def is_healthy(self) -> bool:
-        """
-        Watchdog: Kiểm tra camera còn hoạt động.
-        Trả về False nếu quá 500ms không có frame mới.
-        """
-        return (time.monotonic() - self.frame_timestamp) <= 0.5
-
-    def reset_watchdog(self):
-        """Khởi động lại mốc thời gian watchdog khi bắt đầu vòng lặp chính."""
-        self.frame_timestamp = time.monotonic()
+    def is_healthy(self):
+        with self._lock:
+            _, frame_id, captured_at, _ = self._snapshot
+        return bool(frame_id) and self._clock() < captured_at + config.HEALTH_DEADLINE_SEC
 
     def release(self):
-        """Dừng worker thread và giải phóng camera."""
-        self._running = False
-        if self._thread is not None and self._thread.is_alive():
+        self._stop.set()
+        if self._thread is not None:
             self._thread.join(timeout=1.5)
-        if self._cap is not None:
-            self._cap.release()
-        # Tắt Flash nếu đang bật
-        if self.torch_controller.torch_active:
-            self.torch_controller._send_torch_command(enable=False)
-        print("[Camera] Đã giải phóng tài nguyên camera.")
+
+    def _connect(self):
+        if self.parsed_source is not None:
+            return self._open_capture(self.parsed_source)
+        for index in config.CAM_INDICES_TO_TRY:
+            if self._stop.is_set():
+                break
+            try:
+                return self._open_capture(index)
+            except (RuntimeError, cv2.error):
+                continue
+        raise RuntimeError("No usable camera")
+
+    def _publish(self, frame, captured_at, lighting):
+        with self._lock:
+            frame_id = self._snapshot[1] + 1
+            luma = lighting.get("mean_y", 128)
+            visible = 6 <= luma <= 250 and not lighting.get("is_zero_lux_blind", False)
+            if self.health is not None and not self.health.camera_frame(frame_id, captured_at, visible=visible):
+                return False
+            self._snapshot = (frame, frame_id, captured_at, lighting)
+            return True
 
     def _grab_loop(self):
-        """
-        Worker loop liên tục xả buffer hàng đợi (Fast Buffer Flush) bằng cap.grab()
-        và chỉ giải mã (retrieve) khung hình mới nhất tại thời điểm hiện tại.
-        Đảm bảo độ trễ tích lũy luôn < 80ms ngay cả khi dùng IP Camera Wi-Fi.
-        """
-        consecutive_failures = 0
-        MAX_FAILURES = 50
-
-        while self._running:
-            # Xả sạch khung hình cũ tích lũy trong buffer phần cứng
-            grabbed = self._cap.grab()
-            if grabbed:
-                consecutive_failures = 0
-                ret, frame = self._cap.retrieve()
-                now = time.perf_counter()
-                if ret and frame is not None:
-                    resized = self._resize_frame(frame)
-                    # AutoTorch & CLAHE processing
-                    processed, lighting = self.torch_controller.process_frame(resized)
-
-                    with self._lock:
-                        self._latest_frame = processed
-                        self._latest_ts = now
-                        self._lighting_status = lighting
-
-                    # Cập nhật frame_id và timestamp (atomic writes - int/float are GIL-safe)
-                    self.frame_id += 1
-                    self.frame_timestamp = time.monotonic()
-            else:
-                consecutive_failures += 1
-                if consecutive_failures >= MAX_FAILURES:
-                    time.sleep(0.05)
-                else:
-                    time.sleep(0.002)
+        try:
+            while not self._stop.is_set():
+                cap = None
+                try:
+                    cap = self._connect()
+                    last_frame = self._clock()
+                    source_ts = None
+                    while not self._stop.is_set():
+                        ret, frame = cap.retrieve() if cap.grab() else (False, None)
+                        now = self._clock()
+                        stamp = cap.get(cv2.CAP_PROP_POS_MSEC) if ret else 0.0
+                        stamp_valid = np.isfinite(stamp) and stamp > 0
+                        advancing = (stamp_valid and (source_ts is None or stamp > source_ts)) or (
+                            not stamp_valid and source_ts is None
+                        )
+                        if ret and frame is not None and advancing:
+                            processed, lighting = self.torch_controller.process_frame(self._resize_frame(frame))
+                            if not self._stop.is_set() and self._publish(processed, now, lighting):
+                                source_ts = stamp if stamp_valid else None
+                                last_frame = now
+                            elif self._clock() >= last_frame + config.HEALTH_DEADLINE_SEC:
+                                break
+                        elif now >= last_frame + config.HEALTH_DEADLINE_SEC:
+                            break
+                        else:
+                            self._stop.wait(0.01)
+                except Exception as error:
+                    print(f"[Camera] {error}")
+                finally:
+                    if not self._stop.is_set() and self.health is not None:
+                        self.health.camera_failure()
+                    if cap is not None:
+                        cap.release()
+                self._stop.wait(config.HEALTH_RETRY_SEC)
+        finally:
+            if self.torch_controller.torch_active:
+                self.torch_controller._send_torch_command(enable=False)
 
     @staticmethod
     def _resize_frame(frame: np.ndarray) -> np.ndarray:

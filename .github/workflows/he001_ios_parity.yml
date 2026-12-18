@@ -1,0 +1,57 @@
+name: HE-001 iOS parity
+on:
+  push:
+    branches: [fix/he-001-ios-parity, fix/he-002-cross-platform]
+    paths: ['ios/**', 'tests/golden_test_cases.json', 'tests/he002_health_cases.json', '.github/workflows/he001_ios_parity.yml']
+  workflow_dispatch:
+concurrency:
+  group: he001-ios-parity-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  ios-parity:
+    # The arm64 pool failed to acquire a runner in run 50138482853.
+    runs-on: macos-15-intel
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Host conditions
+        run: |
+          sw_vers
+          sysctl -n machdep.cpu.brand_string
+          swift --version
+          xcodebuild -version
+      - name: Production Swift core tests and PCM benchmark
+        run: |
+          set -o pipefail
+          swift test --package-path ios -c release 2>&1 | tee swift-tests.log
+      - name: Thread sanitizer mailbox and pipeline tests
+        run: |
+          set -o pipefail
+          swift test --package-path ios --sanitize=thread 2>&1 | tee swift-tsan.log
+      - name: Generate iOS project
+        run: |
+          set -euo pipefail
+          # Homebrew no longer supplies an Intel bottle on this runner image.
+          # Use the official universal release, verified against its published SHA-256.
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" \
+            https://github.com/yonaskolb/XcodeGen/releases/download/2.49.0/xcodegen.artifactbundle.zip
+          printf '%s  %s\n' '06e03a845e559e433f7f74e44c95f40e098ce0a0b9eb55a46fccabd83ed0db18' \
+            "$RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/he002-xcodegen"
+          xcodegen_tool_path="$RUNNER_TEMP/he002-xcodegen/xcodegen.artifactbundle/xcodegen-2.49.0-macosx/bin/xcodegen"
+          chmod +x "$xcodegen_tool_path"
+          "$xcodegen_tool_path" --version
+          cd ios
+          "$xcodegen_tool_path" generate
+      - name: Build complete iOS app without signing
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/HorusEyes.xcodeproj -scheme HorusEyes -configuration Release             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath ios/build             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee ios-build.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: he001-ios-parity-logs
+          path: |
+            swift-tests.log
+            swift-tsan.log
+            ios-build.log

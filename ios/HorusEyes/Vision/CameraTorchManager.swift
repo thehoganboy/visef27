@@ -24,9 +24,13 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
     private var videoDevice: AVCaptureDevice?
     private let sessionQueue = DispatchQueue(label: "com.visef.horuseyes.cameraQueue", qos: .userInitiated)
     private var isSessionConfigured: Bool = false
+    private var desiredRunning = false
 
     // Watchdog & Timing
     private var lastFrameTimestamp: CFTimeInterval = 0.0
+    private var lastSourceTimestamp: Double?
+    private let recoveryLock = NSLock()
+    private var recoveryPending = false
     private var frameId: UInt64 = 0
     private var torchActivationTimestamp: CFTimeInterval = 0.0
     private(set) var aeSettleFramesRemaining: Int = 0
@@ -44,7 +48,7 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
     private let hapticGenerator = UIImpactFeedbackGenerator(style: .heavy)
 
     // Callbacks
-    var onFrameProcessed: ((_ pixelBuffer: CVPixelBuffer, _ frameId: UInt64, _ aeSettle: Int, _ luma: Float) -> Void)?
+    var onFrameProcessed: ((_ pixelBuffer: CVPixelBuffer, _ frameId: UInt64, _ aeSettle: Int, _ luma: Float, _ capturedAt: Double) -> Void)?
     var onTorchToggled: ((_ isOn: Bool) -> Void)?
 
     // ── Health Watchdog ────────────────────────────────────────────────────────
@@ -66,7 +70,7 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
     // ── Safe Lazy Session Setup ───────────────────────────────────────────────
     private func setupCaptureSessionIfNeeded(completion: @escaping () -> Void) {
         sessionQueue.async { [weak self] in
-            guard let self = self else { return }
+            guard let self = self, self.desiredRunning else { return }
             guard !self.isSessionConfigured else {
                 completion()
                 return
@@ -140,6 +144,7 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
 
     // ── Safe Permission & Startup ─────────────────────────────────────────────
     func start() {
+        sessionQueue.async { [weak self] in self?.desiredRunning = true }
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized:
             setupCaptureSessionIfNeeded { [weak self] in
@@ -164,15 +169,40 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
 
     private func startRunningSession() {
         sessionQueue.async { [weak self] in
-            guard let self = self, !self.captureSession.isRunning else { return }
+            guard let self = self, self.desiredRunning, !self.captureSession.isRunning else { return }
             self.captureSession.startRunning()
             self.lastFpsTimestamp = CACurrentMediaTime()
         }
     }
 
+    func requestRecovery() {
+        recoveryLock.lock()
+        guard !recoveryPending else { recoveryLock.unlock(); return }
+        recoveryPending = true
+        recoveryLock.unlock()
+        sessionQueue.async { [weak self] in
+            guard let self = self else { return }
+            defer {
+                self.recoveryLock.lock()
+                self.recoveryPending = false
+                self.recoveryLock.unlock()
+            }
+            guard self.desiredRunning, AVCaptureDevice.authorizationStatus(for: .video) == .authorized else { return }
+            self.captureSession.stopRunning()
+            self.captureSession.beginConfiguration()
+            self.captureSession.inputs.forEach { self.captureSession.removeInput($0) }
+            self.captureSession.outputs.forEach { self.captureSession.removeOutput($0) }
+            self.captureSession.commitConfiguration()
+            self.isSessionConfigured = false
+            self.setupCaptureSessionIfNeeded { [weak self] in self?.startRunningSession() }
+        }
+    }
+
     func stop() {
         sessionQueue.async { [weak self] in
-            guard let self = self, self.captureSession.isRunning else { return }
+            guard let self = self else { return }
+            self.desiredRunning = false
+            guard self.captureSession.isRunning else { return }
             self.setHardwareTorch(on: false)
             self.captureSession.stopRunning()
         }
@@ -204,11 +234,13 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
         didOutput sampleBuffer: CMSampleBuffer,
         from connection: AVCaptureConnection
     ) {
-        let now = CACurrentMediaTime()
+        let source = CMTimeGetSeconds(CMSampleBufferGetPresentationTimeStamp(sampleBuffer))
+        guard source.isFinite, lastSourceTimestamp.map({ source > $0 }) != false,
+              let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+        lastSourceTimestamp = source
+        let now = Double(DispatchTime.now().uptimeNanoseconds)/1e9
         lastFrameTimestamp = now
         frameId += 1
-
-        guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
 
         // Fast Luma extraction from Plane 0 (Y channel)
         let luma = calculateMeanLuma(pixelBuffer: pixelBuffer)
@@ -234,7 +266,7 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
             lastFpsTimestamp = now
         }
 
-        onFrameProcessed?(pixelBuffer, frameId, aeSettleFramesRemaining, luma)
+        onFrameProcessed?(pixelBuffer, frameId, aeSettleFramesRemaining, luma, now)
     }
 
     // ── Fast Plane 0 Luma Computation ─────────────────────────────────────────

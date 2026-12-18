@@ -1,0 +1,18 @@
+// swift-tools-version: 5.9
+import PackageDescription
+
+let package = Package(
+    name: "HorusSafety",
+    platforms: [.macOS(.v13), .iOS(.v16)],
+    products: [.library(name: "HorusSafety", targets: ["HorusSafety"])],
+    targets: [
+        .target(name: "AudioMailbox", path: "AudioMailbox", publicHeadersPath: "include"),
+        .target(name: "HorusSafety", dependencies: ["AudioMailbox"], path: "HorusEyes",
+            exclude: ["HorusEyesApp.swift","Info.plist","UI","Math","Kinematics/IMUManager.swift",
+                      "Vision/DepthEngine.swift","Vision/CameraTorchManager.swift",
+                      "Audio/SpatialAudioEngine.swift","Audio/AudioBridge.h","Health/PipelineSupervisor.swift"],
+            sources: ["Config.swift","Vision/ObstacleTypes.swift","Kinematics/KinematicsEngine.swift",
+                      "Budget/AuditoryBudgetManager.swift","Audio/HazardPCMRenderer.swift","Health/SystemHealth.swift","Health/AudioRecovery.swift"]),
+        .testTarget(name: "HorusSafetyTests", dependencies: ["HorusSafety","AudioMailbox"], path: "Tests")
+    ]
+)

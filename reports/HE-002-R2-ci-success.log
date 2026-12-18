@@ -1,0 +1,760 @@
+﻿2026-12-18T02:38:16.1488490Z Current runner version: '2.338.2'
+2026-12-18T02:38:16.1522480Z ##[group]Runner Image Provisioner
+2026-12-18T02:38:16.1523580Z Hosted Compute Agent
+2026-12-18T02:38:16.1524270Z Version: 20261207.648
+2026-12-18T02:38:16.1525020Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-18T02:38:16.1525900Z Build Date: 2026-12-07T12:11:09Z
+2026-12-18T02:38:16.1526710Z Worker ID: {253a8686-e2fb-44c3-be1f-55045ce96c3c}
+2026-12-18T02:38:16.1527590Z Region: westus
+2026-12-18T02:38:16.1528210Z Cloud: MacCloud
+2026-12-18T02:38:16.1529340Z ##[endgroup]
+2026-12-18T02:38:16.1531520Z ##[group]Operating System
+2026-12-18T02:38:16.1532650Z macOS
+2026-12-18T02:38:16.1533320Z 15.8.3
+2026-12-18T02:38:16.1533910Z 24H241
+2026-12-18T02:38:16.1534510Z ##[endgroup]
+2026-12-18T02:38:16.1535150Z ##[group]Runner Image
+2026-12-18T02:38:16.1535840Z Image: macos-15
+2026-12-18T02:38:16.1536480Z Version: 20261207.0896.2
+2026-12-18T02:38:16.1538530Z Included Software: https://github.com/actions/runner-images/blob/macos-15/20261207.0896/images/macos/macos-15-Readme.md
+2026-12-18T02:38:16.1542260Z Image Release: https://github.com/actions/runner-images/releases/tag/macos-15%2F20261207.0896
+2026-12-18T02:38:16.1544690Z ##[endgroup]
+2026-12-18T02:38:16.1546980Z ##[group]GITHUB_TOKEN Permissions
+2026-12-18T02:38:16.1551470Z Contents: read
+2026-12-18T02:38:16.1552340Z Metadata: read
+2026-12-18T02:38:16.1553040Z Packages: read
+2026-12-18T02:38:16.1553840Z ##[endgroup]
+2026-12-18T02:38:16.1556820Z Secret source: Actions
+2026-12-18T02:38:16.1558230Z Cache mode: write
+2026-12-18T02:38:16.1559420Z Prepare workflow directory
+2026-12-18T02:38:16.2166090Z Prepare all required actions
+2026-12-18T02:38:16.2252420Z Getting action download info
+2026-12-18T02:38:16.7810070Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-18T02:38:17.1108100Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-18T02:38:17.4018870Z Complete job name: ios-parity
+2026-12-18T02:38:17.5046370Z ##[group]Run actions/checkout@v4
+2026-12-18T02:38:17.5047760Z with:
+2026-12-18T02:38:17.5048430Z   repository: thehoganboy/visef27
+2026-12-18T02:38:17.5054450Z   token: ***
+2026-12-18T02:38:17.5055040Z   ssh-strict: true
+2026-12-18T02:38:17.5055650Z   ssh-user: git
+2026-12-18T02:38:17.5056270Z   persist-credentials: true
+2026-12-18T02:38:17.5056950Z   clean: true
+2026-12-18T02:38:17.5057570Z   sparse-checkout-cone-mode: true
+2026-12-18T02:38:17.5058320Z   fetch-depth: 1
+2026-12-18T02:38:17.5058930Z   fetch-tags: false
+2026-12-18T02:38:17.5059570Z   show-progress: true
+2026-12-18T02:38:17.5060200Z   lfs: false
+2026-12-18T02:38:17.5060800Z   submodules: false
+2026-12-18T02:38:17.5061440Z   set-safe-directory: true
+2026-12-18T02:38:17.5062170Z   allow-unsafe-pr-checkout: false
+2026-12-18T02:38:17.5063280Z ##[endgroup]
+2026-12-18T02:38:17.8454720Z Syncing repository: thehoganboy/visef27
+2026-12-18T02:38:17.8457950Z ##[group]Getting Git version info
+2026-12-18T02:38:17.8460100Z Working directory is '/Users/runner/work/visef27/visef27'
+2026-12-18T02:38:17.8462590Z [command]/usr/local/bin/git version
+2026-12-18T02:38:17.8834140Z git version 2.55.0
+2026-12-18T02:38:17.8858910Z ##[endgroup]
+2026-12-18T02:38:17.8873170Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/184e0f5a-a264-4a21-b584-897391a25d3e/.gitconfig'
+2026-12-18T02:38:17.8891350Z Temporarily overriding HOME='/Users/runner/work/_temp/184e0f5a-a264-4a21-b584-897391a25d3e' before making global git config changes
+2026-12-18T02:38:17.8894170Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-18T02:38:17.8896650Z [command]/usr/local/bin/git config --global --add safe.directory /Users/runner/work/visef27/visef27
+2026-12-18T02:38:17.9028430Z Deleting the contents of '/Users/runner/work/visef27/visef27'
+2026-12-18T02:38:17.9054990Z ##[group]Initializing the repository
+2026-12-18T02:38:17.9056380Z [command]/usr/local/bin/git init /Users/runner/work/visef27/visef27
+2026-12-18T02:38:17.9354390Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-18T02:38:17.9356090Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-18T02:38:17.9357580Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-18T02:38:17.9358970Z hint: call:
+2026-12-18T02:38:17.9359790Z hint:
+2026-12-18T02:38:17.9360600Z hint: 	git config --global init.defaultBranch <name>
+2026-12-18T02:38:17.9361630Z hint:
+2026-12-18T02:38:17.9362660Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-18T02:38:17.9364260Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-18T02:38:17.9365450Z hint:
+2026-12-18T02:38:17.9366280Z hint: 	git branch -m <name>
+2026-12-18T02:38:17.9367020Z hint:
+2026-12-18T02:38:17.9368000Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-18T02:38:17.9369580Z Initialized empty Git repository in /Users/runner/work/visef27/visef27/.git/
+2026-12-18T02:38:17.9372840Z [command]/usr/local/bin/git remote add origin https://github.com/thehoganboy/visef27
+2026-12-18T02:38:17.9487510Z ##[endgroup]
+2026-12-18T02:38:17.9488850Z ##[group]Disabling automatic garbage collection
+2026-12-18T02:38:17.9491760Z [command]/usr/local/bin/git config --local gc.auto 0
+2026-12-18T02:38:17.9590400Z ##[endgroup]
+2026-12-18T02:38:17.9592420Z ##[group]Setting up auth
+2026-12-18T02:38:17.9598690Z [command]/usr/local/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-18T02:38:17.9696980Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-18T02:38:18.1085800Z [command]/usr/local/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-18T02:38:18.1206530Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-18T02:38:18.2657010Z [command]/usr/local/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-18T02:38:18.2769770Z [command]/usr/local/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-18T02:38:18.5420660Z [command]/usr/local/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-18T02:38:18.5442160Z ##[endgroup]
+2026-12-18T02:38:18.5451960Z ##[group]Fetching the repository
+2026-12-18T02:38:18.5462190Z [command]/usr/local/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +e87ef69920dfcd2feb164fa5072043b5d697bcca:refs/remotes/origin/fix/he-002-cross-platform
+2026-12-18T02:38:24.9679810Z From https://github.com/thehoganboy/visef27
+2026-12-18T02:38:24.9684100Z  * [new ref]         e87ef69920dfcd2feb164fa5072043b5d697bcca -> origin/fix/he-002-cross-platform
+2026-12-18T02:38:24.9690740Z ##[endgroup]
+2026-12-18T02:38:24.9693160Z ##[group]Determining the checkout info
+2026-12-18T02:38:24.9695700Z ##[endgroup]
+2026-12-18T02:38:24.9697350Z [command]/usr/local/bin/git sparse-checkout disable
+2026-12-18T02:38:24.9816080Z [command]/usr/local/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-18T02:38:24.9915390Z ##[group]Checking out the ref
+2026-12-18T02:38:24.9930080Z [command]/usr/local/bin/git checkout --progress --force -B fix/he-002-cross-platform refs/remotes/origin/fix/he-002-cross-platform
+2026-12-18T02:38:26.1215750Z Updating files:  63% (96/151)
+2026-12-18T02:38:26.1222320Z Updating files:  64% (97/151)
+2026-12-18T02:38:26.1224620Z Updating files:  65% (99/151)
+2026-12-18T02:38:26.1240300Z Updating files:  66% (100/151)
+2026-12-18T02:38:26.1254600Z Updating files:  67% (102/151)
+2026-12-18T02:38:26.1258170Z Updating files:  68% (103/151)
+2026-12-18T02:38:26.1263010Z Updating files:  69% (105/151)
+2026-12-18T02:38:26.1270650Z Updating files:  70% (106/151)
+2026-12-18T02:38:26.1271250Z Updating files:  71% (108/151)
+2026-12-18T02:38:26.1277900Z Updating files:  72% (109/151)
+2026-12-18T02:38:26.1282560Z Updating files:  73% (111/151)
+2026-12-18T02:38:26.1287880Z Updating files:  74% (112/151)
+2026-12-18T02:38:26.1293450Z Updating files:  75% (114/151)
+2026-12-18T02:38:26.1299190Z Updating files:  76% (115/151)
+2026-12-18T02:38:26.1303870Z Updating files:  77% (117/151)
+2026-12-18T02:38:26.1308300Z Updating files:  78% (118/151)
+2026-12-18T02:38:26.1313340Z Updating files:  79% (120/151)
+2026-12-18T02:38:26.1317680Z Updating files:  80% (121/151)
+2026-12-18T02:38:26.1318350Z Updating files:  81% (123/151)
+2026-12-18T02:38:26.1323390Z Updating files:  82% (124/151)
+2026-12-18T02:38:26.1326150Z Updating files:  83% (126/151)
+2026-12-18T02:38:26.1331840Z Updating files:  84% (127/151)
+2026-12-18T02:38:26.1354570Z Updating files:  85% (129/151)
+2026-12-18T02:38:26.1382420Z Updating files:  86% (130/151)
+2026-12-18T02:38:26.1432450Z Updating files:  87% (132/151)
+2026-12-18T02:38:26.1457410Z Updating files:  88% (133/151)
+2026-12-18T02:38:26.1493050Z Updating files:  89% (135/151)
+2026-12-18T02:38:26.1518290Z Updating files:  90% (136/151)
+2026-12-18T02:38:26.1522970Z Updating files:  91% (138/151)
+2026-12-18T02:38:26.1529380Z Updating files:  92% (139/151)
+2026-12-18T02:38:26.1531850Z Updating files:  93% (141/151)
+2026-12-18T02:38:26.1536170Z Updating files:  94% (142/151)
+2026-12-18T02:38:26.1540110Z Updating files:  95% (144/151)
+2026-12-18T02:38:26.1545920Z Updating files:  96% (145/151)
+2026-12-18T02:38:26.1547360Z Updating files:  97% (147/151)
+2026-12-18T02:38:26.1555440Z Updating files:  98% (148/151)
+2026-12-18T02:38:26.1558620Z Updating files:  99% (150/151)
+2026-12-18T02:38:26.1559190Z Updating files: 100% (151/151)
+2026-12-18T02:38:26.1559800Z Updating files: 100% (151/151), done.
+2026-12-18T02:38:26.1630310Z Switched to a new branch 'fix/he-002-cross-platform'
+2026-12-18T02:38:26.1640510Z branch 'fix/he-002-cross-platform' set up to track 'origin/fix/he-002-cross-platform'.
+2026-12-18T02:38:26.1711290Z ##[endgroup]
+2026-12-18T02:38:26.1884820Z [command]/usr/local/bin/git log -1 --format=%H
+2026-12-18T02:38:26.1998120Z e87ef69920dfcd2feb164fa5072043b5d697bcca
+2026-12-18T02:38:26.2290560Z ##[group]Run sw_vers
+2026-12-18T02:38:26.2291140Z [36;1msw_vers[0m
+2026-12-18T02:38:26.2291570Z [36;1msysctl -n machdep.cpu.brand_string[0m
+2026-12-18T02:38:26.2292140Z [36;1mswift --version[0m
+2026-12-18T02:38:26.2292550Z [36;1mxcodebuild -version[0m
+2026-12-18T02:38:26.2355600Z shell: /bin/bash -e {0}
+2026-12-18T02:38:26.2356020Z ##[endgroup]
+2026-12-18T02:38:26.2707480Z ProductName:		macOS
+2026-12-18T02:38:26.2710610Z ProductVersion:		15.8.3
+2026-12-18T02:38:26.2711280Z BuildVersion:		24H241
+2026-12-18T02:38:26.2743430Z Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+2026-12-18T02:38:30.2840810Z Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)
+2026-12-18T02:38:30.2841910Z Target: x86_64-apple-macosx15.0
+2026-12-18T02:38:30.3878350Z Xcode 16.4
+2026-12-18T02:38:30.3879610Z Build version 16F6
+2026-12-18T02:38:30.3888550Z swift-driver version: 1.120.5
+2026-12-18T02:38:30.3990810Z ##[group]Run set -o pipefail
+2026-12-18T02:38:30.3991380Z [36;1mset -o pipefail[0m
+2026-12-18T02:38:30.3992090Z [36;1mswift test --package-path ios -c release 2>&1 | tee swift-tests.log[0m
+2026-12-18T02:38:30.4050500Z shell: /bin/bash -e {0}
+2026-12-18T02:38:30.4050910Z ##[endgroup]
+2026-12-18T02:38:36.7555520Z Building for production...
+2026-12-18T02:38:36.7646550Z [0/8] /Users/runner/work/visef27/visef27/ios/.build/x86_64-apple-macosx/release/HorusSafetyPackageTests.derived/runner.swift
+2026-12-18T02:38:36.7648410Z [0/8] Write sources
+2026-12-18T02:38:37.2057390Z [4/8] Write swift-version--79AA4F9932D1E87A.txt
+2026-12-18T02:38:38.2514020Z [5/8] Compiling AudioMailbox AudioMailbox.c
+2026-12-18T02:38:58.9868190Z [7/9] Compiling HorusSafety HazardPCMRenderer.swift
+2026-12-18T02:39:28.0052930Z [8/10] Compiling HorusSafetyTests AudioDeliveryTests.swift
+2026-12-18T02:39:30.3287200Z [9/11] Compiling HorusSafetyPackageTests runner.swift
+2026-12-18T02:39:30.3363650Z [9/11] Write Objects.LinkFileList
+2026-12-18T02:39:31.5150810Z [10/11] Linking HorusSafetyPackageTests
+2026-12-18T02:39:31.5177830Z Build complete! (54.83s)
+2026-12-18T02:39:33.8460110Z Test Suite 'All tests' started at 2026-12-18 02:39:31.809.
+2026-12-18T02:39:33.8462220Z Test Suite 'HorusSafetyPackageTests.xctest' started at 2026-12-18 02:39:31.811.
+2026-12-18T02:39:33.8463380Z Test Suite 'AudioDeliveryTests' started at 2026-12-18 02:39:31.811.
+2026-12-18T02:39:33.8464770Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testAcceptanceToPacedPCMOnSeparateOwnerBenchmark]' started.
+2026-12-18T02:39:33.8466730Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testAcceptanceToPacedPCMOnSeparateOwnerBenchmark]' passed (1.812 seconds).
+2026-12-18T02:39:33.8468860Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testAcceptanceToPCMWithoutWatchdogBenchmark]' started.
+2026-12-18T02:39:33.8470720Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testAcceptanceToPCMWithoutWatchdogBenchmark]' passed (0.019 seconds).
+2026-12-18T02:39:33.8472520Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testConcurrentAcceptanceWatchPauseAndPCM]' started.
+2026-12-18T02:39:33.8475520Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testConcurrentAcceptanceWatchPauseAndPCM]' passed (0.029 seconds).
+2026-12-18T02:39:33.8479770Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testCriticalReachesFirstCallbackBeforeAudioReadinessHeartbeat]' started.
+2026-12-18T02:39:33.8482010Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testCriticalReachesFirstCallbackBeforeAudioReadinessHeartbeat]' passed (0.000 seconds).
+2026-12-18T02:39:33.8484120Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testDelayedWatchdogAndLateCompletionCannotOverwritePause]' started.
+2026-12-18T02:39:33.8486170Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testDelayedWatchdogAndLateCompletionCannotOverwritePause]' passed (0.000 seconds).
+2026-12-18T02:39:33.8488210Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testFailedReadCannotRestoreExpiredOrPausedCoordinates]' started.
+2026-12-18T02:39:33.8490220Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testFailedReadCannotRestoreExpiredOrPausedCoordinates]' passed (0.000 seconds).
+2026-12-18T02:39:33.8492260Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testOriginalCoastDeadlineExpiresInsidePCMWithoutPublisher]' started.
+2026-12-18T02:39:33.8494380Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testOriginalCoastDeadlineExpiresInsidePCMWithoutPublisher]' passed (0.000 seconds).
+2026-12-18T02:39:33.8496280Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testWarningAndInvalidDeadlinesFailClosed]' started.
+2026-12-18T02:39:33.8497990Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testWarningAndInvalidDeadlinesFailClosed]' passed (0.000 seconds).
+2026-12-18T02:39:33.8499390Z Test Suite 'AudioDeliveryTests' passed at 2026-12-18 02:39:33.674.
+2026-12-18T02:39:33.8500390Z 	 Executed 8 tests, with 0 failures (0 unexpected) in 1.862 (1.863) seconds
+2026-12-18T02:39:33.8502180Z Test Suite 'AuditorySafetyTests' started at 2026-12-18 02:39:33.674.
+2026-12-18T02:39:33.8503480Z Test Case '-[HorusSafetyTests.AuditorySafetyTests test512RandomizedOrderBoundaryAndTies]' started.
+2026-12-18T02:39:33.8505190Z Test Case '-[HorusSafetyTests.AuditorySafetyTests test512RandomizedOrderBoundaryAndTies]' passed (0.010 seconds).
+2026-12-18T02:39:33.8506800Z Test Case '-[HorusSafetyTests.AuditorySafetyTests testConcurrentMailboxCoherence]' started.
+2026-12-18T02:39:33.8508340Z Test Case '-[HorusSafetyTests.AuditorySafetyTests testConcurrentMailboxCoherence]' passed (0.048 seconds).
+2026-12-18T02:39:33.8509870Z Test Case '-[HorusSafetyTests.AuditorySafetyTests testDecisionToPCMHostBenchmark]' started.
+2026-12-18T02:39:33.8511420Z Test Case '-[HorusSafetyTests.AuditorySafetyTests testDecisionToPCMHostBenchmark]' passed (0.016 seconds).
+2026-12-18T02:39:33.8512910Z Test Case '-[HorusSafetyTests.AuditorySafetyTests testSharedFixtures]' started.
+2026-12-18T02:39:33.8514600Z Test Case '-[HorusSafetyTests.AuditorySafetyTests testSharedFixtures]' passed (0.004 seconds).
+2026-12-18T02:39:33.8516210Z Test Case '-[HorusSafetyTests.AuditorySafetyTests testTrackIDsSurviveReorderingAndTTCAreIndependent]' started.
+2026-12-18T02:39:33.8518180Z Test Case '-[HorusSafetyTests.AuditorySafetyTests testTrackIDsSurviveReorderingAndTTCAreIndependent]' passed (0.001 seconds).
+2026-12-18T02:39:33.8519900Z Test Case '-[HorusSafetyTests.AuditorySafetyTests testTrackingAndDetectionToPCM]' started.
+2026-12-18T02:39:33.8521410Z Test Case '-[HorusSafetyTests.AuditorySafetyTests testTrackingAndDetectionToPCM]' passed (0.003 seconds).
+2026-12-18T02:39:33.8523200Z Test Suite 'AuditorySafetyTests' passed at 2026-12-18 02:39:33.755.
+2026-12-18T02:39:33.8524180Z 	 Executed 6 tests, with 0 failures (0 unexpected) in 0.080 (0.081) seconds
+2026-12-18T02:39:33.8525210Z Test Suite 'SystemHealthTests' started at 2026-12-18 02:39:33.756.
+2026-12-18T02:39:33.8526560Z Test Case '-[HorusSafetyTests.SystemHealthTests testAudioRecovery100CyclesAndNoDuplicateSession]' started.
+2026-12-18T02:39:33.8528430Z Test Case '-[HorusSafetyTests.SystemHealthTests testAudioRecovery100CyclesAndNoDuplicateSession]' passed (0.002 seconds).
+2026-12-18T02:39:33.8530180Z Test Case '-[HorusSafetyTests.SystemHealthTests testCriticalRetentionRecoveryThroughPCM]' started.
+2026-12-18T02:39:33.8531870Z Test Case '-[HorusSafetyTests.SystemHealthTests testCriticalRetentionRecoveryThroughPCM]' passed (0.000 seconds).
+2026-12-18T02:39:33.8533370Z Test Case '-[HorusSafetyTests.SystemHealthTests testHE002SharedTraces]' started.
+2026-12-18T02:39:33.8534710Z Test Case '-[HorusSafetyTests.SystemHealthTests testHE002SharedTraces]' passed (0.003 seconds).
+2026-12-18T02:39:33.8536090Z Test Case '-[HorusSafetyTests.SystemHealthTests testHealthGateHostBenchmark]' started.
+2026-12-18T02:39:33.8537580Z Test Case '-[HorusSafetyTests.SystemHealthTests testHealthGateHostBenchmark]' passed (0.003 seconds).
+2026-12-18T02:39:33.8539130Z Test Case '-[HorusSafetyTests.SystemHealthTests testQualityAndUntrustedFallback]' started.
+2026-12-18T02:39:33.8540680Z Test Case '-[HorusSafetyTests.SystemHealthTests testQualityAndUntrustedFallback]' passed (0.001 seconds).
+2026-12-18T02:39:33.8542000Z Test Suite 'SystemHealthTests' passed at 2026-12-18 02:39:33.766.
+2026-12-18T02:39:33.8542970Z 	 Executed 5 tests, with 0 failures (0 unexpected) in 0.010 (0.010) seconds
+2026-12-18T02:39:33.8544060Z Test Suite 'HorusSafetyPackageTests.xctest' passed at 2026-12-18 02:39:33.766.
+2026-12-18T02:39:33.8545150Z 	 Executed 19 tests, with 0 failures (0 unexpected) in 1.952 (1.955) seconds
+2026-12-18T02:39:33.8546060Z Test Suite 'All tests' passed at 2026-12-18 02:39:33.766.
+2026-12-18T02:39:33.8546950Z 	 Executed 19 tests, with 0 failures (0 unexpected) in 1.952 (1.957) seconds
+2026-12-18T02:39:33.8548770Z [HE-002-R2 Swift HOST] 60 accepted-gate-to-PCM trials on separate render owner, 10 ms paced mock callback, 44.1 kHz/441 frames; P50=29.376 ms P95=47.514 ms P99=50.046 ms
+2026-12-18T02:39:33.8552010Z [HE-002-R2 Swift HOST] 60 finish-acceptance-call-to-first-PCM-block trials (gate + publication + render), no watchdog; P50=0.035 ms P95=0.044 ms P99=0.059 ms
+2026-12-18T02:39:33.8554200Z [HE-002-R2 Swift] concurrent acceptance/watchdog/pause/mute and 2000 render blocks recovered without stale coordinates PASS
+2026-12-18T02:39:33.8556180Z [HE-002-R2 Swift] injected one-shot read misses: expiry, pause, mute, resume reject cached coordinates PASS
+2026-12-18T02:39:33.8557840Z [HE-002-R2 Swift] original 600 ms retention deadline enforced inside PCM block with watchdog/publication stalled PASS
+2026-12-18T02:39:33.8559200Z [HE-001 iOS] 512 seeded ordering, boundary, uncertainty, tie trials PASS
+2026-12-18T02:39:33.8560410Z [HE-001 iOS] 20,000 concurrent publications/read attempts yielded coherent snapshots PASS
+2026-12-18T02:39:33.8561990Z [HE-001 iOS HOST] 60 synchronous publication-to-first-PCM-block trials, 44.1 kHz, 441 frames P50=0.035 ms P95=0.043 ms P99=0.052 ms
+2026-12-18T02:39:33.8563840Z [HE-001 iOS] Shared fixtures 6 sequences, 27 frames PASS
+2026-12-18T02:39:33.8564700Z [HE-001 iOS] Stable tracks, independent TTC, repeated timestamps PASS
+2026-12-18T02:39:33.8566490Z [HE-001 iOS] Production detection → tracking → coordinator → PCM preemption/coast/expiry/fault PASS
+2026-12-18T02:39:33.8567750Z [HE-002-R1 Swift] 100 mock audio recovery cycles, peak one native session PASS
+2026-12-18T02:39:33.8568940Z [HE-002-R1 Swift] UNKNOWN recovery retained critical PCM, expiry emitted fault PASS
+2026-12-18T02:39:33.8570020Z [HE-002-R1 Swift] 11 shared HE-002 traces, 67 transitions PASS
+2026-12-18T02:39:33.8570980Z [HE-002-R1 Swift HOST] health gate 1000 trials P50=2.495 us P95=3.832 us P99=4.370 us
+2026-12-18T02:39:33.8571940Z ◇ Test run started.
+2026-12-18T02:39:33.8572430Z ↳ Testing Library Version: 124.4
+2026-12-18T02:39:33.8573030Z ↳ Target Platform: x86_64-apple-macos14.0
+2026-12-18T02:39:33.8573730Z ✔ Test run with 0 tests passed after 0.001 seconds.
+2026-12-18T02:39:33.8794930Z ##[group]Run set -o pipefail
+2026-12-18T02:39:33.8795590Z [36;1mset -o pipefail[0m
+2026-12-18T02:39:33.8796360Z [36;1mswift test --package-path ios --sanitize=thread 2>&1 | tee swift-tsan.log[0m
+2026-12-18T02:39:33.8869870Z shell: /bin/bash -e {0}
+2026-12-18T02:39:33.8870380Z ##[endgroup]
+2026-12-18T02:39:35.9141470Z Building for debugging...
+2026-12-18T02:39:35.9177500Z [0/8] Write sources
+2026-12-18T02:39:35.9190080Z [0/8] /Users/runner/work/visef27/visef27/ios/.build/x86_64-apple-macosx/debug/HorusSafetyPackageTests.derived/runner.swift
+2026-12-18T02:39:35.9192590Z [3/8] Write sources
+2026-12-18T02:39:36.2282600Z [4/8] Write swift-version--79AA4F9932D1E87A.txt
+2026-12-18T02:39:36.3780550Z [5/8] Compiling AudioMailbox AudioMailbox.c
+2026-12-18T02:39:47.9667310Z [7/15] Compiling HorusSafety SystemHealth.swift
+2026-12-18T02:39:47.9669890Z [8/15] Compiling HorusSafety KinematicsEngine.swift
+2026-12-18T02:39:47.9929040Z [9/16] Compiling HorusSafety Config.swift
+2026-12-18T02:39:47.9930950Z [10/16] Compiling HorusSafety AudioRecovery.swift
+2026-12-18T02:39:47.9932680Z [11/16] Emitting module HorusSafety
+2026-12-18T02:39:47.9934530Z [12/16] Compiling HorusSafety HazardPCMRenderer.swift
+2026-12-18T02:39:47.9936290Z [13/16] Compiling HorusSafety AuditoryBudgetManager.swift
+2026-12-18T02:39:48.5388760Z [14/16] Compiling HorusSafety ObstacleTypes.swift
+2026-12-18T02:40:14.2942590Z [15/20] Compiling HorusSafetyTests SystemHealthTests.swift
+2026-12-18T02:40:14.2948100Z [16/20] Compiling HorusSafetyTests AuditorySafetyTests.swift
+2026-12-18T02:40:14.2949760Z [17/20] Compiling HorusSafetyTests AudioDeliveryTests.swift
+2026-12-18T02:40:14.2954840Z [18/20] Emitting module HorusSafetyTests
+2026-12-18T02:40:17.5190340Z [19/22] Emitting module HorusSafetyPackageTests
+2026-12-18T02:40:17.5592790Z [20/22] Compiling HorusSafetyPackageTests runner.swift
+2026-12-18T02:40:17.5645960Z [20/22] Write Objects.LinkFileList
+2026-12-18T02:40:18.2984140Z [21/22] Linking HorusSafetyPackageTests
+2026-12-18T02:40:18.3008280Z Build complete! (42.44s)
+2026-12-18T02:40:33.2401680Z Test Suite 'All tests' started at 2026-12-18 02:40:20.471.
+2026-12-18T02:40:33.2405760Z Test Suite 'HorusSafetyPackageTests.xctest' started at 2026-12-18 02:40:20.477.
+2026-12-18T02:40:33.2407770Z Test Suite 'AudioDeliveryTests' started at 2026-12-18 02:40:20.477.
+2026-12-18T02:40:33.2410000Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testAcceptanceToPacedPCMOnSeparateOwnerBenchmark]' started.
+2026-12-18T02:40:33.2412490Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testAcceptanceToPacedPCMOnSeparateOwnerBenchmark]' passed (2.454 seconds).
+2026-12-18T02:40:33.2415400Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testAcceptanceToPCMWithoutWatchdogBenchmark]' started.
+2026-12-18T02:40:33.2417290Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testAcceptanceToPCMWithoutWatchdogBenchmark]' passed (0.939 seconds).
+2026-12-18T02:40:33.2419180Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testConcurrentAcceptanceWatchPauseAndPCM]' started.
+2026-12-18T02:40:33.2421930Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testConcurrentAcceptanceWatchPauseAndPCM]' passed (2.982 seconds).
+2026-12-18T02:40:33.2423880Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testCriticalReachesFirstCallbackBeforeAudioReadinessHeartbeat]' started.
+2026-12-18T02:40:33.2428310Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testCriticalReachesFirstCallbackBeforeAudioReadinessHeartbeat]' passed (0.004 seconds).
+2026-12-18T02:40:33.2431630Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testDelayedWatchdogAndLateCompletionCannotOverwritePause]' started.
+2026-12-18T02:40:33.2435130Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testDelayedWatchdogAndLateCompletionCannotOverwritePause]' passed (0.004 seconds).
+2026-12-18T02:40:33.2438630Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testFailedReadCannotRestoreExpiredOrPausedCoordinates]' started.
+2026-12-18T02:40:33.2442440Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testFailedReadCannotRestoreExpiredOrPausedCoordinates]' passed (0.017 seconds).
+2026-12-18T02:40:33.2445700Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testOriginalCoastDeadlineExpiresInsidePCMWithoutPublisher]' started.
+2026-12-18T02:40:33.2448650Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testOriginalCoastDeadlineExpiresInsidePCMWithoutPublisher]' passed (0.009 seconds).
+2026-12-18T02:40:33.2451300Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testWarningAndInvalidDeadlinesFailClosed]' started.
+2026-12-18T02:40:33.2453690Z Test Case '-[HorusSafetyTests.AudioDeliveryTests testWarningAndInvalidDeadlinesFailClosed]' passed (0.007 seconds).
+2026-12-18T02:40:33.2455780Z Test Suite 'AudioDeliveryTests' passed at 2026-12-18 02:40:26.894.
+2026-12-18T02:40:33.2457130Z 	 Executed 8 tests, with 0 failures (0 unexpected) in 6.416 (6.417) seconds
+2026-12-18T02:40:33.2458630Z Test Suite 'AuditorySafetyTests' started at 2026-12-18 02:40:26.894.
+2026-12-18T02:40:33.2460390Z Test Case '-[HorusSafetyTests.AuditorySafetyTests test512RandomizedOrderBoundaryAndTies]' started.
+2026-12-18T02:40:33.2462720Z Test Case '-[HorusSafetyTests.AuditorySafetyTests test512RandomizedOrderBoundaryAndTies]' passed (0.164 seconds).
+2026-12-18T02:40:33.2465020Z Test Case '-[HorusSafetyTests.AuditorySafetyTests testConcurrentMailboxCoherence]' started.
+2026-12-18T02:40:33.2467170Z Test Case '-[HorusSafetyTests.AuditorySafetyTests testConcurrentMailboxCoherence]' passed (0.289 seconds).
+2026-12-18T02:40:33.2469380Z Test Case '-[HorusSafetyTests.AuditorySafetyTests testDecisionToPCMHostBenchmark]' started.
+2026-12-18T02:40:33.2471750Z Test Case '-[HorusSafetyTests.AuditorySafetyTests testDecisionToPCMHostBenchmark]' passed (0.848 seconds).
+2026-12-18T02:40:33.2473800Z Test Case '-[HorusSafetyTests.AuditorySafetyTests testSharedFixtures]' started.
+2026-12-18T02:40:33.2475550Z Test Case '-[HorusSafetyTests.AuditorySafetyTests testSharedFixtures]' passed (0.011 seconds).
+2026-12-18T02:40:33.2477760Z Test Case '-[HorusSafetyTests.AuditorySafetyTests testTrackIDsSurviveReorderingAndTTCAreIndependent]' started.
+2026-12-18T02:40:33.2480440Z Test Case '-[HorusSafetyTests.AuditorySafetyTests testTrackIDsSurviveReorderingAndTTCAreIndependent]' passed (0.003 seconds).
+2026-12-18T02:40:33.2482860Z Test Case '-[HorusSafetyTests.AuditorySafetyTests testTrackingAndDetectionToPCM]' started.
+2026-12-18T02:40:33.2485110Z Test Case '-[HorusSafetyTests.AuditorySafetyTests testTrackingAndDetectionToPCM]' passed (0.246 seconds).
+2026-12-18T02:40:33.2486960Z Test Suite 'AuditorySafetyTests' passed at 2026-12-18 02:40:28.457.
+2026-12-18T02:40:33.2488300Z 	 Executed 6 tests, with 0 failures (0 unexpected) in 1.561 (1.563) seconds
+2026-12-18T02:40:33.2489670Z Test Suite 'SystemHealthTests' started at 2026-12-18 02:40:28.457.
+2026-12-18T02:40:33.2491490Z Test Case '-[HorusSafetyTests.SystemHealthTests testAudioRecovery100CyclesAndNoDuplicateSession]' started.
+2026-12-18T02:40:33.2494100Z Test Case '-[HorusSafetyTests.SystemHealthTests testAudioRecovery100CyclesAndNoDuplicateSession]' passed (0.007 seconds).
+2026-12-18T02:40:33.2497940Z Test Case '-[HorusSafetyTests.SystemHealthTests testCriticalRetentionRecoveryThroughPCM]' started.
+2026-12-18T02:40:33.2500170Z Test Case '-[HorusSafetyTests.SystemHealthTests testCriticalRetentionRecoveryThroughPCM]' passed (0.004 seconds).
+2026-12-18T02:40:33.2502350Z Test Case '-[HorusSafetyTests.SystemHealthTests testHE002SharedTraces]' started.
+2026-12-18T02:40:33.2504240Z Test Case '-[HorusSafetyTests.SystemHealthTests testHE002SharedTraces]' passed (0.008 seconds).
+2026-12-18T02:40:33.2506520Z Test Case '-[HorusSafetyTests.SystemHealthTests testHealthGateHostBenchmark]' started.
+2026-12-18T02:40:33.2509230Z Test Case '-[HorusSafetyTests.SystemHealthTests testHealthGateHostBenchmark]' passed (0.060 seconds).
+2026-12-18T02:40:33.2511360Z Test Case '-[HorusSafetyTests.SystemHealthTests testQualityAndUntrustedFallback]' started.
+2026-12-18T02:40:33.2514800Z Test Case '-[HorusSafetyTests.SystemHealthTests testQualityAndUntrustedFallback]' passed (0.055 seconds).
+2026-12-18T02:40:33.2516670Z Test Suite 'SystemHealthTests' passed at 2026-12-18 02:40:28.591.
+2026-12-18T02:40:33.2517960Z 	 Executed 5 tests, with 0 failures (0 unexpected) in 0.133 (0.134) seconds
+2026-12-18T02:40:33.2519440Z Test Suite 'HorusSafetyPackageTests.xctest' passed at 2026-12-18 02:40:28.591.
+2026-12-18T02:40:33.2520930Z 	 Executed 19 tests, with 0 failures (0 unexpected) in 8.110 (8.114) seconds
+2026-12-18T02:40:33.2522140Z Test Suite 'All tests' passed at 2026-12-18 02:40:28.591.
+2026-12-18T02:40:33.2523460Z 	 Executed 19 tests, with 0 failures (0 unexpected) in 8.110 (8.120) seconds
+2026-12-18T02:40:33.2526100Z [HE-002-R2 Swift HOST] 60 accepted-gate-to-PCM trials on separate render owner, 10 ms paced mock callback, 44.1 kHz/441 frames; P50=24.891 ms P95=48.208 ms P99=51.310 ms
+2026-12-18T02:40:33.2529430Z [HE-002-R2 Swift HOST] 60 finish-acceptance-call-to-first-PCM-block trials (gate + publication + render), no watchdog; P50=1.067 ms P95=1.719 ms P99=1.885 ms
+2026-12-18T02:40:33.2532500Z [HE-002-R2 Swift] concurrent acceptance/watchdog/pause/mute and 2000 render blocks recovered without stale coordinates PASS
+2026-12-18T02:40:33.2535160Z [HE-002-R2 Swift] injected one-shot read misses: expiry, pause, mute, resume reject cached coordinates PASS
+2026-12-18T02:40:33.2537360Z [HE-002-R2 Swift] original 600 ms retention deadline enforced inside PCM block with watchdog/publication stalled PASS
+2026-12-18T02:40:33.2539280Z [HE-001 iOS] 512 seeded ordering, boundary, uncertainty, tie trials PASS
+2026-12-18T02:40:33.2541690Z [HE-001 iOS] 20,000 concurrent publications/read attempts yielded coherent snapshots PASS
+2026-12-18T02:40:33.2543890Z [HE-001 iOS HOST] 60 synchronous publication-to-first-PCM-block trials, 44.1 kHz, 441 frames P50=1.827 ms P95=2.481 ms P99=2.703 ms
+2026-12-18T02:40:33.2545710Z [HE-001 iOS] Shared fixtures 6 sequences, 27 frames PASS
+2026-12-18T02:40:33.2546900Z [HE-001 iOS] Stable tracks, independent TTC, repeated timestamps PASS
+2026-12-18T02:40:33.2549640Z [HE-001 iOS] Production detection → tracking → coordinator → PCM preemption/coast/expiry/fault PASS
+2026-12-18T02:40:33.2551250Z [HE-002-R1 Swift] 100 mock audio recovery cycles, peak one native session PASS
+2026-12-18T02:40:33.2552790Z [HE-002-R1 Swift] UNKNOWN recovery retained critical PCM, expiry emitted fault PASS
+2026-12-18T02:40:33.2554170Z [HE-002-R1 Swift] 11 shared HE-002 traces, 67 transitions PASS
+2026-12-18T02:40:33.2555550Z [HE-002-R1 Swift HOST] health gate 1000 trials P50=36.047 us P95=52.584 us P99=59.491 us
+2026-12-18T02:40:33.2557070Z ◇ Test run started.
+2026-12-18T02:40:33.2558180Z ↳ Testing Library Version: 124.4
+2026-12-18T02:40:33.2559330Z ↳ Target Platform: x86_64-apple-macos14.0
+2026-12-18T02:40:33.2560450Z ✔ Test run with 0 tests passed after 0.001 seconds.
+2026-12-18T02:40:33.2953580Z ##[group]Run set -euo pipefail
+2026-12-18T02:40:33.2954510Z [36;1mset -euo pipefail[0m
+2026-12-18T02:40:33.2955370Z [36;1m# Homebrew no longer supplies an Intel bottle on this runner image.[0m
+2026-12-18T02:40:33.2957150Z [36;1m# Use the official universal release, verified against its published SHA-256.[0m
+2026-12-18T02:40:33.2958400Z [36;1mcurl --fail --location --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" \[0m
+2026-12-18T02:40:33.2959760Z [36;1m  https://github.com/yonaskolb/XcodeGen/releases/download/2.49.0/xcodegen.artifactbundle.zip[0m
+2026-12-18T02:40:33.2961310Z [36;1mprintf '%s  %s\n' '06e03a845e559e433f7f74e44c95f40e098ce0a0b9eb55a46fccabd83ed0db18' \[0m
+2026-12-18T02:40:33.2962500Z [36;1m  "$RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -[0m
+2026-12-18T02:40:33.2963630Z [36;1munzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/he002-xcodegen"[0m
+2026-12-18T02:40:33.2965690Z [36;1mxcodegen_tool_path="$RUNNER_TEMP/he002-xcodegen/xcodegen.artifactbundle/xcodegen-2.49.0-macosx/bin/xcodegen"[0m
+2026-12-18T02:40:33.2968100Z [36;1mchmod +x "$xcodegen_tool_path"[0m
+2026-12-18T02:40:33.2968780Z [36;1m"$xcodegen_tool_path" --version[0m
+2026-12-18T02:40:33.2969450Z [36;1mcd ios[0m
+2026-12-18T02:40:33.2971030Z [36;1m"$xcodegen_tool_path" generate[0m
+2026-12-18T02:40:33.3084910Z shell: /bin/bash -e {0}
+2026-12-18T02:40:33.3085750Z ##[endgroup]
+2026-12-18T02:40:33.5383250Z   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+2026-12-18T02:40:33.5387450Z                                  Dload  Upload  Total   Spent   Left   Speed
+2026-12-18T02:40:33.5389400Z
+2026-12-18T02:40:33.6928800Z   0      0   0      0   0      0      0      0                              0
+2026-12-18T02:40:33.6961840Z   0      0   0      0   0      0      0      0                              0
+2026-12-18T02:40:33.6964040Z   0      0   0      0   0      0      0      0                              0
+2026-12-18T02:40:33.7432050Z
+2026-12-18T02:40:33.8778580Z   0      0   0      0   0      0      0      0                              0
+2026-12-18T02:40:33.9738710Z 100  5.53M 100  5.53M   0      0 16.24M      0                              0
+2026-12-18T02:40:33.9740530Z /Users/runner/work/_temp/xcodegen.zip: OK
+2026-12-18T02:40:34.0743630Z 100  5.53M 100  5.53M   0      0 16.23M      0                              0
+2026-12-18T02:40:34.1546800Z 100  5.53M 100  5.53M   0      0 16.23M      0                              0
+2026-12-18T02:40:34.2039810Z Version: 2.49.0
+2026-12-18T02:40:34.2231340Z ⚙️  Generating plists...
+2026-12-18T02:40:34.2248650Z ⚙️  Generating project...
+2026-12-18T02:40:34.2416720Z ⚙️  Writing project...
+2026-12-18T02:40:34.2502470Z Created project at /Users/runner/work/visef27/visef27/ios/HorusEyes.xcodeproj
+2026-12-18T02:40:34.2579880Z ##[group]Run set -o pipefail
+2026-12-18T02:40:34.2580510Z [36;1mset -o pipefail[0m
+2026-12-18T02:40:34.2582810Z [36;1mxcodebuild -project ios/HorusEyes.xcodeproj -scheme HorusEyes -configuration Release             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath ios/build             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee ios-build.log[0m
+2026-12-18T02:40:34.2646670Z shell: /bin/bash -e {0}
+2026-12-18T02:40:34.2647180Z ##[endgroup]
+2026-12-18T02:40:36.2586670Z Command line invocation:
+2026-12-18T02:40:36.2611100Z     /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -project ios/HorusEyes.xcodeproj -scheme HorusEyes -configuration Release -sdk iphoneos -destination generic/platform=iOS -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+2026-12-18T02:40:36.2617040Z
+2026-12-18T02:40:36.2618170Z Build settings from command line:
+2026-12-18T02:40:36.2619450Z     CODE_SIGNING_ALLOWED = NO
+2026-12-18T02:40:36.2620790Z     CODE_SIGNING_REQUIRED = NO
+2026-12-18T02:40:36.2624370Z     SDKROOT = iphoneos18.5
+2026-12-18T02:40:36.2624700Z
+2026-12-18T02:40:43.3658930Z ComputePackagePrebuildTargetDependencyGraph
+2026-12-18T02:40:43.5721000Z
+2026-12-18T02:40:44.2979880Z Prepare packages
+2026-12-18T02:40:44.3983450Z
+2026-12-18T02:40:44.4986390Z CreateBuildRequest
+2026-12-18T02:40:44.5988340Z
+2026-12-18T02:40:44.6996330Z SendProjectDescription
+2026-12-18T02:40:44.7669670Z
+2026-12-18T02:40:44.8463710Z CreateBuildOperation
+2026-12-18T02:40:44.8470980Z
+2026-12-18T02:40:44.8497710Z ComputeTargetDependencyGraph
+2026-12-18T02:40:44.8513130Z note: Building targets in dependency order
+2026-12-18T02:40:44.8531460Z note: Target dependency graph (1 target)
+2026-12-18T02:40:44.8540240Z     Target 'HorusEyes' in project 'HorusEyes' (no dependencies)
+2026-12-18T02:40:44.8547010Z
+2026-12-18T02:40:44.8569840Z GatherProvisioningInputs
+2026-12-18T02:40:44.8575800Z
+2026-12-18T02:40:44.8584810Z CreateBuildDescription
+2026-12-18T02:40:44.8586380Z
+2026-12-18T02:40:44.8604220Z ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -arch arm64 -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -x c -c /dev/null
+2026-12-18T02:40:44.8616880Z
+2026-12-18T02:40:44.8624490Z ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -x c -c /dev/null
+2026-12-18T02:40:44.8627770Z
+2026-12-18T02:40:44.8638980Z ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+2026-12-18T02:40:45.1854000Z
+2026-12-18T02:40:45.9410460Z ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+2026-12-18T02:40:45.9651760Z
+2026-12-18T02:40:46.5290870Z Build description signature: 2b4af0a21b9d0ffd42054e16ea38d02a
+2026-12-18T02:40:46.6291410Z Build description path: /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/XCBuildData/2b4af0a21b9d0ffd42054e16ea38d02a.xcbuilddata
+2026-12-18T02:40:46.7298010Z CreateBuildDirectory /Users/runner/work/visef27/visef27/ios/build/Build/Products
+2026-12-18T02:40:46.7701050Z     cd /Users/runner/work/visef27/visef27/ios/HorusEyes.xcodeproj
+2026-12-18T02:40:46.7798630Z     builtin-create-build-directory /Users/runner/work/visef27/visef27/ios/build/Build/Products
+2026-12-18T02:40:46.7860860Z
+2026-12-18T02:40:46.7867560Z ClangStatCache /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk /Users/runner/work/visef27/visef27/ios/build/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache
+2026-12-18T02:40:46.7897150Z     cd /Users/runner/work/visef27/visef27/ios/HorusEyes.xcodeproj
+2026-12-18T02:40:46.7903720Z     /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -o /Users/runner/work/visef27/visef27/ios/build/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache
+2026-12-18T02:40:53.1301730Z
+2026-12-18T02:40:53.1310820Z CreateBuildDirectory /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex
+2026-12-18T02:40:53.1312570Z     cd /Users/runner/work/visef27/visef27/ios/HorusEyes.xcodeproj
+2026-12-18T02:40:53.1314640Z     builtin-create-build-directory /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex
+2026-12-18T02:40:53.1315910Z
+2026-12-18T02:40:53.1316870Z CreateBuildDirectory /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos
+2026-12-18T02:40:53.1318630Z     cd /Users/runner/work/visef27/visef27/ios/HorusEyes.xcodeproj
+2026-12-18T02:40:53.1320420Z     builtin-create-build-directory /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos
+2026-12-18T02:40:53.1321660Z
+2026-12-18T02:40:53.1324170Z WriteAuxiliaryFile /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes-23904a6aa551495d61a0dacb4752d4d1-VFS-iphoneos/all-product-headers.yaml
+2026-12-18T02:40:53.1329200Z     cd /Users/runner/work/visef27/visef27/ios/HorusEyes.xcodeproj
+2026-12-18T02:40:53.1332010Z     write-file /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes-23904a6aa551495d61a0dacb4752d4d1-VFS-iphoneos/all-product-headers.yaml
+2026-12-18T02:40:53.1334510Z
+2026-12-18T02:40:53.1335880Z CreateBuildDirectory /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos
+2026-12-18T02:40:53.1338010Z     cd /Users/runner/work/visef27/visef27/ios/HorusEyes.xcodeproj
+2026-12-18T02:40:53.1340200Z     builtin-create-build-directory /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos
+2026-12-18T02:40:53.1342150Z
+2026-12-18T02:40:53.1344740Z WriteAuxiliaryFile /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes.SwiftFileList (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:40:53.1347910Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:40:53.1350400Z     write-file /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes.SwiftFileList
+2026-12-18T02:40:53.1353420Z
+2026-12-18T02:40:53.1356570Z WriteAuxiliaryFile /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes.SwiftConstValuesFileList (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:40:53.1360060Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:40:53.1362750Z     write-file /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes.SwiftConstValuesFileList
+2026-12-18T02:40:53.1365120Z
+2026-12-18T02:40:53.1367880Z WriteAuxiliaryFile /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes_const_extract_protocols.json (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:40:53.1372390Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:40:53.1376930Z     write-file /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes_const_extract_protocols.json
+2026-12-18T02:40:53.1380450Z
+2026-12-18T02:40:53.1382340Z WriteAuxiliaryFile /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes.LinkFileList (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:40:53.1384730Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:40:53.1386520Z     write-file /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes.LinkFileList
+2026-12-18T02:40:53.1389050Z
+2026-12-18T02:40:53.1391740Z WriteAuxiliaryFile /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes-OutputFileMap.json (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:40:53.1395120Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:40:53.1397290Z     write-file /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes-OutputFileMap.json
+2026-12-18T02:40:53.1399060Z
+2026-12-18T02:40:53.1401170Z WriteAuxiliaryFile /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/7187679823f38a2a940e0043cdf9d637-common-args.resp (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:40:53.1406480Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:40:53.1408590Z     write-file /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/7187679823f38a2a940e0043cdf9d637-common-args.resp
+2026-12-18T02:40:53.1435000Z -target arm64-apple-ios16.0 '-std=gnu11' -fmodules -gmodules '-fmodules-cache-path=/Users/runner/work/visef27/visef27/ios/build/ModuleCache.noindex' -fpascal-strings -Os -fno-common -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -g '-fvisibility=hidden' -iquote /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes-generated-files.hmap -I/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes-own-target-headers.hmap -I/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes-all-target-headers.hmap -iquote /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes-project-headers.hmap -I/Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/include -I/Users/runner/work/visef27/visef27/ios/AudioMailbox/include -I/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/DerivedSources-normal/arm64 -I/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/DerivedSources/arm64 -I/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/DerivedSources -F/Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos
+2026-12-18T02:40:53.1453640Z
+2026-12-18T02:40:53.1455300Z WriteAuxiliaryFile /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes.hmap (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:40:53.1457370Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:40:53.1458890Z     write-file /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes.hmap
+2026-12-18T02:40:53.1460390Z
+2026-12-18T02:40:53.1463760Z WriteAuxiliaryFile /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes.DependencyStaticMetadataFileList (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:40:53.1467410Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:40:53.1470380Z     write-file /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes.DependencyStaticMetadataFileList
+2026-12-18T02:40:53.1473400Z
+2026-12-18T02:40:53.1475870Z WriteAuxiliaryFile /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes.DependencyMetadataFileList (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:40:53.1480020Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:40:53.1482390Z     write-file /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes.DependencyMetadataFileList
+2026-12-18T02:40:53.1484600Z
+2026-12-18T02:40:53.1487670Z WriteAuxiliaryFile /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes-project-headers.hmap (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:40:53.1490600Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:40:53.1492720Z     write-file /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes-project-headers.hmap
+2026-12-18T02:40:53.1496870Z
+2026-12-18T02:40:53.1498700Z WriteAuxiliaryFile /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes-own-target-headers.hmap (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:40:53.1501550Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:40:53.1503440Z     write-file /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes-own-target-headers.hmap
+2026-12-18T02:40:53.1505080Z
+2026-12-18T02:40:53.1506820Z WriteAuxiliaryFile /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes-generated-files.hmap (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:40:53.1510710Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:40:53.1512520Z     write-file /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes-generated-files.hmap
+2026-12-18T02:40:53.1514150Z
+2026-12-18T02:40:53.1516170Z WriteAuxiliaryFile /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes-all-target-headers.hmap (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:40:53.1518820Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:40:53.1521110Z     write-file /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes-all-target-headers.hmap
+2026-12-18T02:40:53.1522620Z
+2026-12-18T02:40:53.1524540Z WriteAuxiliaryFile /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes-all-non-framework-target-headers.hmap (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:40:53.1527090Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:40:53.1529070Z     write-file /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes-all-non-framework-target-headers.hmap
+2026-12-18T02:40:53.1531530Z
+2026-12-18T02:40:53.1533270Z MkDir /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:40:53.1536420Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:40:53.1538240Z     /bin/mkdir -p /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app
+2026-12-18T02:40:53.1539600Z
+2026-12-18T02:40:53.1542310Z ProcessInfoPlistFile /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app/Info.plist /Users/runner/work/visef27/visef27/ios/HorusEyes/Info.plist (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:40:53.1545770Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:40:53.1551120Z     builtin-infoPlistUtility /Users/runner/work/visef27/visef27/ios/HorusEyes/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app/PkgInfo -expandbuildsettings -format binary -platform iphoneos -requiredArchitecture arm64 -o /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app/Info.plist
+2026-12-18T02:40:53.1556500Z
+2026-12-18T02:40:53.1557970Z SwiftDriver HorusEyes normal arm64 com.apple.xcode.tools.swift.compiler (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:40:53.1560030Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:40:53.1603420Z     builtin-SwiftDriver -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name HorusEyes -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios16.0 -g -module-cache-path /Users/runner/work/visef27/visef27/ios/build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos -F /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos -c -num-threads 4 -Xcc -ivfsstatcache -Xcc /Users/runner/work/visef27/visef27/ios/build/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache -output-file-map /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/visef27/visef27/ios/build/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes-generated-files.hmap -Xcc -I/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes-own-target-headers.hmap -Xcc -I/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes-project-headers.hmap -Xcc -I/Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/work/visef27/visef27/ios/AudioMailbox/include -Xcc -I/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes-Swift.h -import-objc-header /Users/runner/work/visef27/visef27/ios/HorusEyes/Audio/AudioBridge.h -pch-output-dir /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/PrecompiledHeaders -working-directory /Users/runner/work/visef27/visef27/ios -no-emit-module-separately-wmo
+2026-12-18T02:40:53.3536240Z
+2026-12-18T02:40:53.3898650Z SwiftDriver\ Compilation HorusEyes normal arm64 com.apple.xcode.tools.swift.compiler (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:40:53.3912980Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:40:53.3964000Z     builtin-Swift-Compilation -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name HorusEyes -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios16.0 -g -module-cache-path /Users/runner/work/visef27/visef27/ios/build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos -F /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos -c -num-threads 4 -Xcc -ivfsstatcache -Xcc /Users/runner/work/visef27/visef27/ios/build/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache -output-file-map /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/visef27/visef27/ios/build/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes-generated-files.hmap -Xcc -I/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes-own-target-headers.hmap -Xcc -I/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes-project-headers.hmap -Xcc -I/Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/work/visef27/visef27/ios/AudioMailbox/include -Xcc -I/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes-Swift.h -import-objc-header /Users/runner/work/visef27/visef27/ios/HorusEyes/Audio/AudioBridge.h -pch-output-dir /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/PrecompiledHeaders -working-directory /Users/runner/work/visef27/visef27/ios -no-emit-module-separately-wmo
+2026-12-18T02:40:53.4041630Z
+2026-12-18T02:40:53.4044600Z SwiftGeneratePch normal arm64 Compiling\ bridging\ header (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:40:53.6571650Z
+2026-12-18T02:40:53.7572870Z PrecompileSwiftBridgingHeader normal arm64 (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:40:53.8576340Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:40:53.9580030Z
+2026-12-18T02:40:54.2921320Z
+2026-12-18T02:40:54.3074410Z SwiftDriverJobDiscovery normal arm64 Compiling bridging header (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:40:54.3120950Z
+2026-12-18T02:40:54.3160920Z SwiftCompile normal arm64 Compiling\ AudioRecovery.swift,\ AuditoryBudgetManager.swift,\ CameraPreviewView.swift,\ CameraTorchManager.swift,\ Config.swift,\ ContentView.swift,\ DepthEngine.swift,\ HazardPCMRenderer.swift,\ HorusEyesApp.swift,\ IMUManager.swift,\ KinematicsEngine.swift,\ ObstacleTypes.swift,\ PchipInterpolator.swift,\ PipelineSupervisor.swift,\ SpatialAudioEngine.swift,\ SpatialRadarView.swift,\ SystemHealth.swift,\ TelemetrySheetView.swift,\ TrackingOverlayView.swift /Users/runner/work/visef27/visef27/ios/HorusEyes/Health/AudioRecovery.swift /Users/runner/work/visef27/visef27/ios/HorusEyes/Budget/AuditoryBudgetManager.swift /Users/runner/work/visef27/visef27/ios/HorusEyes/UI/CameraPreviewView.swift /Users/runner/work/visef27/visef27/ios/HorusEyes/Vision/CameraTorchManager.swift /Users/runner/work/visef27/visef27/ios/HorusEyes/Config.swift /Users/runner/work/visef27/visef27/ios/HorusEyes/UI/ContentView.swift /Users/runner/work/visef27/visef27/ios/HorusEyes/Vision/DepthEngine.swift /Users/runner/work/visef27/visef27/ios/HorusEyes/Audio/HazardPCMRenderer.swift /Users/runner/work/visef27/visef27/ios/HorusEyes/HorusEyesApp.swift /Users/runner/work/visef27/visef27/ios/HorusEyes/Kinematics/IMUManager.swift /Users/runner/work/visef27/visef27/ios/HorusEyes/Kinematics/KinematicsEngine.swift /Users/runner/work/visef27/visef27/ios/HorusEyes/Vision/ObstacleTypes.swift /Users/runner/work/visef27/visef27/ios/HorusEyes/Math/PchipInterpolator.swift /Users/runner/work/visef27/visef27/ios/HorusEyes/Health/PipelineSupervisor.swift /Users/runner/work/visef27/visef27/ios/HorusEyes/Audio/SpatialAudioEngine.swift /Users/runner/work/visef27/visef27/ios/HorusEyes/UI/SpatialRadarView.swift /Users/runner/work/visef27/visef27/ios/HorusEyes/Health/SystemHealth.swift /Users/runner/work/visef27/visef27/ios/HorusEyes/UI/TelemetrySheetView.swift /Users/runner/work/visef27/visef27/ios/HorusEyes/UI/TrackingOverlayView.swift /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/PrecompiledHeaders/AudioBridge.pch (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:40:54.4025180Z
+2026-12-18T02:40:54.5072740Z CompileSwift normal arm64 (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:40:54.6107070Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:40:54.6652580Z
+2026-12-18T02:41:45.8799660Z /Users/runner/work/visef27/visef27/ios/HorusEyes/Vision/DepthEngine.swift:491:17: warning: initialization of immutable value 'centerY' was never used; consider replacing with assignment to '_' or removing it
+2026-12-18T02:41:45.8803160Z             let centerY = (cl.minY + cl.maxY) / 2
+2026-12-18T02:41:45.8804260Z             ~~~~^~~~~~~
+2026-12-18T02:41:45.8805270Z             _
+2026-12-18T02:41:45.8805690Z
+2026-12-18T02:41:46.1165530Z SwiftDriverJobDiscovery normal arm64 Compiling AudioRecovery.swift, AuditoryBudgetManager.swift, CameraPreviewView.swift, CameraTorchManager.swift, Config.swift, ContentView.swift, DepthEngine.swift, HazardPCMRenderer.swift, HorusEyesApp.swift, IMUManager.swift, KinematicsEngine.swift, ObstacleTypes.swift, PchipInterpolator.swift, PipelineSupervisor.swift, SpatialAudioEngine.swift, SpatialRadarView.swift, SystemHealth.swift, TelemetrySheetView.swift, TrackingOverlayView.swift (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:41:46.1243300Z
+2026-12-18T02:41:46.1396090Z SwiftDriver\ Compilation\ Requirements HorusEyes normal arm64 com.apple.xcode.tools.swift.compiler (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:41:46.1400850Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:46.1491750Z     builtin-Swift-Compilation-Requirements -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name HorusEyes -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios16.0 -g -module-cache-path /Users/runner/work/visef27/visef27/ios/build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos -F /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos -c -num-threads 4 -Xcc -ivfsstatcache -Xcc /Users/runner/work/visef27/visef27/ios/build/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache -output-file-map /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/visef27/visef27/ios/build/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes-generated-files.hmap -Xcc -I/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes-own-target-headers.hmap -Xcc -I/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes-project-headers.hmap -Xcc -I/Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/work/visef27/visef27/ios/AudioMailbox/include -Xcc -I/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes-Swift.h -import-objc-header /Users/runner/work/visef27/visef27/ios/HorusEyes/Audio/AudioBridge.h -pch-output-dir /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/PrecompiledHeaders -working-directory /Users/runner/work/visef27/visef27/ios -no-emit-module-separately-wmo
+2026-12-18T02:41:46.1552020Z
+2026-12-18T02:41:46.1557090Z SwiftMergeGeneratedHeaders /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/DerivedSources/HorusEyes-Swift.h /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes-Swift.h (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:41:46.1564060Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:46.1568830Z     builtin-swiftHeaderTool -arch arm64 /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes-Swift.h -o /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/DerivedSources/HorusEyes-Swift.h
+2026-12-18T02:41:46.1572940Z
+2026-12-18T02:41:46.1576690Z Copy /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.swiftmodule/arm64-apple-ios.swiftmodule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes.swiftmodule (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:41:46.1581170Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:46.1606890Z     builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes.swiftmodule /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.swiftmodule/arm64-apple-ios.swiftmodule
+2026-12-18T02:41:46.1614600Z
+2026-12-18T02:41:46.1619200Z Copy /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.swiftmodule/arm64-apple-ios.swiftdoc /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes.swiftdoc (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:41:46.1628720Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:46.1634080Z     builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes.swiftdoc /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.swiftmodule/arm64-apple-ios.swiftdoc
+2026-12-18T02:41:46.1640420Z
+2026-12-18T02:41:46.1652360Z Copy /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.swiftmodule/arm64-apple-ios.abi.json /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes.abi.json (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:41:46.1658200Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:46.1676260Z     builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes.abi.json /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.swiftmodule/arm64-apple-ios.abi.json
+2026-12-18T02:41:46.1680850Z
+2026-12-18T02:41:46.1688310Z Copy /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes.swiftsourceinfo (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:41:46.1694250Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:46.1699900Z     builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes.swiftsourceinfo /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo
+2026-12-18T02:41:46.1705490Z
+2026-12-18T02:41:46.1709680Z ScanDependencies /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/AudioMailbox.o /Users/runner/work/visef27/visef27/ios/AudioMailbox/AudioMailbox.c normal arm64 c com.apple.compilers.llvm.clang.1_0.compiler (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:41:46.1714350Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:46.1715160Z
+2026-12-18T02:41:46.1717360Z     Using response file: /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/7187679823f38a2a940e0043cdf9d637-common-args.resp
+2026-12-18T02:41:46.1740770Z
+2026-12-18T02:41:46.1779090Z     builtin-ScanDependencies -o /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/AudioMailbox.o.scan -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x c -ivfsstatcache /Users/runner/work/visef27/visef27/ios/build/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -fmodules-prune-interval\=86400 -fmodules-prune-after\=345600 -fbuild-session-file\=/Users/runner/work/visef27/visef27/ios/build/ModuleCache.noindex/Session.modulevalidation -fmodules-validate-once-per-build-session -Wnon-modular-include-in-framework-module -Werror\=non-modular-include-in-framework-module -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Werror\=return-type -Wdocumentation -Wunreachable-code -Wquoted-include-in-framework-header -Werror\=deprecated-objc-isa-usage -Werror\=objc-root-class -Wno-missing-braces -Wparentheses -Wswitch -Wunused-function -Wno-unused-label -Wno-unused-parameter -Wunused-variable -Wunused-value -Wempty-body -Wuninitialized -Wconditional-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wconstant-conversion -Wint-conversion -Wbool-conversion -Wenum-conversion -Wno-float-conversion -Wnon-literal-null-conversion -Wobjc-literal-conversion -Wshorten-64-to-32 -Wpointer-sign -Wno-newline-eof -Wno-implicit-fallthrough -fstrict-aliasing -Wdeprecated-declarations -Wno-sign-conversion -Winfinite-recursion -Wcomma -Wblock-capture-autoreleasing -Wstrict-prototypes -Wno-semicolon-before-method-body -Wunguarded-availability @/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/7187679823f38a2a940e0043cdf9d637-common-args.resp -MMD -MT dependencies -MF /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/AudioMailbox.d --serialize-diagnostics /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/AudioMailbox.dia -c /Users/runner/work/visef27/visef27/ios/AudioMailbox/AudioMailbox.c -o /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/AudioMailbox.o
+2026-12-18T02:41:47.0328490Z
+2026-12-18T02:41:47.0475790Z PrecompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stddef-D1MGUS3F0ODWQ1SFUZS8W0VBQ.scan
+2026-12-18T02:41:47.0480030Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:47.0486400Z     builtin-precompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stddef-D1MGUS3F0ODWQ1SFUZS8W0VBQ.scan
+2026-12-18T02:41:47.3832050Z
+2026-12-18T02:41:47.3843670Z PrecompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_availability_internal-1WJ2DH8VNA7VCI6242C5B4J8Z.scan
+2026-12-18T02:41:47.3847390Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:47.3850450Z     builtin-precompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_availability_internal-1WJ2DH8VNA7VCI6242C5B4J8Z.scan
+2026-12-18T02:41:47.3853500Z
+2026-12-18T02:41:47.3855650Z PrecompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdarg-71K5A8BHFRHZRV4T5KVRXTIM1.scan
+2026-12-18T02:41:47.3858410Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:47.3861200Z     builtin-precompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdarg-71K5A8BHFRHZRV4T5KVRXTIM1.scan
+2026-12-18T02:41:47.3863760Z
+2026-12-18T02:41:47.3865970Z PrecompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/ptrcheck-800CUUN91KCZQ9TIYXMHU90R.scan
+2026-12-18T02:41:47.3869380Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:47.3872710Z     builtin-precompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/ptrcheck-800CUUN91KCZQ9TIYXMHU90R.scan
+2026-12-18T02:41:47.3875760Z
+2026-12-18T02:41:47.3877950Z PrecompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_availability-6DVJ38LREGWZSEAV5WBKITQGU.scan
+2026-12-18T02:41:47.3880680Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:47.3883530Z     builtin-precompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_availability-6DVJ38LREGWZSEAV5WBKITQGU.scan
+2026-12-18T02:41:47.4526190Z
+2026-12-18T02:41:47.4532330Z PrecompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/DarwinFoundation-76KS55GOKYH61G63V9GPBUFUC.scan
+2026-12-18T02:41:47.4535070Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:47.4537380Z     builtin-precompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/DarwinFoundation-76KS55GOKYH61G63V9GPBUFUC.scan
+2026-12-18T02:41:47.5217880Z
+2026-12-18T02:41:47.5241290Z PrecompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdint-4F2NVOW6MNN1Q2CIY5XRVOY1J.scan
+2026-12-18T02:41:47.5245480Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:47.5253400Z     builtin-precompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdint-4F2NVOW6MNN1Q2CIY5XRVOY1J.scan
+2026-12-18T02:41:47.6082300Z
+2026-12-18T02:41:47.6617510Z PrecompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/alloca-8YJEMDMUSRWAA6MYWSQFD3W13.scan
+2026-12-18T02:41:47.6621180Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:47.6657420Z     builtin-precompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/alloca-8YJEMDMUSRWAA6MYWSQFD3W13.scan
+2026-12-18T02:41:47.6661080Z
+2026-12-18T02:41:47.6664100Z PrecompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/netinet_in-E4UK3ROSQMMOP28U03DK4GLT6.scan
+2026-12-18T02:41:47.6667610Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:47.6671620Z     builtin-precompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/netinet_in-E4UK3ROSQMMOP28U03DK4GLT6.scan
+2026-12-18T02:41:47.6678940Z
+2026-12-18T02:41:47.6682320Z PrecompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_sys_select-5MV458NOH2QP22C8Z7H84IEOI.scan
+2026-12-18T02:41:47.6686570Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:47.6690990Z     builtin-precompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_sys_select-5MV458NOH2QP22C8Z7H84IEOI.scan
+2026-12-18T02:41:47.6694740Z
+2026-12-18T02:41:47.6697380Z PrecompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/runetype-23K8T6LKU8CFK3NVYPS6XLLQP.scan
+2026-12-18T02:41:47.6700780Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:47.6704880Z     builtin-precompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/runetype-23K8T6LKU8CFK3NVYPS6XLLQP.scan
+2026-12-18T02:41:47.6719540Z
+2026-12-18T02:41:47.6723000Z PrecompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_time-7BPVNSUZE4OI5NGZDXTRQ69A7.scan
+2026-12-18T02:41:47.6726950Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:47.6730610Z     builtin-precompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_time-7BPVNSUZE4OI5NGZDXTRQ69A7.scan
+2026-12-18T02:41:47.6734330Z
+2026-12-18T02:41:47.6737400Z PrecompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_useconds_t-3ZDCVTUYIMQ16TSBS1BA5P4FM.scan
+2026-12-18T02:41:47.6744300Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:47.6748230Z     builtin-precompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_useconds_t-3ZDCVTUYIMQ16TSBS1BA5P4FM.scan
+2026-12-18T02:41:47.6752830Z
+2026-12-18T02:41:47.6755840Z PrecompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_math-CHVAE2HJCG0JEK3P7LC05P63U.scan
+2026-12-18T02:41:47.6760210Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:47.6764630Z     builtin-precompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_math-CHVAE2HJCG0JEK3P7LC05P63U.scan
+2026-12-18T02:41:47.6768270Z
+2026-12-18T02:41:47.6771970Z PrecompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdint-CNIZ1GMD5G00O48780LPE9FN.scan
+2026-12-18T02:41:47.6776620Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:47.6780590Z     builtin-precompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdint-CNIZ1GMD5G00O48780LPE9FN.scan
+2026-12-18T02:41:47.6784290Z
+2026-12-18T02:41:47.6787390Z PrecompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/mach-D4WXB388EDG81BH6EAO1E324R.scan
+2026-12-18T02:41:47.7857160Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:47.8417840Z     builtin-precompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/mach-D4WXB388EDG81BH6EAO1E324R.scan
+2026-12-18T02:41:47.8420030Z
+2026-12-18T02:41:47.8421700Z PrecompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_errno-AUN2OLJ7IEC8RYAYQOQYG9ZXE.scan
+2026-12-18T02:41:47.8423960Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:47.8426220Z     builtin-precompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_errno-AUN2OLJ7IEC8RYAYQOQYG9ZXE.scan
+2026-12-18T02:41:47.8428160Z
+2026-12-18T02:41:47.8429890Z PrecompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdatomic-7Q6CPUXGHXRBOQWSR6JJJLPGP.scan
+2026-12-18T02:41:47.8432240Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:47.8436400Z     builtin-precompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdatomic-7Q6CPUXGHXRBOQWSR6JJJLPGP.scan
+2026-12-18T02:41:47.8438670Z
+2026-12-18T02:41:47.8440260Z PrecompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_types-BWVM9B8SZP8T8MEMAQ88IZ4WH.scan
+2026-12-18T02:41:47.8442720Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:47.8445080Z     builtin-precompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_types-BWVM9B8SZP8T8MEMAQ88IZ4WH.scan
+2026-12-18T02:41:47.8447220Z
+2026-12-18T02:41:47.8448870Z PrecompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_signal-AGQLS4UAOM75LSDZ4FBOZ50KP.scan
+2026-12-18T02:41:47.8451090Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:47.8453400Z     builtin-precompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_signal-AGQLS4UAOM75LSDZ4FBOZ50KP.scan
+2026-12-18T02:41:47.8455400Z
+2026-12-18T02:41:47.8457220Z PrecompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_resource-BWFTKC52CCU5XBDGXYQNGDXBG.scan
+2026-12-18T02:41:47.8459800Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:47.8463150Z     builtin-precompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_resource-BWFTKC52CCU5XBDGXYQNGDXBG.scan
+2026-12-18T02:41:47.8465470Z
+2026-12-18T02:41:47.8467400Z PrecompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_wait-EPPG1XKONC2CS4POSPDU35RQR.scan
+2026-12-18T02:41:47.8469680Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:47.8471750Z     builtin-precompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_wait-EPPG1XKONC2CS4POSPDU35RQR.scan
+2026-12-18T02:41:47.8734720Z
+2026-12-18T02:41:47.8746400Z PrecompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdlib-2I8YZHOM0P6PJDVUQH00VBIHH.scan
+2026-12-18T02:41:47.8750000Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:47.8753520Z     builtin-precompileModule /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdlib-2I8YZHOM0P6PJDVUQH00VBIHH.scan
+2026-12-18T02:41:47.9368120Z
+2026-12-18T02:41:47.9384550Z CompileC /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/AudioMailbox.o /Users/runner/work/visef27/visef27/ios/AudioMailbox/AudioMailbox.c normal arm64 c com.apple.compilers.llvm.clang.1_0.compiler (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:41:47.9389770Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:47.9392210Z
+2026-12-18T02:41:47.9395800Z     Using response file: /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/7187679823f38a2a940e0043cdf9d637-common-args.resp
+2026-12-18T02:41:47.9401590Z
+2026-12-18T02:41:47.9431620Z     /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x c -ivfsstatcache /Users/runner/work/visef27/visef27/ios/build/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -fmodules-prune-interval\=86400 -fmodules-prune-after\=345600 -fbuild-session-file\=/Users/runner/work/visef27/visef27/ios/build/ModuleCache.noindex/Session.modulevalidation -fmodules-validate-once-per-build-session -Wnon-modular-include-in-framework-module -Werror\=non-modular-include-in-framework-module -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Werror\=return-type -Wdocumentation -Wunreachable-code -Wquoted-include-in-framework-header -Werror\=deprecated-objc-isa-usage -Werror\=objc-root-class -Wno-missing-braces -Wparentheses -Wswitch -Wunused-function -Wno-unused-label -Wno-unused-parameter -Wunused-variable -Wunused-value -Wempty-body -Wuninitialized -Wconditional-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wconstant-conversion -Wint-conversion -Wbool-conversion -Wenum-conversion -Wno-float-conversion -Wnon-literal-null-conversion -Wobjc-literal-conversion -Wshorten-64-to-32 -Wpointer-sign -Wno-newline-eof -Wno-implicit-fallthrough -fstrict-aliasing -Wdeprecated-declarations -Wno-sign-conversion -Winfinite-recursion -Wcomma -Wblock-capture-autoreleasing -Wstrict-prototypes -Wno-semicolon-before-method-body -Wunguarded-availability @/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/7187679823f38a2a940e0043cdf9d637-common-args.resp -MMD -MT dependencies -MF /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/AudioMailbox.d --serialize-diagnostics /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/AudioMailbox.dia -c /Users/runner/work/visef27/visef27/ios/AudioMailbox/AudioMailbox.c -o /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/AudioMailbox.o
+2026-12-18T02:41:48.0925710Z
+2026-12-18T02:41:48.0938970Z Ld /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app/HorusEyes normal (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:41:48.0943350Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:48.0969330Z     /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios16.0 -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -Os -L/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos -L/Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos -F/Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos -F/Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos -filelist /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes.LinkFileList -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes_lto.o -Xlinker -dependency_info -Xlinker /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes.swiftmodule -o /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app/HorusEyes
+2026-12-18T02:41:48.9200340Z
+2026-12-18T02:41:48.9255380Z CopySwiftLibs /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:41:48.9278990Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:48.9304120Z     builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app/HorusEyes --scan-folder /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app/Frameworks --scan-folder /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app/PlugIns --scan-folder /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app/SystemExtensions --scan-folder /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app/Extensions --platform iphoneos --toolchain /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+2026-12-18T02:41:49.2736050Z Ignoring --strip-bitcode because --sign was not passed
+2026-12-18T02:41:49.2740990Z
+2026-12-18T02:41:49.2742130Z ExtractAppIntentsMetadata (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:41:49.2743230Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:49.2764200Z     /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name HorusEyes --sdk-root /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 16.0 --bundle-identifier com.visef.horuseyes --output /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app --target-triple arm64-apple-ios16.0 --binary-file /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app/HorusEyes --dependency-file /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes_dependency_info.dat --stringsdata-file /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes.SwiftFileList --metadata-file-list /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/Objects-normal/arm64/HorusEyes.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-18T02:41:49.2784550Z 2026-12-18 02:41:49.083 appintentsmetadataprocessor[5369:20259] Starting appintentsmetadataprocessor export
+2026-12-18T02:41:49.2786890Z 2026-12-18 02:41:49.091 appintentsmetadataprocessor[5369:20259] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+2026-12-18T02:41:49.2788270Z
+2026-12-18T02:41:49.2790770Z GenerateDSYMFile /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app.dSYM /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app/HorusEyes (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:41:49.2794800Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:49.2798490Z     /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app/HorusEyes -o /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app.dSYM
+2026-12-18T02:41:49.3318770Z
+2026-12-18T02:41:49.3376040Z AppIntentsSSUTraining (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:41:49.3380790Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:49.3405290Z     /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app/Info.plist --temp-dir-path /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/ssu --bundle-id com.visef.horuseyes --product-path /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app --extracted-metadata-path /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app/Metadata.appintents --metadata-file-list /Users/runner/work/visef27/visef27/ios/build/Build/Intermediates.noindex/HorusEyes.build/Release-iphoneos/HorusEyes.build/HorusEyes.DependencyMetadataFileList --archive-ssu-assets
+2026-12-18T02:41:49.3414460Z 2026-12-18 02:41:49.154 appintentsnltrainingprocessor[5376:20275] Parsing options for appintentsnltrainingprocessor
+2026-12-18T02:41:49.3416850Z 2026-12-18 02:41:49.157 appintentsnltrainingprocessor[5376:20275] No AppShortcuts found - Skipping.
+2026-12-18T02:41:49.3418180Z
+2026-12-18T02:41:49.3420160Z RegisterExecutionPolicyException /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:41:49.3422890Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:49.3424990Z     builtin-RegisterExecutionPolicyException /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app
+2026-12-18T02:41:49.4818900Z
+2026-12-18T02:41:49.4849160Z Validate /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:41:49.4858130Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:49.4861720Z     builtin-validationUtility /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app -infoplist-subpath Info.plist
+2026-12-18T02:41:49.4865600Z warning: All interface orientations must be supported unless the app requires full screen. (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:41:49.4869060Z warning: A launch configuration or launch storyboard or xib must be provided unless the app requires full screen. (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:41:49.4871630Z
+2026-12-18T02:41:49.4874610Z Touch /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:41:49.4876790Z     cd /Users/runner/work/visef27/visef27/ios
+2026-12-18T02:41:49.4878470Z     /usr/bin/touch -c /Users/runner/work/visef27/visef27/ios/build/Build/Products/Release-iphoneos/HorusEyes.app
+2026-12-18T02:41:49.5306870Z
+2026-12-18T02:41:49.5574640Z note: Disabling previews because SWIFT_VERSION is set and SWIFT_OPTIMIZATION_LEVEL=-O, expected -Onone (in target 'HorusEyes' from project 'HorusEyes')
+2026-12-18T02:41:49.5579460Z ** BUILD SUCCEEDED **
+2026-12-18T02:41:49.5581290Z
+2026-12-18T02:41:49.6845890Z ##[group]Run actions/upload-artifact@v4
+2026-12-18T02:41:49.6846580Z with:
+2026-12-18T02:41:49.6848250Z   name: he001-ios-parity-logs
+2026-12-18T02:41:49.6849680Z   path: swift-tests.log
+swift-tsan.log
+ios-build.log
+
+2026-12-18T02:41:49.6850470Z   if-no-files-found: warn
+2026-12-18T02:41:49.6850910Z   compression-level: 6
+2026-12-18T02:41:49.6851570Z   overwrite: false
+2026-12-18T02:41:49.6852300Z   include-hidden-files: false
+2026-12-18T02:41:49.6853300Z ##[endgroup]
+2026-12-18T02:41:50.0723520Z (node:5404) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-18T02:41:50.0728290Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-18T02:41:50.0842180Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-18T02:41:50.0856440Z The least common ancestor is /Users/runner/work/visef27/visef27. This will be the root directory of the artifact
+2026-12-18T02:41:50.0859410Z With the provided path, there will be 3 files uploaded
+2026-12-18T02:41:50.0876880Z Artifact name is valid!
+2026-12-18T02:41:50.0882850Z Root directory input is valid!
+2026-12-18T02:41:50.5816620Z (node:5404) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-18T02:41:50.6651160Z Beginning upload of artifact content to blob storage
+2026-12-18T02:41:50.9116070Z Uploaded bytes 10084
+2026-12-18T02:41:50.9952150Z Finished uploading artifact content to blob storage!
+2026-12-18T02:41:50.9972940Z SHA256 digest of uploaded artifact zip is 7952e601f02c86ccdc8f8e19c109474ff6ddf574a31076daf011646aba7b4d33
+2026-12-18T02:41:50.9975570Z Finalizing artifact upload
+2026-12-18T02:41:51.6622000Z Artifact he001-ios-parity-logs.zip successfully finalized. Artifact ID 17189670835
+2026-12-18T02:41:51.6624520Z Artifact he001-ios-parity-logs has been successfully uploaded! Final size is 10084 bytes. Artifact ID is 17189670835
+2026-12-18T02:41:51.6636680Z Artifact download URL: https://github.com/thehoganboy/visef27/actions/runs/50210943429/artifacts/17189670835
+2026-12-18T02:41:51.7062510Z Post job cleanup.
+2026-12-18T02:41:51.8981520Z [command]/usr/local/bin/git version
+2026-12-18T02:41:51.9577020Z git version 2.55.0
+2026-12-18T02:41:51.9631940Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/e1edc58b-4cb5-4e32-934b-18b969b86abc/.gitconfig'
+2026-12-18T02:41:51.9649270Z Temporarily overriding HOME='/Users/runner/work/_temp/e1edc58b-4cb5-4e32-934b-18b969b86abc' before making global git config changes
+2026-12-18T02:41:51.9652310Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-18T02:41:51.9657620Z [command]/usr/local/bin/git config --global --add safe.directory /Users/runner/work/visef27/visef27
+2026-12-18T02:41:51.9800050Z [command]/usr/local/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-18T02:41:51.9941200Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-18T02:41:52.1874380Z [command]/usr/local/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-18T02:41:52.1996290Z http.https://github.com/.extraheader
+2026-12-18T02:41:52.2015960Z [command]/usr/local/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-18T02:41:52.2209830Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-18T02:41:52.4170120Z [command]/usr/local/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-18T02:41:52.4337370Z [command]/usr/local/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-18T02:41:52.6378910Z Cleaning up orphan processes
+2026-12-18T02:41:53.9556160Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

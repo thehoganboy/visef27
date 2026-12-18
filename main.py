@@ -18,7 +18,9 @@ Cứng hóa toàn diện:
 
 import sys
 import time
+import threading
 import argparse
+from dataclasses import replace
 import cv2
 import numpy as np
 
@@ -31,11 +33,21 @@ if hasattr(sys.stdout, 'reconfigure'):
 
 import config
 from video_capture import ThreadedCamera
-from depth_engine import DepthEstimator
+from depth_engine import DepthEstimator, inference_health_error
 from motion_ttc import KinematicsEngine
-from auditory_budget import AuditoryBudgetManager, BudgetDecision
+from auditory_budget import AuditoryBudgetManager
 from audio_synth import SpatialAudioEngine
 from telemetry_gui import TelemetryHUD
+from system_health import SystemHealth, Phase
+
+
+def process_detection(obs_res, timestamp, kinematics_engine, budget_manager, audio_engine=None,
+                      *, frame_id=None, ae_settle_counter=0, muted=False):
+    kinematics = kinematics_engine.compute(obs_res, timestamp, frame_id, ae_settle_counter)
+    decision = budget_manager.coordinate(obs_res, kinematics)
+    if audio_engine is not None:
+        audio_engine.update_decision(replace(decision, is_active=False, cue_mode="MUTED") if muted else decision)
+    return kinematics, decision
 
 
 def parse_args():
@@ -77,243 +89,173 @@ Ví dụ sử dụng:
     return parser.parse_args()
 
 
+class DesktopInference:
+    """One owner for the model and HE-001 tracking state."""
+
+    def __init__(self, camera, health, model_factory, scale):
+        self.camera = camera
+        self.health = health
+        self.model_factory = model_factory
+        self.scale = scale
+        self.result = None
+        self.stop_event = threading.Event()
+        self.thread = threading.Thread(target=self._run, name="DepthInference", daemon=True)
+
+    def start(self):
+        self.thread.start()
+
+    def stop(self):
+        self.stop_event.set()
+        self.thread.join(timeout=1.5)
+
+    def _run(self):
+        model = None
+        last_id = None
+        generation = None
+        while not self.stop_event.is_set():
+            if model is None:
+                try:
+                    model = self.model_factory()
+                except Exception as error:
+                    self.health.inference_failed()
+                    print(f"[Inference] {error}")
+                    self.stop_event.wait(config.HEALTH_RETRY_SEC)
+                    continue
+
+            frame, frame_id, captured_at, lighting = self.camera.read(after_id=last_id)
+            if frame is None:
+                self.stop_event.wait(0.01)
+                continue
+            last_id = frame_id
+            ticket = self.health.begin(frame_id, captured_at)
+            if ticket is None:
+                continue
+            try:
+                norm, raw = model.infer_depth(frame)
+                if not self.health.can_complete(ticket):
+                    self.health.finish(ticket)
+                    continue
+                obs = model.detect_obstacle(
+                    norm, raw, scale_factor=self.scale(), lighting_status=lighting,
+                    is_zero_lux=lighting.get("is_zero_lux_blind", False), frame_bgr=frame,
+                )
+                error = inference_health_error(obs)
+                if error is not None:
+                    self.health.finish(ticket, error=error)
+                    continue
+                if not self.health.can_complete(ticket):
+                    self.health.finish(ticket)
+                    continue
+                if generation != ticket.generation:
+                    kinematics = KinematicsEngine()
+                    budget = AuditoryBudgetManager()
+                    generation = ticket.generation
+                kin, decision = process_detection(
+                    obs, captured_at, kinematics, budget, frame_id=frame_id,
+                    ae_settle_counter=lighting.get("ae_settle_counter", 0),
+                )
+                if self.health.finish(ticket, decision):
+                    self.result = (frame_id, frame, norm, obs, kin, lighting, captured_at)
+                else:
+                    generation = None
+            except Exception as error:
+                self.health.finish(ticket, error="INFERENCE_ERROR")
+                generation = None
+                model = None
+                print(f"[Inference] {error}")
+                self.stop_event.wait(config.HEALTH_RETRY_SEC)
+
+
+def _watch_health(health, stopped):
+    previous = None
+    while not stopped.is_set():
+        snapshot = health.snapshot()
+        status = (snapshot.phase, snapshot.reasons)
+        if status != previous:
+            print(f"[Health] {snapshot.phase.value} {' '.join(snapshot.reasons)}".rstrip())
+            previous = status
+        stopped.wait(config.HEALTH_CHECK_SEC)
+
+
 def main():
     args = parse_args()
-
-    print("=" * 80)
-    print("  HORUSEYES 2.0 — PROOF-OF-CONCEPT SYSTEM (ViSEF 2027) [HARDENED]")
-    print("  Khung điều phối ngân sách thính giác nhận thức độ bất định")
-    print("=" * 80)
-    print(f"[*] Nguồn camera:     {args.source if args.source is not None else 'Auto-detect'}")
-    print(f"[*] Mirror display:   {'BẬT (--mirror-display)' if args.mirror_display else 'TẮT (Camera hướng ngoại thế giới thực)'}")
-    print(f"[*] Chế độ âm thanh:  {'TẮT (--no-audio)' if args.no_audio else 'BẬT (3D Binaural PortAudio Callback)'}")
-    print("=" * 80)
-
-    # 1. Khởi tạo Camera
-    print("\n[1/5] Khởi động Threaded Camera Grabber...")
-    try:
-        cam = ThreadedCamera(source=args.source)
-        cam.start()
-    except RuntimeError as e:
-        print(f"\n[LỖI KHỞI TẠO CAMERA] {e}")
-        sys.exit(1)
-
-    # 2. Khởi tạo Depth Estimator
-    print("\n[2/5] Đang tải mô hình Depth AI (MiDaS_small)...")
-    depth_estimator = DepthEstimator(device=args.device)
-
-    # 3. Khởi tạo Kinematics Engine
-    print("\n[3/5] Khởi tạo Kinematics & TTC Prediction Engine...")
-    kinematics_engine = KinematicsEngine()
-
-    # 4. Khởi tạo Auditory Budget Manager
-    print("\n[4/5] Khởi tạo Bộ điều phối ngân sách thính giác (Budget <= 1 stream)...")
-    budget_manager = AuditoryBudgetManager()
-
-    # 5. Khởi tạo Audio Engine
-    audio_engine = None
-    if not args.no_audio:
-        print("\n[5/5] Khởi động 3D Binaural Spatial Audio Synthesizer...")
-        audio_engine = SpatialAudioEngine()
-        audio_engine.start()
-    else:
-        print("\n[5/5] Bỏ qua âm thanh theo cờ --no-audio.")
-
-    hud = TelemetryHUD()
-
-    print("\n" + "=" * 80)
-    print("  HỆ THỐNG ĐÃ SẴN SÀNG HOẠT ĐỘNG THỜI GIAN THỰC (>= 30 FPS CPU)!")
-    print("  Phím điều khiển:")
-    print("    - [SPACE] hoặc 's':  BẮT ĐẦU / TẠM DỪNG (START / STOP) [Có âm Earcon]")
-    print("    - 'm':               BẬT / TẮT ÂM THANH (MUTE TOGGLE)   [Có âm Earcon]")
-    print("    - '[' hoặc ']':      CĂN CHỈNH TIÊU CỰ (- / + 0.05x)")
-    print("    - 'r':               ĐẶT LẠI HỆ SỐ CĂN CHỈNH VỀ 1.00x")
-    print("    - 'q' hoặc ESC:      Thoát chương trình an toàn")
-    print("=" * 80 + "\n")
-
-    window_name = "HorusEyes 2.0 — Auditory Budget Collision Avoidance (ViSEF)"
-    cv2.namedWindow(window_name, cv2.WINDOW_NORMAL)
-
-    fps = 0.0
-    prev_time = time.perf_counter()
     scale_factor = config.DEFAULT_DIST_SCALE
-    is_paused = False
-    is_muted = False
-
-    smoothed_pan  = 0.0
-    smoothed_prox = 0.0
-
-    last_depth_norm = None
-    last_obs_res = None
-    last_kinematics_res = None
-    last_decision = None
-
-    prev_torch_active = False
-    watchdog_warn_counter = 0
-
-    cam.reset_watchdog()
+    paused = False
+    muted = False
+    health = SystemHealth(audio_enabled=not args.no_audio)
+    cam = ThreadedCamera(source=args.source, health=health)
+    audio = None if args.no_audio else SpatialAudioEngine(open_stream=False, health=health)
+    inference = DesktopInference(cam, health, lambda: DepthEstimator(device=args.device), lambda: scale_factor)
+    stopped = threading.Event()
+    watchdog = threading.Thread(target=_watch_health, args=(health, stopped), name="HealthWatchdog", daemon=True)
+    window = "HorusEyes 2.0 — Auditory Budget Collision Avoidance (ViSEF)"
+    hud = TelemetryHUD()
+    previous_frame = None
+    previous_torch = False
+    fps = 0.0
+    cv2.namedWindow(window, cv2.WINDOW_NORMAL)
+    print("SPACE: pause/resume | m: mute | [ ] / r: scale | q: quit")
     try:
+        watchdog.start()
+        cam.start()
+        inference.start()
+        if audio is not None:
+            audio.start()
         while True:
-            loop_start = time.perf_counter()
-
-            # B1. Thu nhận khung hình mới nhất từ threaded grabber
-            frame, frame_id, frame_ts, lighting_status = cam.read()
-            if frame is None:
-                time.sleep(0.005)
-                continue
-
-            # B2. Kiểm tra Watchdog camera & 0-Lux Blind
-            cam_healthy = cam.is_healthy()
-            is_zero_lux_blind = lighting_status.get("is_zero_lux_blind", False)
-
-            if not cam_healthy or is_zero_lux_blind:
-                if audio_engine is not None:
-                    audio_engine.set_fault_mode("SYSTEM_FAULT")
-                watchdog_warn_counter += 1
-                if watchdog_warn_counter % 30 == 1:
-                    if not cam_healthy:
-                        print("\n[WATCHDOG CẢNH BÁO] Camera không phản hồi quá 500ms! Đang phát âm báo lỗi.")
-                    else:
-                        print("\n[0-LUX CẢNH BÁO] Môi trường 0-Lux mù hoàn toàn! Đang phát âm báo lỗi.")
-            else:
-                watchdog_warn_counter = 0
-                if audio_engine is not None and getattr(audio_engine._state, "fault_mode", "NONE") == "SYSTEM_FAULT":
-                    audio_engine.set_fault_mode("NONE")
-
-            # B3. Kiểm tra thay đổi trạng thái Flash để phát Earcon
-            torch_active = lighting_status.get("torch_active", False)
-            if torch_active != prev_torch_active:
-                if audio_engine is not None:
-                    audio_engine.play_earcon("FLASH_ON" if torch_active else "FLASH_OFF")
-                prev_torch_active = torch_active
-
-            # B4. Định kỳ kiểm tra sức khỏe audio stream
-            if audio_engine is not None:
-                audio_engine.check_stream_health()
-
-            # B5. Xử lý thuật toán thị giác & động học (KHÔNG lật gương ảnh gốc)
-            if not is_paused:
-                # Suy luận bản đồ độ sâu trên khung hình thực tế
-                depth_norm, depth_raw = depth_estimator.infer_depth(frame)
-                last_depth_norm = depth_norm
-
-                # Nhận diện vật cản không gian 3D
-                obs_res = depth_estimator.detect_obstacle(
-                    depth_norm, depth_raw, scale_factor=scale_factor, lighting_status=lighting_status, is_zero_lux=is_zero_lux_blind
+            snapshot = health.snapshot()
+            result = inference.result
+            if result is not None and snapshot.frame_key == result[0]:
+                _, frame, norm, obs, kin, lighting, captured_at = result
+                if previous_frame is not None and captured_at > previous_frame:
+                    fps = fps * config.FPS_SMOOTHING + (1.0 - config.FPS_SMOOTHING) / (captured_at - previous_frame)
+                previous_frame = captured_at
+                torch = lighting.get("torch_active", False)
+                if audio is not None and not muted and torch != previous_torch:
+                    audio.play_earcon("FLASH_ON" if torch else "FLASH_OFF")
+                previous_torch = torch
+                canvas = hud.render(
+                    frame_rgb=frame, depth_norm=norm, obs_res=obs, kinematics_res=kin,
+                    decision=snapshot.decision, fps=fps, latency_ms=(time.monotonic() - captured_at) * 1000,
+                    scale_factor=scale_factor, is_paused=paused, is_muted=muted,
+                    lighting_status=lighting, mirror_display=args.mirror_display,
                 )
-                last_obs_res = obs_res
-
-                # Làm mịn temporal cho âm thanh (Fast Attack, Smooth Release)
-                if obs_res.proximity > smoothed_prox:
-                    smoothed_prox = obs_res.proximity
-                else:
-                    smoothed_prox = smoothed_prox * 0.70 + obs_res.proximity * 0.30
-
-                smoothed_pan = smoothed_pan * 0.65 + obs_res.pan * 0.35
-
-                # Động học chuyển động & TTC (truyền frame_id và ae_settle_counter)
-                ae_settle = lighting_status.get("ae_settle_counter", 0)
-                kinematics_res = kinematics_engine.compute(
-                    obs_res, frame_ts, frame_id=frame_id, ae_settle_counter=ae_settle
-                )
-                last_kinematics_res = kinematics_res
-
-                # Điều phối ngân sách thính giác cực hạn (Auditory Budget <= 1 stream)
-                decision = budget_manager.coordinate(obs_res, kinematics_res)
-                last_decision = decision
-
-                # Cập nhật Audio Synthesizer (non-blocking)
-                if audio_engine is not None:
-                    if is_muted or not decision.is_active:
-                        muted_dec = BudgetDecision(
-                            threat_level="SAFE",
-                            cue_mode="MUTED",
-                            dist_cm=float("inf"),
-                            is_active=False
-                        )
-                        audio_engine.update_decision(muted_dec)
-                    else:
-                        decision.pan = smoothed_pan
-                        decision.proximity = smoothed_prox
-                        audio_engine.update_decision(decision)
             else:
-                # Khi đang PAUSED: Mute âm thanh hoàn toàn
-                if audio_engine is not None:
-                    muted_dec = BudgetDecision(
-                        threat_level="SAFE",
-                        cue_mode="MUTED",
-                        dist_cm=float("inf"),
-                        is_active=False
-                    )
-                    audio_engine.update_decision(muted_dec)
-
-                depth_norm = last_depth_norm if last_depth_norm is not None else np.zeros((frame.shape[0], frame.shape[1]), dtype=np.uint8)
-                obs_res = last_obs_res if last_obs_res is not None else depth_estimator.detect_obstacle(depth_norm, depth_norm.astype(np.float32))
-                kinematics_res = last_kinematics_res if last_kinematics_res is not None else kinematics_engine.compute(obs_res, frame_ts)
-                decision = last_decision if last_decision is not None else budget_manager.coordinate(obs_res, kinematics_res)
-
-            # B6. Tính toán FPS và độ trễ chu trình
-            loop_end = time.perf_counter()
-            dt = max(1e-6, loop_end - prev_time)
-            prev_time = loop_end
-            instant_fps = 1.0 / dt
-            fps = fps * config.FPS_SMOOTHING + instant_fps * (1.0 - config.FPS_SMOOTHING)
-            latency_ms = (loop_end - loop_start) * 1000.0
-
-            # B7. Render giao diện Telemetry Side-by-Side
-            canvas = hud.render(
-                frame_rgb=frame,
-                depth_norm=depth_norm,
-                obs_res=obs_res,
-                kinematics_res=kinematics_res,
-                decision=decision,
-                fps=fps,
-                latency_ms=latency_ms,
-                scale_factor=scale_factor,
-                is_paused=is_paused,
-                is_muted=is_muted,
-                lighting_status=lighting_status,
-                mirror_display=args.mirror_display,
-            )
-
-            cv2.imshow(window_name, canvas)
-
-            # B8. Bắt phím điều khiển
-            key = cv2.waitKey(1) & 0xFF
-            if key in (ord('q'), ord('Q'), 27):  # 'q' hoặc ESC
-                print("\n[Hệ thống] Nhận lệnh thoát từ người dùng.")
+                canvas = np.zeros((240, 820, 3), dtype=np.uint8)
+                if snapshot.decision.evidence_state == "STALE":
+                    cv2.putText(canvas, "CRITICAL - LAST CONFIRMED", (20, 110),
+                                cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 255), 2)
+            label = snapshot.phase.value
+            if snapshot.reasons:
+                label += " | " + ", ".join(snapshot.reasons)
+            if muted or args.no_audio:
+                label += " | AUDIO MUTED" if muted else " | AUDIO DISABLED"
+            cv2.rectangle(canvas, (8, 5), (min(canvas.shape[1] - 1, 800), 37), (20, 20, 20), -1)
+            cv2.putText(canvas, label, (20, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.60, (250, 210, 100), 1)
+            cv2.imshow(window, canvas)
+            key = cv2.waitKey(15) & 0xFF
+            if key in (ord('q'), ord('Q'), 27):
                 break
-            elif key in (32, ord('s'), ord('S')):  # SPACE hoặc 's'
-                is_paused = not is_paused
-                status_str = "TẠM DỪNG (PAUSED)" if is_paused else "ĐANG CHẠY (RUNNING)"
-                print(f"[Điều khiển] Trạng thái: {status_str}")
-                if audio_engine is not None:
-                    audio_engine.play_earcon("PAUSE")
-            elif key in (ord('m'), ord('M')):  # 'm'
-                is_muted = not is_muted
-                audio_str = "TẮT (MUTED)" if is_muted else "BẬT (ACTIVE)"
-                print(f"[Điều khiển] Âm thanh: {audio_str}")
-                if audio_engine is not None:
-                    audio_engine.play_earcon("MUTE")
+            if key in (32, ord('s'), ord('S')):
+                paused = not paused
+                health.set_paused(paused)
+            elif key in (ord('m'), ord('M')):
+                muted = not muted
+                health.set_muted(muted)
             elif key == ord('['):
                 scale_factor = max(0.50, scale_factor - 0.05)
-                print(f"[Calib] Hệ số tiêu cự: {scale_factor:.2f}x")
             elif key == ord(']'):
                 scale_factor = min(2.00, scale_factor + 0.05)
-                print(f"[Calib] Hệ số tiêu cự: {scale_factor:.2f}x")
             elif key in (ord('r'), ord('R')):
                 scale_factor = config.DEFAULT_DIST_SCALE
-                print(f"[Calib] Đã đặt lại hệ số tiêu cự: {scale_factor:.2f}x")
-
-    except KeyboardInterrupt:
-        print("\n[Hệ thống] Bị gián đoạn bởi KeyboardInterrupt.")
     finally:
-        print("[Hệ thống] Đang giải phóng tài nguyên...")
-        if audio_engine is not None:
-            audio_engine.stop()
+        health.set_paused(True)
+        stopped.set()
+        if audio is not None:
+            audio.stop()
+        inference.stop()
         cam.release()
+        watchdog.join(timeout=config.HEALTH_CHECK_SEC * 2)
         cv2.destroyAllWindows()
-        print("[Hệ thống] Hoàn tất tắt chương trình an toàn.")
 
 
 if __name__ == "__main__":

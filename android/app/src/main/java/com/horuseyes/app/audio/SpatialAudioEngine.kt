@@ -3,55 +3,264 @@ package com.horuseyes.app.audio
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.os.Build
+import android.util.Log
 import com.horuseyes.app.Config
+import com.horuseyes.app.health.SystemHealth
 import com.horuseyes.app.budget.BudgetDecision
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.util.Random
 import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.cos
 import kotlin.math.max
-import kotlin.math.min
+import kotlin.math.pow
 import kotlin.math.sin
-import kotlin.math.sqrt
+import kotlin.math.tanh
 
-/**
- * Bộ tổng hợp âm thanh song nhĩ 3D không gian thời gian thực (3D Binaural Spatial Audio Synthesizer).
- * Hoạt động non-blocking qua AudioTrack MODE_STREAM, mô phỏng Woodworth ITD & ILD,
- * điều biến nhịp bíp theo TTC và cự ly, vát cạnh 5ms triệt tiêu 100% tiếng bụp (pop/click).
- * Tương đồng 100% với audio_synth.py.
- */
-class SpatialAudioEngine {
+internal interface PcmSink {
+    fun write(pcm: ShortArray, offset: Int, samples: Int): Int
+    fun discardQueuedPcm()
+}
 
-    private val sampleRate = Config.SAMPLE_RATE
+/** A single PCM writer. Check for replacement before every write, including partial writes. */
+internal class PcmScheduler(private val sink: PcmSink, private val random: Random = Random()) {
+    private data class PlaybackKey(val id: Int = 0, val critical: Boolean = false, val fault: Boolean = false)
+
+    companion object {
+        const val BLOCK_FRAMES = Config.SAMPLE_RATE / 100
+        private const val STEREO_CHANNELS = 2
+        private const val BEEP_FRAMES = Config.SAMPLE_RATE * Config.BEEP_DURATION_MS / 1000
+        private const val ATTACK_FRAMES = Config.SAMPLE_RATE * 3 / 1000
+        private const val RELEASE_FRAMES = Config.SAMPLE_RATE * 10 / 1000
+        private const val FAULT_FRAMES = Config.SAMPLE_RATE * 150 / 1000
+        private const val FAULT_GAP_FRAMES = Config.SAMPLE_RATE * 50 / 1000
+    }
+
+    @Volatile var decision = BudgetDecision()
+    @Volatile var muted = false
+
+    private val pcm = ShortArray(BLOCK_FRAMES * STEREO_CHANNELS)
+    private var samplesWritten = pcm.size
+    private var playbackKey = PlaybackKey()
+    private var position = 0
+    private val limiter = 10.0.pow(Config.LIMITER_THRESHOLD_DBFS / 20.0)
+    private val minShadow = 10.0.pow(-Config.ILD_MAX_ATTENUATION_DB / 20.0)
+
+    fun writeNextBlock(): Int {
+        val current = decision
+        val critical = current.isActive && current.threatLevel == "CRITICAL"
+        val key = when {
+            muted -> PlaybackKey()
+            current.sensorFault && !critical -> PlaybackKey(fault = true)
+            current.isActive && current.cueMode != "MUTED" -> PlaybackKey(current.activeObstacleId, critical)
+            else -> PlaybackKey()
+        }
+        if (key != playbackKey) {
+            sink.discardQueuedPcm()
+            playbackKey = key
+            samplesWritten = pcm.size
+            position = 0
+        }
+        if (samplesWritten == pcm.size) {
+            when {
+                key.fault -> renderFault()
+                key.id != 0 -> renderHazard(current, key.critical)
+                else -> pcm.fill(0)
+            }
+            samplesWritten = 0
+        }
+
+        val written = sink.write(pcm, samplesWritten, pcm.size - samplesWritten)
+        if (written > 0) samplesWritten += written
+        return written
+    }
+
+    private fun renderHazard(decision: BudgetDecision, critical: Boolean) {
+        val proximity = (decision.proximity.takeIf(Float::isFinite) ?: 0f).coerceIn(0f, 1f)
+            .pow(Config.PROXIMITY_POWER)
+        val ttc = decision.ttc
+        val ttcUrgency = if (ttc in 0f..Config.TTC_CRITICAL) 1f - ttc / Config.TTC_CRITICAL else 0f
+        val interval = if (critical || proximity >= 0.70f || ttcUrgency > 0f) {
+            val urgency = max(ttcUrgency, ((proximity - 0.70f) / 0.30f).coerceIn(0f, 1f))
+            0.35f - (0.35f - Config.BEEP_MIN) * urgency
+        } else {
+            Config.BEEP_MAX - (Config.BEEP_MAX - 0.35f) * (proximity / 0.70f)
+        }
+        val intervalFrames = (Config.SAMPLE_RATE * interval).toInt()
+        val freq = Config.BASE_FREQ + (Config.CRITICAL_FREQ - Config.BASE_FREQ) * proximity
+        val pan = (decision.pan.takeIf(Float::isFinite) ?: 0f).coerceIn(-1f, 1f)
+        val shadow = 1.0 - abs(pan) * (1.0 - minShadow)
+        val delay = (abs(pan) * Config.MAX_ITD_SAMPLES).toInt()
+        val leftDelay = if (pan > 0f) delay else 0
+        val rightDelay = if (pan < 0f) delay else 0
+        val volume = (decision.volumeFactor.takeIf(Float::isFinite) ?: 1f).coerceIn(0f, 1f)
+        val leftGain = volume * if (pan > 0f) shadow else 1.0
+        val rightGain = volume * if (pan < 0f) shadow else 1.0
+        val blur = decision.cueMode == "ACOUSTIC_BLUR"
+
+        for (frame in 0 until BLOCK_FRAMES) {
+            if (position >= intervalFrames) position = 0
+            val left = hazardSample(position - leftDelay, freq, blur)
+            val right = if (leftDelay == rightDelay) left else hazardSample(position - rightDelay, freq, blur)
+            pcm[frame * 2] = encode(left * leftGain)
+            pcm[frame * 2 + 1] = encode(right * rightGain)
+            position++
+        }
+    }
+
+    private fun hazardSample(index: Int, frequency: Float, blur: Boolean): Double {
+        if (index !in 0 until BEEP_FRAMES) return 0.0
+        val phase = 2.0 * PI * frequency * index / Config.SAMPLE_RATE
+        val envelope = minOf(1.0, index.toDouble() / ATTACK_FRAMES, (BEEP_FRAMES - index).toDouble() / RELEASE_FRAMES)
+        val wave = if (blur) {
+            (sin(phase) + 0.5 * sin(1.35 * phase) + 0.35 * (2.0 * random.nextDouble() - 1.0)) / 1.85
+        } else {
+            0.70 * sin(phase) + 0.30 * sin(2.0 * phase)
+        }
+        return wave * envelope
+    }
+
+    private fun renderFault() {
+        val cycle = 2 * FAULT_FRAMES + FAULT_GAP_FRAMES
+        for (frame in 0 until BLOCK_FRAMES) {
+            val secondPulse = position >= FAULT_FRAMES + FAULT_GAP_FRAMES
+            val index = if (secondPulse) position - FAULT_FRAMES - FAULT_GAP_FRAMES else position
+            val frequency = if (secondPulse) Config.FAULT_TONE_FREQ_LO else Config.FAULT_TONE_FREQ_HI
+            val sample = if (index < FAULT_FRAMES) {
+                val envelope = minOf(1.0, index.toDouble() / ATTACK_FRAMES, (FAULT_FRAMES - index).toDouble() / RELEASE_FRAMES)
+                encode(0.35 * envelope * sin(2.0 * PI * frequency * index / Config.SAMPLE_RATE))
+            } else {
+                0
+            }
+            pcm[frame * 2] = sample
+            pcm[frame * 2 + 1] = sample
+            position = (position + 1) % cycle
+        }
+    }
+
+    private fun encode(sample: Double): Short = (tanh(sample / limiter) * limiter * 32767).toInt().toShort()
+}
+
+internal interface AudioSession : PcmSink, AutoCloseable
+
+/** The playback owner releases a failed session before opening another one. */
+internal class AudioSupervisor(
+    private val health: SystemHealth?,
+    private val open: () -> AudioSession,
+    private val clock: () -> Double,
+    private val logFailure: (Exception) -> Unit = {}
+) : AutoCloseable {
+    private var session: AudioSession? = null
+    private var pcm: PcmScheduler? = null
+    private var retryAt = Double.NEGATIVE_INFINITY
+    private var lastProgress = 0.0
+
+    fun step(decision: BudgetDecision, muted: Boolean): Int {
+        if (clock() < retryAt) return 0
+        return try {
+            if (pcm == null) {
+                close()
+                val opened = open()
+                session = opened
+                pcm = PcmScheduler(opened)
+                lastProgress = clock()
+            }
+            val writer = checkNotNull(pcm)
+            writer.decision = health?.output() ?: decision
+            writer.muted = muted
+            val written = writer.writeNextBlock()
+            if (written < 0) error("AudioTrack write failed: $written")
+            if (written > 0) {
+                lastProgress = clock()
+                health?.audioProgress()
+            } else if (clock() >= lastProgress + Config.HEALTH_DEADLINE_SEC) {
+                error("AudioTrack write stalled")
+            }
+            written
+        } catch (failure: Exception) {
+            health?.audioFailure()
+            logFailure(failure)
+            try {
+                close()
+            } catch (closeFailure: Exception) {
+                logFailure(closeFailure)
+            }
+            retryAt = clock() + Config.HEALTH_RETRY_SEC
+            0
+        }
+    }
+
+    override fun close() {
+        pcm = null
+        session?.close()
+        session = null
+    }
+
+    fun idleDelayMs(): Long = if (pcm == null) Config.HEALTH_CHECK_MS else 5L
+}
+
+class SpatialAudioEngine(private val health: SystemHealth? = null) {
     private val scope = CoroutineScope(Dispatchers.IO)
     private var playbackJob: Job? = null
 
-    @Volatile
-    private var currentDecision: BudgetDecision? = null
+    @Volatile private var currentDecision = BudgetDecision()
+    @Volatile private var muted = false
 
-    @Volatile
-    private var isMuted: Boolean = false
-
-    private var audioTrack: AudioTrack? = null
-
-    init {
-        initAudioTrack()
+    @Synchronized fun start() {
+        if (playbackJob?.isCompleted == false) return
+        playbackJob = scope.launch {
+            val supervisor = AudioSupervisor(health, ::openAudio, { System.nanoTime() / 1e9 }) {
+                Log.e("SpatialAudioEngine", "Playback unavailable", it)
+            }
+            try {
+                while (isActive) {
+                    if (supervisor.step(currentDecision, muted) == 0) delay(supervisor.idleDelayMs())
+                }
+            } finally {
+                try {
+                    supervisor.close()
+                } catch (failure: Exception) {
+                    Log.e("SpatialAudioEngine", "Playback close failed", failure)
+                }
+            }
+        }
     }
 
-    private fun initAudioTrack() {
-        val minBufferSize = AudioTrack.getMinBufferSize(
-            sampleRate,
-            AudioFormat.CHANNEL_OUT_STEREO,
-            AudioFormat.ENCODING_PCM_16BIT
-        )
-        val bufferSize = minBufferSize * 2
+    private fun openAudio(): AudioSession {
+        val track = createAudioTrack()
+        try {
+            check(track.state == AudioTrack.STATE_INITIALIZED)
+            if (Build.VERSION.SDK_INT >= 31) track.setStartThresholdInFrames(PcmScheduler.BLOCK_FRAMES)
+            track.play()
+        } catch (failure: Exception) {
+            track.release()
+            throw failure
+        }
+        return object : AudioSession {
+            override fun write(pcm: ShortArray, offset: Int, samples: Int): Int =
+                track.write(pcm, offset, samples, AudioTrack.WRITE_NON_BLOCKING)
 
-        audioTrack = AudioTrack.Builder()
+            override fun discardQueuedPcm() {
+                track.pause()
+                track.flush()
+                track.play()
+            }
+
+            override fun close() = track.release()
+        }
+    }
+
+    private fun createAudioTrack(): AudioTrack {
+        val minBytes = AudioTrack.getMinBufferSize(
+            Config.SAMPLE_RATE, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT
+        )
+        val twoBlocksBytes = PcmScheduler.BLOCK_FRAMES * 2 * 2 * Short.SIZE_BYTES
+        return AudioTrack.Builder()
             .setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
@@ -61,124 +270,14 @@ class SpatialAudioEngine {
             .setAudioFormat(
                 AudioFormat.Builder()
                     .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                    .setSampleRate(sampleRate)
+                    .setSampleRate(Config.SAMPLE_RATE)
                     .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
                     .build()
             )
-            .setBufferSizeInBytes(bufferSize)
+            .setBufferSizeInBytes(max(minBytes, twoBlocksBytes))
             .setTransferMode(AudioTrack.MODE_STREAM)
+            .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
             .build()
-    }
-
-    fun start() {
-        if (playbackJob?.isActive == true) return
-        audioTrack?.play()
-
-        playbackJob = scope.launch {
-            val random = Random()
-            val beepDurationSec = Config.BEEP_DURATION_MS / 1000.0f
-            val beepSampleCount = (sampleRate * beepDurationSec).toInt()
-            val fadeSampleCount = (sampleRate * (Config.MICRO_FADE_MS / 1000.0f)).toInt()
-
-            while (isActive) {
-                val decision = currentDecision
-
-                if (isMuted || decision == null || !decision.isActive || decision.cueMode == "MUTED") {
-                    // Tắt tiếng: Ghi một đoạn tĩnh 50ms để giữ ấm stream AudioTrack
-                    val silenceSamples = (sampleRate * 0.05f).toInt() * 2
-                    val silenceBuffer = ShortArray(silenceSamples)
-                    audioTrack?.write(silenceBuffer, 0, silenceBuffer.size)
-                    continue
-                }
-
-                val prox = decision.proximity
-                val ttc = decision.ttc
-
-                // 1. Tính chu kỳ nhịp beep từ Proximity và TTC (Chuẩn audio_synth.py)
-                val beepInterval = if (prox >= 0.70f || ttc <= Config.TTC_CRITICAL) {
-                    var tVal = ((prox - 0.70f) / 0.30f).coerceIn(0.0f, 1.0f)
-                    if (ttc <= Config.TTC_CRITICAL) {
-                        tVal = max(tVal, (1.0f - (ttc / Config.TTC_CRITICAL)).coerceIn(0.0f, 1.0f))
-                    }
-                    0.35f - (0.35f - Config.BEEP_MIN) * tVal
-                } else {
-                    val tVal = (prox / 0.70f).coerceIn(0.0f, 1.0f)
-                    Config.BEEP_MAX - (Config.BEEP_MAX - 0.35f) * tVal
-                }.coerceIn(Config.BEEP_MIN, Config.BEEP_MAX)
-
-                // 2. Tính tần số âm thanh (Chuẩn audio_synth.py: 350Hz - 950Hz)
-                val effectiveProx = (Math.pow(prox.toDouble(), Config.PROXIMITY_POWER.toDouble())).toFloat()
-                val freq = 350.0f + (950.0f - 350.0f) * effectiveProx
-
-                // 3. ILD: Phân phối âm lượng Stereo 2 tai Constant-Power
-                val pan = decision.pan.coerceIn(-1.0f, 1.0f)
-                val angle = (pan + 1.0f) / 2.0f * (PI.toFloat() / 2.0f)
-                val masterVol = decision.volumeFactor * 0.85f
-                val targetGainL = (Math.pow(cos(angle.toDouble()), Config.ILD_EXPONENT.toDouble())).toFloat() * masterVol
-                val targetGainR = (Math.pow(sin(angle.toDouble()), Config.ILD_EXPONENT.toDouble())).toFloat() * masterVol
-
-                // 4. ITD: Trễ thời gian truyền âm qua đầu (~0.65ms = 28 samples)
-                val itdSamples = (abs(pan) * Config.MAX_ITD_SAMPLES).toInt()
-                val leftDelay = if (pan > 0) itdSamples else 0
-                val rightDelay = if (pan < 0) itdSamples else 0
-
-                val totalBeepFrames = beepSampleCount + max(leftDelay, rightDelay)
-                val pcmBuffer = ShortArray(totalBeepFrames * 2)
-
-                val isBlur = (decision.cueMode == "ACOUSTIC_BLUR")
-                val leftChannel = FloatArray(totalBeepFrames)
-                val rightChannel = FloatArray(totalBeepFrames)
-
-                // 5. Tổng hợp sóng âm với Envelope Fast Attack 3ms / Release 10ms
-                for (i in 0 until beepSampleCount) {
-                    val envelope = when {
-                        i < fadeSampleCount -> 0.5f * (1.0f - cos(PI.toFloat() * i / fadeSampleCount))
-                        i > beepSampleCount - fadeSampleCount -> {
-                            val rem = beepSampleCount - i
-                            0.5f * (1.0f - cos(PI.toFloat() * rem / fadeSampleCount))
-                        }
-                        else -> 1.0f
-                    }
-
-                    val sampleVal: Float = if (!isBlur) {
-                        // SHARP_PING: Sine thuần khiết kèm hài bậc 2
-                        (0.70f * sin(2.0 * PI * freq * i / sampleRate).toFloat() +
-                         0.30f * sin(4.0 * PI * freq * i / sampleRate).toFloat()) * envelope
-                    } else {
-                        // ACOUSTIC_BLUR: Phổ đa tần kèm nhiễu băng hẹp
-                        val s1 = sin(2.0 * PI * freq * i / sampleRate).toFloat()
-                        val s2 = sin(2.0 * PI * (freq * 1.35) * i / sampleRate).toFloat() * 0.5f
-                        val noise = (random.nextFloat() * 2.0f - 1.0f) * 0.35f
-                        (s1 + s2 + noise) * envelope * 0.65f
-                    }
-
-                    val leftIdx = i + leftDelay
-                    if (leftIdx < totalBeepFrames) {
-                        leftChannel[leftIdx] = sampleVal * targetGainL
-                    }
-                    val rightIdx = i + rightDelay
-                    if (rightIdx < totalBeepFrames) {
-                        rightChannel[rightIdx] = sampleVal * targetGainR
-                    }
-                }
-
-                // Ghi vào mảng PCM 16-bit xen kẽ (Interleaved L/R)
-                for (i in 0 until totalBeepFrames) {
-                    val lClamped = (leftChannel[i].coerceIn(-1.0f, 1.0f) * 32767).toInt().toShort()
-                    val rClamped = (rightChannel[i].coerceIn(-1.0f, 1.0f) * 32767).toInt().toShort()
-                    pcmBuffer[i * 2] = lClamped
-                    pcmBuffer[i * 2 + 1] = rClamped
-                }
-
-                audioTrack?.write(pcmBuffer, 0, pcmBuffer.size)
-
-                // 6. Khoảng lặng giữa các nhịp bíp
-                val silenceSec = max(0.010f, beepInterval - beepDurationSec)
-                val silenceFrames = (sampleRate * silenceSec).toInt()
-                val silenceBuf = ShortArray(silenceFrames * 2)
-                audioTrack?.write(silenceBuf, 0, silenceBuf.size)
-            }
-        }
     }
 
     fun updateState(decision: BudgetDecision) {
@@ -186,20 +285,12 @@ class SpatialAudioEngine {
     }
 
     fun setMuted(muted: Boolean) {
-        isMuted = muted
+        this.muted = muted
     }
 
-    fun isMuted(): Boolean = isMuted
+    fun isMuted(): Boolean = muted
 
-    fun stop() {
+    @Synchronized fun stop() {
         playbackJob?.cancel()
-        playbackJob = null
-        try {
-            audioTrack?.pause()
-            audioTrack?.flush()
-            audioTrack?.stop()
-            audioTrack?.release()
-        } catch (_: Exception) {}
-        audioTrack = null
     }
 }

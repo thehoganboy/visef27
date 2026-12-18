@@ -29,6 +29,9 @@ import os
 import re
 import time
 import math
+import json
+import random
+from pathlib import Path
 import numpy as np
 import cv2
 
@@ -43,14 +46,18 @@ from depth_engine import (
     DepthEstimator, PchipInterpolator, compute_metric_distance_cm, dist_to_proximity,
     SingleObstacle, ObstacleDetectionResult
 )
-from motion_ttc import KinematicsEngine, compute_sector_safety_score
+from motion_ttc import KinematicsEngine, KinematicsResult, compute_sector_safety_score
 from auditory_budget import AuditoryBudgetManager, BudgetDecision
 from audio_synth import SpatialAudioEngine, _AudioState, _safe_float
 from video_capture import AutoTorchController, parse_camera_source, _validate_stream_url
 from telemetry_gui import TelemetryHUD
 
 
-def test_stage_1_static_security_parity_audit():
+def _test_estimator(synthetic_depth):
+    return object.__new__(DepthEstimator) if synthetic_depth else DepthEstimator(device="cpu")
+
+
+def test_stage_1_static_security_parity_audit(synthetic_depth=False):
     print("=== [GIAI ĐOẠN 1] Kiểm toán Tĩnh, Bảo mật & Đồng bộ Đa nền tảng ===")
 
     # 1. Kiểm tra Lật gương Trái/Phải (Spatial Orientation Audit)
@@ -80,7 +87,7 @@ def test_stage_1_static_security_parity_audit():
     mock_raw[150:350, 500:600] = 700.0  # Vật cản ở bên phải
     mock_norm = (mock_raw / 1200.0 * 255.0).astype(np.uint8)
 
-    depth_est = DepthEstimator(device="cpu")
+    depth_est = _test_estimator(synthetic_depth)
     obs_right = depth_est.detect_obstacle(mock_norm, mock_raw)
 
     print(f"  [Audit 1.1] Toán học Không gian: Obstacle x={obs_right.x}, pan={obs_right.pan:+.2f}")
@@ -319,11 +326,11 @@ def test_stage_2_numerical_torture_tests():
     print("  -> GIAI ĐOẠN 2: HOÀN TẤT PASS 100%!\n")
 
 
-def test_remaining_pipeline_modules():
+def test_remaining_pipeline_modules(synthetic_depth=False):
     print("=== [KIỂM TRA CÁC MÔ-ĐUN PIPELINE CÒN LẠI] ===")
 
     # DepthEstimator Overhead & MiDaS
-    depth_est = DepthEstimator(device="cpu")
+    depth_est = _test_estimator(synthetic_depth)
     overhead_raw = np.full((480, 640), 300.0, dtype=np.float32)
     overhead_raw[10:60, 200:440] = 750.0
     overhead_norm = (overhead_raw / 1200.0 * 255).astype(np.uint8)
@@ -369,13 +376,168 @@ def test_remaining_pipeline_modules():
     print("  -> PIPELINE MODULES: ALL PASS!\n")
 
 
+def _he001_obstacle(id, dist, ttc, pan=0, proximity=0, uncertainty=0.1, mode="OBJECT"):
+    x = 80 + id * 200
+    return SingleObstacle(id, x, 100, (x - 25, 75, 50, 50), float(pan), float(proximity), float(dist),
+                          mode, float(uncertainty), False), (math.inf if ttc is None else float(ttc))
+
+
+def _he001_detection(obstacles, scene_range=250, fault=False):
+    primary = obstacles[0] if obstacles else _he001_obstacle(0, scene_range, None)[0]
+    return ObstacleDetectionResult(
+        x=primary.x, y=primary.y, bbox=primary.bbox, pan=primary.pan, proximity=primary.proximity,
+        dist_cm=float(scene_range), mode_text="SENSOR_FAULT" if fault else "OBJECT", uncertainty_score=0.1,
+        is_wall=False, sector_dists={"LEFT": 250.0, "CENTER": 250.0, "RIGHT": 250.0},
+        all_obstacles=obstacles, is_valid=not fault,
+    )
+
+
+def _he001_kinematics(pairs, timestamp, threat="WARNING"):
+    return KinematicsResult(math.inf, 0, {}, "RIGHT", True, threat,
+                            {o.id: ttc for o, ttc in pairs},
+                            {o.id: 0 if ttc == math.inf else 123 for o, ttc in pairs},
+                            frame_timestamp=timestamp)
+
+
+def test_he001_shared_fixtures():
+    fixtures = json.loads(Path(__file__).with_name("tests").joinpath("golden_test_cases.json").read_text(encoding="utf-8"))
+    count = 0
+    for case in fixtures["he001_cases"]:
+        budget = AuditoryBudgetManager()
+        snapshot = None
+        previous_timestamp = None
+        for frame in case["frames"]:
+            pairs = [_he001_obstacle(*row) for row in frame["candidates"]]
+            timestamp = float(frame["at"])
+            obs = _he001_detection([o for o, _ in pairs], frame.get("scene_range", 250), frame.get("fault", False))
+            kin = _he001_kinematics(pairs, timestamp, frame.get("global_threat", "WARNING"))
+            decision = budget.coordinate(obs, kin)
+            expected_id, expected_threat, expected_evidence = frame["expect"]
+            msg = f"{case['id']} at {timestamp}s: {decision}"
+            assert (decision.active_obstacle_id, decision.threat_level, decision.evidence_state) == tuple(frame["expect"]), msg
+            assert decision.is_active == bool(expected_id) and decision.safe_direction == "NONE", msg
+            assert decision.volume_factor == (1 if expected_id else 0), msg
+            if expected_evidence == "CURRENT" and timestamp != previous_timestamp:
+                obstacle, ttc = next((o, t) for o, t in pairs if o.id == expected_id)
+                assert decision.pan == (obstacle.pan if math.isfinite(obstacle.pan) else 0), msg
+                assert decision.proximity == (obstacle.proximity if math.isfinite(obstacle.proximity) else 0), msg
+                assert decision.dist_cm == obstacle.dist_cm, msg
+                assert decision.ttc == ttc or (math.isnan(decision.ttc) and math.isnan(ttc)), msg
+                assert all(o.id != expected_id for o in decision.suppressed_obstacles), msg
+                snapshot = decision
+            elif expected_evidence == "STALE":
+                assert (decision.pan, decision.proximity, decision.dist_cm, decision.ttc, decision.cue_mode) == (
+                    snapshot.pan, snapshot.proximity, snapshot.dist_cm, snapshot.ttc, snapshot.cue_mode
+                ), msg
+                assert decision.evidence_age_seconds > 0, msg
+            elif not expected_id:
+                assert decision.guidance_state == "PATH_UNVERIFIED" and math.isnan(decision.ttc), msg
+                assert decision.sensor_fault == (expected_evidence == "FAULT"), msg
+            previous_timestamp = timestamp
+            count += 1
+    print(f"[HE-001 Python] Shared decision fixtures: {len(fixtures['he001_cases'])} sequences, {count} frames PASS")
+
+
+def test_he001_randomized_priority():
+    rng = random.Random(1001)
+    for _ in range(512):
+        critical_dist = rng.choice([39.999, 40.0, 40.001, 260.0])
+        critical_ttc = rng.choice([0.8, 1.0, 1.001, math.inf])
+        warning = _he001_obstacle(2, 41, 1.01, -0.6, 0.98)
+        other = _he001_obstacle(3, critical_dist, critical_ttc, 0.6, 0.00, rng.random())
+        pairs = [warning, other]
+        rng.shuffle(pairs)
+        budget = AuditoryBudgetManager()
+        budget.coordinate(_he001_detection([warning[0]]), _he001_kinematics([warning], 0))
+        decision = budget.coordinate(_he001_detection([o for o, _ in pairs]), _he001_kinematics(pairs, 0.1))
+        if critical_dist <= 40.0 or critical_ttc <= 1.0:
+            assert (decision.active_obstacle_id, decision.threat_level) == (3, "CRITICAL")
+        else:
+            assert (decision.active_obstacle_id, decision.threat_level) == (2, "WARNING")
+
+        tied = [_he001_obstacle(3, 40, None, -0.5, 0, 0.99), _he001_obstacle(8, 40, None, 0.5, 0, 0.01)]
+        rng.shuffle(tied)
+        decision = budget.coordinate(_he001_detection([o for o, _ in tied]), _he001_kinematics(tied, 0.2))
+        assert decision.active_obstacle_id == 3
+    print("[HE-001 Python] Seeded ordering, thresholds, uncertainty, ties: 512 trials PASS")
+
+
+def test_he001_detection_to_pcm():
+    from main import process_detection
+
+    audio = SpatialAudioEngine(open_stream=False)
+    kin = KinematicsEngine()
+    budget = AuditoryBudgetManager()
+    out = np.zeros((audio.BLOCK_FRAMES, 2), np.float32)
+
+    def pcm_at_next_block():
+        audio._audio_callback(out, len(out), None, None)
+        assert np.isfinite(out).all()
+        return np.max(np.abs(out), axis=0)
+
+    def process(obstacles, timestamp, frame_id, fault=False):
+        return process_detection(_he001_detection(obstacles, fault=fault), timestamp, kin, budget,
+                                 audio, frame_id=frame_id)
+
+    warning = _he001_obstacle(1, 65, None, -1, 0.05)[0]
+    k1, d1 = process([warning], 0, 1)
+    assert d1.threat_level == "WARNING" and pcm_at_next_block()[0] > 0.01
+    for _ in range(9):
+        last_pcm = pcm_at_next_block()
+    assert np.all(last_pcm < 1e-4), "Expected the warning scheduler to be in its silence interval"
+
+    # The perception primary points in the opposite direction and has a different proximity.
+    critical = _he001_obstacle(2, 35, None, 1, 0.0)[0]
+    k2, d2 = process([warning, critical], 0.1, 2)
+    assert d2.threat_level == "CRITICAL" and (d2.pan, d2.proximity) == (1, 0)
+    assert math.isinf(d2.ttc) and d2.dist_cm == 35 and d2.active_obstacle_id == critical.id
+    left, right = pcm_at_next_block()
+    assert right > 0.01 and right > left * 4, (left, right)
+
+    duplicate, repeated = process([], 0.7, 2)
+    assert duplicate is k2 and repeated is d2, "Duplicate frame ID advanced the scheduler decision"
+    duplicate, repeated = process([], 0.1, 3)
+    assert duplicate is k2 and repeated is d2, "Duplicate timestamp advanced the scheduler decision"
+
+    for frame_id, at in [(3, 0.3), (4, 0.6)]:
+        _, stale = process([], at, frame_id, fault=frame_id == 4)
+        assert stale.evidence_state == "STALE" and stale.active_obstacle_id == d2.active_obstacle_id
+        assert stale.sensor_fault == (frame_id == 4)
+        assert (stale.pan, stale.proximity, stale.dist_cm, stale.ttc) == (d2.pan, d2.proximity, d2.dist_cm, d2.ttc)
+        coast_pcm = np.array([pcm_at_next_block() for _ in range(35)])
+        assert np.max(coast_pcm[:, 1]) > 0.01 and np.max(coast_pcm[:, 1]) > np.max(coast_pcm[:, 0]) * 4
+
+    _, expired = process([], 0.71, 5)
+    assert expired.threat_level == "UNKNOWN" and not expired.is_active and np.all(pcm_at_next_block() == 0)
+    _, fault = process([], 0.72, 6, fault=True)
+    left, right = pcm_at_next_block()
+    assert fault.sensor_fault and fault.evidence_state == "FAULT" and left == right and left > 0.01
+
+    _, seen = process([critical], 1.0, 7)
+    assert seen.threat_level == "CRITICAL" and pcm_at_next_block()[1] > 0.01
+    _, stale = process([], 1.2, 8)
+    assert stale.evidence_state == "STALE"
+    replacement = _he001_obstacle(0, 39, None, -1, 0.30)[0]
+    _, new_hazard = process([replacement], 1.3, 9)
+    left, right = pcm_at_next_block()
+    assert new_hazard.evidence_state == "CURRENT" and new_hazard.active_obstacle_id != stale.active_obstacle_id
+    assert left > 0.01 and left > right * 4
+    print("[HE-001 Python] Detection → production callback PCM: urgent onset, winner pan, zero proximity, coast, expiry, fault, stale-hazard replacement PASS")
+
+
 def main():
     print("=" * 80)
     print("  HORUSEYES 2.0 — COMPREHENSIVE SAFETY & RED-TEAM UNIT TEST SUITE")
     print("=" * 80)
-    test_stage_1_static_security_parity_audit()
+    test_he001_shared_fixtures()
+    test_he001_randomized_priority()
+    test_he001_detection_to_pcm()
+    if "--he001" in sys.argv:
+        return
+    synthetic_depth = "--synthetic-depth" in sys.argv
+    test_stage_1_static_security_parity_audit(synthetic_depth)
     test_stage_2_numerical_torture_tests()
-    test_remaining_pipeline_modules()
+    test_remaining_pipeline_modules(synthetic_depth)
     print("=" * 80)
     print("  TẤT CẢ CÁC BÀI KIỂM ĐỊNH VÀ TRA TẤN TOÁN HỌC ĐỀU PASS 100%!")
     print("=" * 80)
