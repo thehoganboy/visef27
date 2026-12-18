@@ -202,6 +202,7 @@ def main():
         else:
             report["tum_cross_dataset"] = dict(status="NOT_RUN",reason="TUM root not supplied")
     except Exception as error:
+        report["status"] = "BLOCKED"
         report["reason"] = type(error).__name__+": "+str(error)
     save(args.output/"results.json",report)
     if report["status"]!="COMPLETED":

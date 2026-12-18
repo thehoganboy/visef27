@@ -1,11 +1,47 @@
 import unittest
+import json
+from pathlib import Path
+import tempfile
+from unittest.mock import patch
 import numpy as np
 from calibration_methods import fit, predict, legacy
 from calibration_evaluation import Errors
 from calibrate_depth import split
+import calibrate_depth
 
 
 class CalibrationTests(unittest.TestCase):
+    def test_synthetic_full_pipeline_freezes_before_test(self):
+        # Mathematical fixture only: never included in real-data result files.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rows = []
+            raw = np.linspace(100,1000,400).reshape(20,20)
+            for i in range(10):
+                depth = root/f'{i}.npy'
+                np.save(depth,100/(.002*raw+.1))
+                rows.append(dict(rgb=root/f'{i}.png',depth=depth,unit='cm',group=str(i),
+                                 rgb_sha256=str(i),depth_sha256=str(i)))
+            parts = split(rows)
+            output = root/'experiment'
+            class FakeFrames:
+                def __init__(self, cache):
+                    self.model = type('Model',(),{'spec':{'preprocessing':{'fixture':True}}})()
+                def read(self, row):
+                    if row in parts['test']:
+                        self_lock = json.loads((output/'selection-lock.json').read_text())
+                        assert self_lock['selected']
+                    return raw,np.load(row['depth'])
+            arguments = ['calibrate_depth.py','--root',str(root),'--index',str(root/'unused.csv'),
+                         '--output',str(output),'--cache',str(root/'cache')]
+            with patch('sys.argv',arguments),patch.object(calibrate_depth,'load_pairs',return_value=rows),patch.object(calibrate_depth,'Frames',FakeFrames):
+                calibrate_depth.main()
+            self.assertEqual(json.loads((output/'results.json').read_text())['status'],'COMPLETED')
+            for method in ('M0','M1','M2'):
+                artifact = json.loads((output/f'{method}.json').read_text())
+                self.assertEqual(artifact['calibration_status'],'UNVERIFIED')
+                self.assertIsNone(artifact['verified_metric_range_cm'])
+
     def test_known_inverse_relation_robust_fit(self):
         raw = np.linspace(100,1000,1000)
         depth = 100/(.002*raw+.1)
