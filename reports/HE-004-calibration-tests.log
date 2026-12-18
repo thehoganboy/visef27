@@ -1,0 +1,11 @@
+test_error_histogram_and_directional_errors (test_calibration.CalibrationTests.test_error_histogram_and_directional_errors) ... ok
+test_known_inverse_relation_robust_fit (test_calibration.CalibrationTests.test_known_inverse_relation_robust_fit) ... ok
+test_pchip_monotonic_domain_and_invalid (test_calibration.CalibrationTests.test_pchip_monotonic_domain_and_invalid) ... ok
+test_raw_cache_checksum_and_model_binding (test_calibration.CalibrationTests.test_raw_cache_checksum_and_model_binding) ... ok
+test_synthetic_full_pipeline_freezes_before_test (test_calibration.CalibrationTests.test_synthetic_full_pipeline_freezes_before_test) ... ok
+test_three_groups_and_duplicate_content (test_calibration.CalibrationTests.test_three_groups_and_duplicate_content) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.987s
+
+OK

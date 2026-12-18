@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "seed": 4004,
+  "split": "60/20/remaining percent of SHA256-ordered scene IDs",
+  "fit_sample_limit": 200000,
+  "fit_per_image": 256,
+  "domain_quantiles": [
+    0.01,
+    0.99
+  ],
+  "m2_knots": [
+    8,
+    16,
+    32
+  ],
+  "inverse_loss": "soft_l1 inverse meters, f_scale=0.1",
+  "selection": "unclipped eligible-pixel coverage within 0.02 of maximum, then scene-balanced near(<=80cm) positive error P95, near MAE, global MAE, candidate ID",
+  "evaluation": "all eligible finite positive GT pixels; fixed 1 cm histograms; no per-test-image alignment"
+}
