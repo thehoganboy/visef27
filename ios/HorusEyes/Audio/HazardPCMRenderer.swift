@@ -4,12 +4,17 @@ import AudioMailbox
 #endif
 
 // The mailbox owns C storage. The render closure retains this owner until it is detached.
-final class AudioDecisionMailbox {
+protocol AudioSnapshotSource {
+    @discardableResult func read(into snapshot: inout HEAudioSnapshot) -> Bool
+    var controlStamp: UInt64 { get }
+}
+
+final class AudioDecisionMailbox: AudioSnapshotSource {
     private let storage: OpaquePointer
     init() { storage = he_mailbox_create()! }
     deinit { he_mailbox_destroy(storage) }
 
-    func publish(_ decision: BudgetDecision) {
+    func publish(_ decision: BudgetDecision, expiresAt: Double = .infinity, silenced: Bool = false) {
         var value = HEAudioSnapshot()
         value.pan = decision.pan.isFinite ? max(-1,min(1,decision.pan)) : 0
         value.proximity = decision.proximity.isFinite ? max(0,min(1,decision.proximity)) : 0
@@ -20,18 +25,24 @@ final class AudioDecisionMailbox {
         value.critical = decision.threatLevel == "CRITICAL" ? 1 : 0
         value.fault = decision.sensorFault || decision.cueMode == "SYSTEM_FAULT_TONE" ? 1 : 0
         value.blur = decision.cueMode == "ACOUSTIC_BLUR" ? 1 : 0
+        value.expires_at = expiresAt
+        value.silenced = silenced ? 1 : 0
         he_mailbox_publish(storage,value)
     }
     func rendered() { he_mailbox_progress(storage) }
     var progressCount: UInt64 { he_mailbox_progress_count(storage) }
     func earcon(_ type: Int32) { he_mailbox_earcon(storage,type) }
-    func read(into snapshot: inout HEAudioSnapshot) { _ = he_mailbox_read(storage,&snapshot) }
+    var controlStamp: UInt64 { he_mailbox_control_stamp(storage) }
+    @discardableResult func read(into snapshot: inout HEAudioSnapshot) -> Bool {
+        he_mailbox_read(storage,&snapshot) != 0
+    }
 }
 
 // Only the audio render thread owns these DSP registers.
 final class HazardPCMRenderer {
-    let mailbox: AudioDecisionMailbox
+    let mailbox: AudioSnapshotSource
     let sampleRate: Float
+    private let clock: () -> Double
     private var state = HEAudioSnapshot()
     private var priorID: Int64 = -1
     private var priorCritical = false
@@ -42,17 +53,34 @@ final class HazardPCMRenderer {
     private var earconFrequency: Float = 0
     private var earconSequence: UInt64 = 0
 
-    init(mailbox: AudioDecisionMailbox, sampleRate: Float) {
+    init(mailbox: AudioSnapshotSource, sampleRate: Float,
+         clock: @escaping () -> Double = { Double(DispatchTime.now().uptimeNanoseconds)/1e9 }) {
         self.mailbox = mailbox
         self.sampleRate = sampleRate
+        self.clock = clock
     }
 
     // Both app and tests use this exact per-block renderer. No allocation or waiting here.
     func render(left: UnsafeMutablePointer<Float>, right: UnsafeMutablePointer<Float>,
-                frames: Int, stride: Int = 1) {
+                frames: Int, stride: Int = 1, at: Double? = nil) {
         mailbox.read(into: &state)
-        let critical = state.active != 0 && state.critical != 0
-        let fault = state.fault != 0 && !critical
+        let control = mailbox.controlStamp
+        let silenced = control & 1 != 0
+        let superseded = control != state.control_stamp
+        let now = at ?? clock()
+        let remaining = (state.expires_at-now)*Double(sampleRate)
+        let validFrames: Int
+        if now.isFinite && state.expires_at == .infinity { validFrames = frames }
+        else if !remaining.isFinite || remaining <= 0 { validFrames = 0 }
+        // Round down conservatively: never schedule a positional sample beyond the deadline.
+        else { validFrames = Int(floor(min(Double(frames),remaining))) }
+        if silenced || superseded || validFrames == 0 {
+            state.active = 0
+            state.critical = 0
+            state.fault = silenced ? 0 : 1
+        }
+        var critical = state.active != 0 && state.critical != 0
+        var fault = state.fault != 0 && !critical
         let id = state.active != 0 && !fault ? state.obstacle_id : 0
         if id != priorID || critical != priorCritical || fault != priorFault {
             elapsed = 0
@@ -61,7 +89,9 @@ final class HazardPCMRenderer {
             priorCritical = critical
             priorFault = fault
         }
-        if critical { earconFrequency = 0; earconSequence = state.earcon_sequence }
+        if critical || silenced || superseded || validFrames == 0 {
+            earconFrequency = 0; earconSequence = state.earcon_sequence
+        }
         else if earconSequence != state.earcon_sequence {
             earconSequence = state.earcon_sequence
             switch state.earcon_type {
@@ -88,6 +118,20 @@ final class HazardPCMRenderer {
         let delay = abs(pan) * Float(Config.maxItdSamples) / sampleRate
         let dt = 1/sampleRate
         for i in 0..<frames {
+            // Clamp at the sample boundary, including when a block straddles expiry.
+            if i == validFrames && !silenced && !fault {
+                state.active = 0
+                state.critical = 0
+                state.fault = 1
+                critical = false
+                fault = true
+                priorID = 0
+                priorCritical = false
+                priorFault = true
+                elapsed = 0
+                faultTime = 0
+                earconFrequency = 0
+            }
             var l: Float = 0
             var r: Float = 0
             if fault {

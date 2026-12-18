@@ -20,7 +20,6 @@ final class PipelineSupervisor: ObservableObject {
     private var budget = AuditoryBudgetManager()
     private var nextCameraRetry = -Double.infinity
     private var nextHaptic = -Double.infinity
-    private weak var audio: SpatialAudioEngine?
     private var started = false
     private var lifecycleActive = true
     private var userPaused = false
@@ -29,7 +28,6 @@ final class PipelineSupervisor: ObservableObject {
     func start(camera: CameraTorchManager, depth: DepthEngine, audio: SpatialAudioEngine, imu: IMUManager) {
         guard !started else { return }
         started = true
-        self.audio = audio
         lifecycleActive = true
         health.setPaused(userPaused)
         camera.onFrameProcessed = { [weak self] pixelBuffer,key,settle,luma,at in
@@ -60,6 +58,7 @@ final class PipelineSupervisor: ObservableObject {
                     observation.allObstacles = motion.trackedObstacles
                     let decision = self.budget.coordinate(obstacleResult: observation,kinematicsResult: motion)
                     let result = observation
+                    // Acceptance synchronously publishes to audio under the health lock.
                     if self.health.finish(ticket,decision) {
                         self.watchQueue.async { self.latest = (key,result) }
                     } else { self.generation = nil }
@@ -75,8 +74,7 @@ final class PipelineSupervisor: ObservableObject {
         timer.schedule(deadline: .now(),repeating: Config.healthCheck)
         timer.setEventHandler { [weak self] in
             guard let self = self else { return }
-            let state = self.health.snapshot()
-            audio.update(decision: self.health.output())
+            let state = self.health.refreshAudio()
             let observation = self.latest.flatMap { state.frameKey == $0.0 ? $0.1 : nil }
             let now = self.health.clock()
             if state.phase != .PAUSED && state.reasons.contains("CAMERA") && now >= self.nextCameraRetry {
@@ -101,12 +99,10 @@ final class PipelineSupervisor: ObservableObject {
     func setUserPaused(_ value: Bool) {
         userPaused = value
         health.setPaused(value || !lifecycleActive)
-        audio?.update(decision: health.output())
     }
     func setLifecycleActive(_ value: Bool) {
         lifecycleActive = value
         health.setPaused(userPaused || !value)
-        audio?.update(decision: health.output())
     }
     func setMuted(_ value: Bool) { health.setMuted(value) }
 

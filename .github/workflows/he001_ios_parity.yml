@@ -29,6 +29,8 @@ jobs:
           set -o pipefail
           swift test --package-path ios --sanitize=thread 2>&1 | tee swift-tsan.log
       - name: Generate iOS project
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
         run: |
           which xcodegen || brew install xcodegen
           cd ios

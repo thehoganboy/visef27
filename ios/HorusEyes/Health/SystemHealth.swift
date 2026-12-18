@@ -19,6 +19,7 @@ struct HealthSnapshot {
 final class SystemHealth {
     let clock: () -> Double
     private let lock = NSLock()
+    private var audioMailbox: AudioDecisionMailbox?
     private let audioEnabled: Bool
     private var startedAt: Double
     private var audioAt: Double?
@@ -81,6 +82,7 @@ final class SystemHealth {
         invalidate()
     }}
     func setPaused(_ value: Bool) { locked {
+        defer { publishAudioLocked() }
         if value != paused {
             paused = value
             startedAt = clock()
@@ -89,7 +91,7 @@ final class SystemHealth {
             lastCritical = nil
         }
     }}
-    func setMuted(_ value: Bool) { locked { muted = value } }
+    func setMuted(_ value: Bool) { locked { muted = value; publishAudioLocked() } }
     private func invalidate() { generation &+= 1; proof = nil; interrupted = true }
 
     func begin(_ key: UInt64, _ at: Double) -> HealthTicket? { locked {
@@ -112,6 +114,7 @@ final class SystemHealth {
     }}
     @discardableResult func finish(_ ticket: HealthTicket, _ decision: BudgetDecision? = nil, error: String? = nil) -> Bool {
         locked {
+            defer { publishAudioLocked() }
             let valid = accepted(ticket)
             if inflight?.key == ticket.key { inflight = nil }
             guard valid else { return false }
@@ -149,8 +152,37 @@ final class SystemHealth {
         if state.muted { decision.isActive = false; decision.cueMode = "MUTED"; decision.sensorFault = false }
         return decision
     }
-    func snapshot() -> HealthSnapshot { locked {
+    func snapshot() -> HealthSnapshot { locked { snapshotLocked(clock()) } }
+
+    // Every production publication holds the same control-plane lock as acceptance and pause.
+    // The audio callback only tries the C mailbox; it never takes this lock.
+    func attachAudio(_ mailbox: AudioDecisionMailbox) { locked {
+        audioMailbox = mailbox
+        publishAudioLocked()
+    }}
+    @discardableResult func refreshAudio() -> HealthSnapshot { locked {
         let now = clock()
+        let state = snapshotLocked(now)
+        publishAudioLocked(state)
+        return state
+    }}
+    private func publishAudioLocked() {
+        guard audioMailbox != nil else { return }
+        publishAudioLocked(snapshotLocked(clock()))
+    }
+    private func publishAudioLocked(_ state: HealthSnapshot) {
+        guard let mailbox = audioMailbox else { return }
+        let silenced = state.phase == .PAUSED || state.muted
+        var decision = state.decision
+        if silenced { decision.isActive = false; decision.sensorFault = false; decision.cueMode = "MUTED" }
+        let deadline: Double
+        if silenced || (!decision.isActive && decision.sensorFault) { deadline = .infinity }
+        else if decision.isActive && decision.threatLevel == "CRITICAL", let seen = lastCritical {
+            deadline = seen.at+Config.coastingDuration
+        } else { deadline = (proof?.capturedAt ?? startedAt)+Config.healthDeadline }
+        mailbox.publish(decision,expiresAt: deadline,silenced: silenced)
+    }
+    private func snapshotLocked(_ now: Double) -> HealthSnapshot {
         let deadline = Config.healthDeadline
         let cameraWait = cameraAt == nil
         let cameraFailed = cameraError || now >= (cameraAt ?? startedAt)+deadline
@@ -187,8 +219,12 @@ final class SystemHealth {
         let stale = lastCritical.map { now < $0.at+Config.coastingDuration } == true
         let failed = [.FAULT,.DEGRADED,.RECOVERING].contains(phase)
         let live = phase == .OPERATIONAL && (latest.evidenceState != "STALE" || stale)
+        // Confirmed hazards must reach the first callback even before PCM readiness is acknowledged.
+        // Audio readiness still prevents an OPERATIONAL phase.
+        let startingCritical = phase == .INITIALIZING && fresh && latest.isActive &&
+            latest.threatLevel == "CRITICAL" && latest.evidenceState == "CURRENT"
         var decision = BudgetDecision()
-        if live { decision = latest }
+        if live || startingCritical { decision = latest }
         else if failed && stale, let seen = lastCritical {
             decision = seen.decision
             decision.evidenceState = "STALE"
@@ -201,5 +237,5 @@ final class SystemHealth {
         } else if failed { decision = BudgetDecision(evidenceState: "FAULT",sensorFault: true) }
         return HealthSnapshot(phase: phase,reasons: reasons,decision: decision,
             frameKey: live ? current?.key : nil,muted: muted,audioFailed: audioFailed)
-    }}
+    }
 }

@@ -19,7 +19,10 @@ final class SpatialAudioEngine: ObservableObject {
         let renderer = HazardPCMRenderer(mailbox: mailbox, sampleRate: Float(rate))
         let blockLimit = max(1,Int(rate*Config.pcmBlockDuration))
         let mailbox = self.mailbox
-        let source = AVAudioSourceNode { _, _, frameCount, buffers -> OSStatus in
+        let source = AVAudioSourceNode { _, timestamp, frameCount, buffers -> OSStatus in
+            let stamp = timestamp.pointee
+            let at = stamp.mFlags & kAudioTimeStampHostTimeValid != 0 && stamp.mHostTime > 0 ?
+                AVAudioTime.seconds(forHostTime: stamp.mHostTime) : Double(DispatchTime.now().uptimeNanoseconds)/1e9
             let list = UnsafeMutableAudioBufferListPointer(buffers)
             guard let first = list.first?.mData?.assumingMemoryBound(to: Float.self) else { return noErr }
             let dual = list.count >= 2
@@ -29,7 +32,7 @@ final class SpatialAudioEngine: ObservableObject {
             while offset < Int(frameCount) {
                 let count = min(blockLimit,Int(frameCount)-offset)
                 renderer.render(left: first.advanced(by: offset*stride), right: right.advanced(by: offset*stride),
-                    frames: count, stride: stride)
+                    frames: count, stride: stride, at: at+Double(offset)/rate)
                 offset += count
             }
             mailbox.rendered()
@@ -41,6 +44,7 @@ final class SpatialAudioEngine: ObservableObject {
     }
 
     func start(health: SystemHealth) {
+        health.attachAudio(mailbox)
         owner.async {
             guard self.timer == nil else { return }
             self.recovery = AudioRecovery(health: health,clock: health.clock,
@@ -100,11 +104,8 @@ final class SpatialAudioEngine: ObservableObject {
             self.observers = []
             self.recovery?.stop()
             self.recovery = nil
-            self.mailbox.publish(BudgetDecision())
         }
     }
-
-    func update(decision: BudgetDecision) { mailbox.publish(decision) }
 
     func playEarcon(type: String) {
         let id: Int32 = ["PAUSE":1,"MUTE":2,"FLASH_ON":3,"FLASH_OFF":4][type] ?? 0
