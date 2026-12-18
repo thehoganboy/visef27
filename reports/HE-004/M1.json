@@ -1,0 +1,42 @@
+{
+  "method": "M1",
+  "parameters": [
+    0.0006551331623721221,
+    0.1865987233385904
+  ],
+  "raw_support": [
+    26.5594211769104,
+    1012.6661846923829
+  ],
+  "schema_version": 1,
+  "model_sha256": "0f6727bda50b289a803b8146cdf531dae409927600f017778d07828ba6f1f82d",
+  "preprocessing": {
+    "color": "RGB",
+    "layout": "NCHW",
+    "scale": 0.00392156862745098,
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "resize": "bilinear fixed input geometry"
+  },
+  "calibration_status": "UNVERIFIED",
+  "verified_metric_range_cm": null,
+  "dataset_split_sha256": "ee051794b03c003dfa223d544f77826d171703c77f61b04899d2cd82e1c6cb0c",
+  "calibration_observed_cm": [
+    71.34245038032532,
+    996.7746734619141
+  ],
+  "evaluated_test_gt_range_cm": [
+    71.33050560951233,
+    999.3008613586426
+  ],
+  "evidence_report": "results.json",
+  "pretraining_overlap": "UNKNOWN"
+}

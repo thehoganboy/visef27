@@ -1,8 +1,10 @@
 test_error_histogram_and_directional_errors (test_calibration.CalibrationTests.test_error_histogram_and_directional_errors) ... ok
 test_known_inverse_relation_robust_fit (test_calibration.CalibrationTests.test_known_inverse_relation_robust_fit) ... ok
 test_pchip_monotonic_domain_and_invalid (test_calibration.CalibrationTests.test_pchip_monotonic_domain_and_invalid) ... ok
+test_raw_cache_checksum_and_model_binding (test_calibration.CalibrationTests.test_raw_cache_checksum_and_model_binding) ... ok
 test_synthetic_full_pipeline_freezes_before_test (test_calibration.CalibrationTests.test_synthetic_full_pipeline_freezes_before_test) ... ok
 test_three_groups_and_duplicate_content (test_calibration.CalibrationTests.test_three_groups_and_duplicate_content) ... ok
+test_weighted_isotonic_pooling_and_noisy_monotonic_fit (test_calibration.CalibrationTests.test_weighted_isotonic_pooling_and_noisy_monotonic_fit) ... ok
 test_calibration_needs_explicit_matching_version (test_depth_baseline.BaselineTests.test_calibration_needs_explicit_matching_version) ... ok
 test_corrupted_and_missing_model (test_depth_baseline.BaselineTests.test_corrupted_and_missing_model) ... ok
 test_dataset_loaders_with_explicit_synthetic_fixture (test_depth_baseline.BaselineTests.test_dataset_loaders_with_explicit_synthetic_fixture) ... ok
@@ -35,7 +37,7 @@ test_shared_fault_traces (test_system_health.HealthChecks.test_shared_fault_trac
 test_watchdog_from_empty_frame_and_hung_worker (test_system_health.HealthChecks.test_watchdog_from_empty_frame_and_hung_worker) ... ok
 
 ----------------------------------------------------------------------
-Ran 28 tests in 11.941s
+Ran 30 tests in 9.608s
 
 OK
 [HE-002 Python] 11 shared traces, 67 fault-injection steps

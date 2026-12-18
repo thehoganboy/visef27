@@ -1,0 +1,3 @@
+held_out same valid-pixel count for all methods: 87543213
+tum_cross_dataset same valid-pixel count for all methods: 134163761
+PASS: completed run, frozen selection, shared pixels, split hashes
