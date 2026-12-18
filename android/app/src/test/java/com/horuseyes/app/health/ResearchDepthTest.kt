@@ -9,6 +9,18 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ResearchDepthTest {
+    @Test fun researchKeepsInferenceWatchdog() {
+        var now = 0.0
+        val health = SystemHealth(audioEnabled = false, clock = { now })
+        health.configureDepth(true)
+        health.cameraFrame(1, now)
+        assertTrue(health.finishResearch(checkNotNull(health.begin(1, now))))
+        now = .51
+        health.cameraFrame(2, now)
+        assertEquals(Phase.FAULT, health.snapshot().phase)
+        assertTrue("INFERENCE_TIMEOUT" in health.snapshot().reasons)
+        assertFalse(health.output().isActive)
+    }
     @Test fun orthogonalModelProperties() {
         for (integrity in ModelIntegrity.values()) for (availability in InferenceAvailability.values())
             for (trust in CalibrationTrust.values()) {

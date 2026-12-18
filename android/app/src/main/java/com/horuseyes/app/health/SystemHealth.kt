@@ -214,6 +214,8 @@ class SystemHealth(
             if (audioFailed) add("AUDIO")
             if (evidenceError != null) add(evidenceError)
             else if (inferenceFailed && !cameraFailed) add("INFERENCE_TIMEOUT")
+            if (research && depthUnavailable == null && inferenceFailed && !cameraFailed &&
+                "INFERENCE_TIMEOUT" !in this) add("INFERENCE_TIMEOUT")
         }
         val hardFault = cameraFailed || audioFailed || overdue || "INFERENCE_TIMEOUT" in reasons ||
             inferenceError == "INFERENCE_ERROR"
