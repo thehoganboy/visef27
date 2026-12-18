@@ -11,5 +11,8 @@ def ray_to_optical(distance, fx, fy, cx, cy):
 
 def geometry_partition(geometry_id):
     import hashlib
-    bucket=int(hashlib.sha256(('5005:'+geometry_id).encode()).hexdigest()[:8],16)%10
-    return 'calibration' if bucket<6 else 'validation' if bucket<8 else 'test'
+    # Rank the finite geometry inventory so small datasets cannot have an empty test split.
+    families=('plane','pole','chair','box','table','low','overhead','corridor')
+    ordered=sorted(families,key=lambda g:hashlib.sha256(('5005:'+g).encode()).hexdigest())
+    index=ordered.index(geometry_id)
+    return 'calibration' if index<4 else 'validation' if index<6 else 'test'

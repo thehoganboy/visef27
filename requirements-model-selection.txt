@@ -1,0 +1,5 @@
+-r requirements-calibration.txt
+torch==2.14.0
+torchvision==0.29.0
+psutil==6.0.0
+jsonschema==4.23.0
