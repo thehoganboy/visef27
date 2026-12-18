@@ -33,7 +33,7 @@ internal class CameraAnalyzer(
     private val onTelemetry: (Telemetry) -> Unit
 ) : ImageAnalysis.Analyzer {
     @Volatile var enabled = true
-    var onInertialFrame: ((ImageProxy,Long,Double) -> Unit)? = null
+    var onInertialFrame: ((ImageProxy,Long,Double,Long) -> Unit)? = null
 
     private var lastTimestamp: Long? = null
     private var fps = 30f
@@ -43,6 +43,7 @@ internal class CameraAnalyzer(
     private val pixels = IntArray(Config.INPUT_WIDTH * Config.INPUT_HEIGHT)
 
     override fun analyze(image: ImageProxy) {
+        val arrivalElapsed=android.os.SystemClock.elapsedRealtimeNanos()
         var ticket: Ticket? = null
         try {
             if (!enabled) return
@@ -59,7 +60,7 @@ internal class CameraAnalyzer(
                 rgba.buffer, image.width, image.height, rgba.rowStride, rgba.pixelStride
             )
             if (!health.cameraFrame(key, capturedAt, visible)) return
-            try { onInertialFrame?.invoke(image,key,capturedAt) }
+            try { onInertialFrame?.invoke(image,key,capturedAt,arrivalElapsed) }
             catch (failure: Exception) { android.util.Log.w("HE006","Research ingress unavailable",failure) }
             val engine = model()?.takeIf { it.state.canRun(research) } ?: return
             val accepted = health.begin(key, capturedAt) ?: return

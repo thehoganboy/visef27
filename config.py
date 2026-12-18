@@ -7,6 +7,9 @@ và tham số tổng hợp âm thanh không gian 3D Binaural cho HorusEyes 2.0.
 """
 
 # ── Camera & Video Stream ─────────────────────────────────────────────────────
+RESEARCH_IMU_INTERVAL_S = 0.02
+RESEARCH_IMU_FRESHNESS_INTERVALS = 3  # 60ms at requested 50Hz; experimental, not a safety guarantee
+RESEARCH_IMU_CAPACITY = 256
 CAM_WIDTH          = 640
 CAM_HEIGHT         = 480
 MAX_FRAME_WIDTH    = 640                 # Auto-resize khung hình trước khi đưa vào MiDaS

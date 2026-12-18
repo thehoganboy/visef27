@@ -9,6 +9,7 @@ from dataclasses import dataclass
 import math
 import threading
 import numpy as np
+import config
 
 
 def unit_quaternion(q):
@@ -49,7 +50,7 @@ class IMUSample:
 
 
 class IMUBuffer:
-    def __init__(self,capacity=256,sample_interval_s=.02,freshness_intervals=3):
+    def __init__(self,capacity=config.RESEARCH_IMU_CAPACITY,sample_interval_s=config.RESEARCH_IMU_INTERVAL_S,freshness_intervals=config.RESEARCH_IMU_FRESHNESS_INTERVALS):
         if capacity<2 or not math.isfinite(sample_interval_s) or sample_interval_s<=0 or freshness_intervals<1: raise ValueError('CONFIG')
         self.samples=deque(maxlen=capacity); self.lock=threading.Lock()
         self.max_age=sample_interval_s*freshness_intervals
@@ -71,11 +72,17 @@ class IMUBuffer:
             if not math.isfinite(sample.timestamp) or sample.timestamp<0: raise ValueError('TIME')
             if sample.timestamp_uncertainty_s is not None and (not math.isfinite(sample.timestamp_uncertainty_s) or sample.timestamp_uncertainty_s<0): raise ValueError('TIME')
             if np.linalg.norm(sample.gravity_down_m_s2)<1e-6 or not sample.source or not sample.timebase or sample.quality not in ('VALID','OS_FUSED_UNVALIDATED','SIMULATED'): raise ValueError('QUALITY')
+            sample=IMUSample(sample.timestamp,tuple(sample.quaternion),tuple(sample.gravity_down_m_s2),
+                tuple(sample.angular_velocity_rad_s) if sample.angular_velocity_rad_s is not None else None,
+                tuple(sample.linear_acceleration_m_s2) if sample.linear_acceleration_m_s2 is not None else None,
+                sample.source,sample.timebase,sample.quality,sample.timestamp_uncertainty_s)
         except (ValueError,TypeError):
             with self.lock: self.rejected+=1
             return False
         with self.lock:
             if not self.active or lease!=self.generation: return False
+            if self.samples and (sample.source!=self.samples[-1].source or sample.timebase!=self.samples[-1].timebase):
+                self.samples.clear(); self.generation+=1; self.rejected+=1; return False
             if self.samples and sample.timestamp<=self.samples[-1].timestamp:
                 self.rejected+=1
                 if sample.timestamp<self.samples[-1].timestamp: self.samples.clear(); self.generation+=1
@@ -87,7 +94,8 @@ class IMUBuffer:
     def at(self,timestamp,timebase,verified_clock=False,camera_uncertainty_s=0):
         with self.lock: samples=list(self.samples); active=self.active; generation=self.generation
         def fail(reason): return dict(status=reason,quaternion=None,generation=generation)
-        if not verified_clock or timestamp is None or camera_uncertainty_s is None or not math.isfinite(timestamp) or not math.isfinite(camera_uncertainty_s) or camera_uncertainty_s<0: return fail('UNSYNCED')
+        if not verified_clock or timestamp is None or not math.isfinite(timestamp): return fail('UNSYNCED')
+        if camera_uncertainty_s is not None and (not math.isfinite(camera_uncertainty_s) or camera_uncertainty_s<0): return fail('UNSYNCED')
         if not active or not samples: return fail('UNAVAILABLE')
         if any(s.timebase!=timebase for s in samples): return fail('UNSYNCED')
         before=[s for s in samples if s.timestamp<=timestamp]
@@ -95,7 +103,8 @@ class IMUBuffer:
         a=before[-1]; age=timestamp-a.timestamp
         if age>self.max_age: return fail('STALE')
         after=next((s for s in samples if s.timestamp>=timestamp),None)
-        if a.timestamp_uncertainty_s is None or (after and after.timestamp_uncertainty_s is None): return fail('UNSYNCED')
+        if after and after.timestamp-a.timestamp>self.max_age: return fail('STALE')
+        if camera_uncertainty_s is None or a.timestamp_uncertainty_s is None or (after and after.timestamp_uncertainty_s is None): return fail('UNSYNCED')
         if after and after.timestamp>a.timestamp:
             gap=after.timestamp-a.timestamp
             if gap>self.max_age: return fail('STALE')

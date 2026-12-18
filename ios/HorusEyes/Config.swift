@@ -6,6 +6,9 @@
 import Foundation
 
 enum Config {
+    static let researchIMUInterval: Double = 0.02
+    static let researchIMUFreshnessIntervals = 3
+    static let researchIMUCapacity = 256
     static let healthDeadline: Double = 0.50
     static let healthCheck: Double = 0.05
     static let healthRetry: Double = 1.0

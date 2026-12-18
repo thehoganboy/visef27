@@ -4,7 +4,7 @@ import kotlin.math.*
 
 internal data class ImuSample(val time: Double,val q: DoubleArray,val gravity: DoubleArray,
     val angular: DoubleArray?,val acceleration: DoubleArray?,val source: String,val timebase: String,
-    val quality: String,val timingUncertainty: Double?)
+    val quality: String,val timingUncertainty: Double?,val angularTime: Double?=null,val accelerationTime: Double?=null)
 internal data class ImuAlignment(val status: String,val q: DoubleArray?=null,val age: Double?=null,
     val timingBound: Double?=null,val observedHz: Double?=null,val generation: Long=0)
 
@@ -13,8 +13,8 @@ internal class ImuBuffer(private val capacity: Int=256,val maxAge: Double=.06) {
     private val samples=ArrayDeque<ImuSample>()
     private var active=false
     private var generation=0L
-    var rejected=0; private set
-    var overflow=0; private set
+    @Volatile var rejected=0; private set
+    @Volatile var overflow=0; private set
     init { require(capacity>=2 && maxAge.isFinite() && maxAge>0) }
     @Synchronized fun start(): Long { if (!active) { active=true; samples.clear(); generation++ }; return generation }
     @Synchronized fun stop() { active=false; samples.clear(); generation++ }
@@ -31,6 +31,9 @@ internal class ImuBuffer(private val capacity: Int=256,val maxAge: Double=.06) {
         if (!valid) { rejected++; return false }
         if (!active || lease!=generation) return false
         val last=samples.lastOrNull()
+        if (last!=null && (s.source!=last.source || s.timebase!=last.timebase)) {
+            samples.clear(); generation++; rejected++; return false
+        }
         if (last!=null && s.time<=last.time) {
             rejected++; if (s.time<last.time) { samples.clear(); generation++ }; return false
         }
@@ -42,18 +45,20 @@ internal class ImuBuffer(private val capacity: Int=256,val maxAge: Double=.06) {
         val data: List<ImuSample>; val running: Boolean; val epoch: Long
         synchronized(this) { data=samples.toList(); running=active; epoch=generation }
         fun fail(reason: String)=ImuAlignment(reason,generation=epoch)
-        if (!verified || !t.isFinite() || cameraUncertainty==null || !cameraUncertainty.isFinite() || cameraUncertainty<0) return fail("UNSYNCED")
+        if (!verified || !t.isFinite() || (cameraUncertainty!=null && (!cameraUncertainty.isFinite() || cameraUncertainty<0))) return fail("UNSYNCED")
         if (!running || data.isEmpty()) return fail("UNAVAILABLE")
         if (data.any { it.timebase!=base }) return fail("UNSYNCED")
         val a=data.lastOrNull { it.time<=t } ?: return fail("UNAVAILABLE")
         val age=t-a.time; if (age>maxAge) return fail("STALE")
         val b=data.firstOrNull { it.time>=t }
+        if (b!=null && b.time-a.time>maxAge) return fail("STALE")
+        val cameraBound=cameraUncertainty ?: return fail("UNSYNCED")
         val au=a.timingUncertainty ?: return fail("UNSYNCED")
         if (b!=null && b.timingUncertainty==null) return fail("UNSYNCED")
         val interpolated=b!=null && b.time>a.time
         if (interpolated && b!!.time-a.time>maxAge) return fail("STALE")
         val q=if (interpolated) InertialGeometry.slerp(a.q,b!!.q,age/(b.time-a.time)) else InertialGeometry.quaternion(a.q)
-        val timing=cameraUncertainty+if (interpolated) max(au,b!!.timingUncertainty!!) else au+age
+        val timing=cameraBound+if (interpolated) max(au,b!!.timingUncertainty!!) else au+age
         val gaps=data.zipWithNext { x,y -> y.time-x.time }.sorted()
         val median=if (gaps.isEmpty()) null else if (gaps.size%2==1) gaps[gaps.size/2] else (gaps[gaps.size/2-1]+gaps[gaps.size/2])/2
         return ImuAlignment(if (interpolated) "INTERPOLATED" else "HELD",q,age,timing,median?.let { 1/it },epoch)

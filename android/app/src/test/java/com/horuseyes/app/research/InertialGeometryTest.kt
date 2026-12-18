@@ -45,5 +45,6 @@ class InertialGeometryTest {
         assertFalse(b.append(sample(Double.NaN),next)); assertFalse(b.append(sample(Double.POSITIVE_INFINITY),next))
         assertFalse(b.append(sample(.3),lease)); assertTrue(b.append(sample(.3),next)); b.stop()
         assertEquals("UNAVAILABLE",b.at(.3,"SIM",true,0.0).status)
+        repeat(100) { i -> val epoch=b.start(); assertEquals(epoch,b.start()); assertTrue(b.append(sample(i.toDouble()),epoch)); b.stop() }
     }
 }

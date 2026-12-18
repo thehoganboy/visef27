@@ -42,4 +42,16 @@ final class InertialGeometryTests: XCTestCase {
         XCTAssertFalse(b.append(sample(0.3),lease:lease)); XCTAssertTrue(b.append(sample(0.3),lease:next)); b.stop()
         XCTAssertEqual(b.at(0.3,timebase:"SIM",verified:true,cameraUncertainty:0).status,"UNAVAILABLE")
     }
+    func testConcurrentSnapshotsAndOneHundredEpochs() {
+        let b=IMUBuffer(capacity:8)
+        for i in 0..<100 {
+            let epoch=b.start(); XCTAssertEqual(epoch,b.start()); XCTAssertTrue(b.append(sample(Double(i)),lease:epoch)); b.stop()
+        }
+        let epoch=b.start()
+        DispatchQueue.concurrentPerform(iterations:200) { i in
+            if i%2==0 { _=b.append(self.sample(Double(i)*0.001),lease:epoch) }
+            else { _=b.at(Double(i)*0.001,timebase:"SIM",verified:true,cameraUncertainty:0); _=b.snapshot(); _=b.rejected }
+        }
+        XCTAssertLessThanOrEqual(b.snapshot().count,8)
+    }
 }

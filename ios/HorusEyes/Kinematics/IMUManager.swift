@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 
 // Acquisition is debug opt-in. Raw inertial data is not a measured walking velocity.
 final class IMUManager: ObservableObject {
-    let buffer=IMUBuffer()
+    let buffer=IMUBuffer(capacity:Config.researchIMUCapacity,maxAge:Config.researchIMUInterval*Double(Config.researchIMUFreshnessIntervals))
     let researchEnabled: Bool
     private let manager=CMMotionManager()
     private let queue=OperationQueue()
@@ -18,6 +18,7 @@ final class IMUManager: ObservableObject {
     private var generation: UInt64=0
     private var capturePending=false
     private var state="UNAVAILABLE"
+    private let sessionID=UUID().uuidString
     init() {
         #if DEBUG
         researchEnabled=ProcessInfo.processInfo.arguments.contains("--imu-geometry-research")
@@ -34,7 +35,7 @@ final class IMUManager: ObservableObject {
         guard !active else { lock.unlock(); return }
         guard manager.isDeviceMotionAvailable else { state="MISSING_DEVICE_MOTION"; lock.unlock(); return }
         active=true; generation+=1; let epoch=generation; state="OS_FUSED_UNVALIDATED"
-        manager.deviceMotionUpdateInterval=0.02
+        manager.deviceMotionUpdateInterval=Config.researchIMUInterval
         manager.startDeviceMotionUpdates(using:.xArbitraryZVertical,to:queue) { [weak self] motion,error in
             guard let self=self else { return }
             self.lock.lock(); defer { self.lock.unlock() }
@@ -67,13 +68,13 @@ final class IMUManager: ObservableObject {
         guard researchEnabled else { return }
         lock.lock()
         guard state != "PAUSED",capturePending else { lock.unlock(); return }
-        capturePending=false; let status=state,epoch=generation; lock.unlock()
+        capturePending=false; let status=state,epoch=generation,available=manager.isDeviceMotionAvailable; lock.unlock()
         let aligned=buffer.at(host ?? .nan,timebase:"APPLE_HOST_TIME",verified:host != nil,cameraUncertainty:nil)
         let samples=buffer.snapshot()
         writer.async {
             func json(_ value: Any?) -> Any { value ?? NSNull() }
             do {
-                let directory=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("inertial-research")
+                let directory=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("inertial-research").appendingPathComponent(self.sessionID)
                 try FileManager.default.createDirectory(at:directory,withIntermediateDirectories:true)
                 let image=CIImage(cvPixelBuffer:pixelBuffer),context=CIContext(options:[.useSoftwareRenderer:true])
                 guard let rgb=context.createCGImage(image,from:image.extent),
@@ -83,15 +84,19 @@ final class IMUManager: ObservableObject {
                 let rows=samples.map { s -> [String:Any] in
                     ["timestamp_s":s.time,"quaternion_wxyz":s.q,"gravity_down_m_s2":s.gravity,
                      "angular_velocity_rad_s":json(s.angular),"linear_acceleration_m_s2":json(s.acceleration),
+                     "angular_velocity_timestamp_s":s.time,"linear_acceleration_timestamp_s":s.time,
                      "source":s.source,"timebase":s.timebase,"quality":s.quality,"timestamp_uncertainty_s":json(s.timingUncertainty)]
                 }
                 let packet: [String:Any] = ["schema":1,"data_kind":"NATIVE_SENSOR_CAPTURE_UNVALIDATED","frame_id":key,
                     "camera_source_s":source,"camera_host_s":json(host),"health_arrival_s":arrival,
                     "camera_clock_conversion":"AVCaptureSession.synchronizationClock -> CMClockGetHostTimeClock",
                     "imu_status":status,"imu_alignment":aligned.status,"imu_samples":rows,"generation":epoch,
+                    "session_id":self.sessionID,"imu_generation":aligned.generation,"imu_coordinate_frame":"DEVICE","world_reference":"X_ARBITRARY_Z_UP",
+                    "sensor_availability":["device_motion":available],"sensor_accuracy":"OS_FUSED_UNVALIDATED",
                     "rgb":"rgb.png","width":CVPixelBufferGetWidth(pixelBuffer),"height":CVPixelBufferGetHeight(pixelBuffer),
                     "intrinsics_attachment_base64":json(intrinsics?.base64EncodedString()),
                     "intrinsics_provenance":"CoreMedia CameraIntrinsicMatrix for delivered buffer; rectification/uncertainty UNVERIFIED",
+                    "requested_imu_interval_s":Config.researchIMUInterval,"freshness_max_age_s":self.buffer.maxAge,
                     "camera_to_device":NSNull(),"transform_version":NSNull(),"camera_height_m":NSNull(),"height_bound_m":NSNull(),
                     "ground_contact_reference":NSNull(),"measured_distance_m":NSNull(),"calibration_status":"UNVERIFIED","geometry_status":"UNAVAILABLE"]
                 try JSONSerialization.data(withJSONObject:packet,options:[.prettyPrinted,.sortedKeys]).write(to:directory.appendingPathComponent("capture.json"),options:.atomic)

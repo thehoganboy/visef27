@@ -15,7 +15,9 @@ final class IMUBuffer {
     private var samples=[InertialSample]()
     private var active=false; private var generation: UInt64=0
     private let capacity: Int; let maxAge: Double
-    private(set) var rejected=0; private(set) var overflow=0
+    private var rejectedCount=0; private var overflowCount=0
+    var rejected: Int { lock.lock(); defer { lock.unlock() }; return rejectedCount }
+    var overflow: Int { lock.lock(); defer { lock.unlock() }; return overflowCount }
     init(capacity: Int=256,maxAge: Double=0.06) {
         precondition(capacity>=2 && maxAge.isFinite && maxAge>0)
         self.capacity=capacity; self.maxAge=maxAge
@@ -35,26 +37,30 @@ final class IMUBuffer {
         let validUncertainty=s.timingUncertainty.map { $0.isFinite && $0>=0 } ?? true
         guard validQuaternion,s.time.isFinite,s.time>=0,vectors.allSatisfy({ $0.count==3 && $0.allSatisfy({$0.isFinite}) }),
               sqrt(s.gravity.reduce(0) { $0+$1*$1 })>=1e-6,!s.source.isEmpty,!s.timebase.isEmpty,
-              ["VALID","OS_FUSED_UNVALIDATED","SIMULATED"].contains(s.quality),validUncertainty else { rejected+=1; return false }
+              ["VALID","OS_FUSED_UNVALIDATED","SIMULATED"].contains(s.quality),validUncertainty else { rejectedCount+=1; return false }
         guard active,lease==generation else { return false }
+        if let last=samples.last,(s.source != last.source || s.timebase != last.timebase) {
+            samples.removeAll(keepingCapacity:true); generation+=1; rejectedCount+=1; return false
+        }
         if let last=samples.last,s.time<=last.time {
-            rejected+=1
+            rejectedCount+=1
             if s.time<last.time { samples.removeAll(keepingCapacity:true); generation+=1 }; return false
         }
-        if samples.count==capacity { samples.removeFirst(); overflow+=1 }
+        if samples.count==capacity { samples.removeFirst(); overflowCount+=1 }
         samples.append(s); return true
     }
     func at(_ t: Double,timebase: String,verified: Bool,cameraUncertainty: Double?) -> InertialAlignment {
         lock.lock(); let data=samples,running=active,epoch=generation; lock.unlock()
         func fail(_ reason: String) -> InertialAlignment { InertialAlignment(status:reason,generation:epoch) }
-        guard verified,t.isFinite,let cameraUncertainty=cameraUncertainty,cameraUncertainty.isFinite,cameraUncertainty>=0 else { return fail("UNSYNCED") }
+        guard verified,t.isFinite,cameraUncertainty.map({$0.isFinite && $0>=0}) ?? true else { return fail("UNSYNCED") }
         guard running,!data.isEmpty else { return fail("UNAVAILABLE") }
         if data.contains(where: {$0.timebase != timebase}) { return fail("UNSYNCED") }
         guard let a=data.last(where: {$0.time<=t}) else { return fail("UNAVAILABLE") }
         let age=t-a.time
         if age>maxAge { return fail("STALE") }
         let b=data.first(where: {$0.time>=t})
-        guard let au=a.timingUncertainty else { return fail("UNSYNCED") }
+        if let b=b,b.time-a.time>maxAge { return fail("STALE") }
+        guard let au=a.timingUncertainty,let cameraUncertainty=cameraUncertainty else { return fail("UNSYNCED") }
         if let b=b,b.timingUncertainty==nil { return fail("UNSYNCED") }
         let interpolate=b.map { $0.time>a.time } ?? false
         if interpolate,b!.time-a.time>maxAge { return fail("STALE") }

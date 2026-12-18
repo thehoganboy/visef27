@@ -5,6 +5,9 @@ package com.horuseyes.app
  * Ported with 100% mathematical parity from Python config.py for Android Native Edge execution.
  */
 object Config {
+    const val RESEARCH_IMU_INTERVAL_SEC = 0.02
+    const val RESEARCH_IMU_FRESHNESS_INTERVALS = 3
+    const val RESEARCH_IMU_CAPACITY = 256
     const val HEALTH_DEADLINE_SEC = 0.50
     const val HEALTH_CHECK_MS = 50L
     const val HEALTH_RETRY_SEC = 1.0

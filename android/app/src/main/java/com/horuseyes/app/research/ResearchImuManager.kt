@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /** Explicit debug-only acquisition/capture. No geometry result is routed to production. */
 internal class ResearchImuManager(private val context: Context,captureOnce: Boolean): SensorEventListener {
-    val buffer=ImuBuffer()
+    val buffer=ImuBuffer(com.horuseyes.app.Config.RESEARCH_IMU_CAPACITY,com.horuseyes.app.Config.RESEARCH_IMU_INTERVAL_SEC*com.horuseyes.app.Config.RESEARCH_IMU_FRESHNESS_INTERVALS)
     private val sensors=context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private val thread=HandlerThread("HE006.IMU").apply { start() }
     private val handler=Handler(thread.looper)
@@ -31,14 +31,16 @@ internal class ResearchImuManager(private val context: Context,captureOnce: Bool
     private var angular: Pair<Double,DoubleArray>?=null
     private var acceleration: Pair<Double,DoubleArray>?=null
     private var lease=0L
+    private val sessionId=java.util.UUID.randomUUID().toString()
     @Volatile private var accuracyCode=SensorManager.SENSOR_STATUS_UNRELIABLE
     @Synchronized fun start() {
         if(active) return
         val rotation=sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) ?: run { status="MISSING_ROTATION_VECTOR"; return }
         startNs=SystemClock.elapsedRealtimeNanos(); active=true; lease=buffer.start()
-        if(!sensors.registerListener(this,rotation,20_000,handler)) { stop(); status="REGISTRATION_FAILED"; return }
+        val period=(com.horuseyes.app.Config.RESEARCH_IMU_INTERVAL_SEC*1e6).toInt()
+        if(!sensors.registerListener(this,rotation,period,handler)) { stop(); status="REGISTRATION_FAILED"; return }
         for(type in listOf(Sensor.TYPE_GYROSCOPE,Sensor.TYPE_LINEAR_ACCELERATION,Sensor.TYPE_GRAVITY))
-            sensors.getDefaultSensor(type)?.let { sensors.registerListener(this,it,20_000,handler) }
+            sensors.getDefaultSensor(type)?.let { sensors.registerListener(this,it,period,handler) }
         status="OS_FUSED_UNVALIDATED"
     }
     @Synchronized fun stop() {
@@ -64,9 +66,10 @@ internal class ResearchImuManager(private val context: Context,captureOnce: Bool
                     // Rotation-vector matrix maps device to ENU. Physical down in device is -row 3.
                     val gravity=doubleArrayOf(-matrix[6]*9.80665,-matrix[7]*9.80665,-matrix[8]*9.80665)
                     lease=buffer.start()
-                    fun fresh(pair: Pair<Double,DoubleArray>?)=pair?.takeIf { time>=it.first && time-it.first<=buffer.maxAge }?.second?.copyOf()
-                    val accepted=buffer.append(ImuSample(time,q.map { it.toDouble() }.toDoubleArray(),gravity,fresh(angular),fresh(acceleration),
-                        "ANDROID_ROTATION_VECTOR", "ANDROID_ELAPSED_REALTIME", "OS_FUSED_UNVALIDATED",null),lease)
+                    fun fresh(pair: Pair<Double,DoubleArray>?)=pair?.takeIf { time>=it.first && time-it.first<=buffer.maxAge }
+                    val gy=fresh(angular); val acc=fresh(acceleration)
+                    val accepted=buffer.append(ImuSample(time,q.map { it.toDouble() }.toDoubleArray(),gravity,gy?.second?.copyOf(),acc?.second?.copyOf(),
+                        "ANDROID_ROTATION_VECTOR", "ANDROID_ELAPSED_REALTIME", "OS_FUSED_UNVALIDATED",null,gy?.first,acc?.first),lease)
                     status=if(accepted) "OS_FUSED_UNVALIDATED" else "SENSOR_SAMPLE_REJECTED"
                 } catch (_: Exception) { buffer.stop(); status="INVALID_SENSOR" }
             }
@@ -84,9 +87,8 @@ internal class ResearchImuManager(private val context: Context,captureOnce: Bool
                 .put("camera_to_device",JSONObject.NULL).put("transform_version",JSONObject.NULL).toString()
         } catch (_: Exception) { realtime=false; cameraMetadata="{}" }
     }
-    fun frame(image: ImageProxy,key: Long,healthArrival: Double) {
+    fun frame(image: ImageProxy,key: Long,healthArrival: Double,arrivalElapsed: Long) {
         if(!active && status=="PAUSED") return
-        val arrivalElapsed=SystemClock.elapsedRealtimeNanos()
         val source=image.imageInfo.timestamp/1e9
         // API clock compatibility is distinct from a measured timing-error bound (unknown -> UNSYNCED).
         val aligned=buffer.at(source,"ANDROID_ELAPSED_REALTIME",realtime,null)
@@ -96,16 +98,18 @@ internal class ResearchImuManager(private val context: Context,captureOnce: Bool
         val rotation=image.imageInfo.rotationDegrees; val timestamp=image.imageInfo.timestamp
         try { writer.execute {
             try {
-                val directory=File(context.noBackupFilesDir,"inertial-research").apply { mkdirs() }
+                val directory=File(context.noBackupFilesDir,"inertial-research/$sessionId").apply { mkdirs() }
                 File(directory,"rgb.png").outputStream().use { rgb.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it) }
                 fun array(v: DoubleArray?)=v?.let { JSONArray(it.toList()) } ?: JSONObject.NULL
                 val samples=JSONArray(trace.map { s -> JSONObject().put("timestamp_s",s.time).put("quaternion_wxyz",array(s.q))
                     .put("gravity_down_m_s2",array(s.gravity)).put("angular_velocity_rad_s",array(s.angular))
                     .put("linear_acceleration_m_s2",array(s.acceleration)).put("source",s.source).put("timebase",s.timebase)
+                    .put("angular_velocity_timestamp_s",s.angularTime ?: JSONObject.NULL).put("linear_acceleration_timestamp_s",s.accelerationTime ?: JSONObject.NULL)
                     .put("quality",s.quality).put("timestamp_uncertainty_s",s.timingUncertainty ?: JSONObject.NULL) })
                 val packet=JSONObject().put("schema",1).put("data_kind","NATIVE_SENSOR_CAPTURE_UNVALIDATED")
                     .put("frame_id",key).put("camera_source_ns",timestamp).put("camera_arrival_elapsed_ns",arrivalElapsed)
                     .put("health_arrival_s",healthArrival).put("imu_alignment",aligned.status).put("imu_samples",samples)
+                    .put("session_id",sessionId).put("imu_generation",aligned.generation).put("imu_coordinate_frame","DEVICE").put("world_reference","ANDROID_ENU_Z_UP")
                     .put("imu_status",imuStatus).put("sensor_accuracy_code",accuracy)
                     .put("sensor_availability",JSONObject().put("rotation_vector",sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)!=null)
                         .put("gyroscope",sensors.getDefaultSensor(Sensor.TYPE_GYROSCOPE)!=null).put("linear_acceleration",sensors.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION)!=null)
@@ -114,6 +118,7 @@ internal class ResearchImuManager(private val context: Context,captureOnce: Bool
                     .put("rotation_degrees",rotation).put("camera_height_m",JSONObject.NULL).put("height_bound_m",JSONObject.NULL)
                     .put("ground_contact_reference",JSONObject.NULL).put("measured_distance_m",JSONObject.NULL)
                     .put("calibration_status","UNVERIFIED").put("geometry_status","UNAVAILABLE")
+                    .put("requested_imu_interval_s",com.horuseyes.app.Config.RESEARCH_IMU_INTERVAL_SEC).put("freshness_max_age_s",buffer.maxAge)
                 val file=android.util.AtomicFile(File(directory,"capture.json")); val stream=file.startWrite()
                 try { stream.write(packet.toString().toByteArray()); file.finishWrite(stream) } catch(e: Exception) { file.failWrite(stream); throw e }
             } catch(e: Exception) { android.util.Log.e("HE006","Explicit capture failed",e) }

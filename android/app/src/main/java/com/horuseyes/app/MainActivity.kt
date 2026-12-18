@@ -216,7 +216,7 @@ class MainActivity : AppCompatActivity() {
                         .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888).build()
                     val next = CameraAnalyzer(health, sequence, sourceTimestamp, inferenceExecutor, { if (modelReady) depthEngine else null },
                         { currentScale }, research, ::recordResearch, ::retireModel) { telemetry = it }
-                    next.onInertialFrame = { image,key,arrival -> inertial?.frame(image,key,arrival) }
+                    next.onInertialFrame = { image,key,arrival,elapsed -> inertial?.frame(image,key,arrival,elapsed) }
                     analyzer?.enabled = false
                     boundCamera?.cameraInfo?.cameraState?.removeObservers(this)
                     if (useCases.isNotEmpty()) cameraProvider?.unbind(*useCases)
