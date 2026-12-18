@@ -98,13 +98,18 @@ def main():
                   tum_association='timestamp-ordered nearest unused depth, max difference 0.020 seconds',
                   thresholds_cm=[config.DIST_CRITICAL_CM, config.DIST_DANGER_CM,
                                  config.DIST_WARNING_CM, config.DIST_ALERT_CM, config.DIST_SAFE_CM])
+    inference_started = False
     try:
         rows = load_pairs(args.root, args.dataset, args.index)
         calibration, test, split = split_pairs(rows)
         model = ResearchDepthModel(args.model)
         from depth_engine import _PCHIP_MODEL, _KNOT_RAWS
         # Warm-up is inference on an actual test RGB, excluded from latency.
-        model.infer(cv2.imread(str(test[0]['rgb'])))
+        warmup = cv2.imread(str(test[0]['rgb']))
+        if warmup is None:
+            raise ValueError('Unreadable warm-up RGB')
+        inference_started = True
+        model.infer(warmup)
         gt_all, predictions, latencies = [], [], []
         for row in test:
             rgb = cv2.imread(str(row['rgb']))
@@ -133,7 +138,10 @@ def main():
                       calibration=[{k:str(v) for k,v in r.items()} for r in calibration],
                       test=[{k:str(v) for k,v in r.items()} for r in test])
     except (ValueError, OSError, KeyError) as error:
+        report['status'] = 'FAILED' if inference_started else 'NOT_RUN'
         report['reason'] = str(error)
+    except Exception as error:
+        report.update(status='FAILED',reason=type(error).__name__+': '+str(error))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, allow_nan=False)+'\n')
     print(json.dumps(report, indent=2, allow_nan=False))

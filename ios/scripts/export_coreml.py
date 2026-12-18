@@ -33,7 +33,7 @@ def main():
     with torch.inference_mode():
         actual = model(torch.from_numpy(tensor)).squeeze().numpy()
     actual = cv2.resize(actual,(image.shape[1],image.shape[0]))
-    if np.max(abs(actual-reference))/max(1e-6,float(np.max(abs(reference)))) > 1e-3:
+    if not np.isfinite(actual).all() or np.max(abs(actual-reference))/max(1e-6,float(np.max(abs(reference)))) > 1e-3:
         raise ValueError('TorchScript differs from manifest ONNX on fixed real input')
     # The traced source must accept normalized NCHW, as the ONNX reference does.
     class Normalize(torch.nn.Module):

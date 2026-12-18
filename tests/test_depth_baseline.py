@@ -99,5 +99,24 @@ class BaselineTests(unittest.TestCase):
             self.assertEqual(rows[0]['group'],'room1')
             self.assertEqual(np.load(rows[0]['depth']).shape,(480,640))
 
+    def test_synthetic_fixture_end_to_end_is_labeled(self):
+        import cv2
+        import subprocess
+        import sys
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            cv2.imwrite(str(root/'rgb.png'),np.full((8,8,3),100,np.uint8))
+            cv2.imwrite(str(root/'depth.png'),np.full((8,8),1000,np.uint16))
+            (root/'pairs.csv').write_text('rgb,depth,unit,scene\nrgb.png,depth.png,mm,room1\n')
+            result = subprocess.run([sys.executable,str(ROOT/'benchmark_nyu_pipeline.py'),
+                '--dataset','nyu','--root',str(root),'--index',str(root/'pairs.csv'),
+                '--data-kind','synthetic','--output',str(root/'result.json')],capture_output=True,text=True)
+            self.assertEqual(result.returncode,0,result.stderr)
+            report = json.loads((root/'result.json').read_text())
+            self.assertEqual(report['data_kind'],'synthetic')
+            self.assertEqual(report['status'],'COMPLETED')
+            self.assertEqual(report['metrics']['eligible'],64)
+            self.assertEqual(report['thresholds_cm'],[40,80,140,200,250])
+
 
 if __name__ == '__main__': unittest.main()
