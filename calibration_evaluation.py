@@ -6,6 +6,8 @@ from depth_baseline import Metrics, distance_bins
 class Errors(Metrics):
     def __init__(self):
         super().__init__()
+        self.gt_min = float("inf")
+        self.gt_max = 0.0
         self.signed = np.float64(0)
         self.absolute_hist = np.zeros(10001,np.int64)
         self.positive_hist = np.zeros(10001,np.int64)
@@ -15,6 +17,9 @@ class Errors(Metrics):
         super().add(gt,pred,near,far)
         valid = np.isfinite(gt) & (gt > 0) & np.isfinite(pred) & (pred > 0)
         g, p = gt[valid], pred[valid]
+        if len(g):
+            self.gt_min = min(self.gt_min,float(g.min()))
+            self.gt_max = max(self.gt_max,float(g.max()))
         error = p-g
         self.signed += error.sum(dtype=np.float64)
         for histogram, values in ((self.absolute_hist,abs(error)),(self.positive_hist,np.maximum(0,error))):
@@ -34,7 +39,7 @@ class Errors(Metrics):
         return dict(lower_cm=index,upper_cm=index+1 if index<10000 else None)
 
     def report(self):
-        return dict(super().report(),signed_bias_cm=float(self.signed/self.valid) if self.valid else None,
+        return dict(super().report(),evaluated_gt_range_cm=[self.gt_min,self.gt_max] if self.valid else None,signed_bias_cm=float(self.signed/self.valid) if self.valid else None,
             median_absolute_error=self.quantile(self.absolute_hist,.5),
             p90_absolute_error=self.quantile(self.absolute_hist,.9),
             p95_absolute_error=self.quantile(self.absolute_hist,.95),

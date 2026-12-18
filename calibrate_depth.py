@@ -18,7 +18,7 @@ THRESHOLDS = [40,80,140,200,250]
 PROTOCOL = dict(version=1,seed=4004,split="60/20/remaining percent of SHA256-ordered scene IDs",
     fit_sample_limit=200000,fit_per_image=256,domain_quantiles=[.01,.99],
     m2_knots=[8,16,32],inverse_loss="soft_l1 inverse meters, f_scale=0.1",
-    selection="unclipped eligible-pixel coverage within 0.02 of maximum, then near(<=80cm) positive error P95, near MAE, global MAE, candidate ID",
+    selection="unclipped eligible-pixel coverage within 0.02 of maximum, then scene-balanced near(<=80cm) positive error P95, near MAE, global MAE, candidate ID",
     evaluation="all eligible finite positive GT pixels; fixed 1 cm histograms; no per-test-image alignment")
 
 
@@ -73,7 +73,7 @@ class Frames:
 def evaluate(records, artifacts, frames):
     output = {}
     for name, artifact in artifacts.items():
-        overall, zones, scenes, latency = Errors(),[Errors() for _ in range(6)],{},[]
+        overall, zones, scenes, near_scenes, latency = Errors(),[Errors() for _ in range(6)],{},{},[]
         for row in records:
             raw, gt = frames.read(row)
             start = time.perf_counter_ns()
@@ -81,6 +81,8 @@ def evaluate(records, artifacts, frames):
             latency.append((time.perf_counter_ns()-start)/1e6)
             overall.add(gt,pred,near,far)
             scenes.setdefault(row["group"],Errors()).add(gt,pred,near,far)
+            close = (gt > 0) & (gt <= 80)
+            near_scenes.setdefault(row["group"],Errors()).add(gt[close],pred[close],near[close],far[close])
             for accumulator,mask in zip(zones,distance_bins(gt,THRESHOLDS)):
                 accumulator.add(gt[mask],pred[mask],near[mask],far[mask])
         scene_reports = {key:value.report() for key,value in scenes.items()}
@@ -88,6 +90,7 @@ def evaluate(records, artifacts, frames):
                     for metric in ("mae_cm","rmse_cm","abs_rel","delta1","valid_rate","signed_bias_cm")}
         output[name] = dict(pixel_weighted=overall.report(),zones=[z.report() for z in zones],
             scene_balanced_mean=balanced,scenes=scene_reports,
+            near_scenes={key:value.report() for key,value in near_scenes.items()},
             plot_absolute_error_histogram=overall.absolute_hist.tolist(),
             mapping_latency_ms=dict(p50=float(np.percentile(latency,50)),p95=float(np.percentile(latency,95))))
     return output
@@ -142,11 +145,11 @@ def main():
         max_coverage = max(coverage(v) for v in validation.values())
         def rank(name):
             value = validation[name]
-            close = value["zones"][:2]
-            near_mae = [z["mae_cm"] for z in close if z["n"]]
-            p95 = [z["positive_error_p95"]["lower_cm"] for z in close if z["n"]]
-            return (max(p95) if p95 else value["pixel_weighted"]["positive_error_p95"]["lower_cm"],
-                    np.mean(near_mae) if near_mae else value["scene_balanced_mean"]["mae_cm"],
+            close = [scene for scene in value["near_scenes"].values() if scene["n"]]
+            near_mae = [z["mae_cm"] for z in close]
+            p95 = [z["positive_error_p95"]["lower_cm"] for z in close]
+            return (float(np.mean(p95)) if p95 else value["pixel_weighted"]["positive_error_p95"]["lower_cm"],
+                    float(np.mean(near_mae)) if near_mae else value["scene_balanced_mean"]["mae_cm"],
                     value["scene_balanced_mean"]["mae_cm"],name)
         # Same validation ranking and coverage tolerance for the knot hyperparameter.
         m2_coverage = max(coverage(v) for n,v in validation.items() if n.startswith("M2"))
@@ -160,6 +163,7 @@ def main():
             artifact.update(schema_version=1,model_sha256=MODEL_SHA,preprocessing=frames.model.spec["preprocessing"],
                 calibration_status="UNVERIFIED",verified_metric_range_cm=None,dataset_split_sha256=split_id,
                 calibration_observed_cm=[float(samples[:,1].min()),float(samples[:,1].max())],
+                evaluated_test_gt_range_cm=test[name]["pixel_weighted"]["evaluated_gt_range_cm"],
                 evidence_report="results.json",pretraining_overlap="UNKNOWN")
             save(args.output/(name+".json"),artifact)
         report.update(status="COMPLETED",distributions=distributions,selected_on_validation=selected,
