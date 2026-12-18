@@ -5,13 +5,24 @@ import tempfile
 from unittest.mock import patch
 import numpy as np
 import cv2
-from calibration_methods import fit, predict, legacy
+from calibration_methods import fit, predict, legacy, decreasing
 from calibration_evaluation import Errors
 from calibrate_depth import split
 import calibrate_depth
 
 
 class CalibrationTests(unittest.TestCase):
+    def test_weighted_isotonic_pooling_and_noisy_monotonic_fit(self):
+        np.testing.assert_allclose(decreasing([5,6,3],[2,1,1]),[16/3,16/3,3])
+        generator = np.random.default_rng(4004)
+        raw = np.linspace(100,1000,2000)
+        noisy = np.maximum(1,100000/raw+generator.normal(0,20,len(raw)))
+        artifact = fit(raw,noisy,'M2',32)
+        low,high = artifact['raw_support']
+        prediction = predict(artifact,np.linspace(low,high,10000))[0]
+        self.assertTrue(np.all(np.isfinite(prediction) & (prediction>0)))
+        self.assertTrue(np.all(np.diff(prediction)<=1e-10))
+
     def test_raw_cache_checksum_and_model_binding(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
