@@ -9,7 +9,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   ios-parity:
-    runs-on: macos-latest
+    # The arm64 pool failed to acquire a runner in run 50138482853.
+    runs-on: macos-15-intel
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
