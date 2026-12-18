@@ -39,7 +39,8 @@ final class InertialGeometryTests: XCTestCase {
         XCTAssertFalse(b.append(sample(0.14),lease:lease)); XCTAssertFalse(b.append(sample(0.01),lease:lease)); XCTAssertTrue(b.snapshot().isEmpty)
         XCTAssertFalse(b.append(sample(0.2),lease:lease)); b.stop(); let next=b.start()
         XCTAssertFalse(b.append(sample(.nan),lease:next)); XCTAssertFalse(b.append(sample(.infinity),lease:next))
-        XCTAssertFalse(b.append(sample(0.3),lease:lease)); XCTAssertTrue(b.append(sample(0.3),lease:next)); b.stop()
+        XCTAssertFalse(b.append(sample(0.3),lease:lease)); let recovered=b.start()
+        XCTAssertTrue(b.append(sample(0.3),lease:recovered)); b.stop()
         XCTAssertEqual(b.at(0.3,timebase:"SIM",verified:true,cameraUncertainty:0).status,"UNAVAILABLE")
     }
     func testConcurrentSnapshotsAndOneHundredEpochs() {

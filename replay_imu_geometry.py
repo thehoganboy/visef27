@@ -50,7 +50,8 @@ def replay(packet,calibration=None):
             request['bounds']=bounds
         except (KeyError,ValueError,TypeError): request['transform_valid']=False
         result=ground_depth(request)
-        rows.append(dict(label=point.get('label'),result=result,reference_optical_m=point.get('reference_optical_m')))
+        rows.append(dict(label=point.get('label'),result=result,reference_optical_m=point.get('reference_optical_m'),
+            reference_ray_m=point.get('reference_ray_m'),reference_horizontal_m=point.get('reference_horizontal_m')))
     times=[row['timestamp_s'] for row in samples]
     intervals=np.diff(times); positive=intervals[intervals>0]
     return dict(schema=1,data_kind='REPLAY_'+packet.get('data_kind','UNKNOWN'),alignment=aligned,points=rows,

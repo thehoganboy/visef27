@@ -29,7 +29,7 @@ internal class ImuBuffer(private val capacity: Int=256,val maxAge: Double=.06) {
                 s.quality in listOf("VALID","OS_FUSED_UNVALIDATED","SIMULATED") &&
                 (s.timingUncertainty==null || (s.timingUncertainty.isFinite() && s.timingUncertainty>=0))
         } catch (_: IllegalArgumentException) { false }
-        if (!valid) { rejected++; return false }
+        if (!valid) { rejected++; if(active && lease==generation) { samples.clear(); generation++ }; return false }
         if (!active || lease!=generation) return false
         val last=samples.lastOrNull()
         if (last!=null && (s.source!=last.source || s.timebase!=last.timebase)) {

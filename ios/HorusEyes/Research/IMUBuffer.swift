@@ -37,7 +37,11 @@ final class IMUBuffer {
         let validUncertainty=s.timingUncertainty.map { $0.isFinite && $0>=0 } ?? true
         guard validQuaternion,s.time.isFinite,s.time>=0,vectors.allSatisfy({ $0.count==3 && $0.allSatisfy({$0.isFinite}) }),
               sqrt(s.gravity.reduce(0) { $0+$1*$1 })>=1e-6,!s.source.isEmpty,!s.timebase.isEmpty,
-              ["VALID","OS_FUSED_UNVALIDATED","SIMULATED"].contains(s.quality),validUncertainty else { rejectedCount+=1; return false }
+              ["VALID","OS_FUSED_UNVALIDATED","SIMULATED"].contains(s.quality),validUncertainty else {
+            rejectedCount+=1
+            if active && lease==generation { samples.removeAll(keepingCapacity:true); generation+=1 }
+            return false
+        }
         guard active,lease==generation else { return false }
         if let last=samples.last,(s.source != last.source || s.timebase != last.timebase) {
             samples.removeAll(keepingCapacity:true); generation+=1; rejectedCount+=1; return false

@@ -79,7 +79,9 @@ class IMUBuffer:
             if sample.timestamp_uncertainty_s is not None and (not math.isfinite(sample.timestamp_uncertainty_s) or sample.timestamp_uncertainty_s<0): raise ValueError('TIME')
             if np.linalg.norm(sample.gravity_down_m_s2)<1e-6 or not sample.source or not sample.timebase or sample.quality not in ('VALID','OS_FUSED_UNVALIDATED','SIMULATED'): raise ValueError('QUALITY')
         except (ValueError,TypeError):
-            with self.lock: self.rejected+=1
+            with self.lock:
+                self.rejected+=1
+                if self.active and lease==self.generation: self.samples.clear(); self.generation+=1
             return False
         with self.lock:
             if not self.active or lease!=self.generation: return False

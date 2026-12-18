@@ -9,3 +9,10 @@
 /near_range_geometry.py text eol=lf
 /prepare_blender_index.py text eol=lf
 /validate_near_capture.py text eol=lf
+/reports/HE-006/** -text whitespace=cr-at-eol
+/reports/HE-006/logs/*.log -text whitespace=cr-at-eol,-blank-at-eof
+/tests/he006_geometry_cases.json -text whitespace=cr-at-eol
+/imu_geometry.py text eol=lf
+/replay_imu_geometry.py text eol=lf
+/blender_imu_geometry.py text eol=lf
+/benchmark_geometry_fusion.py text eol=lf

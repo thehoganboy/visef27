@@ -86,6 +86,10 @@ class InertialGeometryTests(unittest.TestCase):
     def test_invalid_data_unknown_uncertainty_and_slow_worker(self):
         b=IMUBuffer(); lease=b.start()
         for bad in (float('nan'),float('inf'),-1): self.assertFalse(b.append(sample(bad),lease))
+        lease=b.start()
+        for field,bad in [('quaternion',(float('nan'),0,0,1)),('gravity_down_m_s2',(0,float('inf'),0)),('angular_velocity_rad_s',(float('nan'),0,0))]:
+            row=sample(0); object.__setattr__(row,field,bad)
+            self.assertFalse(b.append(row,lease)); lease=b.start()
         self.assertTrue(b.append(sample(1,None),lease)); self.assertEqual(b.at(1,'SIM',True)['status'],'UNSYNCED')
         self.assertEqual(b.at(1,'SIM',True,None)['status'],'UNSYNCED')
         b.stop(); lease=b.start()

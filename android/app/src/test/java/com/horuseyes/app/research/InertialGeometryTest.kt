@@ -43,7 +43,8 @@ class InertialGeometryTest {
         assertFalse(b.append(sample(.14),lease)); assertFalse(b.append(sample(.01),lease)); assertTrue(b.snapshot().isEmpty())
         assertFalse(b.append(sample(.2),lease)); b.stop(); val next=b.start()
         assertFalse(b.append(sample(Double.NaN),next)); assertFalse(b.append(sample(Double.POSITIVE_INFINITY),next))
-        assertFalse(b.append(sample(.3),lease)); assertTrue(b.append(sample(.3),next)); b.stop()
+        assertFalse(b.append(sample(.3),lease)); val recovered=b.start()
+        assertTrue(b.append(sample(.3),recovered)); b.stop()
         assertEquals("UNAVAILABLE",b.at(.3,"SIM",true,0.0).status)
         repeat(100) { i -> val epoch=b.start(); assertEquals(epoch,b.start()); assertTrue(b.append(sample(i.toDouble()),epoch)); b.stop() }
     }

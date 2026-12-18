@@ -121,7 +121,7 @@ def main():
             for name,data in [('capture',packet),('calibration',calibration),('metadata',metadata)]:
                 (folder/(name+'.json')).write_text(json.dumps(data,indent=2,allow_nan=False))
             s.render.filepath=str(folder/'rgb.png'); bpy.ops.render.render(write_still=True)
-            index.append(dict(folder=str(folder.resolve()),scenario=scenario,frame=frame))
+            index.append(dict(case_id=folder.name,scenario=scenario,frame=frame))
     (a.output/'index.json').write_text(json.dumps(index,indent=2)+'\n')
 
 

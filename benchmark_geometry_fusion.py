@@ -23,13 +23,19 @@ def statistics(values):
                 signed_bias_m=float(np.mean(values)) if values else None)
 
 
+def case_directory(root,item):
+    path=(root/item.get('case_id',item['scenario']+'-'+str(item['frame']))).resolve()
+    if not path.is_relative_to(root.resolve()): raise ValueError('Out-of-root scenario path')
+    return path
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__); p.add_argument('--root',type=Path,required=True); p.add_argument('--output',type=Path,required=True)
     a=p.parse_args(); a.output.mkdir(parents=True,exist_ok=False)
     index=json.loads((a.root/'index.json').read_text()); baseline=ResearchAdapter('B0')
     rows=[]; previous={}; motion=[]; durations=[]
     for item in index:
-        directory=Path(item['folder']); packet=json.loads((directory/'capture.json').read_text()); calibration=json.loads((directory/'calibration.json').read_text())
+        directory=case_directory(a.root,item); packet=json.loads((directory/'capture.json').read_text()); calibration=json.loads((directory/'calibration.json').read_text())
         metadata=json.loads((directory/'metadata.json').read_text())
         depth=np.load(directory/'depth.npy',allow_pickle=False); mask=np.load(directory/'mask.npy',allow_pickle=False)
         image=cv2.imread(str(directory/'rgb.png'))
@@ -62,7 +68,7 @@ def main():
         previous[scenario]=dict(k=calibration['k'],estimated_rotation=estimated.tolist(),pixel=metadata['feature_pixel_continuous'])
         print(item['scenario'],item['frame'],value['status'],value['reason'],flush=True)
     # Camera still produces the same frame while optional IMU/clock evidence is lost.
-    directory=Path(index[0]['folder']); original=json.loads((directory/'capture.json').read_text()); calibration=json.loads((directory/'calibration.json').read_text())
+    directory=case_directory(a.root,index[0]); original=json.loads((directory/'capture.json').read_text()); calibration=json.loads((directory/'calibration.json').read_text())
     for name in ('imu_missing','imu_stale','camera_clock_unknown'):
         packet=copy.deepcopy(original)
         if name=='imu_missing': packet['imu_samples']=[]
@@ -92,7 +98,7 @@ def main():
         caveat='Controlled geometry/labels and synthetic IMU; uncertainty containment is not native calibration or a probability guarantee. No SAFE/audio publication.')
     stress=[]
     for item in index:
-        directory=Path(item['folder']); packet=json.loads((directory/'capture.json').read_text()); calibration=json.loads((directory/'calibration.json').read_text())
+        directory=case_directory(a.root,item); packet=json.loads((directory/'capture.json').read_text()); calibration=json.loads((directory/'calibration.json').read_text())
         calibration['height_m']+=.005; calibration['k'][0]+=.5; calibration['k'][2]-=.25
         calibration['camera_to_device_wxyz']=[float(np.cos(.003/2)),float(np.sin(.003/2)),0,0]
         calibration['camera_timing_bound_s']=.001; packet['camera_source_s']+=.001
