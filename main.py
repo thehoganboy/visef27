@@ -89,6 +89,9 @@ Ví dụ sử dụng:
     return parser.parse_args()
 
 
+from model_integrity import DepthConfigurationError
+
+
 class DesktopInference:
     """One owner for the model and HE-001 tracking state."""
 
@@ -116,6 +119,10 @@ class DesktopInference:
             if model is None:
                 try:
                     model = self.model_factory()
+                except DepthConfigurationError as error:
+                    self.health.inference_failed(reason=str(error).split(':', 1)[0])
+                    print(f"[Inference] {error}. Restart after correcting model configuration.")
+                    return
                 except Exception as error:
                     self.health.inference_failed()
                     print(f"[Inference] {error}")

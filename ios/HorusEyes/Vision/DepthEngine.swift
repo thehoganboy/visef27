@@ -18,6 +18,7 @@ final class DepthEngine: ObservableObject {
     @Published var inferenceLatencyMs: Float = 0.0
 
     private var nextModelAttempt: Double = 0
+    private var fixedModelBlock: String?
     private var mlModel: MLModel?
     private var vnModel: VNCoreMLModel?
     private let pchip: PchipInterpolator
@@ -47,6 +48,7 @@ final class DepthEngine: ObservableObject {
               shape[0] == 1, shape[1] == 3,
               let modelURL = Bundle.main.url(forResource: "DepthModel", withExtension: kind),
               verifyArtifact(modelURL, metadata: metadata) else {
+            fixedModelBlock = "APPROVED_MODEL_UNAVAILABLE"
             print("[CoreML] DEGRADED: approved model and exact artifact metadata required")
             return
         }
@@ -95,6 +97,7 @@ final class DepthEngine: ObservableObject {
             let inputs = model.modelDescription.inputDescriptionsByName
             guard inputs.count == 1, let image = inputs["x"]?.imageConstraint,
                   image.pixelsWide == width, image.pixelsHigh == height else {
+                fixedModelBlock = "MODEL_SIGNATURE_INVALID"
                 print("[CoreML] Model image input differs from approved metadata")
                 return
             }
@@ -144,7 +147,7 @@ final class DepthEngine: ObservableObject {
             result.qualityState = quality
             return result
         }
-        if vnModel == nil && startTime >= nextModelAttempt {
+        if vnModel == nil && fixedModelBlock == nil && startTime >= nextModelAttempt {
             setupCoreMLModel()
             nextModelAttempt = CACurrentMediaTime()+Config.healthRetry
         }
@@ -195,7 +198,7 @@ final class DepthEngine: ObservableObject {
 
     private func unavailable(width: Int, height: Int) -> ObstacleDetectionResult {
         var result = ObstacleDetectionResult(x: 0,y: 0,bbox: (0,0,0,0),pan: 0,proximity: 0,
-            distCM: .nan,modeText: "SENSOR_FAULT (Core ML unavailable)",uncertaintyScore: 1,isWall: false,
+            distCM: .nan,modeText: fixedModelBlock ?? "SENSOR_FAULT (Core ML unavailable)",uncertaintyScore: 1,isWall: false,
             sectorDists: ["LEFT":.nan,"CENTER":.nan,"RIGHT":.nan],allObstacles: [],
             isZeroLuxBlind: false,isOverheadHazard: false,isDropOffHazard: false,
             camWidth: width,camHeight: height)

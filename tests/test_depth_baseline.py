@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 import numpy as np
 from depth_baseline import metrics, split_pairs, load_pairs
-from model_integrity import verify, ResearchDepthModel, sha256, ROOT
+from model_integrity import calibration_trust, verify, ResearchDepthModel, sha256, ROOT
 
 
 class BaselineTests(unittest.TestCase):
@@ -41,10 +41,17 @@ class BaselineTests(unittest.TestCase):
         import cv2
         image = cv2.imread(str(ROOT/'tests/fixtures/he003/astronaut.png'))
         model = ResearchDepthModel('android/app/src/main/assets/midas_small.onnx')
+        self.assertEqual(model.calibration_status, 'UNVERIFIED')
         output = model.infer(image)
         self.assertEqual(output.shape, image.shape[:2])
         self.assertTrue(np.isfinite(output).all())
         self.assertGreater(float(np.std(output)), 0)
+
+    def test_calibration_needs_explicit_matching_version(self):
+        approved = dict(calibration_compatibility='VERIFIED', calibration_version='v1')
+        self.assertEqual(calibration_trust(approved, 'v1'), 'VERIFIED')
+        self.assertEqual(calibration_trust(approved, 'v2'), 'UNVERIFIED')
+        self.assertEqual(calibration_trust({'calibration_compatibility':'VERIFIED'}, None), 'UNVERIFIED')
 
     def test_dataset_loaders_with_explicit_synthetic_fixture(self):
         import cv2

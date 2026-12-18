@@ -48,6 +48,26 @@ data class DepthResult(
     val allObstacles: List<Obstacle>
 )
 
+internal enum class CalibrationTrust { VERIFIED, UNVERIFIED }
+internal enum class ModelIntegrity { VALID, INVALID, UNKNOWN }
+internal enum class InferenceAvailability { AVAILABLE, UNAVAILABLE }
+internal data class DepthModelState(
+    val integrity: ModelIntegrity,
+    val inference: InferenceAvailability,
+    val calibration: CalibrationTrust?
+) {
+    fun canRun(research: Boolean): Boolean =
+        integrity == ModelIntegrity.VALID && inference == InferenceAvailability.AVAILABLE &&
+            (research || calibration == CalibrationTrust.VERIFIED)
+    fun canProvideMetricEvidence(research: Boolean): Boolean = !research && canRun(false)
+}
+
+internal data class ResearchDepthFrame(
+    val modelId: String, val calibration: CalibrationTrust, val width: Int, val height: Int,
+    val rawDisparity: FloatArray, val heatmap: IntArray, val projectedCm: FloatArray, val latencyMs: Double
+)
+internal class ModelConfigurationError(message: String, cause: Throwable? = null) : Exception(message, cause)
+
 /**
  * Engine suy luận độ sâu đơn mục (Monocular Depth Estimation) trên vi xử lý biên ARM64.
  * Tương đồng toán học 1:1 với Spatial Engine v8 của bản Python desktop:
@@ -58,9 +78,14 @@ data class DepthResult(
  *   Vật cản nổi bật (Saliency + Ring Contrast Step + Sobel Edge Gradient),
  *   Vách tường phẳng hành lang (Planar Frontal Wall).
  */
-class DepthEngine(context: Context, modelAssetName: String = "midas_small.onnx") : AutoCloseable {
+class DepthEngine(context: Context, modelAssetName: String = "midas_small.onnx",
+                  researchRequested: Boolean = false) : AutoCloseable {
+    private val research = researchRequested &&
+        (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    internal val modelId = "android/app/src/main/assets/$modelAssetName"
+    internal val state: DepthModelState
 
-    private val env: OrtEnvironment = OrtEnvironment.getEnvironment()
+    private val env: OrtEnvironment
     private val session: OrtSession
     private val sessionOptions: OrtSession.SessionOptions
     private var sessionClosed = false
@@ -85,11 +110,14 @@ class DepthEngine(context: Context, modelAssetName: String = "midas_small.onnx")
     private val inputScale: Float
 
     init {
-        val manifest = context.assets.open("depth-model-manifest.json").bufferedReader().use {
-            org.json.JSONObject(it.readText())
+        val manifest = try {
+            context.assets.open("depth-model-manifest.json").bufferedReader().use {
+                org.json.JSONObject(it.readText())
+            }
+        } catch (failure: Exception) {
+            throw ModelConfigurationError("Missing or invalid model manifest", failure)
         }
-        val spec = manifest.getJSONObject("models")
-            .getJSONObject("android/app/src/main/assets/$modelAssetName")
+        val spec = manifest.getJSONObject("models").getJSONObject(modelId)
         val preprocessing = spec.getJSONObject("preprocessing")
         check(preprocessing.getString("color") == "RGB" &&
             preprocessing.getString("layout") == "NCHW" &&
@@ -100,12 +128,16 @@ class DepthEngine(context: Context, modelAssetName: String = "midas_small.onnx")
         mean = FloatArray(3) { preprocessing.getJSONArray("mean").getDouble(it).toFloat() }
         std = FloatArray(3) { preprocessing.getJSONArray("std").getDouble(it).toFloat() }
         inputScale = preprocessing.getDouble("scale").toFloat()
-        check(spec.getString("calibration_compatibility") == "VERIFIED" &&
-            spec.optString("calibration_version") == manifest.getString("calibration_version")) {
-            "Model $modelAssetName is unverified for metric warnings"
-        }
+        val trust = if (spec.getString("calibration_compatibility") == "VERIFIED" &&
+            spec.optString("calibration_version") == manifest.getString("calibration_version")
+        ) CalibrationTrust.VERIFIED else CalibrationTrust.UNVERIFIED
         check(spec.getJSONArray("external_data").length() == 0) { "External Android weights unsupported" }
-        val modelBytes = loadModelFromAssets(context, modelAssetName, spec.getString("sha256"), spec.getInt("bytes"))
+        val modelBytes = try {
+            loadModelFromAssets(context, modelAssetName, spec.getString("sha256"), spec.getInt("bytes"))
+        } catch (failure: Exception) {
+            throw ModelConfigurationError("Invalid or missing model asset: $modelAssetName", failure)
+        }
+        env = OrtEnvironment.getEnvironment()
         val opts = OrtSession.SessionOptions()
         try {
             opts.setIntraOpNumThreads(4)
@@ -122,6 +154,7 @@ class DepthEngine(context: Context, modelAssetName: String = "midas_small.onnx")
             }
             session = opened
             sessionOptions = opts
+            state = DepthModelState(ModelIntegrity.VALID, InferenceAvailability.AVAILABLE, trust)
         } catch (failure: Throwable) {
             opts.close()
             throw failure
@@ -149,6 +182,29 @@ class DepthEngine(context: Context, modelAssetName: String = "midas_small.onnx")
      */
     @Synchronized
     fun inferDepth(bitmap: Bitmap): DepthResult {
+        check(state.canProvideMetricEvidence(research)) { "Metric depth requires verified production calibration" }
+        return interpret(rawInference(bitmap))
+    }
+
+    @Synchronized
+    internal fun inferResearch(bitmap: Bitmap): ResearchDepthFrame {
+        check(research && state.canRun(true)) { "Research inference requires explicit debug opt-in" }
+        val start = System.nanoTime()
+        val raw = rawInference(bitmap)
+        val latency = (System.nanoTime() - start) / 1e6
+        val valid = raw.filter { it.isFinite() && it > 0 }
+        val minimum = valid.minOrNull() ?: 0f
+        val span = max(1e-6f, (valid.maxOrNull() ?: minimum) - minimum)
+        val heatmap = IntArray(raw.size) { i ->
+            if (raw[i].isFinite() && raw[i] > 0) ((raw[i] - minimum) / span * 255).toInt() else 0
+        }
+        val projected = FloatArray(raw.size) { i ->
+            if (raw[i].isFinite() && raw[i] > 0) interpolator.interpolate(raw[i]) else Float.NaN
+        }
+        return ResearchDepthFrame(modelId, checkNotNull(state.calibration), inW, inH, raw, heatmap, projected, latency)
+    }
+
+    private fun rawInference(bitmap: Bitmap): FloatArray {
         val scaledBitmap = if (bitmap.width != inW || bitmap.height != inH) {
             Bitmap.createScaledBitmap(bitmap, inW, inH, true)
         } else {
@@ -175,38 +231,16 @@ class DepthEngine(context: Context, modelAssetName: String = "midas_small.onnx")
         tensor.use { onnxTensor ->
             val results = session.run(mapOf(inputName to onnxTensor))
             results.use { outputMap ->
-                val outputTensor = outputMap[0] as? OnnxTensor
-                if (outputTensor != null) {
-                    outputTensor.floatBuffer.get(rawDisparity)
-                } else {
-                    val outputValue = outputMap[0].value
-                    when (outputValue) {
-                        is Array<*> -> {
-                            val outer = outputValue[0]
-                            if (outer is Array<*>) {
-                                var idx = 0
-                                for (row in outer) {
-                                    val floatRow = row as FloatArray
-                                    System.arraycopy(floatRow, 0, rawDisparity, idx, floatRow.size)
-                                    idx += floatRow.size
-                                }
-                            } else if (outer is FloatArray) {
-                                System.arraycopy(outer, 0, rawDisparity, 0, outer.size)
-                            } else {
-                                // Không khớp kiểu mảng
-                            }
-                        }
-                        is FloatBuffer -> {
-                            outputValue.get(rawDisparity)
-                        }
-                        else -> {
-                            // Không khớp kiểu dữ liệu
-                        }
-                    }
-                }
+                val outputTensor = outputMap[0] as? OnnxTensor ?: error("Expected tensor disparity")
+                val output = outputTensor.floatBuffer
+                check(output.remaining() == totalPixels) { "Unexpected disparity dimensions" }
+                output.get(rawDisparity)
             }
         }
+        return rawDisparity
+    }
 
+    private fun interpret(rawDisparity: FloatArray): DepthResult {
         // 3. Chuẩn hóa dNorm [0.0, 1.0] và đo đạc cực trị
         var dMin = Float.MAX_VALUE
         var dMax = -Float.MAX_VALUE

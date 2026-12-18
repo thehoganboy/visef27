@@ -29,6 +29,11 @@ import com.horuseyes.app.health.SystemHealth
 import com.horuseyes.app.vision.CameraAnalyzer
 import com.horuseyes.app.vision.DepthEngine
 import com.horuseyes.app.vision.Telemetry
+import com.horuseyes.app.vision.ResearchDepthFrame
+import com.horuseyes.app.vision.DepthModelState
+import com.horuseyes.app.vision.ModelConfigurationError
+import com.horuseyes.app.vision.ModelIntegrity
+import com.horuseyes.app.vision.InferenceAvailability
 import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -47,6 +52,11 @@ class MainActivity : AppCompatActivity() {
     private val modelPending = AtomicBoolean()
     private val uiPending = AtomicBoolean()
 
+    private var research = false
+    private var captureResearch = false
+    @Volatile private var researchSummary: String? = null
+    @Volatile private var depthState: DepthModelState? = null
+    @Volatile private var fixedModelFailure = false
     @Volatile private var depthEngine: DepthEngine? = null
     @Volatile private var modelReady = false
     @Volatile private var modelRetryAt = Double.NEGATIVE_INFINITY
@@ -77,8 +87,18 @@ class MainActivity : AppCompatActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        research = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 &&
+            intent.getBooleanExtra("depth_research", false)
+        captureResearch = research && intent.getBooleanExtra("capture_depth", false)
+        health.configureDepth(research)
+        if (research) {
+            binding.btnMute.isEnabled = false
+            binding.btnScaleDown.isEnabled = false
+            binding.btnScaleUp.isEnabled = false
+            binding.btnScaleReset.isEnabled = false
+            if (captureResearch) java.io.File(noBackupFilesDir, "depth-research.json").delete()
+        } else audio.start()
         controls()
-        audio.start()
         watchdog.scheduleWithFixedDelay(::watch, 0, Config.HEALTH_CHECK_MS, TimeUnit.MILLISECONDS)
         if (!hasCameraPermission()) cameraPermission.launch(Manifest.permission.CAMERA)
     }
@@ -125,20 +145,33 @@ class MainActivity : AppCompatActivity() {
 
     private fun watch() {
         if (destroyed) return
-        if (!modelReady && health.clock() >= modelRetryAt && modelPending.compareAndSet(false, true)) {
+        if (!modelReady && !fixedModelFailure && health.clock() >= modelRetryAt && modelPending.compareAndSet(false, true)) {
             inferenceExecutor.execute {
                 try {
                     if (!destroyed) {
                         closeModel()
-                        depthEngine = DepthEngine(this, "midas_small.onnx")
+                        val engine = DepthEngine(this, "midas_small.onnx", research)
+                        depthEngine = engine
+                        depthState = engine.state
+                        health.configureDepth(research, if (!research && !engine.state.canRun(false))
+                            "CALIBRATION_UNVERIFIED" else null)
                         modelReady = true
                     }
+                } catch (failure: ModelConfigurationError) {
+                    fixedModelFailure = true
+                    depthState = DepthModelState(ModelIntegrity.INVALID, InferenceAvailability.UNAVAILABLE, null)
+                    health.configureDepth(research, "MODEL_ASSET_INVALID")
+                    Log.e("MainActivity", "Depth asset invalid", failure)
                 } catch (failure: Exception) {
-                    health.inferenceFailed()
-                    Log.e("MainActivity", "Depth initialization failed", failure)
+                    fixedModelFailure = true
+                    depthState = DepthModelState(ModelIntegrity.UNKNOWN, InferenceAvailability.UNAVAILABLE, null)
+                    health.configureDepth(research, "MODEL_INITIALIZATION_UNAVAILABLE")
+                    Log.e("MainActivity", "Depth initialization unavailable until restart", failure)
                 } catch (failure: LinkageError) {
-                    health.inferenceFailed()
-                    Log.e("MainActivity", "Depth runtime unavailable", failure)
+                    fixedModelFailure = true
+                    depthState = DepthModelState(ModelIntegrity.UNKNOWN, InferenceAvailability.UNAVAILABLE, null)
+                    health.configureDepth(research, "MODEL_RUNTIME_UNAVAILABLE")
+                    Log.e("MainActivity", "Depth runtime unavailable until restart", failure)
                 } finally {
                     modelRetryAt = health.clock() + Config.HEALTH_RETRY_SEC
                     modelPending.set(false)
@@ -175,7 +208,7 @@ class MainActivity : AppCompatActivity() {
                         .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                         .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888).build()
                     val next = CameraAnalyzer(health, sequence, sourceTimestamp, inferenceExecutor, { if (modelReady) depthEngine else null },
-                        { currentScale }, ::retireModel) { telemetry = it }
+                        { currentScale }, research, ::recordResearch, ::retireModel) { telemetry = it }
                     analyzer?.enabled = false
                     boundCamera?.cameraInfo?.cameraState?.removeObservers(this)
                     if (useCases.isNotEmpty()) cameraProvider?.unbind(*useCases)
@@ -234,7 +267,43 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun recordResearch(frame: ResearchDepthFrame) {
+        researchSummary = String.format(Locale.US, "%s · %.1f ms · %dx%d",
+            frame.calibration, frame.latencyMs, frame.width, frame.height)
+        if (!captureResearch) return
+        captureResearch = false
+        // One opt-in artifact in app-private, non-backed-up storage. Never feeds the coordinator.
+        try {
+            val json = org.json.JSONObject()
+                .put("mode", "RESEARCH").put("model_id", frame.modelId)
+                .put("calibration_status", frame.calibration.name).put("latency_ms", frame.latencyMs)
+                .put("width", frame.width).put("height", frame.height)
+                .put("raw_disparity", org.json.JSONArray(frame.rawDisparity.map { if (it.isFinite()) it else null }))
+                .put("heatmap", org.json.JSONArray(frame.heatmap.toList()))
+                .put("projected_cm", org.json.JSONArray(frame.projectedCm.map { if (it.isFinite()) it else null }))
+            val destination = android.util.AtomicFile(java.io.File(noBackupFilesDir, "depth-research.json"))
+            val stream = destination.startWrite()
+            try {
+                stream.write(json.toString().toByteArray(Charsets.UTF_8))
+                destination.finishWrite(stream)
+            } catch (failure: Exception) {
+                destination.failWrite(stream)
+                throw failure
+            }
+        } catch (failure: Exception) {
+            Log.e("MainActivity", "Research capture could not be saved", failure)
+        }
+    }
+
     private fun render(status: HealthSnapshot) {
+        if (research) {
+            binding.tvStatusBadge.text = "RESEARCH · " + status.phase.name
+            binding.tvStatusBadge.setTextColor(0xFFF59E0B.toInt())
+            binding.overlayView.visibility = View.INVISIBLE
+            binding.tvTelemetry.text = researchSummary ?: "ĐANG CHỜ DỮ LIỆU NGHIÊN CỨU"
+            binding.tvCorridor.text = status.reasons.joinToString(" · ")
+            return
+        }
         val fresh = telemetry?.takeIf { it.key == status.frameKey }
         binding.tvStatusBadge.text = status.phase.name + if (status.muted) " · MUTED" else ""
         binding.tvStatusBadge.setTextColor(
@@ -255,7 +324,9 @@ class MainActivity : AppCompatActivity() {
                 if (decision.isActive) decision.threatLevel else "ĐƯỜNG CHƯA XÁC MINH")
             else -> "ĐƯỜNG CHƯA XÁC MINH"
         }
-        binding.tvCorridor.text = status.reasons.joinToString(" · ").ifEmpty { decision.guidanceState }
+        val reasons = status.reasons.joinToString(" · ").ifEmpty { decision.guidanceState }
+        val availability = depthState?.takeIf { it.calibration == com.horuseyes.app.vision.CalibrationTrust.UNVERIFIED }
+        binding.tvCorridor.text = if (availability == null) reasons else "$reasons · RAW ${availability.inference}"
     }
 
     override fun onDestroy() {

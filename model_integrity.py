@@ -7,6 +7,15 @@ ROOT = Path(__file__).resolve().parent
 MANIFEST = ROOT / 'models/manifest.json'
 
 
+class DepthConfigurationError(RuntimeError):
+    """A fixed model configuration issue that needs intervention rather than retry."""
+
+
+def calibration_trust(spec, calibration_version):
+    return ('VERIFIED' if calibration_version and spec.get('calibration_compatibility') == 'VERIFIED'
+            and spec.get('calibration_version') == calibration_version else 'UNVERIFIED')
+
+
 def sha256(path):
     with Path(path).open('rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
@@ -60,11 +69,14 @@ class ResearchDepthModel:
     def __init__(self, model_id, root=ROOT):
         import onnxruntime as ort
         self.path, self.spec = verify(model_id, root)
+        self.model_id = model_id
+        manifest = json.loads((Path(root) / 'models/manifest.json').read_text())
+        self.calibration_status = calibration_trust(self.spec, manifest.get('calibration_version'))
         options = ort.SessionOptions()
         options.intra_op_num_threads = 2
         self.session = ort.InferenceSession(str(self.path), options, providers=['CPUExecutionProvider'])
         actual = self.session.get_inputs()[0]
-        if actual.name != self.spec['input_name'] or actual.shape != self.spec['input_shape']:
+        if actual.name != self.spec['input_name'] or actual.shape != self.spec['input_shape'] or actual.type != 'tensor(float)':
             raise ValueError('Manifest input signature mismatch')
 
     def infer(self, bgr):

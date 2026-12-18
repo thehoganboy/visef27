@@ -40,6 +40,22 @@ def cue(decision):
 
 
 class HealthChecks(unittest.TestCase):
+    def test_fixed_model_configuration_is_reported_once(self):
+        from model_integrity import DepthConfigurationError
+        clock = Clock()
+        health = SystemHealth(audio_enabled=False, clock=clock)
+        calls = []
+        def factory():
+            calls.append(True)
+            raise DepthConfigurationError("CALIBRATION_UNVERIFIED")
+        worker = DesktopInference(SimpleNamespace(), health, factory, lambda: 1)
+        worker.start()
+        worker.thread.join(timeout=2)
+        self.assertFalse(worker.thread.is_alive())
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(health.snapshot().phase, Phase.DEGRADED)
+        self.assertIn("CALIBRATION_UNVERIFIED", health.snapshot().reasons)
+
     def test_invalid_sector_and_quality_are_rejected(self):
         from test_pipeline import _he001_detection
         for sector in ("LEFT", "CENTER", "RIGHT"):

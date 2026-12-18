@@ -31,6 +31,9 @@ class SystemHealth(
     private var criticalGeneration: Long? = null
     private var lastCritical: Pair<Double, BudgetDecision>? = null
     private var inferenceError: String? = null
+    private var depthUnavailable: String? = null
+    private var research = false
+    private var researchAt: Double? = null
     private var audioRecoveredAt: Double? = null
     private var paused = false
     private var muted = false
@@ -77,6 +80,29 @@ class SystemHealth(
         invalidate()
     }
 
+    @Synchronized internal fun configureDepth(researchMode: Boolean, unavailable: String? = null) {
+        if (research == researchMode && depthUnavailable == unavailable) return
+        research = researchMode
+        researchAt = null
+        depthUnavailable = unavailable
+        inferenceError = null
+        latestDecision = BudgetDecision()
+        lastCritical = null
+        startedAt = clock()
+        claimedKey = cameraKey
+        invalidate()
+    }
+
+    @Synchronized internal fun finishResearch(ticket: Ticket): Boolean {
+        val valid = research && accepted(ticket, clock())
+        if (inflight === ticket) inflight = null
+        if (valid) {
+            inferenceError = null
+            researchAt = ticket.capturedAt
+        }
+        return valid
+    }
+
     @Synchronized internal fun setPaused(value: Boolean) {
         if (paused != value) {
             paused = value
@@ -98,7 +124,8 @@ class SystemHealth(
     }
 
     @Synchronized internal fun begin(key: Long, capturedAt: Double): Ticket? {
-        if (paused || cameraError || cameraUnobservable || inflight != null || cameraKey != key || cameraAt != capturedAt ||
+        if (paused || cameraError || (cameraUnobservable && !research) ||
+            (depthUnavailable != null && !research) || inflight != null || cameraKey != key || cameraAt != capturedAt ||
             claimedKey?.let { key <= it } == true || clock() >= capturedAt + Config.HEALTH_DEADLINE_SEC
         ) return null
         claimedKey = key
@@ -124,6 +151,7 @@ class SystemHealth(
             invalidate()
             return false
         }
+        if (research || depthUnavailable != null) return false
         requireNotNull(decision)
         if (decision.sensorFault || decision.evidenceState == "FAULT") {
             inferenceError = "VISUAL_EVIDENCE"
@@ -161,19 +189,22 @@ class SystemHealth(
         val cameraWait = cameraAt == null
         val cameraFailed = cameraError || now >= (cameraAt ?: startedAt) + deadline
         val audioWait = audioEnabled && audioAt == null
-        val audioFailed = audioEnabled && (audioError || now >= (audioAt ?: startedAt) + deadline)
+        val audioFailed = audioEnabled && !research && (audioError || now >= (audioAt ?: startedAt) + deadline)
         val current = proof
         val fresh = current != null && now < current.capturedAt + deadline
         val working = inflight?.let { now < it.capturedAt + deadline } == true
         val overdue = inflight != null && !working
-        val inferenceFailed = overdue || (!fresh && !working && now >= (current?.capturedAt ?: startedAt) + deadline)
+        val researchFresh = researchAt?.let { now < it + deadline } == true
+        val inferenceFailed = overdue || (!fresh && !researchFresh && !working &&
+            now >= (current?.capturedAt ?: researchAt ?: startedAt) + deadline)
         val retained = lastCritical?.let { (_, hazard) ->
             latestDecision.evidenceState != "CURRENT" ||
                 latestDecision.activeObstacleId != hazard.activeObstacleId || latestDecision.threatLevel != "CRITICAL"
         } == true
         val expiredCoast = latestDecision.evidenceState == "STALE" &&
             lastCritical?.let { now < it.first + COASTING_DURATION_SEC } != true
-        val evidenceError = inferenceError ?: when {
+        val evidenceError = inferenceError ?: depthUnavailable ?: when {
+            research -> "RESEARCH_ONLY"
             cameraUnobservable -> "VISUAL_EVIDENCE"
             expiredCoast || retained -> "TRACK_LOST"
             else -> null
@@ -214,6 +245,6 @@ class SystemHealth(
             failed -> BudgetDecision(sensorFault = true, evidenceState = "FAULT")
             else -> BudgetDecision()
         }
-        return HealthSnapshot(phase, reasons, decision, if (live) current?.key else null, muted, audioFailed)
+        return HealthSnapshot(phase, reasons, decision, if (live) current?.key else null, muted || research, audioFailed)
     }
 }

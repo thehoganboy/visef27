@@ -27,6 +27,8 @@ internal class CameraAnalyzer(
     private val inferenceExecutor: Executor,
     private val model: () -> DepthEngine?,
     private val scale: () -> Float,
+    private val research: Boolean,
+    private val onResearch: (ResearchDepthFrame) -> Unit,
     private val modelFailed: () -> Unit,
     private val onTelemetry: (Telemetry) -> Unit
 ) : ImageAnalysis.Analyzer {
@@ -56,7 +58,7 @@ internal class CameraAnalyzer(
                 rgba.buffer, image.width, image.height, rgba.rowStride, rgba.pixelStride
             )
             if (!health.cameraFrame(key, capturedAt, visible)) return
-            val engine = model() ?: return
+            val engine = model()?.takeIf { it.state.canRun(research) } ?: return
             val accepted = health.begin(key, capturedAt) ?: return
             ticket = accepted
 
@@ -83,6 +85,11 @@ internal class CameraAnalyzer(
     private fun runInference(ticket: Ticket, engine: DepthEngine, input: Bitmap, fps: Float) {
         try {
             if (!health.canComplete(ticket)) return
+            if (research) {
+                val measurement = engine.inferResearch(input)
+                if (health.finishResearch(ticket)) onResearch(measurement)
+                return
+            }
             input.getPixels(pixels, 0, input.width, 0, 0, input.width, input.height)
             if (!VisualEvidence.observable(pixels, input.width, input.height)) {
                 health.finish(ticket, error = "VISUAL_EVIDENCE")

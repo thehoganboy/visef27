@@ -362,18 +362,20 @@ class DepthEstimator:
     """
 
     def __init__(self, device: str = None):
-        from model_integrity import verify
-        chosen_onnx, spec = verify(config.DEPTH_MODEL_ID)
-        if (spec["calibration_compatibility"] != "VERIFIED" or
-                spec.get("calibration_version") != config.DEPTH_CALIBRATION_VERSION):
-            raise ValueError("Runtime model is not approved for the current metric calibration")
+        from model_integrity import DepthConfigurationError, calibration_trust, verify
+        try:
+            chosen_onnx, spec = verify(config.DEPTH_MODEL_ID)
+        except (OSError, ValueError, KeyError) as failure:
+            raise DepthConfigurationError(f"MODEL_ASSET_INVALID: {failure}") from failure
+        if calibration_trust(spec, config.DEPTH_CALIBRATION_VERSION) != 'VERIFIED':
+            raise DepthConfigurationError("CALIBRATION_UNVERIFIED")
         import onnxruntime as ort
         options = ort.SessionOptions()
         options.intra_op_num_threads = 2
         self.ort_session = ort.InferenceSession(str(chosen_onnx), options, providers=['CPUExecutionProvider'])
         signature = self.ort_session.get_inputs()[0]
-        if signature.shape != spec['input_shape'] or signature.name != spec['input_name']:
-            raise ValueError('Manifest input signature mismatch')
+        if signature.shape != spec['input_shape'] or signature.name != spec['input_name'] or signature.type != 'tensor(float)':
+            raise DepthConfigurationError('MODEL_SIGNATURE_INVALID')
         self.ort_input_name = signature.name
         self.input_size = (signature.shape[3], signature.shape[2])
         preprocessing = spec['preprocessing']
