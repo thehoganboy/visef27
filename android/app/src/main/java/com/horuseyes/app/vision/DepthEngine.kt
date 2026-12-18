@@ -89,6 +89,8 @@ class DepthEngine(context: Context, modelAssetName: String = "midas_small.onnx")
             opts.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
             val opened = env.createSession(modelBytes, opts)
             try {
+                val signature = opened.inputInfo.values.single().info as ai.onnxruntime.TensorInfo
+                check(signature.shape.contentEquals(inputTensorShape)) { "Model input signature mismatch" }
                 inputName = opened.inputNames.iterator().next()
             } catch (failure: Throwable) {
                 opened.close()
@@ -103,6 +105,11 @@ class DepthEngine(context: Context, modelAssetName: String = "midas_small.onnx")
     }
 
     private fun loadModelFromAssets(context: Context, assetName: String): ByteArray {
+        val expected = when (assetName) {
+            "midas_small.onnx" -> "0f6727bda50b289a803b8146cdf531dae409927600f017778d07828ba6f1f82d"
+            "midas_small_int8.onnx" -> "758e17ad54b3d74db480bb4a1c9c2718854964411b8e41bea31c5e08545db9a0"
+            else -> error("Unregistered model asset: $assetName")
+        }
         context.assets.open(assetName).use { inputStream ->
             val buffer = ByteArrayOutputStream()
             val data = ByteArray(16384)
@@ -110,7 +117,11 @@ class DepthEngine(context: Context, modelAssetName: String = "midas_small.onnx")
             while (inputStream.read(data, 0, data.size).also { nRead = it } != -1) {
                 buffer.write(data, 0, nRead)
             }
-            return buffer.toByteArray()
+            val bytes = buffer.toByteArray()
+            val actual = java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
+                .joinToString("") { "%02x".format(it) }
+            check(actual == expected) { "Model asset checksum mismatch: $assetName" }
+            return bytes
         }
     }
 

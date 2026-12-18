@@ -136,28 +136,12 @@ except ImportError:
 
 def _verify_onnx_sha256(filepath: str) -> bool:
     """Xác thực SHA-256 hash của file ONNX trước khi nạp."""
-    basename = os.path.basename(filepath)
-    expected_hash = config.ONNX_SHA256_HASHES.get(basename)
-    if expected_hash is None:
-        # Hash chưa được cấu hình → bỏ qua kiểm tra (chế độ dev)
-        return True
+    from pathlib import Path
+    from model_integrity import ROOT, verify
     try:
-        sha256 = hashlib.sha256()
-        with open(filepath, 'rb') as f:
-            while True:
-                chunk = f.read(65536)
-                if not chunk:
-                    break
-                sha256.update(chunk)
-        actual_hash = sha256.hexdigest()
-        if actual_hash != expected_hash:
-            print(f"[SECURITY] CẢNH BÁO: Hash SHA-256 của {basename} KHÔNG KHỚP!")
-            print(f"  Expected: {expected_hash}")
-            print(f"  Actual:   {actual_hash}")
-            return False
+        verify(str(Path(filepath).resolve().relative_to(ROOT)).replace(chr(92), '/'))
         return True
-    except Exception as e:
-        print(f"[SECURITY] Lỗi kiểm tra hash {basename}: {e}")
+    except (OSError, ValueError, KeyError):
         return False
 
 
@@ -378,81 +362,20 @@ class DepthEstimator:
     """
 
     def __init__(self, device: str = None):
-        self.use_onnx = False
-        onnx_candidates = [
-            os.path.join(os.path.dirname(__file__), "midas_small_160.onnx"),
-            os.path.join(os.path.dirname(__file__), "midas_small_192.onnx"),
-            "midas_small_160.onnx",
-            "midas_small_192.onnx",
-        ]
-        chosen_onnx = None
-        for cand in onnx_candidates:
-            if os.path.exists(cand):
-                chosen_onnx = cand
-                break
-
-        if chosen_onnx:
-            # Xác thực SHA-256 trước khi nạp
-            if not _verify_onnx_sha256(chosen_onnx):
-                raise RuntimeError(
-                    f"[SECURITY] File ONNX '{chosen_onnx}' KHÔNG vượt qua kiểm tra SHA-256! "
-                    "Có thể đã bị giả mạo. Hủy nạp mô hình."
-                )
-            try:
-                import onnxruntime as ort
-                sess_opts = ort.SessionOptions()
-                sess_opts.intra_op_num_threads = min(6, max(4, os.cpu_count() or 4))
-                sess_opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
-                self.ort_session = ort.InferenceSession(chosen_onnx, sess_opts, providers=['CPUExecutionProvider'])
-                self.ort_input_name = self.ort_session.get_inputs()[0].name
-                self.input_size = (160, 160) if "160" in chosen_onnx else (192, 192)
-                self.mean = np.array([0.485, 0.456, 0.406], dtype=np.float32)
-                self.std = np.array([0.229, 0.224, 0.225], dtype=np.float32)
-                self.use_onnx = True
-                print(f"[DepthEstimator] ONNX Runtime Ready ({chosen_onnx}, input {self.input_size}). Latency target < 45ms.")
-            except Exception as e:
-                print(f"[DepthEstimator] Khong the nap ONNX Runtime: {e}.")
-
-        if not self.use_onnx:
-            # Fallback: Chỉ nạp model PyTorch từ file CỤC BỘ, KHÔNG dùng torch.hub.load từ GitHub
-            try:
-                import torch
-                import torch.nn.functional as F
-                self._torch = torch
-                self._F = F
-            except ImportError as err:
-                raise RuntimeError(f"Cả ONNX Runtime và PyTorch đều không khả dụng: {err}")
-
-            if device is None:
-                if torch.cuda.is_available():
-                    self.device = torch.device("cuda")
-                    print(f"[DepthEstimator] Using GPU: {torch.cuda.get_device_name(0)}")
-                else:
-                    self.device = torch.device("cpu")
-                    print("[DepthEstimator] Using CPU")
-            else:
-                self.device = torch.device(device)
-
-            if self.device.type == "cpu":
-                try:
-                    torch.set_num_threads(max(2, torch.get_num_threads()))
-                except Exception:
-                    pass
-
-            # Tìm model cục bộ trước, KHÔNG tải từ internet
-            local_model_path = os.path.join(os.path.dirname(__file__), "model-small.onnx")
-            hub_cache_dir = os.path.join(os.path.expanduser("~"), ".cache", "torch", "hub")
-
-            # 100% Offline Edge Security: Tuyệt đối không dùng torch.hub.load lúc runtime
-            raise RuntimeError(
-                "[DepthEstimator] KHÔNG THỂ nạp mô hình PyTorch MiDaS lúc runtime. "
-                "Hệ thống bắt buộc chạy 100% Offline Edge qua mô hình ONNX đã xác thực SHA-256. "
-                "Vui lòng cung cấp file ONNX hợp lệ (ví dụ midas_small_160.onnx)."
-            )
-
-            self.model.to(self.device).eval()
-            self.transform = transforms.small_transform
-            print("[DepthEstimator] Mo hinh MiDaS_small PyTorch san sang (Ready).")
+        from model_integrity import verify
+        chosen_onnx, spec = verify(config.DEPTH_MODEL_ID)
+        import onnxruntime as ort
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = 2
+        self.ort_session = ort.InferenceSession(str(chosen_onnx), options, providers=['CPUExecutionProvider'])
+        signature = self.ort_session.get_inputs()[0]
+        if signature.shape != spec['input_shape'] or signature.name != spec['input_name']:
+            raise ValueError('Manifest input signature mismatch')
+        self.ort_input_name = signature.name
+        self.input_size = (signature.shape[3], signature.shape[2])
+        self.mean = np.array(spec['preprocessing']['mean'], dtype=np.float32)
+        self.std = np.array(spec['preprocessing']['std'], dtype=np.float32)
+        self.use_onnx = True
 
     def infer_depth(self, frame_bgr: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
         """
