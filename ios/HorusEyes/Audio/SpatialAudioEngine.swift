@@ -21,7 +21,7 @@ final class SpatialAudioEngine: ObservableObject {
         let mailbox = self.mailbox
         let source = AVAudioSourceNode { _, timestamp, frameCount, buffers -> OSStatus in
             let stamp = timestamp.pointee
-            let at = stamp.mFlags & kAudioTimeStampHostTimeValid != 0 && stamp.mHostTime > 0 ?
+            let at = stamp.mFlags.contains(.hostTimeValid) && stamp.mHostTime > 0 ?
                 AVAudioTime.seconds(forHostTime: stamp.mHostTime) : Double(DispatchTime.now().uptimeNanoseconds)/1e9
             let list = UnsafeMutableAudioBufferListPointer(buffers)
             guard let first = list.first?.mData?.assumingMemoryBound(to: Float.self) else { return noErr }
