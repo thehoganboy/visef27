@@ -1,0 +1,21 @@
+{
+  "status": "NOT_RUN",
+  "data_kind": "real",
+  "model": "android/app/src/main/assets/midas_small.onnx",
+  "manifest_sha256": "2bf495cedf43e912f3ddf8ef8bf9a12dc13976c96f0f68fd3cd7ac89bd7c700e",
+  "host": "Windows-11-10.0.26300-SP0",
+  "config_sha256": "4e9c61bb3fcc0dd337add00b4392a3f528b07be5f75bce19d0633668a710a03e",
+  "python": "3.12.6",
+  "numpy": "2.3.5",
+  "opencv": "4.11.0",
+  "threads": 2,
+  "tum_association": "timestamp-ordered nearest unused depth, max difference 0.020 seconds",
+  "thresholds_cm": [
+    40.0,
+    80.0,
+    140.0,
+    200.0,
+    250.0
+  ],
+  "reason": "No RGB-D pairs"
+}
