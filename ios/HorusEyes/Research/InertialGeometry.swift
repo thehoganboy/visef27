@@ -24,9 +24,17 @@ enum InertialGeometry {
     }
     static func transpose(_ a: [Double]) -> [Double] { (0..<9).map { a[($0%3)*3+$0/3] } }
     static func multiply(_ a: [Double],_ b: [Double]) -> [Double] {
-        (0..<9).map { i in (0..<3).reduce(0) { $0+a[(i/3)*3+$1]*b[$1*3+i%3] } }
+        var out=[Double](repeating:0,count:9)
+        for row in 0..<3 { for column in 0..<3 { for index in 0..<3 {
+            out[row*3+column] += a[row*3+index]*b[index*3+column]
+        } } }
+        return out
     }
-    static func vector(_ a: [Double],_ b: [Double]) -> [Double] { (0..<3).map { i in (0..<3).reduce(0) { $0+a[i*3+$1]*b[$1] } } }
+    static func vector(_ a: [Double],_ b: [Double]) -> [Double] {
+        var out=[Double](repeating:0,count:3)
+        for row in 0..<3 { for index in 0..<3 { out[row] += a[row*3+index]*b[index] } }
+        return out
+    }
     static func intrinsics(_ k: [Double]) throws -> [Double] {
         guard k.count==4,k.allSatisfy({$0.isFinite}),k[0]>0,k[1]>0 else { throw MathError.invalid }
         return [k[0],0,k[2],0,k[1],k[3],0,0,1]
