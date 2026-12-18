@@ -45,7 +45,7 @@ def main():
     for name in models:
         zone = results["held_out"][name]["zones"]
         ax.plot(range(6),[z["mae_cm"] if z["mae_cm"] is not None else np.nan for z in zone],marker="o",label=name)
-    ax.set_xticks(range(6),["0–40","40–80","80–140","140–200","200–250","250+"],rotation=15)
+    ax.set_xticks(range(6),["0-40","40-80","80-140","140-200","200-250","250+"],rotation=15)
     ax.set(xlabel="GT optical-depth bin (cm)",ylabel="MAE (cm)")
     ax.legend()
     fig.savefig(directory/"error-by-distance.png",dpi=160)
