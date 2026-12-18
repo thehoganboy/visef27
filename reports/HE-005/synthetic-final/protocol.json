@@ -1,0 +1,12 @@
+{
+  "seed": 5005,
+  "comparison": "paired intersection of valid GT and predictions; per-model validity retained",
+  "selection": "NYU one image per SHA256-ranked scene; TUM uniform chronological indices",
+  "purpose": "known comparative screening, NOT unseen final test; NO fitting or GT alignment",
+  "limit": 32,
+  "common_gt_range_cm": [
+    13,
+    350
+  ],
+  "source_manifest_sha256": "f86ec2713ef6f2edfa365fba3bbeb12b7117cff57cd84660c68a04bdc7b56774"
+}

@@ -1,0 +1,92 @@
+{
+  "fx": 240.0,
+  "fy": 240.0,
+  "cx": 160.0,
+  "cy": 120.0,
+  "pixel_centers": "u+0.5,v+0.5",
+  "camera_to_world_cv": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      -0.05989227071404457,
+      0.9982048273086548,
+      0.0
+    ],
+    [
+      0.0,
+      -0.9982048273086548,
+      -0.05989227071404457,
+      1.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "world_to_camera_cv": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      -0.05989227302866617,
+      -0.9982048658856936,
+      0.9982048658856936
+    ],
+    [
+      0.0,
+      0.9982048658856936,
+      -0.05989227302866617,
+      0.05989227302866617
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "object_ids": {
+    "1": "floor",
+    "2": "back_wall",
+    "3": "narrow_pole"
+  },
+  "data_kind": "SYNTHETIC_GEOMETRY",
+  "scene_id": "pole-1",
+  "geometry_id": "pole",
+  "partition": "test",
+  "seed": 5106,
+  "units": "m",
+  "depth_convention": "OPTICAL_AXIS_Z",
+  "nominal_target_front_world_y_m": 0.41,
+  "camera_origin_world": [
+    0,
+    0,
+    1.0
+  ],
+  "kind": "pole",
+  "variant": 1,
+  "target_object_ids": [
+    3
+  ],
+  "target_visible_pixels": 6636,
+  "render": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 8,
+    "width": 320,
+    "height": 240,
+    "blender": "4.5.9 LTS"
+  },
+  "source": "BVH intersections of evaluated Blender scene meshes, not AI predictions"
+}

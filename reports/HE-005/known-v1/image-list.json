@@ -1,0 +1,518 @@
+{
+  "NYU_KNOWN": [
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00254.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00254.npy",
+      "unit": "m",
+      "group": "living_room_0018",
+      "rgb_sha256": "c28a7180656b6f74776df3035bdb40fcc7206dd36ca74f21ea54188ea477bb5f",
+      "depth_sha256": "43de06f3b085f1a54e446e3cfe3f53b88893577be1e38aa87861a556352b7b97"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00962.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00962.npy",
+      "unit": "m",
+      "group": "bedroom_0045",
+      "rgb_sha256": "83d99c15fe75b75cb4c83b35999bb5e69edb3f3ef8e53ee088d50ef2984810de",
+      "depth_sha256": "fb25a394f6e348e86d01b3041434ec3ebc5466a2f106e56d3023239186a40701"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\01246.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\01246.npy",
+      "unit": "m",
+      "group": "living_room_0041",
+      "rgb_sha256": "04a6f57695a04353770fca570267d614d2e7a059cee9cc9a482dc57d2a580764",
+      "depth_sha256": "78e1385c541509964d6ceb61619241377f27621b26f58ede93d653da57704be9"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00420.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00420.npy",
+      "unit": "m",
+      "group": "playroom_0003",
+      "rgb_sha256": "bbad5303f7aebb795a80a4c58cdfa7576574bab2735c05cf6e21381cab4597e6",
+      "depth_sha256": "51ff8179b0215ecf5b8e1aea4fca90c6ad5200d56660393fd1b43cf03cf5b72c"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00206.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00206.npy",
+      "unit": "m",
+      "group": "living_room_0002",
+      "rgb_sha256": "e3a667216f5549cdfb34d72dbec6b7ea46857f3694926b499e290175efa53dd4",
+      "depth_sha256": "b9fcf8082c4b3868f7c67bb15406773d61f7c076d8daf2126c188060f7a4d13b"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\01240.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\01240.npy",
+      "unit": "m",
+      "group": "living_room_0039",
+      "rgb_sha256": "7596de6b350e180ea32ee9ee192bf36681cfb87224f99518a940e1e811393580",
+      "depth_sha256": "feaeb72a44820ec143c45ea32deab508ca967b0837504babf8d2bbcd799c8234"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00394.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00394.npy",
+      "unit": "m",
+      "group": "home_office_0012",
+      "rgb_sha256": "a8ef562195020a347e5738793174f76babaf4a0bc313c71c4d784394a45fb24b",
+      "depth_sha256": "7640e3d3e1c8ac0639c3b45ceb5ed0c4f19afd1a4eac46828c2d6690f9b28961"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00662.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00662.npy",
+      "unit": "m",
+      "group": "bathroom_0015",
+      "rgb_sha256": "69123ea157b44bb320d422d42c21dfa3068be72729b9140c78a363b8b8f9913f",
+      "depth_sha256": "864e24ad9613b3434ebf709c173d8e88f4865c0eb900a628f136daad3622d175"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00009.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00009.npy",
+      "unit": "m",
+      "group": "office_0006",
+      "rgb_sha256": "352a038cf039b5161f225b63afaa517318ea49a2ec9305daaef6f28fab3ea9e6",
+      "depth_sha256": "25ec277f5b53f4e29ad40dccb66f36bec1dc53fd666f0bd1b9b491c7f86e54a7"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\01276.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\01276.npy",
+      "unit": "m",
+      "group": "living_room_0049",
+      "rgb_sha256": "219dad05914ba51d219fa546c927a96aef6a83ef91416cb5d09ca51ef3765275",
+      "depth_sha256": "b6ab60cff0ebc840064bcfc825c9a73321d3e1666d48bc8654160c496bce1f2a"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00846.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00846.npy",
+      "unit": "m",
+      "group": "kitchen_0041",
+      "rgb_sha256": "415b21b7b1001a887785b89491199167e6e3df5fb674262723f40678ca4e3d6d",
+      "depth_sha256": "130a17ec6d8facb15286b7f12ed7de0f396a2b94e224bc06358564ea92ab006e"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00021.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00021.npy",
+      "unit": "m",
+      "group": "office_0011",
+      "rgb_sha256": "8cb2054e4d09553a733656af6eaefe145ea6ed04bc576bd107bf90d7c2022865",
+      "depth_sha256": "072fe861df4acaee9aef35c84248fde22a7b55eaa8ce002d66c8a3469f70c8cd"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\01196.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\01196.npy",
+      "unit": "m",
+      "group": "bedroom_0129",
+      "rgb_sha256": "45fbfd7671833d0077e160ef2477198dd50a1f2ee50feabc77378963a5ed0a69",
+      "depth_sha256": "3c8d3fda0d97d40d280fe3be8cdcf00e95990e73d45fb77e4768d782b502f342"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\01253.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\01253.npy",
+      "unit": "m",
+      "group": "living_room_0043",
+      "rgb_sha256": "17895087d55f68e84e9352607c64b1085ccbdd4a247fdf32cab24d3be3b2a6ef",
+      "depth_sha256": "372c3eb62a1266b278e10e87ec34cda204e891841bfbf505a2d3b89fc3198551"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\01074.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\01074.npy",
+      "unit": "m",
+      "group": "bedroom_0083",
+      "rgb_sha256": "2053e319d05c41fbe802d584f1ddf5f4da8d69ddd3409a57fca01a1f739be4fc",
+      "depth_sha256": "deea602d0ba1a95d186afa38c2a66579fedc8120915d464e80e219fece02c060"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00919.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00919.npy",
+      "unit": "m",
+      "group": "bedroom_0028",
+      "rgb_sha256": "cdd328087f7717a2a7bfee9cf4d99fcd547f2c9ab142e3310d8b301423c6c346",
+      "depth_sha256": "60986599941478b5deda5e8f08b5cf95d0c8554659328c2fc6bd026392255a18"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\01109.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\01109.npy",
+      "unit": "m",
+      "group": "bedroom_0096",
+      "rgb_sha256": "17f889189d27775d7c9d57f67efdbbdc635fefedf1a5abf15a26a6bf9e3c6c79",
+      "depth_sha256": "9127a11f1942d060a7ee8498825ab8f8a97e268876a60c32db86e470a952a0ac"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00002.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00002.npy",
+      "unit": "m",
+      "group": "office_0003",
+      "rgb_sha256": "d62add4d1cd2146305378bcfa1e8ae0fe073ee700ff14139c31bbabbdcf531ac",
+      "depth_sha256": "6df85427f96c5d3eb521edbcd24ffba37690a75da9dc416b0f8cdb9b406b54cf"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00513.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00513.npy",
+      "unit": "m",
+      "group": "bedroom_0132",
+      "rgb_sha256": "72ddca1176428a74b445cea2b62a2a23be62df658327e8d63f1e71720ebfe5c3",
+      "depth_sha256": "b62f2826d34c23d2fd6e1413889f0fc9331c57805ac515afaae559f2bd90a66c"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00287.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00287.npy",
+      "unit": "m",
+      "group": "classroom_0004",
+      "rgb_sha256": "a87d9b7afcc4bc4a2f5b6630804424d561bd76ed19cd40219f6c57d8bacf303a",
+      "depth_sha256": "46a80d6e3e1f1c2642e5f3975313a1a9562da7b2a29b8d53795b7fa1a94d7740"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00832.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00832.npy",
+      "unit": "m",
+      "group": "kitchen_0038",
+      "rgb_sha256": "c02ca0bfac7d1c86906e57144e2264b7ec8f0712007989deb506b1a70eea1a52",
+      "depth_sha256": "7d0baa60ff15e0d91afb671c84bd38b1b13c0a2f79163347ed08bff30311660e"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\01345.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\01345.npy",
+      "unit": "m",
+      "group": "dining_room_0002",
+      "rgb_sha256": "66ad46c8520ddbfd76489a021d2d9c8be41db2077fb5c993d321358043874d30",
+      "depth_sha256": "fd1a9403953cf9a0686e160852eb3b5030750fbd101633867274d524aa0c0563"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00154.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00154.npy",
+      "unit": "m",
+      "group": "living_room_0009",
+      "rgb_sha256": "bcab351b50e5e2db6eed13f53a80b56ad8221de399f6d4c491264f4830ef23b7",
+      "depth_sha256": "761f249f23feee971e7879c3bd52bbbfddf6da780a05ab294f9d5c28c27704f7"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\01311.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\01311.npy",
+      "unit": "m",
+      "group": "living_room_0063",
+      "rgb_sha256": "31ed93bbb7de83adaa54c728bffe035212aeca1e384cf483f082e55bd9c5626b",
+      "depth_sha256": "61ae72388f672cab356b99030f15f54305aceb709b31ce064ee87fb4cd1f3b79"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00119.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00119.npy",
+      "unit": "m",
+      "group": "cafe_0001",
+      "rgb_sha256": "a1221f80a39ff2840968450730992eee9684933dafe2fa08fc83218ddf25f79d",
+      "depth_sha256": "e806321fe5e8a8fe8570aadc416ad5430e25359bded05241e2eb88527b744175"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00034.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00034.npy",
+      "unit": "m",
+      "group": "office_0014",
+      "rgb_sha256": "5b8c581d37d3a6bee255b37bbaa078ee50709c5756dbf28792c2419017dc594a",
+      "depth_sha256": "f3cc5156c1ac5d28d2715d11266752670dd8b7ba45cf7d744aa20c8c6b4dea9b"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00694.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00694.npy",
+      "unit": "m",
+      "group": "bathroom_0030",
+      "rgb_sha256": "a2894174edc665eb6064c377a0d1e800829b79dc53804af2fbb318abf13bfb72",
+      "depth_sha256": "646426c1ba60adabcb0a64585ebe6b66ce60deab93e638f9a1cf4ab2cf940df9"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00278.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00278.npy",
+      "unit": "m",
+      "group": "study_room_0006",
+      "rgb_sha256": "c5cbd4e99f42ba50164320134eada1e3eb18a3b8e4ee29ff154d2ee426e89ca4",
+      "depth_sha256": "bd80565654f9cf4d0ef673fe35f1369f4eeaacba6ffde4196d4786ab89c37156"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00311.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00311.npy",
+      "unit": "m",
+      "group": "classroom_0015",
+      "rgb_sha256": "464d76dd5aa0e4a8c6c1133c24360675d249aa21bfa9ac6aab34e69e84613de2",
+      "depth_sha256": "f04cdaed86c5f2ae3600e1a0f7c72392f398886723c98e9ba3b44f3ca2dd2c37"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\01383.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\01383.npy",
+      "unit": "m",
+      "group": "dining_room_0017",
+      "rgb_sha256": "1a3ff2068895c7799737d36082e545413e834925786516fe9aa7793d8eb498ec",
+      "depth_sha256": "c22b4e5e488b4c10371f33f47a8e8be607d18f60897f941a8a270b092c72b1de"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00677.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00677.npy",
+      "unit": "m",
+      "group": "bathroom_0021",
+      "rgb_sha256": "fb93d9e0753aa56639f3e54432b775c5bc71d6220889433530df3234afffe458",
+      "depth_sha256": "b5015fa70fca7fc4d0250e06619e836ddec114ad87bccc911dce1c366ccb946b"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\01090.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\01090.npy",
+      "unit": "m",
+      "group": "bedroom_0088",
+      "rgb_sha256": "22634007f401172e36dea4abc228910e6d1088c574ed35fb43e89ff753851c9c",
+      "depth_sha256": "32f56da3613dbfb4c212ad7ec93f6c4c57fcfc73f0651f1baef62dd8f2839cf9"
+    }
+  ],
+  "TUM_KNOWN": [
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031453.359684.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031453.374112.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "0830aec024d647839505c8a3ef24ac505384c3011af9cc2d06e1babeff8c33fa",
+      "depth_sha256": "a9097ea8f9adbe8ee0b950ac2c9c8f5ad4ffec57c5d0665bc672d68f69ee0e4c"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031453.959641.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031453.972592.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "f85aceaf337d717f0c8c66d741142a997478e127ace571174e123168fca9c947",
+      "depth_sha256": "4d9b35ea3d263dbfee53a5a55f48acfd402ffe56c0a3ce1b6752614683032403"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031454.591635.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031454.602019.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "b0f5de5e3b7085d0dd4a37970b708b9a1e4fe046784b4917dfda6101387deb88",
+      "depth_sha256": "560a80c2bf3893e4eaf34238611d90fce543ccb6c24ed382ebba4d4cdcd5dd7f"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031455.227581.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031455.240960.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "629190556dc8172db2c353e12b964a1fbbbc1bbfa728558d5b44350748d5cba0",
+      "depth_sha256": "f2ad766af9857a88d55a847ed5a2f7d63a5196b57ef7f10736149a477b1a1bc8"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031455.859526.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031455.872220.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "91b5f3db5ded969e5edf3286fd7069412ab16392f954c6e161b30fd3374ee225",
+      "depth_sha256": "68d5409894edbba7b41418fb6f554d8f06636901db707a0dc2db03e32ae526ee"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031456.491677.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031456.508911.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "63d0248fdfc92652129519f76651bba41856641f0cd194fd830e9a947d9e3eb4",
+      "depth_sha256": "8400402b06b682ac9e8c10d8350634d75426fd7bacd436a428b1efdf144a1883"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031457.127632.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031457.142120.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "70ce4b7c5c365f6317b8754a15c4ad947be53af12587561e36c110e22b8c6f28",
+      "depth_sha256": "10c5889ed4a1db9df24deda2d6c8be41335569db24acbac2a2bfba1b35e17d4c"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031457.759556.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031457.773518.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "7f00955f96f169b48138911301c743eb93f1d58970d6a8df89ea928a877cdabc",
+      "depth_sha256": "15be94993757d9f34f92caadc8d72f3b5f8806af0bde15e3c85e97362511b74d"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031458.359590.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031458.376213.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "9f89419554112a3176657242fc75e0756250da91e495ec4c8c31ecf7e7e6fdb0",
+      "depth_sha256": "6f68df72881615f4c1afa26b4cd5117717fde80c2b40ef0b3d27defeeb0f9057"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031459.027665.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031459.012560.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "7405aef7a56c2c2f708ca39876fd9d41e90d133bc007c29d28cea5c1b18ed65f",
+      "depth_sha256": "dce6fb4313ba4f543bf76030d6f04cd339b3526d0cbf683979eba8843331df41"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031459.759635.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031459.776577.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "593b625e6d1c91b7a1350dd91983f43a5c5bb32350564dee032427bf65c50358",
+      "depth_sha256": "cdb795b0226d0976c19bfa74418e24e63894ca3ab16e5775bb050b9a5336329c"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031460.527570.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031460.544245.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "96b420918b6a8a7e9402c0b511b11529d0e9a0f1578821d90ed75ad42b067ea0",
+      "depth_sha256": "3c1a6e3d9ad3ad472b41d4e703c5a2bccc1f596986f6ea8d7f144fc6e7dc87fc"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031461.227607.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031461.211180.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "8ce9f1aeeec132f88dfb5d9f8ec58943891315d4f89274571dab094a81079238",
+      "depth_sha256": "2f718925ff86f34a2284a9ce9f032e67e58fb1c980299aa864c7a31b1f412d8f"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031461.859767.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031461.847090.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "4f3737f5f2498d974730e03305d79f67c382a1e4b32b43ce9bcc712834d9e510",
+      "depth_sha256": "bcc3ca6063b346a1d7ec2184316b0a452f6128026ece89fb6d4184e8a97a0aed"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031462.492008.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031462.480843.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "f95a56858d02939329ccd21445dc131858ca59357a33127b69f512c1eecca4d6",
+      "depth_sha256": "490a2a9b9063b3d7045d8e4858f5c3f3e1f34925fb07bdca6cebeb21728ddc8b"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031463.127550.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031463.116806.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "2b09fd0e96455c144f2b90fca2e241f1361b93622b8cb65c03cb8ba1bf653e3d",
+      "depth_sha256": "4c77bf2a14cbd2d49b87017547a84ac87cdaaa54d08f3daaa3900b297fdb3784"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031463.727588.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031463.716110.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "ab47f6cffb6bbe4c3a398fd64192d67881ead949be1dde010add8b75e13a487e",
+      "depth_sha256": "68c3cbd762e6bbe9d4c0d18505fc5d855ef081f672e58d2a653b726ae8f69bcb"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031464.359684.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031464.347553.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "41244cd688706ddd6df46aa8a013fe240a79d8e4de1d55a27bb8eca4a010e4e4",
+      "depth_sha256": "26b3c8fbbf8009441040b48b91326b42e899e9524ada3a3f5ee84abd20c5aabc"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031464.995687.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031464.984257.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "5ac103bd5922e25bc833303c4e76cd3656581a20a1d922d463340f18fc8967dc",
+      "depth_sha256": "c507b4df1303bd4547c71d0919630b9b48dc0b201776d2d96fb53ce9afdc7b1d"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031465.627688.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031465.615685.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "823eefbd11eb1e97cbc22f12a2167f050c2865e12b7eb71647039967fb481185",
+      "depth_sha256": "e73e31029fe8476aa9dd32350cb19978edf1f1f76d71fc42f1c5ca5bdaa08c16"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031466.259815.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031466.252491.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "c9c31987fe5354b6cdda1746bd677cec1417fab779219cffd5ff45180df3cf45",
+      "depth_sha256": "7acb46a72c8d000b57dce4f404cbd6271ea7f28ddb39fbef9d8a4f05806386a1"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031466.895694.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031466.883430.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "2a5d2d8ddbe0c49711cec80b5b140b765c44e9eeb453c1a63abc204a11278354",
+      "depth_sha256": "79487db37e6bdd9cb1b0aab6b2183a2632472aca2656abdc7aa70a407ceb3abe"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031467.527663.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031467.520535.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "d706a0f8f42ff12e006bd3c235c15a9a38cd028a88fbeb2aa814e54016db224c",
+      "depth_sha256": "1efbd64e8269420762116393536c807fd2de127c740669dc89472bde3254fe2d"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031468.159864.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031468.152356.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "233ec0ed71f2f711cc81507123b9362e7d27d72b699fc4594df282ab0fc906c2",
+      "depth_sha256": "3b9ad95a40e068bc7b5adbdd93ce06e4418f384e7edfb058d5fe0b4bd9cf319e"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031468.759628.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031468.756725.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "0654c166e41b126e55a90d7984db84b5a9f686fd6dcb707a9a597006a1b2eb13",
+      "depth_sha256": "6b1a582b457f370b28c2780abc0ea08e859eb15ebe9584b3e89165d3a15ca6de"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031469.395695.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031469.388556.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "12e20490a9006b79f1dd5077b978f32da32d9219792dfac97e357e8a9c41d2d2",
+      "depth_sha256": "87e617bf676c9b23b435990273b246b48f3621610e181fb8c717b8627eb614ca"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031470.027694.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031470.024714.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "e1616e12d5b36ce283a665b2fc7072800f5669ed4a721607c3f6cca342361812",
+      "depth_sha256": "cc1de9f9b842675a61cf7aafa1b4b7b7f95d619f6fb522f70cce5095048fa4dd"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031470.659690.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031470.656787.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "4f890dd64849b67b0e6182792986483171ffd227f7a6670e2e2a4a3222438e2c",
+      "depth_sha256": "beaada149c2983a4f530a241dc527d6e395d4db77fbb782a35ccdefe219013f0"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031471.296068.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031471.288603.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "80dcf4fef6c683be9d445d50fa150c1e7caa9471feaecd707ec07359fe24f0d0",
+      "depth_sha256": "e3a1273d1a6db1f5d0af38f7f6e57a294fb11e29dbf453f01ef7d0b46bb58acf"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031471.927651.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031471.924928.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "496004235fa7c5deede333aa53a891f6a27aa9d40a00ebe29e3edfc82816345d",
+      "depth_sha256": "ba5e5b05adcbf33fb348a5b8b1e2894be478239e7eb3f8fdeccf9eb88043246e"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031472.563587.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031472.561296.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "14916d51f77615af47f9458a5ce74fcd31045a5b33570813494572c97b48450f",
+      "depth_sha256": "e5a4bc3ae1976bc061159c260c851554f5def4385f30fd20d03aa996eab22bf6"
+    },
+    {
+      "rgb": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\rgb\\1305031473.196069.png",
+      "depth": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\tum\\rgbd_dataset_freiburg1_desk\\depth\\1305031473.190828.png",
+      "unit": "tum5000",
+      "group": "rgbd_dataset_freiburg1_desk",
+      "rgb_sha256": "e9faedb3341fc9de2bd9ec1ab70cf84dbe493cde13e603bdc76e03b88671f1ce",
+      "depth_sha256": "4c6910653a7f75d78919d674bf6361497beee86cda52aad43d7f19d394af0fc1"
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "fx": 240.0,
+  "fy": 240.0,
+  "cx": 160.0,
+  "cy": 120.0,
+  "pixel_centers": "u+0.5,v+0.5",
+  "camera_to_world_cv": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.6292068494294654e-07,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      -1.0,
+      1.6292068494294654e-07,
+      1.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "world_to_camera_cv": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.629206849429422e-07,
+      -0.9999999999999735,
+      0.9999999999999735
+    ],
+    [
+      0.0,
+      0.9999999999999734,
+      1.629206849429422e-07,
+      -1.629206849429422e-07
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "object_ids": {
+    "1": "known_front_plane"
+  },
+  "plane_verification_max_error_m": 1.4901161193847656e-07,
+  "ray_distance_corner_m": 0.51993727684021,
+  "data_kind": "SYNTHETIC_GEOMETRY",
+  "scene_id": "verification-plane",
+  "geometry_id": "plane",
+  "partition": "verification",
+  "seed": 5005,
+  "units": "m",
+  "depth_convention": "OPTICAL_AXIS_Z",
+  "nominal_target_front_world_y_m": 0.4,
+  "camera_origin_world": [
+    0,
+    0,
+    1.0
+  ],
+  "kind": "plane",
+  "variant": 0,
+  "target_object_ids": [
+    1
+  ],
+  "target_visible_pixels": 76800,
+  "render": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 8,
+    "width": 320,
+    "height": 240,
+    "blender": "4.5.9 LTS"
+  },
+  "source": "BVH intersections of evaluated Blender scene meshes, not AI predictions"
+}

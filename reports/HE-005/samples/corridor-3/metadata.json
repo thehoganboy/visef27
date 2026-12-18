@@ -1,0 +1,96 @@
+{
+  "fx": 240.0,
+  "fy": 240.0,
+  "cx": 160.0,
+  "cy": 120.0,
+  "pixel_centers": "u+0.5,v+0.5",
+  "camera_to_world_cv": [
+    [
+      0.9982048273086548,
+      0.0035806631203740835,
+      -0.05978516489267349,
+      0.0
+    ],
+    [
+      0.05989229679107666,
+      -0.05967773124575615,
+      0.9964193105697632,
+      0.0
+    ],
+    [
+      -1.0530367688943443e-09,
+      -0.9982112646102905,
+      -0.05978505685925484,
+      1.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "world_to_camera_cv": [
+    [
+      0.9982048628244922,
+      0.05989229797166261,
+      -1.1251625162908205e-09,
+      1.1251625162908205e-09
+    ],
+    [
+      0.00358066348548208,
+      -0.05967773518182649,
+      -0.9982112828568278,
+      0.9982112828568278
+    ],
+    [
+      -0.059785168149088734,
+      0.9964193491042663,
+      -0.05978505631666187,
+      0.05978505631666187
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "object_ids": {
+    "1": "floor",
+    "2": "back_wall",
+    "3": "left_wall",
+    "4": "right_wall",
+    "5": "near_box",
+    "6": "far_box"
+  },
+  "data_kind": "SYNTHETIC_GEOMETRY",
+  "scene_id": "corridor-3",
+  "geometry_id": "corridor",
+  "partition": "calibration",
+  "seed": 5312,
+  "units": "m",
+  "depth_convention": "OPTICAL_AXIS_Z",
+  "nominal_target_front_world_y_m": 0.39,
+  "camera_origin_world": [
+    0,
+    0,
+    1.0
+  ],
+  "kind": "corridor",
+  "variant": 3,
+  "target_object_ids": [
+    5,
+    6
+  ],
+  "target_visible_pixels": 38260,
+  "render": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 8,
+    "width": 320,
+    "height": 240,
+    "blender": "4.5.9 LTS"
+  },
+  "source": "BVH intersections of evaluated Blender scene meshes, not AI predictions"
+}

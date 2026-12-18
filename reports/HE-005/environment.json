@@ -1,0 +1,29 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.6",
+  "delivery_source_sha256": {
+    "research_depth_models.py": "d8e4812f436a026f22b2c9348b3873441fbfba079f4c1bf35d8875ee13464540",
+    "screen_depth_models.py": "358da2c80d8fb8155ca0d9cccad2634cc55976a16855f5fa6e480516d4e0e6d3",
+    "benchmark_model_selection.py": "e4f6fd4192f665c8435c57eafb50f93cf0352ad0f6cc435a38936b8e7cbc6fa0",
+    "blender_near_range.py": "f8c88f39f940c261ba1af4747a550b63e846ec6fa38ea8a6844012d3fe406b04",
+    "near_range_geometry.py": "7fafd674da465c44803074c84b0b78fa9927a8fe7aef45c0d7cb9d3283a52f65",
+    "prepare_blender_index.py": "dbe78440286aacfc8d521938c841452532aa6ce0dd3bb37e61a69f35577ae25c",
+    "validate_near_capture.py": "0be1381b1a6c16dad17824e9dfea11a58529387471af294372db435ddd0bded6",
+    "config.py": "4e9c61bb3fcc0dd337add00b4392a3f528b07be5f75bce19d0633668a710a03e",
+    "models/manifest.json": "2bf495cedf43e912f3ddf8ef8bf9a12dc13976c96f0f68fd3cd7ac89bd7c700e",
+    "models/research-manifest.json": "63a90164339ac2b4bb6a715388e76938f20db2e0e2da39f3e73f6f49bed803ab"
+  },
+  "packages": {
+    "torch": "2.14.0",
+    "torchvision": "0.29.0",
+    "onnxruntime": "1.30.0",
+    "numpy": "2.3.5",
+    "opencv-contrib-python": "4.11.0.86",
+    "psutil": "6.0.0",
+    "jsonschema": "4.23.0"
+  },
+  "executed_known_source_commit": "9eca9a6",
+  "executed_synthetic_runner_commit": "a0f7c69",
+  "executed_synthetic_adapter_sha256": "d8e4812f436a026f22b2c9348b3873441fbfba079f4c1bf35d8875ee13464540",
+  "note": "Executed source snapshots and frozen manifests archived. Later guards/provenance do not change evaluated model arithmetic. Both real and synthetic benchmarks completed before per-geometry supplementary timing."
+}

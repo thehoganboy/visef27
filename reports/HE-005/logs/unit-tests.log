@@ -1,0 +1,14 @@
+test_bad_checkpoint_rejected_before_loading_framework (test_model_selection.ModelSelectionTests.test_bad_checkpoint_rejected_before_loading_framework) ... ok
+test_baseline_projection_identical_to_existing_runtime (test_model_selection.ModelSelectionTests.test_baseline_projection_identical_to_existing_runtime) ... ok
+test_geometry_variants_share_partition (test_model_selection.ModelSelectionTests.test_geometry_variants_share_partition) ... ok
+test_metric_output_never_uses_legacy_projection (test_model_selection.ModelSelectionTests.test_metric_output_never_uses_legacy_projection) ... ok
+test_physical_roi_validation_does_not_create_dense_gt (test_model_selection.ModelSelectionTests.test_physical_roi_validation_does_not_create_dense_gt) ... ok
+test_plane_ray_optical_units_and_camera_centers (test_model_selection.ModelSelectionTests.test_plane_ray_optical_units_and_camera_centers) ... ok
+frame 1/1
+frame 1/1
+test_shared_pixel_comparison_preserves_own_coverage_and_cache_integrity (test_model_selection.ModelSelectionTests.test_shared_pixel_comparison_preserves_own_coverage_and_cache_integrity) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 4.430s
+
+OK

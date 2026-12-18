@@ -1,0 +1,69 @@
+{
+  "status": "COMPLETED",
+  "stage": "A",
+  "model_identity": "B0:0f6727bda50b289a803b8146cdf531dae409927600f017778d07828ba6f1f82d:792ad575b8342f05f482be675a2ab71a77780ca78b7bdde9946462cb0d8c5386:6c0bff7765926aa81b75e96d45ea4f743d9053895d8edf4b8a7813850a06c7b1",
+  "fixtures": [
+    {
+      "path": "C:\\Users\\DELL\\AppData\\Local\\HorusEyesDatasets\\nyu-prepared\\00000.png",
+      "sha256": "7bbc25134e0820cb8a77a230cb57f71952dad0d8833af39241aa4b8b441dead9",
+      "input_geometry": [
+        1,
+        3,
+        256,
+        192
+      ],
+      "output_geometry": [
+        480,
+        640
+      ],
+      "depth_cm_range": [
+        35.45081181586559,
+        259.9103683789138
+      ],
+      "prediction_kind": "RELATIVE_INVERSE_DEPTH_WITH_UNVERIFIED_M0_PROJECTION",
+      "measurement_basis": "OPTICAL_AXIS_DEPTH",
+      "calibration_status": "UNVERIFIED"
+    }
+  ],
+  "warmup_per_fixture": 3,
+  "repeats_per_fixture": 20,
+  "latency_ms": {
+    "preprocess": {
+      "p50": 2.4543999999999997,
+      "p95": 3.366045
+    },
+    "inference": {
+      "p50": 110.38550000000001,
+      "p95": 129.40155
+    },
+    "postprocess": {
+      "p50": 18.20245,
+      "p95": 25.72149
+    },
+    "total": {
+      "p50": 130.89085,
+      "p95": 160.48009000000002
+    }
+  },
+  "rss_bytes": {
+    "before_adapter": 88293376,
+    "after_load": 196415488,
+    "sampled_peak": 250904576
+  },
+  "memory_sampling_ms": 10,
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+    "logical_cpus": 8,
+    "device": "CPU",
+    "threads": 2,
+    "packages": {
+      "torch": "2.14.0",
+      "torchvision": "0.29.0",
+      "numpy": "2.3.5",
+      "onnxruntime": "1.30.0",
+      "opencv-contrib-python": "4.11.0.86"
+    }
+  },
+  "note": "Host-only screening; no phone FPS inferred. Native inference remains untested."
+}
