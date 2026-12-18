@@ -23,11 +23,16 @@ final class PipelineSupervisor: ObservableObject {
     private var started = false
     private var lifecycleActive = true
     private var userPaused = false
+    private weak var researchIMU: IMUManager?
 
     // Main-thread lifecycle entry point. Model work and native audio I/O have separate owners.
     func start(camera: CameraTorchManager, depth: DepthEngine, audio: SpatialAudioEngine, imu: IMUManager) {
         guard !started else { return }
         started = true
+        researchIMU=imu
+        camera.setInertialObserver(enabled:imu.researchEnabled) { [weak imu] buffer,key,source,host,arrival,intrinsics in
+            imu?.frame(buffer,key:key,source:source,host:host,arrival:arrival,intrinsics:intrinsics)
+        }
         lifecycleActive = true
         health.setPaused(userPaused)
         camera.onFrameProcessed = { [weak self] pixelBuffer,key,settle,luma,at in
@@ -35,8 +40,6 @@ final class PipelineSupervisor: ObservableObject {
                   self.health.cameraFrame(key,at,visible: luma >= 6 && luma <= 250),
                   let ticket = self.health.begin(key,at) else { return }
             DispatchQueue.main.async {
-                let speed = imu.estimatedWalkSpeedCmS
-                let yaw = imu.yawRateRadS
                 let blind = camera.isZeroLuxBlind
                 self.inferenceQueue.async {
                     defer { self.health.discard(ticket) }
@@ -54,7 +57,7 @@ final class PipelineSupervisor: ObservableObject {
                         self.generation = ticket.generation
                     }
                     let motion = self.kinematics.compute(obstacleResult: observation,frameId: key,
-                        timestamp: at,aeSettleRemaining: settle,userWalkSpeedCmS: speed,imuYawRateRadS: yaw)
+                        timestamp: at,aeSettleRemaining: settle)
                     observation.allObstacles = motion.trackedObstacles
                     let decision = self.budget.coordinate(obstacleResult: observation,kinematicsResult: motion)
                     let result = observation
@@ -99,10 +102,12 @@ final class PipelineSupervisor: ObservableObject {
     func setUserPaused(_ value: Bool) {
         userPaused = value
         health.setPaused(value || !lifecycleActive)
+        if value || !lifecycleActive { researchIMU?.stopMotionTracking() } else { researchIMU?.startMotionTracking() }
     }
     func setLifecycleActive(_ value: Bool) {
         lifecycleActive = value
         health.setPaused(userPaused || !value)
+        if userPaused || !value { researchIMU?.stopMotionTracking() } else { researchIMU?.startMotionTracking() }
     }
     func setMuted(_ value: Bool) { health.setMuted(value) }
 
@@ -113,6 +118,7 @@ final class PipelineSupervisor: ObservableObject {
         timer?.cancel()
         timer = nil
         camera.stop()
+        camera.setInertialObserver(enabled:false,observer:nil)
         audio.stop()
         imu.stopMotionTracking()
     }

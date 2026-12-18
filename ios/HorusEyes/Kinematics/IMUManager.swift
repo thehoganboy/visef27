@@ -1,80 +1,101 @@
-// HorusEyes 2.0 — IMUManager.swift
-// ════════════════════════════════════════════════════════════════════════════════
-// CoreMotion Real-Time Inertial Measurement: Yaw Rate & Step Cadence Kinematics
-// ════════════════════════════════════════════════════════════════════════════════
-
 import Foundation
+import Combine
 import CoreMotion
+import CoreVideo
+import CoreImage
+import ImageIO
+import UniformTypeIdentifiers
 
+// Acquisition is debug opt-in. Raw inertial data is not a measured walking velocity.
 final class IMUManager: ObservableObject {
-    @Published var yawRateRadS: Float = 0.0
-    @Published var estimatedWalkSpeedCmS: Float = 120.0
-    @Published var isActivelyTurning: Bool = false
-
-    private let motionManager = CMMotionManager()
-    private let updateInterval: TimeInterval = 1.0 / 50.0 // 50 Hz IMU polling
-
-    // Turning Intent State
-    private var turnDirectionHistory: [Float] = []
-    private let turnHistoryCapacity = 10
-
-    // Step / Walking Cadence Estimator
-    private var lastStepTimestamp: TimeInterval = 0.0
-    private var stepCountInWindow: Int = 0
-
+    let buffer=IMUBuffer()
+    let researchEnabled: Bool
+    private let manager=CMMotionManager()
+    private let queue=OperationQueue()
+    private let writer=DispatchQueue(label:"HE006.Capture")
+    private let lock=NSLock()
+    private var active=false
+    private var generation: UInt64=0
+    private var capturePending=false
+    private var state="UNAVAILABLE"
     init() {
-        // DO NOT call startMotionTracking() here. It will be started in ContentView.onAppear.
+        #if DEBUG
+        researchEnabled=ProcessInfo.processInfo.arguments.contains("--imu-geometry-research")
+        capturePending=researchEnabled && ProcessInfo.processInfo.arguments.contains("--capture-inertial-once")
+        #else
+        researchEnabled=false
+        #endif
+        queue.name="HE006.CoreMotion"; queue.maxConcurrentOperationCount=1
     }
-
-    deinit {
-        stopMotionTracking()
-    }
-
+    deinit { stopMotionTracking() }
     func startMotionTracking() {
-        guard motionManager.isDeviceMotionAvailable else {
-            print("[HorusEyes] Notice: Device motion (IMU) unavailable on this device/simulator.")
-            return
+        guard researchEnabled else { return }
+        lock.lock()
+        guard !active else { lock.unlock(); return }
+        guard manager.isDeviceMotionAvailable else { state="MISSING_DEVICE_MOTION"; lock.unlock(); return }
+        active=true; generation+=1; let epoch=generation; state="OS_FUSED_UNVALIDATED"
+        manager.deviceMotionUpdateInterval=0.02
+        manager.startDeviceMotionUpdates(using:.xArbitraryZVertical,to:queue) { [weak self] motion,error in
+            guard let self=self else { return }
+            self.lock.lock(); defer { self.lock.unlock() }
+            guard self.active,self.generation==epoch else { return }
+            guard let motion=motion,error==nil else { self.buffer.stop(); self.state="SENSOR_ERROR"; return }
+            let a=motion.attitude.quaternion
+            let q=[a.w,a.x,a.y,a.z]
+            let g=[motion.gravity.x,motion.gravity.y,motion.gravity.z]
+            guard let r=try? InertialGeometry.rotation(q),g.allSatisfy({$0.isFinite}),abs(sqrt(g.reduce(0) {$0+$1*$1})-1)<1e-3 else {
+                self.buffer.stop(); self.state="INVALID_SENSOR"; return
+            }
+            let predicted=InertialGeometry.vector(InertialGeometry.transpose(r),[0,0,-1])
+            guard zip(predicted,g).allSatisfy({abs($0.0-$0.1)<1e-3}) else {
+                self.buffer.stop(); self.state="COORDINATE_UNVERIFIED"; return
+            }
+            let lease=self.buffer.start(), rate=motion.rotationRate,acc=motion.userAcceleration
+            let sample=InertialSample(time:motion.timestamp,q:q,gravity:g.map {$0*9.80665},angular:[rate.x,rate.y,rate.z],
+                acceleration:[acc.x*9.80665,acc.y*9.80665,acc.z*9.80665],source:"CORE_MOTION_X_ARBITRARY_Z_VERTICAL",
+                timebase:"APPLE_HOST_TIME",quality:"OS_FUSED_UNVALIDATED",timingUncertainty:nil)
+            self.state=self.buffer.append(sample,lease:lease) ? "OS_FUSED_UNVALIDATED":"SENSOR_SAMPLE_REJECTED"
         }
-
-        motionManager.deviceMotionUpdateInterval = updateInterval
-        motionManager.startDeviceMotionUpdates(to: .main) { [weak self] (motion, error) in
-            guard let self = self, let motion = motion, error == nil else { return }
-            self.processMotionSample(motion)
-        }
+        lock.unlock()
     }
-
     func stopMotionTracking() {
-        if motionManager.isDeviceMotionActive {
-            motionManager.stopDeviceMotionUpdates()
-        }
+        lock.lock(); active=false; generation+=1; state="PAUSED"; buffer.stop()
+        manager.stopDeviceMotionUpdates()
+        lock.unlock()
     }
-
-    private func processMotionSample(_ motion: CMDeviceMotion) {
-        // Yaw rate (vertical axis rotation, radians/sec)
-        let yawRate = Float(motion.rotationRate.y)
-        self.yawRateRadS = yawRate
-
-        // Check if user is actively turning head/body (> 0.35 rad/s)
-        turnDirectionHistory.append(yawRate)
-        if turnDirectionHistory.count > turnHistoryCapacity {
-            turnDirectionHistory.removeFirst()
-        }
-
-        let avgYaw = turnDirectionHistory.reduce(0.0, +) / Float(turnDirectionHistory.count)
-        let isTurning = abs(avgYaw) > 0.35
-        self.isActivelyTurning = isTurning
-
-        // User linear forward acceleration (z-axis or magnitude)
-        let accel = motion.userAcceleration
-        let accelMagnitude = sqrt(accel.x * accel.x + accel.y * accel.y + accel.z * accel.z)
-
-        // Basic pedestrian dead-reckoning / step detector
-        if accelMagnitude > 0.30 {
-            // Active walking detected
-            self.estimatedWalkSpeedCmS = Config.userWalkSpeedCmS
-        } else {
-            // Stationary / paused
-            self.estimatedWalkSpeedCmS = max(0.0, self.estimatedWalkSpeedCmS * 0.90)
+    func frame(_ pixelBuffer: CVPixelBuffer,key: UInt64,source: Double,host: Double?,arrival: Double,intrinsics: Data?) {
+        guard researchEnabled else { return }
+        lock.lock()
+        guard state != "PAUSED",capturePending else { lock.unlock(); return }
+        capturePending=false; let status=state,epoch=generation; lock.unlock()
+        let aligned=buffer.at(host ?? .nan,timebase:"APPLE_HOST_TIME",verified:host != nil,cameraUncertainty:nil)
+        let samples=buffer.snapshot()
+        writer.async {
+            func json(_ value: Any?) -> Any { value ?? NSNull() }
+            do {
+                let directory=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("inertial-research")
+                try FileManager.default.createDirectory(at:directory,withIntermediateDirectories:true)
+                let image=CIImage(cvPixelBuffer:pixelBuffer),context=CIContext(options:[.useSoftwareRenderer:true])
+                guard let rgb=context.createCGImage(image,from:image.extent),
+                      let destination=CGImageDestinationCreateWithURL(directory.appendingPathComponent("rgb.png") as CFURL,UTType.png.identifier as CFString,1,nil) else { return }
+                CGImageDestinationAddImage(destination,rgb,nil)
+                guard CGImageDestinationFinalize(destination) else { return }
+                let rows=samples.map { s -> [String:Any] in
+                    ["timestamp_s":s.time,"quaternion_wxyz":s.q,"gravity_down_m_s2":s.gravity,
+                     "angular_velocity_rad_s":json(s.angular),"linear_acceleration_m_s2":json(s.acceleration),
+                     "source":s.source,"timebase":s.timebase,"quality":s.quality,"timestamp_uncertainty_s":json(s.timingUncertainty)]
+                }
+                let packet: [String:Any] = ["schema":1,"data_kind":"NATIVE_SENSOR_CAPTURE_UNVALIDATED","frame_id":key,
+                    "camera_source_s":source,"camera_host_s":json(host),"health_arrival_s":arrival,
+                    "camera_clock_conversion":"AVCaptureSession.synchronizationClock -> CMClockGetHostTimeClock",
+                    "imu_status":status,"imu_alignment":aligned.status,"imu_samples":rows,"generation":epoch,
+                    "rgb":"rgb.png","width":CVPixelBufferGetWidth(pixelBuffer),"height":CVPixelBufferGetHeight(pixelBuffer),
+                    "intrinsics_attachment_base64":json(intrinsics?.base64EncodedString()),
+                    "intrinsics_provenance":"CoreMedia CameraIntrinsicMatrix for delivered buffer; rectification/uncertainty UNVERIFIED",
+                    "camera_to_device":NSNull(),"transform_version":NSNull(),"camera_height_m":NSNull(),"height_bound_m":NSNull(),
+                    "ground_contact_reference":NSNull(),"measured_distance_m":NSNull(),"calibration_status":"UNVERIFIED","geometry_status":"UNAVAILABLE"]
+                try JSONSerialization.data(withJSONObject:packet,options:[.prettyPrinted,.sortedKeys]).write(to:directory.appendingPathComponent("capture.json"),options:.atomic)
+            } catch { print("[HE006] Explicit capture failed: \(error)") }
         }
     }
 }

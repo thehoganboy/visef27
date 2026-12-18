@@ -1,0 +1,123 @@
+package com.horuseyes.app.research
+
+import android.content.Context
+import android.hardware.*
+import android.hardware.camera2.CameraCharacteristics
+import android.os.Handler
+import android.os.HandlerThread
+import android.os.SystemClock
+import androidx.camera.camera2.interop.Camera2CameraInfo
+import androidx.camera.core.CameraInfo
+import androidx.camera.core.ImageProxy
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
+
+/** Explicit debug-only acquisition/capture. No geometry result is routed to production. */
+internal class ResearchImuManager(private val context: Context,captureOnce: Boolean): SensorEventListener {
+    val buffer=ImuBuffer()
+    private val sensors=context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+    private val thread=HandlerThread("HE006.IMU").apply { start() }
+    private val handler=Handler(thread.looper)
+    private val writer=Executors.newSingleThreadExecutor()
+    private val capture=AtomicBoolean(captureOnce)
+    @Volatile private var active=false
+    @Volatile private var startNs=0L
+    @Volatile var status="UNAVAILABLE"; private set
+    @Volatile private var realtime=false
+    @Volatile private var cameraMetadata="{}"
+    private var angular: Pair<Double,DoubleArray>?=null
+    private var acceleration: Pair<Double,DoubleArray>?=null
+    private var lease=0L
+    @Volatile private var accuracyCode=SensorManager.SENSOR_STATUS_UNRELIABLE
+    @Synchronized fun start() {
+        if(active) return
+        val rotation=sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) ?: run { status="MISSING_ROTATION_VECTOR"; return }
+        startNs=SystemClock.elapsedRealtimeNanos(); active=true; lease=buffer.start()
+        if(!sensors.registerListener(this,rotation,20_000,handler)) { stop(); status="REGISTRATION_FAILED"; return }
+        for(type in listOf(Sensor.TYPE_GYROSCOPE,Sensor.TYPE_LINEAR_ACCELERATION,Sensor.TYPE_GRAVITY))
+            sensors.getDefaultSensor(type)?.let { sensors.registerListener(this,it,20_000,handler) }
+        status="OS_FUSED_UNVALIDATED"
+    }
+    @Synchronized fun stop() {
+        active=false; sensors.unregisterListener(this); buffer.stop(); angular=null; acceleration=null; status="PAUSED"
+    }
+    fun close() { stop(); thread.quitSafely(); writer.shutdown() }
+    override fun onAccuracyChanged(sensor: Sensor?,accuracy: Int) { /* Per-event accuracy retained below. */ }
+    @Synchronized override fun onSensorChanged(event: SensorEvent) {
+        if(!active || event.timestamp<startNs) return
+        val time=event.timestamp/1e9
+        val values=event.values.map { it.toDouble() }.toDoubleArray()
+        if(values.any { !it.isFinite() }) { buffer.stop(); status="INVALID_SENSOR"; return }
+        when(event.sensor.type) {
+            Sensor.TYPE_GYROSCOPE -> angular=time to values.copyOf()
+            Sensor.TYPE_LINEAR_ACCELERATION -> acceleration=time to values.copyOf()
+            Sensor.TYPE_ROTATION_VECTOR -> {
+                accuracyCode=event.accuracy
+                if(event.accuracy==SensorManager.SENSOR_STATUS_UNRELIABLE) { buffer.stop(); status="SENSOR_UNRELIABLE"; return }
+                val q=FloatArray(4); val matrix=FloatArray(9)
+                try {
+                    SensorManager.getQuaternionFromVector(q,event.values)
+                    SensorManager.getRotationMatrixFromVector(matrix,event.values)
+                    // Rotation-vector matrix maps device to ENU. Physical down in device is -row 3.
+                    val gravity=doubleArrayOf(-matrix[6]*9.80665,-matrix[7]*9.80665,-matrix[8]*9.80665)
+                    lease=buffer.start()
+                    fun fresh(pair: Pair<Double,DoubleArray>?)=pair?.takeIf { time>=it.first && time-it.first<=buffer.maxAge }?.second?.copyOf()
+                    val accepted=buffer.append(ImuSample(time,q.map { it.toDouble() }.toDoubleArray(),gravity,fresh(angular),fresh(acceleration),
+                        "ANDROID_ROTATION_VECTOR", "ANDROID_ELAPSED_REALTIME", "OS_FUSED_UNVALIDATED",null),lease)
+                    status=if(accepted) "OS_FUSED_UNVALIDATED" else "SENSOR_SAMPLE_REJECTED"
+                } catch (_: Exception) { buffer.stop(); status="INVALID_SENSOR" }
+            }
+        }
+    }
+    @androidx.annotation.OptIn(androidx.camera.camera2.interop.ExperimentalCamera2Interop::class)
+    fun configureCamera(info: CameraInfo) {
+        try {
+            val c=Camera2CameraInfo.from(info)
+            realtime=c.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE)==CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE_REALTIME
+            val k=c.getCameraCharacteristic(CameraCharacteristics.LENS_INTRINSIC_CALIBRATION)
+            cameraMetadata=JSONObject().put("timestamp_source",if(realtime) "API_REALTIME_DECLARED" else "UNKNOWN")
+                .put("sensor_intrinsics_unmapped",k?.let { JSONArray(it.toList()) } ?: JSONObject.NULL)
+                .put("intrinsics_provenance","Camera2 sensor calibration; ImageProxy crop/rotate mapping UNVERIFIED")
+                .put("camera_to_device",JSONObject.NULL).put("transform_version",JSONObject.NULL).toString()
+        } catch (_: Exception) { realtime=false; cameraMetadata="{}" }
+    }
+    fun frame(image: ImageProxy,key: Long,healthArrival: Double) {
+        if(!active && status=="PAUSED") return
+        val arrivalElapsed=SystemClock.elapsedRealtimeNanos()
+        val source=image.imageInfo.timestamp/1e9
+        // API clock compatibility is distinct from a measured timing-error bound (unknown -> UNSYNCED).
+        val aligned=buffer.at(source,"ANDROID_ELAPSED_REALTIME",realtime,null)
+        if(!capture.compareAndSet(true,false)) return
+        val trace=buffer.snapshot(); val metadata=cameraMetadata; val accuracy=accuracyCode; val imuStatus=status
+        val rgb=image.toBitmap() // opt-in one-frame copy; all encoding/file I/O stays off camera thread
+        val rotation=image.imageInfo.rotationDegrees; val timestamp=image.imageInfo.timestamp
+        try { writer.execute {
+            try {
+                val directory=File(context.noBackupFilesDir,"inertial-research").apply { mkdirs() }
+                File(directory,"rgb.png").outputStream().use { rgb.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it) }
+                fun array(v: DoubleArray?)=v?.let { JSONArray(it.toList()) } ?: JSONObject.NULL
+                val samples=JSONArray(trace.map { s -> JSONObject().put("timestamp_s",s.time).put("quaternion_wxyz",array(s.q))
+                    .put("gravity_down_m_s2",array(s.gravity)).put("angular_velocity_rad_s",array(s.angular))
+                    .put("linear_acceleration_m_s2",array(s.acceleration)).put("source",s.source).put("timebase",s.timebase)
+                    .put("quality",s.quality).put("timestamp_uncertainty_s",s.timingUncertainty ?: JSONObject.NULL) })
+                val packet=JSONObject().put("schema",1).put("data_kind","NATIVE_SENSOR_CAPTURE_UNVALIDATED")
+                    .put("frame_id",key).put("camera_source_ns",timestamp).put("camera_arrival_elapsed_ns",arrivalElapsed)
+                    .put("health_arrival_s",healthArrival).put("imu_alignment",aligned.status).put("imu_samples",samples)
+                    .put("imu_status",imuStatus).put("sensor_accuracy_code",accuracy)
+                    .put("sensor_availability",JSONObject().put("rotation_vector",sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)!=null)
+                        .put("gyroscope",sensors.getDefaultSensor(Sensor.TYPE_GYROSCOPE)!=null).put("linear_acceleration",sensors.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION)!=null)
+                        .put("gravity",sensors.getDefaultSensor(Sensor.TYPE_GRAVITY)!=null))
+                    .put("camera",JSONObject(metadata)).put("rgb","rgb.png").put("width",rgb.width).put("height",rgb.height)
+                    .put("rotation_degrees",rotation).put("camera_height_m",JSONObject.NULL).put("height_bound_m",JSONObject.NULL)
+                    .put("ground_contact_reference",JSONObject.NULL).put("measured_distance_m",JSONObject.NULL)
+                    .put("calibration_status","UNVERIFIED").put("geometry_status","UNAVAILABLE")
+                val file=android.util.AtomicFile(File(directory,"capture.json")); val stream=file.startWrite()
+                try { stream.write(packet.toString().toByteArray()); file.finishWrite(stream) } catch(e: Exception) { file.failWrite(stream); throw e }
+            } catch(e: Exception) { android.util.Log.e("HE006","Explicit capture failed",e) }
+            finally { rgb.recycle() }
+        } } catch (_: java.util.concurrent.RejectedExecutionException) { rgb.recycle() }
+    }
+}

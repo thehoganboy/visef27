@@ -12,7 +12,8 @@ let package = Package(
                       "Vision/DepthEngine.swift","Vision/CameraTorchManager.swift",
                       "Audio/SpatialAudioEngine.swift","Audio/AudioBridge.h","Health/PipelineSupervisor.swift"],
             sources: ["Config.swift","Vision/ObstacleTypes.swift","Kinematics/KinematicsEngine.swift",
-                      "Budget/AuditoryBudgetManager.swift","Audio/HazardPCMRenderer.swift","Health/SystemHealth.swift","Health/AudioRecovery.swift"]),
+                      "Budget/AuditoryBudgetManager.swift","Audio/HazardPCMRenderer.swift","Health/SystemHealth.swift","Health/AudioRecovery.swift",
+                      "Research/InertialGeometry.swift","Research/IMUBuffer.swift"]),
         .testTarget(name: "HorusSafetyTests", dependencies: ["HorusSafety","AudioMailbox"], path: "Tests")
     ]
 )

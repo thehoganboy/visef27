@@ -41,6 +41,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 
 class MainActivity : AppCompatActivity() {
+    private var inertial: com.horuseyes.app.research.ResearchImuManager? = null
     private lateinit var binding: ActivityMainBinding
     private val cameraExecutor = Executors.newSingleThreadExecutor()
     private val inferenceExecutor = Executors.newSingleThreadExecutor()
@@ -87,6 +88,9 @@ class MainActivity : AppCompatActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        if ((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 && intent.getBooleanExtra("imu_geometry_research",false)) {
+            inertial=com.horuseyes.app.research.ResearchImuManager(this,intent.getBooleanExtra("capture_inertial",false))
+        }
         research = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 &&
             intent.getBooleanExtra("depth_research", false)
         captureResearch = research && intent.getBooleanExtra("capture_depth", false)
@@ -106,12 +110,14 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         foreground = true
+        if (!paused) inertial?.start()
         health.setPaused(paused)
         if (hasCameraPermission() && boundCamera == null) bindCamera()
     }
 
     override fun onStop() {
         foreground = false
+        inertial?.stop()
         health.setPaused(true)
         super.onStop()
     }
@@ -119,6 +125,7 @@ class MainActivity : AppCompatActivity() {
     private fun controls() {
         binding.btnStartStop.setOnClickListener {
             paused = !paused
+            if (paused || !foreground) inertial?.stop() else inertial?.start()
             health.setPaused(paused || !foreground)
             binding.btnStartStop.text = if (paused) "START" else "STOP"
             binding.btnStartStop.backgroundTintList = ColorStateList.valueOf(
@@ -209,6 +216,7 @@ class MainActivity : AppCompatActivity() {
                         .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888).build()
                     val next = CameraAnalyzer(health, sequence, sourceTimestamp, inferenceExecutor, { if (modelReady) depthEngine else null },
                         { currentScale }, research, ::recordResearch, ::retireModel) { telemetry = it }
+                    next.onInertialFrame = { image,key,arrival -> inertial?.frame(image,key,arrival) }
                     analyzer?.enabled = false
                     boundCamera?.cameraInfo?.cameraState?.removeObservers(this)
                     if (useCases.isNotEmpty()) cameraProvider?.unbind(*useCases)
@@ -217,6 +225,7 @@ class MainActivity : AppCompatActivity() {
                     cameraProvider = provider
                     analyzer = next
                     boundCamera = provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, *useCases)
+                    boundCamera?.let { inertial?.configureCamera(it.cameraInfo) }
                     boundCamera?.cameraInfo?.cameraState?.observe(this) { state ->
                         if (state.error != null) health.cameraFailure()
                     }
@@ -331,6 +340,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         destroyed = true
+        inertial?.close()
         health.setPaused(true)
         watchdog.shutdownNow()
         audio.stop()

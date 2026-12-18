@@ -1,8 +1,8 @@
 name: HE-001 iOS parity
 on:
   push:
-    branches: [fix/he-001-ios-parity, fix/he-002-cross-platform, research/he-003-reproducible-baseline]
-    paths: ['ios/**', 'tests/golden_test_cases.json', 'tests/he002_health_cases.json', '.github/workflows/he001_ios_parity.yml']
+    branches: [fix/he-001-ios-parity, fix/he-002-cross-platform, research/he-003-reproducible-baseline, research/he-006-imu-geometry]
+    paths: ['ios/**', 'tests/golden_test_cases.json', 'tests/he002_health_cases.json', 'tests/he006_geometry_cases.json', '.github/workflows/he001_ios_parity.yml']
   workflow_dispatch:
 concurrency:
   group: he001-ios-parity-${{ github.ref }}
