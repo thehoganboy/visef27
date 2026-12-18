@@ -1,0 +1,52 @@
+import unittest
+import numpy as np
+from calibration_methods import fit, predict, legacy
+from calibration_evaluation import Errors
+from calibrate_depth import split
+
+
+class CalibrationTests(unittest.TestCase):
+    def test_known_inverse_relation_robust_fit(self):
+        raw = np.linspace(100,1000,1000)
+        depth = 100/(.002*raw+.1)
+        contaminated = depth.copy()
+        contaminated[::30] *= 5
+        artifact = fit(raw,contaminated,"M1")
+        prediction, _, _ = predict(artifact,raw)
+        self.assertLess(np.median(abs(prediction-depth)/depth),.03)
+        self.assertTrue(np.all(np.diff(prediction)<=0))
+
+    def test_pchip_monotonic_domain_and_invalid(self):
+        raw = np.linspace(100,1000,1000)
+        for artifact in (legacy(),fit(raw,100000/raw,"M2",16)):
+            low, high = artifact["raw_support"]
+            prediction, near, far = predict(artifact,np.r_[np.nan,np.inf,0,low-1,low,high,high+1])
+            self.assertTrue(np.isnan(prediction[:3]).all())
+            self.assertEqual(near.tolist(),[False]*6+[True])
+            self.assertEqual(far.tolist(),[False]*3+[True]+[False]*3)
+            self.assertTrue(np.all(np.diff(predict(artifact,np.linspace(low,high,1000))[0])<=1e-10))
+        with self.assertRaises(ValueError):
+            fit(np.ones(100),np.ones(100),"M1")
+
+    def test_three_groups_and_duplicate_content(self):
+        rows = [dict(group=str(i),rgb_sha256=str(i),depth_sha256=str(i)) for i in range(20)]
+        groups = split(rows)
+        self.assertEqual(groups,split(rows))
+        memberships = [{r["group"] for r in part} for part in groups.values()]
+        self.assertFalse(any(a&b for i,a in enumerate(memberships) for b in memberships[:i]))
+        groups["test"][0]["rgb_sha256"] = groups["calibration"][0]["rgb_sha256"]
+        with self.assertRaises(ValueError):
+            split(rows)
+
+    def test_error_histogram_and_directional_errors(self):
+        metric = Errors()
+        metric.add(np.array([30.,50.,100.,0,np.nan]),np.array([150.,60.,90.,20.,10.]))
+        result = metric.report()
+        self.assertEqual(result["near_as_far_rate"],.5)
+        self.assertEqual(result["farther_zone_rate"],1/3)
+        self.assertEqual(result["positive_error_p95"]["lower_cm"],120)
+        self.assertEqual(result["p95_absolute_error"]["upper_cm"],121)
+
+
+if __name__ == "__main__":
+    unittest.main()
