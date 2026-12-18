@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.horuseyes.app.health.SystemHealthTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-18T07:43:04" hostname="DESKTOP-ST3RSIN" time="2.19">
+  <properties/>
+  <testcase name="measureHostOverhead" classname="com.horuseyes.app.health.SystemHealthTest" time="2.062"/>
+  <testcase name="independentWatchdogRejectsBlockedInference" classname="com.horuseyes.app.health.SystemHealthTest" time="0.01"/>
+  <testcase name="hundredHealthRecoveries" classname="com.horuseyes.app.health.SystemHealthTest" time="0.014"/>
+  <testcase name="sharedFaultTraces" classname="com.horuseyes.app.health.SystemHealthTest" time="0.028"/>
+  <testcase name="audioInitDisconnectAnd100Recoveries" classname="com.horuseyes.app.health.SystemHealthTest" time="0.058"/>
+  <testcase name="criticalCoastsThenEmitsOnlyFaultPcm" classname="com.horuseyes.app.health.SystemHealthTest" time="0.003"/>
+  <testcase name="freshLossResultCannotExtendRetainedHazard" classname="com.horuseyes.app.health.SystemHealthTest" time="0.003"/>
+  <testcase name="visualEvidenceFaultAndRecovery" classname="com.horuseyes.app.health.SystemHealthTest" time="0.008"/>
+  <system-out><![CDATA[[HE-002 Kotlin host] guard=false iterations=10000 cpu_us/iter=78.125 p95_us=278.800 sampled_used_heap_kib=7199
+[HE-002 Kotlin host] guard=true iterations=10000 cpu_us/iter=87.500 p95_us=282.000 sampled_used_heap_kib=10426
+[HE-002 Kotlin] Independent watchdog observed inference stall with advancing camera
+[HE-002 Kotlin] 100 health fault/recovery cycles detected at 500 ms and expired by 610 ms
+[HE-002 Kotlin] 11 shared traces, 67 fault-injection steps
+[HE-002 Kotlin] 100 mock AudioTrack sessions opened, 100 closed, peak one live session
+[HE-002 Kotlin] Production PCM writer emitted localized hazard, centered fault, pause silence
+[HE-002 Kotlin] Sampled luma and disparity fault injection and recovery passed
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
