@@ -43,6 +43,8 @@ final class DepthEngine: ObservableObject {
               let kind = metadata["artifact_kind"] as? String,
               ["mlpackage", "mlmodelc"].contains(kind),
               pins[kind] == digest(data),
+              let shape = metadata["input_shape"] as? [Int], shape.count == 4,
+              shape[0] == 1, shape[1] == 3,
               let modelURL = Bundle.main.url(forResource: "DepthModel", withExtension: kind),
               verifyArtifact(modelURL, metadata: metadata) else {
             print("[CoreML] DEGRADED: approved model and exact artifact metadata required")
@@ -54,7 +56,7 @@ final class DepthEngine: ObservableObject {
 
         do {
             let compiled = kind == "mlmodelc" ? modelURL : try MLModel.compileModel(at: modelURL)
-            loadModel(at: compiled, configuration: configuration)
+            loadModel(at: compiled, configuration: configuration, width: shape[3], height: shape[2])
         } catch {
             print("[CoreML] Model compilation failed: " + String(describing: error))
         }
@@ -87,9 +89,15 @@ final class DepthEngine: ObservableObject {
         return !failed && seen == Set(files.keys)
     }
 
-    private func loadModel(at url: URL, configuration: MLModelConfiguration) {
+    private func loadModel(at url: URL, configuration: MLModelConfiguration, width: Int, height: Int) {
         do {
             let model = try MLModel(contentsOf: url, configuration: configuration)
+            let inputs = model.modelDescription.inputDescriptionsByName
+            guard inputs.count == 1, let image = inputs["x"]?.imageConstraint,
+                  image.pixelsWide == width, image.pixelsHigh == height else {
+                print("[CoreML] Model image input differs from approved metadata")
+                return
+            }
             self.mlModel = model
             self.vnModel = try VNCoreMLModel(for: model)
             print("[HorusEyes] Core ML DepthModel loaded successfully on Apple Neural Engine.")

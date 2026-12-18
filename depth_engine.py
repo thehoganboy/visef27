@@ -376,39 +376,24 @@ class DepthEstimator:
             raise ValueError('Manifest input signature mismatch')
         self.ort_input_name = signature.name
         self.input_size = (signature.shape[3], signature.shape[2])
-        self.mean = np.array(spec['preprocessing']['mean'], dtype=np.float32)
-        self.std = np.array(spec['preprocessing']['std'], dtype=np.float32)
+        preprocessing = spec['preprocessing']
+        if (preprocessing['color'], preprocessing['layout'], preprocessing['resize']) != (
+                'RGB', 'NCHW', 'bilinear fixed input geometry'):
+            raise ValueError('Unsupported manifest preprocessing')
+        self.mean = np.array(preprocessing['mean'], dtype=np.float32)
+        self.std = np.array(preprocessing['std'], dtype=np.float32)
+        self.input_scale = np.float32(preprocessing['scale'])
         self.use_onnx = True
 
     def infer_depth(self, frame_bgr: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
-        """
-        Suy luận ma trận độ sâu từ khung hình BGR với tốc độ cao.
-        Returns:
-            (depth_norm, depth_raw)
-            - depth_norm: uint8 [0, 255] phục vụ hiển thị heatmap
-            - depth_raw: float32 disparity gốc từ MiDaS
-        """
+        """Return display normalization and raw disparity from the approved ONNX."""
         h, w = frame_bgr.shape[:2]
-        if self.use_onnx:
-            rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
-            resized = cv2.resize(rgb, self.input_size, interpolation=cv2.INTER_LINEAR)
-            norm = ((resized.astype(np.float32) / 255.0 - self.mean) / self.std).transpose(2, 0, 1)[np.newaxis, ...]
-            out = self.ort_session.run(None, {self.ort_input_name: norm})[0].squeeze()
-            depth_raw = cv2.resize(out, (w, h), interpolation=cv2.INTER_LINEAR)
-        else:
-            torch = self._torch
-            F = self._F
-            with torch.inference_mode():
-                frame_rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
-                input_batch = self.transform(frame_rgb).to(self.device)
-                prediction = self.model(input_batch)
-                prediction = F.interpolate(
-                    prediction.unsqueeze(1),
-                    size=frame_bgr.shape[:2],
-                    mode="bilinear",
-                    align_corners=False,
-                ).squeeze()
-                depth_raw = prediction.cpu().numpy().astype(np.float32)
+        rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
+        resized = cv2.resize(rgb, self.input_size, interpolation=cv2.INTER_LINEAR)
+        normalized = (resized.astype(np.float32) * self.input_scale - self.mean) / self.std
+        tensor = normalized.transpose(2, 0, 1)[None]
+        output = self.ort_session.run(None, {self.ort_input_name: tensor})[0].squeeze()
+        depth_raw = cv2.resize(output, (w, h), interpolation=cv2.INTER_LINEAR)
 
         d_min = depth_raw.min()
         d_max = depth_raw.max()
