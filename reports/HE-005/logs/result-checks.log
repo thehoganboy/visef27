@@ -1,0 +1,11 @@
+known-v1 NYU_KNOWN PASS: shared pixels 9794110 images 32 groups 32
+known-v1 TUM_KNOWN PASS: shared pixels 7338880 images 32 groups 1
+synthetic-final SYNTHETIC_ALL PASS: shared pixels 2400399 images 32 groups 8
+synthetic-final SYNTHETIC_CALIBRATION PASS: shared pixels 1186112 images 16 groups 4
+synthetic-final SYNTHETIC_VALIDATION PASS: shared pixels 614400 images 8 groups 2
+synthetic-final SYNTHETIC_TEST PASS: shared pixels 599887 images 8 groups 2
+Stage A B0 PASS actual repeat count: 20
+Stage A B0-4x3 PASS actual repeat count: 20
+Stage A C1 PASS actual repeat count: 20
+Stage A C1-4x3 PASS actual repeat count: 20
+PASS production paths and manifest unchanged relative to base (Git line-ending normalization)

@@ -1,0 +1,11 @@
+# Preserve the exact bytes of hashed research evidence across Windows/macOS checkouts.
+/reports/HE-005/** -text whitespace=cr-at-eol
+/reports/HE-005/logs/*.log -text whitespace=cr-at-eol,-blank-at-eof
+/models/research-manifest.json -text whitespace=cr-at-eol
+/research_depth_models.py text eol=lf
+/screen_depth_models.py text eol=lf
+/benchmark_model_selection.py text eol=lf
+/blender_near_range.py text eol=lf
+/near_range_geometry.py text eol=lf
+/prepare_blender_index.py text eol=lf
+/validate_near_capture.py text eol=lf

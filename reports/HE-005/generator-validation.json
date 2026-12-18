@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "data_kind": "SYNTHETIC",
+  "images": 32,
+  "geometry_groups": {
+    "box": [
+      "test"
+    ],
+    "chair": [
+      "calibration"
+    ],
+    "corridor": [
+      "calibration"
+    ],
+    "low": [
+      "validation"
+    ],
+    "overhead": [
+      "calibration"
+    ],
+    "plane": [
+      "validation"
+    ],
+    "pole": [
+      "test"
+    ],
+    "table": [
+      "calibration"
+    ]
+  },
+  "plane": {
+    "max_error_m": 1.4901161193847656e-07,
+    "ray_corner_m": 0.51993727684021,
+    "optical_corner_m": 0.40000003576278687,
+    "rgb_sha256": "8b758adf927021bbb24fd1529003bdf20e3c212ac9c74ab6940afc1e0f112344",
+    "depth_sha256": "fff2ce8e69be3d54cc5cb881ab23e346de9ae1115be8770458f497634ce5a78c"
+  },
+  "source": "Blender 4.5.9 CPU Cycles/BVH",
+  "limitation": "Pixel-center geometry GT; RGB uses antialiasing. Thin-object boundary pixels may mix surfaces."
+}
