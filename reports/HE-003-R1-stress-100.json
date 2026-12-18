@@ -1,0 +1,16 @@
+{
+  "kind": "synthetic aggregation replay",
+  "frames": 100,
+  "shape": [
+    480,
+    640
+  ],
+  "host": "Windows-11-10.0.26300-SP0",
+  "baseline_rss_bytes": 89980928,
+  "sampled_peak_rss_bytes": 96546816,
+  "os_peak_working_set_bytes": 112517120,
+  "final_rss_bytes": 94633984,
+  "traced_peak_bytes": 21199553,
+  "traced_retained_bytes": 3392433,
+  "eligible": 30720000
+}

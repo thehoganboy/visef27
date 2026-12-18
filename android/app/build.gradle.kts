@@ -3,6 +3,14 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val depthManifestDir = layout.buildDirectory.dir("generated/depthManifest/assets")
+val depthManifestAssets by tasks.registering(Copy::class) {
+    from(rootProject.file("../models/manifest.json"))
+    rename { "depth-model-manifest.json" }
+    into(depthManifestDir)
+}
+tasks.named("preBuild") { dependsOn(depthManifestAssets) }
+
 android {
     namespace = "com.horuseyes.app"
     compileSdk = 34
@@ -14,7 +22,7 @@ android {
         versionCode = 1
         versionName = "2.0"
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "com.horuseyes.app.vision.DepthSmokeInstrumentation"
     }
 
     buildTypes {
@@ -47,7 +55,9 @@ android {
         noCompress.add("onnx")
     }
 
+    sourceSets.getByName("main").assets.srcDir(depthManifestDir)
     sourceSets.getByName("test").resources.srcDir(rootProject.file("../tests"))
+    sourceSets.getByName("androidTest").assets.srcDir(rootProject.file("../tests/fixtures/he003"))
     // The JVM tests exercise the coordinator and PCM writer with an injected sink.
     testOptions.unitTests.isReturnDefaultValues = true
 }

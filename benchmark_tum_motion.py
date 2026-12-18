@@ -520,4 +520,6 @@ def print_console_summary(a):
 
 
 if __name__ == "__main__":
-    run_benchmark()
+    raise SystemExit("LEGACY_UNVALIDATED: archived telemetry and plots use heuristic hazard "
+                     "labels without independent object/TTC ground truth. Use benchmark_master_suite.py "
+                     "for RGB-D depth metrics or test_pipeline.py --synthetic-depth for regression.")

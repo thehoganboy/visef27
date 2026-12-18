@@ -1,0 +1,310 @@
+HE-003-R2 final local tests
+=== research ===
+{"mode": "RESEARCH", "model_id": "android/app/src/main/assets/midas_small.onnx", "calibration_status": "UNVERIFIED", "integrity": "VALID", "inference": "AVAILABLE", "image_sha256": "88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5", "latency_ms": 425.19479990005493, "projected_distance": "Unverified PCHIP projection"}
+libpng warning: iCCP: known incorrect sRGB profile
+=== depth ===
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 15.692s
+
+OK
+libpng warning: iCCP: known incorrect sRGB profile
+=== health ===
+[HE-002 Python] Concurrent capture snapshot published 100 coherent frame/ID/time tuples
+[Audio] Canh bao: Khong the mo thiet bi am thanh (injected create failure). Chay che do im lang.
+[HE-002 Python] 100 mock audio sessions opened, 100 closed, peak one live session
+[HE-002 Python] 100 mock camera reconnects, 100 handles released on one capture worker
+[HE-002 Python] Production callback emitted localized hazard, then centered fault, then pause silence
+[HE-002 Python] 100 health fault/recovery cycles detected at 500 ms and expired by 610 ms
+[Inference] CALIBRATION_UNVERIFIED. Restart after correcting model configuration.
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 1.787s
+
+OK
+[HE-002 Python] 11 shared traces, 67 fault-injection steps
+[HE-002 Python] Independent watchdog fired with camera advancing and DesktopInference blocked
+=== pipeline ===
+================================================================================
+  HORUSEYES 2.0 — COMPREHENSIVE SAFETY & RED-TEAM UNIT TEST SUITE
+================================================================================
+[HE-001 Python] Shared decision fixtures: 6 sequences, 27 frames PASS
+[HE-001 Python] Seeded ordering, thresholds, uncertainty, ties: 512 trials PASS
+[HE-001 Python] Detection → production callback PCM: urgent onset, winner pan, zero proximity, coast, expiry, fault, stale-hazard replacement PASS
+=== [GIAI ĐOẠN 1] Kiểm toán Tĩnh, Bảo mật & Đồng bộ Đa nền tảng ===
+  [Audit 1.1] Quét mã nguồn Spatial Flip: PASS (Không có cv2.flip trước Depth AI)
+  [Audit 1.1] Toán học Không gian: Obstacle x=549, pan=+0.72
+  [Audit 1.1] Định vị Mối nguy: Hazard Direction = 'RIGHT', Safe Dir = 'NONE'
+  -> Spatial Orientation Audit: PASS!
+  [Audit 1.2] Supply-Chain: 100% Không có torch.hub.load lúc runtime: PASS!
+  [Audit 1.2] VideoCapture URL Whitelist Guard: PASS!
+  [Audit 1.3] Đồng bộ Python config.py <-> Android Config.kt (11 nodes & all thresholds): PASS!
+  [Audit 1.4] Đồng bộ Python config.py <-> iOS Config.swift (11 nodes & all thresholds): PASS!
+  -> GIAI ĐOẠN 1: HOÀN TẤT PASS 100%!
+
+=== [GIAI ĐOẠN 2] Tra Tấn Toán Học & Số Học Dấu Phẩy Động ===
+  [Torture 2.1] PCHIP Spline (10,000 pts Monotonic, Bounded [13, 350], NaN Preservation): PASS!
+  [Torture 2.2] Kinematics Regression v_z với Large Unix Timestamp: 100.00 cm/s (Target: 100 +- 2 cm/s)
+  [Torture 2.2] Kinematics Time-Shift & Duplicate Frame Protection: PASS!
+  [Torture 2.3] Constant-Power Pan 0.0: Peak Left=0.3938, Peak Right=0.3938
+  [Torture 2.3] Pan +0.80 ILD: Peak Left=0.1289, Peak Right=0.4045
+  [Torture 2.3] DSP NaN/Inf Injection Immunity & Limiter Guard: PASS!
+  -> GIAI ĐOẠN 2: HOÀN TẤT PASS 100%!
+
+=== [KIỂM TRA CÁC MÔ-ĐUN PIPELINE CÒN LẠI] ===
+  Overhead Hazard Detection: PASS!
+[AutoTorch] ĐÈN FLASH BẬT — Môi trường quá tối
+  AutoTorch Flash Activation: PASS!
+  TelemetryHUD Canvas: PASS!
+  Sector Safety Score (1000 Monte Carlo Iterations): PASS!
+  -> PIPELINE MODULES: ALL PASS!
+
+================================================================================
+  TẤT CẢ CÁC BÀI KIỂM ĐỊNH VÀ TRA TẤN TOÁN HỌC ĐỀU PASS 100%!
+================================================================================
+=== android ===
+> Task :app:checkKotlinGradlePluginConfigurationErrors
+> Task :app:depthManifestAssets UP-TO-DATE
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:dataBindingMergeDependencyArtifactsDebug UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:dataBindingGenBaseClassesDebug UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:mergeDebugShaders UP-TO-DATE
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:compressDebugAssets UP-TO-DATE
+> Task :app:desugarDebugFileDependencies UP-TO-DATE
+> Task :app:checkDebugDuplicateClasses UP-TO-DATE
+> Task :app:mergeExtDexDebug UP-TO-DATE
+> Task :app:mergeLibDexDebug UP-TO-DATE
+> Task :app:mergeDebugJniLibFolders UP-TO-DATE
+> Task :app:mergeDebugNativeLibs UP-TO-DATE
+> Task :app:stripDebugDebugSymbols UP-TO-DATE
+> Task :app:validateSigningDebug UP-TO-DATE
+> Task :app:writeDebugAppMetadata UP-TO-DATE
+> Task :app:writeDebugSigningConfigVersions UP-TO-DATE
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:dataBindingMergeDependencyArtifactsDebugAndroidTest UP-TO-DATE
+> Task :app:generateDebugAndroidTestResValues UP-TO-DATE
+> Task :app:generateDebugAndroidTestResources UP-TO-DATE
+> Task :app:mergeDebugAndroidTestResources UP-TO-DATE
+> Task :app:dataBindingGenBaseClassesDebugAndroidTest UP-TO-DATE
+> Task :app:checkDebugAndroidTestAarMetadata UP-TO-DATE
+> Task :app:mapDebugAndroidTestSourceSetPaths UP-TO-DATE
+> Task :app:processDebugAndroidTestManifest UP-TO-DATE
+> Task :app:processDebugAndroidTestResources UP-TO-DATE
+> Task :app:javaPreCompileDebugAndroidTest UP-TO-DATE
+> Task :app:mergeDebugAndroidTestShaders UP-TO-DATE
+> Task :app:compileDebugAndroidTestShaders NO-SOURCE
+> Task :app:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :app:mergeDebugAndroidTestAssets UP-TO-DATE
+> Task :app:compressDebugAndroidTestAssets UP-TO-DATE
+> Task :app:desugarDebugAndroidTestFileDependencies UP-TO-DATE
+> Task :app:checkDebugAndroidTestDuplicateClasses UP-TO-DATE
+> Task :app:mergeExtDexDebugAndroidTest UP-TO-DATE
+> Task :app:mergeLibDexDebugAndroidTest UP-TO-DATE
+> Task :app:mergeDebugAndroidTestJniLibFolders UP-TO-DATE
+> Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :app:validateSigningDebugAndroidTest UP-TO-DATE
+> Task :app:writeDebugAndroidTestSigningConfigVersions UP-TO-DATE
+> Task :app:compileDebugKotlin
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:dexBuilderDebug
+> Task :app:mergeDebugGlobalSynthetics UP-TO-DATE
+> Task :app:mergeDebugJavaResource UP-TO-DATE
+> Task :app:mergeProjectDexDebug
+> Task :app:compileDebugAndroidTestKotlin
+> Task :app:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :app:dexBuilderDebugAndroidTest UP-TO-DATE
+> Task :app:mergeDebugAndroidTestGlobalSynthetics UP-TO-DATE
+> Task :app:processDebugAndroidTestJavaRes UP-TO-DATE
+> Task :app:mergeDebugAndroidTestJavaResource UP-TO-DATE
+> Task :app:mergeProjectDexDebugAndroidTest UP-TO-DATE
+> Task :app:packageDebugAndroidTest UP-TO-DATE
+> Task :app:createDebugAndroidTestApkListingFileRedirect UP-TO-DATE
+> Task :app:assembleDebugAndroidTest UP-TO-DATE
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect UP-TO-DATE
+> Task :app:assembleDebug
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:testDebugUnitTest
+
+BUILD SUCCESSFUL in 22s
+74 actionable tasks: 11 executed, 63 up-to-date
+=== swift ===
+Building for debugging...
+[Computing dependencies]
+[Using on-disk description]
+Build complete! (3.22 secs)
+warning: unable to create symbolic link at C:\Users\DELL\.codex\worktrees\33d7\visef27 project\ios\.build\debug: encountered an I/O error (code: 512) while reading C:\Users\DELL\.codex\worktrees\33d7\visef27 project\ios\.build\debug
+Test Suite 'All tests' started at 2026-12-18 14:25:02.416
+
+Test Suite 'Debug-windows-x86_64.xctest' started at 2026-12-18 14:25:02.422
+
+Test Suite 'AudioDeliveryTests' started at 2026-12-18 14:25:02.422
+
+Test Case 'AudioDeliveryTests.testAcceptanceToPCMWithoutWatchdogBenchmark' started at 2026-12-18 14:25:02.422
+
+[HE-002-R2 Swift HOST] 60 finish-acceptance-call-to-first-PCM-block trials (gate + publication + render), no watchdog; P50=0.312 ms P95=0.988 ms P99=3.259 ms
+
+Test Case 'AudioDeliveryTests.testAcceptanceToPCMWithoutWatchdogBenchmark' passed (0.336 seconds)
+
+Test Case 'AudioDeliveryTests.testAcceptanceToPacedPCMOnSeparateOwnerBenchmark' started at 2026-12-18 14:25:02.759
+
+[HE-002-R2 Swift HOST] 60 accepted-gate-to-PCM trials on separate render owner, 10 ms paced mock callback, 44.1 kHz/441 frames; P50=12.759 ms P95=25.388 ms P99=27.593 ms
+
+Test Case 'AudioDeliveryTests.testAcceptanceToPacedPCMOnSeparateOwnerBenchmark' passed (1.038 seconds)
+
+Test Case 'AudioDeliveryTests.testConcurrentAcceptanceWatchPauseAndPCM' started at 2026-12-18 14:25:03.797
+
+[HE-002-R2 Swift] concurrent acceptance/watchdog/pause/mute and 2000 render blocks recovered without stale coordinates PASS
+
+Test Case 'AudioDeliveryTests.testConcurrentAcceptanceWatchPauseAndPCM' passed (0.817 seconds)
+
+Test Case 'AudioDeliveryTests.testCriticalReachesFirstCallbackBeforeAudioReadinessHeartbeat' started at 2026-12-18 14:25:04.614
+
+Test Case 'AudioDeliveryTests.testCriticalReachesFirstCallbackBeforeAudioReadinessHeartbeat' passed (0.007 seconds)
+
+Test Case 'AudioDeliveryTests.testDelayedWatchdogAndLateCompletionCannotOverwritePause' started at 2026-12-18 14:25:04.621
+
+Test Case 'AudioDeliveryTests.testDelayedWatchdogAndLateCompletionCannotOverwritePause' passed (0.001 seconds)
+
+Test Case 'AudioDeliveryTests.testFailedReadCannotRestoreExpiredOrPausedCoordinates' started at 2026-12-18 14:25:04.622
+
+[HE-002-R2 Swift] injected one-shot read misses: expiry, pause, mute, resume reject cached coordinates PASS
+
+Test Case 'AudioDeliveryTests.testFailedReadCannotRestoreExpiredOrPausedCoordinates' passed (0.004 seconds)
+
+Test Case 'AudioDeliveryTests.testOriginalCoastDeadlineExpiresInsidePCMWithoutPublisher' started at 2026-12-18 14:25:04.627
+
+[HE-002-R2 Swift] original 600 ms retention deadline enforced inside PCM block with watchdog/publication stalled PASS
+
+Test Case 'AudioDeliveryTests.testOriginalCoastDeadlineExpiresInsidePCMWithoutPublisher' passed (0.013 seconds)
+
+Test Case 'AudioDeliveryTests.testWarningAndInvalidDeadlinesFailClosed' started at 2026-12-18 14:25:04.639
+
+Test Case 'AudioDeliveryTests.testWarningAndInvalidDeadlinesFailClosed' passed (0.002 seconds)
+
+Test Suite 'AudioDeliveryTests' passed at 2026-12-18 14:25:04.642
+
+	 Executed 8 tests, with 0 failures (0 unexpected) in 2.219 (2.219) seconds
+
+Test Suite 'AuditorySafetyTests' started at 2026-12-18 14:25:04.642
+
+Test Case 'AuditorySafetyTests.test512RandomizedOrderBoundaryAndTies' started at 2026-12-18 14:25:04.642
+
+[HE-001 iOS] 512 seeded ordering, boundary, uncertainty, tie trials PASS
+
+Test Case 'AuditorySafetyTests.test512RandomizedOrderBoundaryAndTies' passed (0.077 seconds)
+
+Test Case 'AuditorySafetyTests.testConcurrentMailboxCoherence' started at 2026-12-18 14:25:04.718
+
+[HE-001 iOS] 20,000 concurrent publications/read attempts yielded coherent snapshots PASS
+
+Test Case 'AuditorySafetyTests.testConcurrentMailboxCoherence' passed (0.03 seconds)
+
+Test Case 'AuditorySafetyTests.testDecisionToPCMHostBenchmark' started at 2026-12-18 14:25:04.748
+
+[HE-001 iOS HOST] 60 synchronous publication-to-first-PCM-block trials, 44.1 kHz, 441 frames P50=0.500 ms P95=0.918 ms P99=0.984 ms
+
+Test Case 'AuditorySafetyTests.testDecisionToPCMHostBenchmark' passed (0.182 seconds)
+
+Test Case 'AuditorySafetyTests.testSharedFixtures' started at 2026-12-18 14:25:04.930
+
+[HE-001 iOS] Shared fixtures 6 sequences, 27 frames PASS
+
+Test Case 'AuditorySafetyTests.testSharedFixtures' passed (0.031 seconds)
+
+Test Case 'AuditorySafetyTests.testTrackIDsSurviveReorderingAndTTCAreIndependent' started at 2026-12-18 14:25:04.961
+
+[HE-001 iOS] Stable tracks, independent TTC, repeated timestamps PASS
+
+Test Case 'AuditorySafetyTests.testTrackIDsSurviveReorderingAndTTCAreIndependent' passed (0.008 seconds)
+
+Test Case 'AuditorySafetyTests.testTrackingAndDetectionToPCM' started at 2026-12-18 14:25:04.969
+
+[HE-001 iOS] Production detection → tracking → coordinator → PCM preemption/coast/expiry/fault PASS
+
+Test Case 'AuditorySafetyTests.testTrackingAndDetectionToPCM' passed (0.083 seconds)
+
+Test Suite 'AuditorySafetyTests' passed at 2026-12-18 14:25:05.052
+
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.41 (0.41) seconds
+
+Test Suite 'SystemHealthTests' started at 2026-12-18 14:25:05.052
+
+Test Case 'SystemHealthTests.testAudioRecovery100CyclesAndNoDuplicateSession' started at 2026-12-18 14:25:05.052
+
+[HE-002-R1 Swift] 100 mock audio recovery cycles, peak one native session PASS
+
+Test Case 'SystemHealthTests.testAudioRecovery100CyclesAndNoDuplicateSession' passed (0.009 seconds)
+
+Test Case 'SystemHealthTests.testCriticalRetentionRecoveryThroughPCM' started at 2026-12-18 14:25:05.061
+
+[HE-002-R1 Swift] UNKNOWN recovery retained critical PCM, expiry emitted fault PASS
+
+Test Case 'SystemHealthTests.testCriticalRetentionRecoveryThroughPCM' passed (0.001 seconds)
+
+Test Case 'SystemHealthTests.testHE002SharedTraces' started at 2026-12-18 14:25:05.063
+
+[HE-002-R1 Swift] 11 shared HE-002 traces, 67 transitions PASS
+
+Test Case 'SystemHealthTests.testHE002SharedTraces' passed (0.009 seconds)
+
+Test Case 'SystemHealthTests.testHealthGateHostBenchmark' started at 2026-12-18 14:25:05.072
+
+[HE-002-R1 Swift HOST] health gate 1000 trials P50=8.000 us P95=9.400 us P99=23.000 us
+
+Test Case 'SystemHealthTests.testHealthGateHostBenchmark' passed (0.01 seconds)
+
+Test Case 'SystemHealthTests.testQualityAndUntrustedFallback' started at 2026-12-18 14:25:05.082
+
+Test Case 'SystemHealthTests.testQualityAndUntrustedFallback' passed (0.009 seconds)
+
+Test Suite 'SystemHealthTests' passed at 2026-12-18 14:25:05.092
+
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.039 (0.039) seconds
+
+Test Suite 'Debug-windows-x86_64.xctest' passed at 2026-12-18 14:25:05.092
+
+	 Executed 19 tests, with 0 failures (0 unexpected) in 2.669 (2.669) seconds
+
+Test Suite 'All tests' passed at 2026-12-18 14:25:05.092
+
+	 Executed 19 tests, with 0 failures (0 unexpected) in 2.669 (2.669) seconds
+
+◊ Test run started.
+
+→ Testing Library Version: 6.4.3 (ba0861fb203553c)
+
+→ Target Platform: x86_64-unknown-windows-msvc
+
+√ Test run with 0 tests in 0 suites passed after 0.007 seconds.
+
+JUnit com.horuseyes.app.budget.AuditorySafetyTest: tests=4 failures=0 errors=0
+JUnit com.horuseyes.app.health.ResearchDepthTest: tests=3 failures=0 errors=0
+JUnit com.horuseyes.app.health.SystemHealthTest: tests=8 failures=0 errors=0

@@ -1,0 +1,66 @@
+{
+  "input_sha256": "88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5",
+  "manifest_sha256": "e2492d656c382a424afad2a774763bc9cb8e48ce80f87a19a8014e591d21e6ad",
+  "input_source": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/astronaut.png",
+  "data_kind": "real photograph, no depth ground truth",
+  "host": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.6",
+  "numpy": "2.3.5",
+  "onnxruntime": "1.30.0",
+  "opencv": "4.11.0",
+  "trials": 10,
+  "warmup": 1,
+  "threads": 2,
+  "models": {
+    "android/app/src/main/assets/midas_small.onnx": {
+      "status": "PASS_REAL_INFERENCE",
+      "raw_min": 51.33919143676758,
+      "raw_max": 1097.5263671875,
+      "latency_ms_p50": 153.2616,
+      "latency_ms_p95": 172.214685,
+      "calibration_compatibility": "UNVERIFIED"
+    },
+    "android/app/src/main/assets/midas_small_int8.onnx": {
+      "status": "PASS_REAL_INFERENCE",
+      "raw_min": 70.9166488647461,
+      "raw_max": 1115.890380859375,
+      "latency_ms_p50": 438.9283,
+      "latency_ms_p95": 470.746665,
+      "calibration_compatibility": "UNVERIFIED"
+    },
+    "midas_small_128.onnx": {
+      "status": "INVALID",
+      "reason": "Missing ONNX external data: C:\\Users\\DELL\\.codex\\worktrees\\33d7\\visef27 project\\midas_small_128.onnx.data"
+    },
+    "midas_small_160.onnx": {
+      "status": "INVALID",
+      "reason": "Missing ONNX external data: C:\\Users\\DELL\\.codex\\worktrees\\33d7\\visef27 project\\midas_small_160.onnx.data"
+    },
+    "midas_small_192.onnx": {
+      "status": "INVALID",
+      "reason": "Missing ONNX external data: C:\\Users\\DELL\\.codex\\worktrees\\33d7\\visef27 project\\midas_small_192.onnx.data"
+    },
+    "midas_small_256.onnx": {
+      "status": "INVALID",
+      "reason": "Missing ONNX external data: C:\\Users\\DELL\\.codex\\worktrees\\33d7\\visef27 project\\midas_small_256.onnx.data"
+    },
+    "model-small-int8.onnx": {
+      "status": "PASS_REAL_INFERENCE",
+      "raw_min": 0.0,
+      "raw_max": 1177.89453125,
+      "latency_ms_p50": 564.9503,
+      "latency_ms_p95": 593.5696,
+      "calibration_compatibility": "UNVERIFIED"
+    },
+    "model-small.onnx": {
+      "status": "PASS_REAL_INFERENCE",
+      "raw_min": 0.0,
+      "raw_max": 1209.915283203125,
+      "latency_ms_p50": 193.4134,
+      "latency_ms_p95": 218.04138999999998,
+      "calibration_compatibility": "UNVERIFIED"
+    }
+  },
+  "native_android": "NOT_RUN: no device",
+  "native_ios": "NOT_RUN: no approved Core ML artifact/device"
+}

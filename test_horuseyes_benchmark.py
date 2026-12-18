@@ -142,13 +142,7 @@ def run_benchmark(run_nyu: bool = False, nyu_samples: int = 50):
         print("\n" + "=" * 80)
         print("  KIỂM NGHIỆM THỰC NGHIỆM ĐỘ SÂU TRÊN TẬP DỮ LIỆU CHUẨN NYU DEPTH V2")
         print("=" * 80)
-        try:
-            import benchmark_nyu_pipeline
-            benchmark_nyu_pipeline.run_nyu_benchmark(num_samples=nyu_samples, save_reports=True, device="cpu")
-        except Exception as e:
-            print(f"[!] Lỗi khi chạy benchmark NYU: {e}")
-    else:
-        print("\n[*] GỢI Ý: Chạy 'python benchmark_nyu_pipeline.py' hoặc thêm '--nyu' để chạy kiểm nghiệm 100 mẫu NYU Depth V2.")
+        print("[NOT_RUN] Run benchmark_nyu_pipeline.py --help for the explicit RGB-D dataset interface.")
 
     # Lưu ảnh kết quả benchmark
     if viz_frames:

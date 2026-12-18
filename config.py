@@ -35,16 +35,13 @@ MIDAS_MODEL        = "MiDaS_small"
 
 # ── ONNX Model SHA-256 Hash Verification ──────────────────────────────────────
 # Bảng hash SHA-256 xác thực tính toàn vẹn file .onnx trước khi nạp
-ONNX_SHA256_HASHES = {
-    # Tự động cập nhật khi build: sha256sum midas_small_*.onnx
-    # Đặt None để bỏ qua kiểm tra (chế độ dev)
-    "midas_small_128.onnx": None,
-    "midas_small_160.onnx": None,
-    "midas_small_192.onnx": None,
-    "midas_small_256.onnx": None,
-    "model-small.onnx": None,
-    "model-small-int8.onnx": None,
-}
+# This identity cannot silently fall back to another resolution/weight export.
+DEPTH_MODEL_ID = "midas_small_160.onnx"
+import json as _json
+from pathlib import Path as _Path
+_model_manifest = _json.loads((_Path(__file__).parent / "models/manifest.json").read_text())
+DEPTH_CALIBRATION_VERSION = _model_manifest["calibration_version"]
+ONNX_SHA256_HASHES = {_Path(k).name: v["sha256"] for k,v in _model_manifest["models"].items()}
 
 # ── Hiệu chuẩn độ sâu Metric Monotonic (PCHIP Spline / NYU Depth V2) ──────────
 # Các mốc (knot nodes) bám sát trung vị thực nghiệm NYU Depth V2 [13cm - 350cm]:

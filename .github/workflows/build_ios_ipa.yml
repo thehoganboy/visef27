@@ -1,170 +1,61 @@
-name: Build Unsigned iOS IPA (iPhone 14 Sideloadly)
+name: Build unsigned iOS test IPA
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master, research/he-003-reproducible-baseline]
+    paths: ['ios/**', 'models/manifest.json', '.github/workflows/build_ios_ipa.yml']
   workflow_dispatch:
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   build-ios:
-    name: Build Native iOS IPA (macOS Latest)
-    runs-on: macos-latest
-
+    runs-on: macos-15-intel
+    timeout-minutes: 25
     steps:
-      - name: Checkout Codebase
-        uses: actions/checkout@v4
-
-      - name: Verify Default Xcode
-        run: |
-          echo "=== Active Xcode Version ==="
-          xcodebuild -version
-          xcode-select -p
-
-      - name: Set up Python 3.10
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
-          cache: 'pip'
-
-      - name: Install CoreML Exporter Dependencies
+          python-version: '3.12'
+      - name: Generate iOS project
         run: |
-          python -m pip install --upgrade pip
-          pip install "torch>=2.0.0,<2.5.0" "torchvision>=0.15.0,<0.20.0" "timm==0.6.13" "coremltools>=7.0" "numpy<2.0.0"
-
-      - name: Pre-cache MiDaS PyTorch Weights and Architecture
-        run: |
-          mkdir -p ~/.cache/torch/hub/checkpoints
-          mkdir -p ios/scripts
-          echo "=== Pre-downloading MiDaS small weights via curl with retry ==="
-          curl -fL --retry 5 --retry-delay 3 -H "User-Agent: Mozilla/5.0" \
-            -o ~/.cache/torch/hub/checkpoints/midas_v21_small_256.pt \
-            "https://github.com/isl-org/MiDaS/releases/download/v2_1/midas_v21_small_256.pt"
-          cp ~/.cache/torch/hub/checkpoints/midas_v21_small_256.pt ios/scripts/midas_v21_small_256.pt
-          ls -la ~/.cache/torch/hub/checkpoints/midas_v21_small_256.pt ios/scripts/midas_v21_small_256.pt
-          SIZE=$(wc -c < ios/scripts/midas_v21_small_256.pt | tr -d ' ')
-          echo "Downloaded weights size: $SIZE bytes"
-          [ "$SIZE" -gt 50000000 ] || { echo "FATAL: Weights file too small ($SIZE bytes)"; exit 1; }
-
-          echo "=== Pre-cloning MiDaS repository to local cache ==="
-          git clone --depth 1 https://github.com/isl-org/MiDaS.git ios/scripts/MiDaS || true
-          git clone --depth 1 https://github.com/isl-org/MiDaS.git ~/.cache/torch/hub/isl-org_MiDaS_master || true
-          git clone --depth 1 https://github.com/isl-org/MiDaS.git ~/.cache/torch/hub/intel-isl_MiDaS_master || true
-
-      - name: Export MiDaS to Core ML (DepthModel.mlpackage)
-        env:
-          PYTHONUNBUFFERED: "1"
-        run: |
-          python ios/scripts/export_coreml.py > export.log 2>&1 || {
-            echo "=== COREML EXPORTER FAILED! LOG DUMP: ==="
-            cat export.log
-            echo "::error file=ios/scripts/export_coreml.py::$(tail -n 20 export.log | tr '\n' ' ')"
-            echo "### CoreML Exporter Log" >> $GITHUB_STEP_SUMMARY
-            echo '```' >> $GITHUB_STEP_SUMMARY
-            cat export.log >> $GITHUB_STEP_SUMMARY
-            echo '```' >> $GITHUB_STEP_SUMMARY
-            exit 1
-          }
-          cat export.log
-          echo "### CoreML Exporter Log" >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          cat export.log >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          test -d ios/HorusEyes/DepthModel.mlpackage || (echo "FATAL: DepthModel.mlpackage was not created by export_coreml.py!" && exit 1)
-          echo "=== Verified Core ML DepthModel.mlpackage ==="
-          ls -ld ios/HorusEyes/DepthModel.mlpackage
-
-      - name: Upload CoreML Exporter Log
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: coreml-export-log
-          path: export.log
-          if-no-files-found: ignore
-
-      - name: Generate Xcode Project via XcodeGen
-        run: |
-          which xcodegen || brew install xcodegen
+          set -euo pipefail
+          # Homebrew no longer supplies an Intel bottle on this runner image.
+          # Use the official universal release, verified against its published SHA-256.
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" \
+            https://github.com/yonaskolb/XcodeGen/releases/download/2.49.0/xcodegen.artifactbundle.zip
+          printf '%s  %s\n' '06e03a845e559e433f7f74e44c95f40e098ce0a0b9eb55a46fccabd83ed0db18' \
+            "$RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/he002-xcodegen"
+          xcodegen_tool_path="$RUNNER_TEMP/he002-xcodegen/xcodegen.artifactbundle/xcodegen-2.49.0-macosx/bin/xcodegen"
+          chmod +x "$xcodegen_tool_path"
+          "$xcodegen_tool_path" --version
           cd ios
-          xcodegen generate
-
-      - name: Compile iOS Application (Unsigned Release)
+          "$xcodegen_tool_path" generate
+      - name: Build unsigned iOS app
         run: |
-          cd ios
           set -o pipefail
-          xcodebuild -project HorusEyes.xcodeproj \
-            -scheme HorusEyes \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            AD_HOC_CODE_SIGNING_ALLOWED=YES \
-            clean build 2>&1 | tee xcodebuild.log || {
-              echo "=== XCODEBUILD FAILED! COMPILATION LOG DUMP: ==="
-              grep -E "error:" xcodebuild.log || tail -n 100 xcodebuild.log
-              exit 1
-            }
-
-      - name: Upload Xcodebuild Log
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: xcodebuild-log
-          path: ios/xcodebuild.log
-          if-no-files-found: ignore
-
-      - name: Package App into Sideloadly-Ready IPA
+          xcodebuild -project ios/HorusEyes.xcodeproj -scheme HorusEyes -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath ios/build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee ios-build.log
+      - name: Stage approved model if present and create test IPA
         run: |
-          cd ios
-          mkdir -p Payload
-          cp -r build/Build/Products/Release-iphoneos/HorusEyes.app Payload/
-
-          # Compile CoreML DepthModel into the app bundle
-          echo "=== Compiling CoreML DepthModel with xcrun coremlcompiler ==="
-          xcrun coremlcompiler compile HorusEyes/DepthModel.mlpackage Payload/HorusEyes.app/
-          test -d Payload/HorusEyes.app/DepthModel.mlmodelc || (echo "FATAL: DepthModel.mlmodelc missing from app bundle!" && exit 1)
-          ls -ld Payload/HorusEyes.app/DepthModel.mlmodelc
-
-          # Ensure Info.plist has strictly resolved values for Sideloadly / AltStore
-          python3 -c "
-          import plistlib
-          p = 'Payload/HorusEyes.app/Info.plist'
-          with open(p, 'rb') as f:
-              pl = plistlib.load(f)
-          pl['CFBundleExecutable'] = 'HorusEyes'
-          pl['CFBundleIdentifier'] = 'com.visef.horuseyes'
-          pl['CFBundleName'] = 'HorusEyes'
-          pl['CFBundleDisplayName'] = 'HorusEyes'
-          pl['CFBundleDevelopmentRegion'] = 'en'
-          pl['CFBundleShortVersionString'] = '2.0'
-          pl['CFBundleVersion'] = '1'
-          pl['UISupportedInterfaceOrientations'] = ['UIInterfaceOrientationLandscapeRight', 'UIInterfaceOrientationLandscapeLeft']
-          pl['NSCameraUsageDescription'] = 'HorusEyes uses the rear camera to detect obstacles and guide you safely in real-time.'
-          pl['NSMicrophoneUsageDescription'] = 'HorusEyes requires audio session access for spatial sound feedback.'
-          pl['NSMotionUsageDescription'] = 'HorusEyes uses motion sensors to distinguish head turns from obstacle approach.'
-          with open(p, 'wb') as f:
-              plistlib.dump(pl, f)
-          "
-          chmod +x Payload/HorusEyes.app/HorusEyes
-          echo "=== Verified Final App Info.plist ==="
-          plutil -p Payload/HorusEyes.app/Info.plist
-          zip -qq -r HorusEyes_iPhone14Pro.ipa Payload
-          ls -la HorusEyes_iPhone14Pro.ipa
-          ipa_size=$(wc -c < HorusEyes_iPhone14Pro.ipa | tr -d ' ')
-          echo "=== Final IPA Size: $ipa_size bytes ==="
-          if [ "$ipa_size" -lt 5000000 ]; then
-            echo "FATAL: IPA size is less than 5MB ($ipa_size bytes)! Neural weights are missing!"
-            exit 1
-          fi
-
-      - name: Upload HorusEyes IPA Artifact
-        uses: actions/upload-artifact@v4
+          set -euo pipefail
+          mkdir Payload
+          cp -R ios/build/Build/Products/Release-iphoneos/HorusEyes.app Payload/
+          python ios/scripts/coreml_artifact.py --approved-dir ios/approved --app Payload/HorusEyes.app | tee model-status.log
+          cat model-status.log >> "$GITHUB_STEP_SUMMARY"
+          test -x Payload/HorusEyes.app/HorusEyes
+          plutil -lint Payload/HorusEyes.app/Info.plist
+          zip -qr HorusEyes-unsigned-test.ipa Payload
+          unzip -tq HorusEyes-unsigned-test.ipa
+      - uses: actions/upload-artifact@v4
         with:
-          name: HorusEyes-iPhone14Pro-Clean
-          path: ios/HorusEyes_iPhone14Pro.ipa
+          name: HorusEyes-unsigned-test-IPA
+          path: HorusEyes-unsigned-test.ipa
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-packaging-logs
+          path: |
+            ios-build.log
+            model-status.log

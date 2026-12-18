@@ -5,6 +5,7 @@
 // ════════════════════════════════════════════════════════════════════════════════
 
 import Foundation
+import CryptoKit
 import CoreML
 import Vision
 import Accelerate
@@ -17,6 +18,7 @@ final class DepthEngine: ObservableObject {
     @Published var inferenceLatencyMs: Float = 0.0
 
     private var nextModelAttempt: Double = 0
+    private var fixedModelBlock: String?
     private var mlModel: MLModel?
     private var vnModel: VNCoreMLModel?
     private let pchip: PchipInterpolator
@@ -32,28 +34,73 @@ final class DepthEngine: ObservableObject {
 
     // ── Setup Core ML (computeUnits = .all for 16-core Apple Neural Engine) ────
     private func setupCoreMLModel() {
+        guard let manifestURL = Bundle.main.url(forResource: "DepthModel.manifest", withExtension: "json"),
+              let manifestData = try? Data(contentsOf: manifestURL),
+              let manifest = (try? JSONSerialization.jsonObject(with: manifestData)) as? [String:Any],
+              let pins = manifest["ios_approved_metadata_sha256"] as? [String:String],
+              let metadataURL = Bundle.main.url(forResource: "DepthModel.metadata", withExtension: "json"),
+              let data = try? Data(contentsOf: metadataURL),
+              let metadata = (try? JSONSerialization.jsonObject(with: data)) as? [String:Any],
+              let kind = metadata["artifact_kind"] as? String,
+              ["mlpackage", "mlmodelc"].contains(kind),
+              pins[kind] == digest(data),
+              let shape = metadata["input_shape"] as? [Int], shape.count == 4,
+              shape[0] == 1, shape[1] == 3,
+              let modelURL = Bundle.main.url(forResource: "DepthModel", withExtension: kind),
+              verifyArtifact(modelURL, metadata: metadata) else {
+            fixedModelBlock = "APPROVED_MODEL_UNAVAILABLE"
+            print("[CoreML] DEGRADED: approved model and exact artifact metadata required")
+            return
+        }
         let configuration = MLModelConfiguration()
         configuration.computeUnits = .all
         configuration.allowLowPrecisionAccumulationOnGPU = true
 
-        // Look for compiled .mlmodelc or .mlpackage in main bundle
-        if let modelUrl = Bundle.main.url(forResource: "DepthModel", withExtension: "mlmodelc") {
-            loadModel(at: modelUrl, configuration: configuration)
-        } else if let pkgUrl = Bundle.main.url(forResource: "DepthModel", withExtension: "mlpackage") {
-            do {
-                let compiledUrl = try MLModel.compileModel(at: pkgUrl)
-                loadModel(at: compiledUrl, configuration: configuration)
-            } catch {
-                print("[CoreML] Compilation failed: \(error)")
-            }
-        } else {
-            print("[HorusEyes] Notice: DepthModel not bundled yet; metric evidence unavailable.")
+        do {
+            let compiled = kind == "mlmodelc" ? modelURL : try MLModel.compileModel(at: modelURL)
+            loadModel(at: compiled, configuration: configuration, width: shape[3], height: shape[2])
+        } catch {
+            print("[CoreML] Model compilation failed: " + String(describing: error))
         }
     }
 
-    private func loadModel(at url: URL, configuration: MLModelConfiguration) {
+    private func digest(_ data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x",$0) }.joined()
+    }
+
+    private func verifyArtifact(_ root: URL, metadata: [String:Any]) -> Bool {
+        let keys: Set<URLResourceKey> = [.isRegularFileKey, .isDirectoryKey, .isSymbolicLinkKey]
+        let rootURL = root.standardizedFileURL
+        guard (try? rootURL.resourceValues(forKeys: keys))?.isSymbolicLink == false,
+              let files = metadata["files"] as? [String:String], !files.isEmpty else { return false }
+        var failed = false
+        guard let walker = FileManager.default.enumerator(at: rootURL, includingPropertiesForKeys: Array(keys),
+                    options: [], errorHandler: { _, _ in failed = true; return false }) else { return false }
+        var seen = Set<String>()
+        let prefix = rootURL.path + "/"
+        for case let file as URL in walker {
+            guard file.path.hasPrefix(prefix), let values = try? file.resourceValues(forKeys: keys),
+                  values.isSymbolicLink == false else { return false }
+            if values.isDirectory == true { continue }
+            let relative = String(file.path.dropFirst(prefix.count))
+            guard values.isRegularFile == true, let expected = files[relative],
+                  let data = try? Data(contentsOf: file, options: .mappedIfSafe),
+                  digest(data) == expected else { return false }
+            seen.insert(relative)
+        }
+        return !failed && seen == Set(files.keys)
+    }
+
+    private func loadModel(at url: URL, configuration: MLModelConfiguration, width: Int, height: Int) {
         do {
             let model = try MLModel(contentsOf: url, configuration: configuration)
+            let inputs = model.modelDescription.inputDescriptionsByName
+            guard inputs.count == 1, let image = inputs["x"]?.imageConstraint,
+                  image.pixelsWide == width, image.pixelsHigh == height else {
+                fixedModelBlock = "MODEL_SIGNATURE_INVALID"
+                print("[CoreML] Model image input differs from approved metadata")
+                return
+            }
             self.mlModel = model
             self.vnModel = try VNCoreMLModel(for: model)
             print("[HorusEyes] Core ML DepthModel loaded successfully on Apple Neural Engine.")
@@ -100,7 +147,7 @@ final class DepthEngine: ObservableObject {
             result.qualityState = quality
             return result
         }
-        if vnModel == nil && startTime >= nextModelAttempt {
+        if vnModel == nil && fixedModelBlock == nil && startTime >= nextModelAttempt {
             setupCoreMLModel()
             nextModelAttempt = CACurrentMediaTime()+Config.healthRetry
         }
@@ -151,7 +198,7 @@ final class DepthEngine: ObservableObject {
 
     private func unavailable(width: Int, height: Int) -> ObstacleDetectionResult {
         var result = ObstacleDetectionResult(x: 0,y: 0,bbox: (0,0,0,0),pan: 0,proximity: 0,
-            distCM: .nan,modeText: "SENSOR_FAULT (Core ML unavailable)",uncertaintyScore: 1,isWall: false,
+            distCM: .nan,modeText: fixedModelBlock ?? "SENSOR_FAULT (Core ML unavailable)",uncertaintyScore: 1,isWall: false,
             sectorDists: ["LEFT":.nan,"CENTER":.nan,"RIGHT":.nan],allObstacles: [],
             isZeroLuxBlind: false,isOverheadHazard: false,isDropOffHazard: false,
             camWidth: width,camHeight: height)

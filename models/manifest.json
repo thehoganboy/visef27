@@ -1,0 +1,313 @@
+{
+  "schema_version": 1,
+  "runtime_model": "midas_small_160.onnx",
+  "research_default": "android/app/src/main/assets/midas_small.onnx",
+  "models": {
+    "android/app/src/main/assets/midas_small.onnx": {
+      "sha256": "0f6727bda50b289a803b8146cdf531dae409927600f017778d07828ba6f1f82d",
+      "bytes": 66384550,
+      "input_name": "image",
+      "input_shape": [
+        1,
+        3,
+        256,
+        192
+      ],
+      "external_data": [],
+      "source": {
+        "repository_base": "2bca125b12143c2e65574f7dc25a4f2d4cc5a8fa",
+        "exporter": "android/export_onnx.py",
+        "upstream": "https://github.com/isl-org/MiDaS",
+        "weights_version": "not independently verified"
+      },
+      "preprocessing": {
+        "color": "RGB",
+        "layout": "NCHW",
+        "scale": 0.00392156862745098,
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ],
+        "resize": "bilinear fixed input geometry"
+      },
+      "calibration_compatibility": "UNVERIFIED"
+    },
+    "android/app/src/main/assets/midas_small_int8.onnx": {
+      "sha256": "758e17ad54b3d74db480bb4a1c9c2718854964411b8e41bea31c5e08545db9a0",
+      "bytes": 17026867,
+      "input_name": "image",
+      "input_shape": [
+        1,
+        3,
+        256,
+        192
+      ],
+      "external_data": [],
+      "source": {
+        "repository_base": "2bca125b12143c2e65574f7dc25a4f2d4cc5a8fa",
+        "exporter": "android/export_onnx.py",
+        "upstream": "https://github.com/isl-org/MiDaS",
+        "weights_version": "not independently verified"
+      },
+      "preprocessing": {
+        "color": "RGB",
+        "layout": "NCHW",
+        "scale": 0.00392156862745098,
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ],
+        "resize": "bilinear fixed input geometry"
+      },
+      "calibration_compatibility": "UNVERIFIED"
+    },
+    "midas_small_128.onnx": {
+      "sha256": "eb47d2501c486ec275d2b0d41342f47f592d178a28607b0563fa4b5004dd34de",
+      "bytes": 471800,
+      "input_name": "input",
+      "input_shape": [
+        1,
+        3,
+        128,
+        128
+      ],
+      "external_data": [
+        {
+          "path": "midas_small_128.onnx.data",
+          "sha256": null,
+          "status": "MISSING"
+        }
+      ],
+      "source": {
+        "repository_base": "2bca125b12143c2e65574f7dc25a4f2d4cc5a8fa",
+        "exporter": "unknown historical export",
+        "upstream": "https://github.com/isl-org/MiDaS",
+        "weights_version": "not independently verified"
+      },
+      "preprocessing": {
+        "color": "RGB",
+        "layout": "NCHW",
+        "scale": 0.00392156862745098,
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ],
+        "resize": "bilinear fixed input geometry"
+      },
+      "calibration_compatibility": "UNVERIFIED"
+    },
+    "midas_small_160.onnx": {
+      "sha256": "cb20fc76965d855753b5f9a3b549db26f17b8b158814656c73b04e41f5aa4a47",
+      "bytes": 471800,
+      "input_name": "input",
+      "input_shape": [
+        1,
+        3,
+        160,
+        160
+      ],
+      "external_data": [
+        {
+          "path": "midas_small_160.onnx.data",
+          "sha256": null,
+          "status": "MISSING"
+        }
+      ],
+      "source": {
+        "repository_base": "2bca125b12143c2e65574f7dc25a4f2d4cc5a8fa",
+        "exporter": "unknown historical export",
+        "upstream": "https://github.com/isl-org/MiDaS",
+        "weights_version": "not independently verified"
+      },
+      "preprocessing": {
+        "color": "RGB",
+        "layout": "NCHW",
+        "scale": 0.00392156862745098,
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ],
+        "resize": "bilinear fixed input geometry"
+      },
+      "calibration_compatibility": "UNVERIFIED"
+    },
+    "midas_small_192.onnx": {
+      "sha256": "49a9698fc0f1a58f0d52b04a6f4dd93f2d1acb61de35e2ea145c9b4cbd2c7dc0",
+      "bytes": 471800,
+      "input_name": "input",
+      "input_shape": [
+        1,
+        3,
+        192,
+        192
+      ],
+      "external_data": [
+        {
+          "path": "midas_small_192.onnx.data",
+          "sha256": null,
+          "status": "MISSING"
+        }
+      ],
+      "source": {
+        "repository_base": "2bca125b12143c2e65574f7dc25a4f2d4cc5a8fa",
+        "exporter": "unknown historical export",
+        "upstream": "https://github.com/isl-org/MiDaS",
+        "weights_version": "not independently verified"
+      },
+      "preprocessing": {
+        "color": "RGB",
+        "layout": "NCHW",
+        "scale": 0.00392156862745098,
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ],
+        "resize": "bilinear fixed input geometry"
+      },
+      "calibration_compatibility": "UNVERIFIED"
+    },
+    "midas_small_256.onnx": {
+      "sha256": "33df6b27f27689648d1568ec2ae081a300078a91821046542cf8108513731c9a",
+      "bytes": 471810,
+      "input_name": "input",
+      "input_shape": [
+        1,
+        3,
+        192,
+        256
+      ],
+      "external_data": [
+        {
+          "path": "midas_small_256.onnx.data",
+          "sha256": null,
+          "status": "MISSING"
+        }
+      ],
+      "source": {
+        "repository_base": "2bca125b12143c2e65574f7dc25a4f2d4cc5a8fa",
+        "exporter": "unknown historical export",
+        "upstream": "https://github.com/isl-org/MiDaS",
+        "weights_version": "not independently verified"
+      },
+      "preprocessing": {
+        "color": "RGB",
+        "layout": "NCHW",
+        "scale": 0.00392156862745098,
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ],
+        "resize": "bilinear fixed input geometry"
+      },
+      "calibration_compatibility": "UNVERIFIED"
+    },
+    "model-small-int8.onnx": {
+      "sha256": "d0be33553ef082fba04d3ca681939f1a81226bf359376df882b5d1e906edb880",
+      "bytes": 17329278,
+      "input_name": "0",
+      "input_shape": [
+        1,
+        3,
+        256,
+        256
+      ],
+      "external_data": [],
+      "source": {
+        "repository_base": "2bca125b12143c2e65574f7dc25a4f2d4cc5a8fa",
+        "exporter": "unknown historical export",
+        "upstream": "https://github.com/isl-org/MiDaS",
+        "weights_version": "not independently verified"
+      },
+      "preprocessing": {
+        "color": "RGB",
+        "layout": "NCHW",
+        "scale": 0.00392156862745098,
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ],
+        "resize": "bilinear fixed input geometry"
+      },
+      "calibration_compatibility": "UNVERIFIED"
+    },
+    "model-small.onnx": {
+      "sha256": "2d8c6cb8f415229daf1eb041024208e2608c9f98e17c81cc7c6ecb449c56fd58",
+      "bytes": 66764249,
+      "input_name": "0",
+      "input_shape": [
+        1,
+        3,
+        256,
+        256
+      ],
+      "external_data": [],
+      "source": {
+        "repository_base": "2bca125b12143c2e65574f7dc25a4f2d4cc5a8fa",
+        "exporter": "unknown historical export",
+        "upstream": "https://github.com/isl-org/MiDaS",
+        "weights_version": "not independently verified"
+      },
+      "preprocessing": {
+        "color": "RGB",
+        "layout": "NCHW",
+        "scale": 0.00392156862745098,
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ],
+        "resize": "bilinear fixed input geometry"
+      },
+      "calibration_compatibility": "UNVERIFIED"
+    }
+  },
+  "calibration_version": "horuseyes-pchip-2bca125",
+  "ios_approved_metadata_sha256": {}
+}
