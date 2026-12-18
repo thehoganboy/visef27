@@ -86,8 +86,17 @@ def evaluate(records, artifacts, frames):
             for accumulator,mask in zip(zones,distance_bins(gt,THRESHOLDS)):
                 accumulator.add(gt[mask],pred[mask],near[mask],far[mask])
         scene_reports = {key:value.report() for key,value in scenes.items()}
-        balanced = {metric:float(np.mean([r[metric] for r in scene_reports.values() if r[metric] is not None]))
-                    for metric in ("mae_cm","rmse_cm","abs_rel","delta1","valid_rate","signed_bias_cm")}
+        balanced = {}
+        for metric in ("mae_cm","rmse_cm","abs_rel","delta1","valid_rate","signed_bias_cm",
+                       "outside_knot_rate","clipped_near_rate","clipped_far_rate","farther_zone_rate","near_as_far_rate"):
+            values = [r[metric] for r in scene_reports.values() if r[metric] is not None]
+            balanced[metric] = float(np.mean(values)) if values else None
+        # Mean scene quantile bounds, not a pooled percentile. Each scene has equal weight.
+        for metric in ("median_absolute_error","p90_absolute_error","p95_absolute_error","positive_error_p95"):
+            values = [r[metric] for r in scene_reports.values() if r[metric] is not None]
+            balanced[metric] = ({bound:float(np.mean([v[bound] for v in values]))
+                                 if all(v[bound] is not None for v in values) else None
+                                 for bound in ("lower_cm","upper_cm")} if values else None)
         output[name] = dict(pixel_weighted=overall.report(),zones=[z.report() for z in zones],
             scene_balanced_mean=balanced,scenes=scene_reports,
             near_scenes={key:value.report() for key,value in near_scenes.items()},
