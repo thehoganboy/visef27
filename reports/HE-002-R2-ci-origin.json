@@ -1,0 +1,34 @@
+{
+  "checked_at_utc": "2026-12-18T02:32:27.2513852Z",
+  "run": {
+    "id": 50138482853,
+    "status": "completed",
+    "conclusion": "failure",
+    "head_sha": "2a9b63cc39a416665b4478d58fe6b9aeea61d369",
+    "created_at": "2026-12-17T19:28:30Z",
+    "updated_at": "2026-12-17T19:43:34Z",
+    "html_url": "https://github.com/thehoganboy/visef27/actions/runs/50138482853"
+  },
+  "jobs": [
+    {
+      "id": 154604364956,
+      "status": "completed",
+      "conclusion": "cancelled",
+      "runner_name": "",
+      "labels": [
+        "macos-latest"
+      ],
+      "steps": []
+    }
+  ],
+  "annotations": [
+    {
+      "annotation_level": "failure",
+      "message": "The job was not acquired by Runner of type hosted even after multiple attempts"
+    },
+    {
+      "annotation_level": "notice",
+      "message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+    }
+  ]
+}
