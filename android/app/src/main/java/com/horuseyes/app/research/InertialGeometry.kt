@@ -6,7 +6,7 @@ import kotlin.math.*
 internal object InertialGeometry {
     fun quaternion(input: DoubleArray): DoubleArray {
         require(input.size == 4 && input.all { it.isFinite() }) { "QUATERNION" }
-        val n = sqrt(input.sumOf { it * it }); require(n >= 1e-12) { "QUATERNION" }
+        val n = sqrt(input.sumOf { it * it }); require(n.isFinite() && n >= 1e-12) { "QUATERNION" }
         return input.map { it / n }.toDoubleArray()
     }
     fun rotation(input: DoubleArray): DoubleArray {

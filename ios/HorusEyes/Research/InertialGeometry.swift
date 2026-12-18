@@ -4,7 +4,7 @@ import Foundation
 enum InertialGeometry {
     static func quaternion(_ a: [Double]) throws -> [Double] {
         guard a.count == 4, a.allSatisfy({$0.isFinite}) else { throw MathError.invalid }
-        let n = sqrt(a.reduce(0) { $0+$1*$1 }); guard n >= 1e-12 else { throw MathError.invalid }
+        let n = sqrt(a.reduce(0) { $0+$1*$1 }); guard n.isFinite,n >= 1e-12 else { throw MathError.invalid }
         return a.map { $0/n }
     }
     enum MathError: Error { case invalid }

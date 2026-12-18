@@ -71,7 +71,7 @@ final class PipelineSupervisor: ObservableObject {
         camera.onTorchToggled = { on in audio.playEarcon(type: on ? "FLASH_ON" : "FLASH_OFF") }
         audio.start(health: health)
         camera.start()
-        imu.startMotionTracking()
+        if !userPaused && lifecycleActive { imu.startMotionTracking() } else { imu.stopMotionTracking() }
         let timer = DispatchSource.makeTimerSource(queue: watchQueue)
         self.timer = timer
         timer.schedule(deadline: .now(),repeating: Config.healthCheck)

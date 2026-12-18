@@ -19,7 +19,8 @@ internal class ImuBuffer(private val capacity: Int=256,val maxAge: Double=.06) {
     @Synchronized fun start(): Long { if (!active) { active=true; samples.clear(); generation++ }; return generation }
     @Synchronized fun stop() { active=false; samples.clear(); generation++ }
     @Synchronized fun snapshot(): List<ImuSample> = samples.map { it.copy(q=it.q.copyOf(),gravity=it.gravity.copyOf(),angular=it.angular?.copyOf(),acceleration=it.acceleration?.copyOf()) }
-    @Synchronized fun append(s: ImuSample,lease: Long): Boolean {
+    @Synchronized fun append(input: ImuSample,lease: Long): Boolean {
+        val s=input.copy(q=input.q.copyOf(),gravity=input.gravity.copyOf(),angular=input.angular?.copyOf(),acceleration=input.acceleration?.copyOf())
         val valid=try {
             InertialGeometry.quaternion(s.q)
             val vectors=listOfNotNull(s.gravity,s.angular,s.acceleration)
@@ -38,7 +39,7 @@ internal class ImuBuffer(private val capacity: Int=256,val maxAge: Double=.06) {
             rejected++; if (s.time<last.time) { samples.clear(); generation++ }; return false
         }
         if (samples.size==capacity) { samples.removeFirst(); overflow++ }
-        samples.addLast(s.copy(q=s.q.copyOf(),gravity=s.gravity.copyOf(),angular=s.angular?.copyOf(),acceleration=s.acceleration?.copyOf()))
+        samples.addLast(s)
         return true
     }
     fun at(t: Double,base: String,verified: Boolean,cameraUncertainty: Double?): ImuAlignment {
@@ -61,6 +62,7 @@ internal class ImuBuffer(private val capacity: Int=256,val maxAge: Double=.06) {
         val timing=cameraBound+if (interpolated) max(au,b!!.timingUncertainty!!) else au+age
         val gaps=data.zipWithNext { x,y -> y.time-x.time }.sorted()
         val median=if (gaps.isEmpty()) null else if (gaps.size%2==1) gaps[gaps.size/2] else (gaps[gaps.size/2-1]+gaps[gaps.size/2])/2
+        synchronized(this) { if (!active || generation!=epoch) return fail("UNAVAILABLE") }
         return ImuAlignment(if (interpolated) "INTERPOLATED" else "HELD",q,age,timing,median?.let { 1/it },epoch)
     }
 }

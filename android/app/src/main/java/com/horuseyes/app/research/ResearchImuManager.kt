@@ -28,6 +28,7 @@ internal class ResearchImuManager(private val context: Context,captureOnce: Bool
     @Volatile var status="UNAVAILABLE"; private set
     @Volatile private var realtime=false
     @Volatile private var cameraMetadata="{}"
+    @Volatile private var sensorMetadata="{}"
     private var angular: Pair<Double,DoubleArray>?=null
     private var acceleration: Pair<Double,DoubleArray>?=null
     private var lease=0L
@@ -36,6 +37,7 @@ internal class ResearchImuManager(private val context: Context,captureOnce: Bool
     @Synchronized fun start() {
         if(active) return
         val rotation=sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) ?: run { status="MISSING_ROTATION_VECTOR"; return }
+        sensorMetadata=JSONObject().put("name",rotation.name).put("vendor",rotation.vendor).put("version",rotation.version).put("type",rotation.type).toString()
         startNs=SystemClock.elapsedRealtimeNanos(); active=true; lease=buffer.start()
         val period=(com.horuseyes.app.Config.RESEARCH_IMU_INTERVAL_SEC*1e6).toInt()
         if(!sensors.registerListener(this,rotation,period,handler)) { stop(); status="REGISTRATION_FAILED"; return }
@@ -58,7 +60,7 @@ internal class ResearchImuManager(private val context: Context,captureOnce: Bool
             Sensor.TYPE_LINEAR_ACCELERATION -> acceleration=time to values.copyOf()
             Sensor.TYPE_ROTATION_VECTOR -> {
                 accuracyCode=event.accuracy
-                if(event.accuracy==SensorManager.SENSOR_STATUS_UNRELIABLE) { buffer.stop(); status="SENSOR_UNRELIABLE"; return }
+                if(event.accuracy<=SensorManager.SENSOR_STATUS_UNRELIABLE) { buffer.stop(); status="SENSOR_UNRELIABLE"; return }
                 val q=FloatArray(4); val matrix=FloatArray(9)
                 try {
                     SensorManager.getQuaternionFromVector(q,event.values)
@@ -82,6 +84,7 @@ internal class ResearchImuManager(private val context: Context,captureOnce: Bool
             realtime=c.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE)==CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE_REALTIME
             val k=c.getCameraCharacteristic(CameraCharacteristics.LENS_INTRINSIC_CALIBRATION)
             cameraMetadata=JSONObject().put("timestamp_source",if(realtime) "API_REALTIME_DECLARED" else "UNKNOWN")
+                .put("camera_id",c.cameraId).put("sensor_orientation_degrees",c.getCameraCharacteristic(CameraCharacteristics.SENSOR_ORIENTATION) ?: JSONObject.NULL)
                 .put("sensor_intrinsics_unmapped",k?.let { JSONArray(it.toList()) } ?: JSONObject.NULL)
                 .put("intrinsics_provenance","Camera2 sensor calibration; ImageProxy crop/rotate mapping UNVERIFIED")
                 .put("camera_to_device",JSONObject.NULL).put("transform_version",JSONObject.NULL).toString()
@@ -93,9 +96,10 @@ internal class ResearchImuManager(private val context: Context,captureOnce: Bool
         // API clock compatibility is distinct from a measured timing-error bound (unknown -> UNSYNCED).
         val aligned=buffer.at(source,"ANDROID_ELAPSED_REALTIME",realtime,null)
         if(!capture.compareAndSet(true,false)) return
-        val trace=buffer.snapshot(); val metadata=cameraMetadata; val accuracy=accuracyCode; val imuStatus=status
+        val trace=buffer.snapshot(); val metadata=cameraMetadata; val accuracy=accuracyCode; val imuStatus=status; val sensor=sensorMetadata
         val rgb=image.toBitmap() // opt-in one-frame copy; all encoding/file I/O stays off camera thread
         val rotation=image.imageInfo.rotationDegrees; val timestamp=image.imageInfo.timestamp
+        val crop=image.cropRect.let { listOf(it.left,it.top,it.right,it.bottom) }
         try { writer.execute {
             try {
                 val directory=File(context.noBackupFilesDir,"inertial-research/$sessionId").apply { mkdirs() }
@@ -111,11 +115,13 @@ internal class ResearchImuManager(private val context: Context,captureOnce: Bool
                     .put("health_arrival_s",healthArrival).put("imu_alignment",aligned.status).put("imu_samples",samples)
                     .put("session_id",sessionId).put("imu_generation",aligned.generation).put("imu_coordinate_frame","DEVICE").put("world_reference","ANDROID_ENU_Z_UP")
                     .put("imu_status",imuStatus).put("sensor_accuracy_code",accuracy)
+                    .put("sensor_identity",JSONObject(sensor)).put("device",JSONObject().put("model",android.os.Build.MODEL).put("sdk",android.os.Build.VERSION.SDK_INT))
                     .put("sensor_availability",JSONObject().put("rotation_vector",sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)!=null)
                         .put("gyroscope",sensors.getDefaultSensor(Sensor.TYPE_GYROSCOPE)!=null).put("linear_acceleration",sensors.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION)!=null)
                         .put("gravity",sensors.getDefaultSensor(Sensor.TYPE_GRAVITY)!=null))
                     .put("camera",JSONObject(metadata)).put("rgb","rgb.png").put("width",rgb.width).put("height",rgb.height)
                     .put("rotation_degrees",rotation).put("camera_height_m",JSONObject.NULL).put("height_bound_m",JSONObject.NULL)
+                    .put("crop_rect",JSONArray(crop)).put("pixel_mapping_status","UNVERIFIED_RAW_IMAGEPROXY")
                     .put("ground_contact_reference",JSONObject.NULL).put("measured_distance_m",JSONObject.NULL)
                     .put("calibration_status","UNVERIFIED").put("geometry_status","UNAVAILABLE")
                     .put("requested_imu_interval_s",com.horuseyes.app.Config.RESEARCH_IMU_INTERVAL_SEC).put("freshness_max_age_s",buffer.maxAge)

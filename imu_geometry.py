@@ -14,8 +14,10 @@ import config
 
 def unit_quaternion(q):
     q=np.asarray(q,dtype=float)
-    if q.shape!=(4,) or not np.isfinite(q).all() or np.linalg.norm(q)<1e-12: raise ValueError('QUATERNION')
-    return q/np.linalg.norm(q)
+    if q.shape!=(4,) or not np.isfinite(q).all(): raise ValueError('QUATERNION')
+    n=np.linalg.norm(q)
+    if not math.isfinite(n) or n<1e-12: raise ValueError('QUATERNION')
+    return q/n
 
 
 def rotation(q):
@@ -66,16 +68,16 @@ class IMUBuffer:
 
     def append(self,sample,lease):
         try:
+            sample=IMUSample(sample.timestamp,tuple(sample.quaternion),tuple(sample.gravity_down_m_s2),
+                tuple(sample.angular_velocity_rad_s) if sample.angular_velocity_rad_s is not None else None,
+                tuple(sample.linear_acceleration_m_s2) if sample.linear_acceleration_m_s2 is not None else None,
+                sample.source,sample.timebase,sample.quality,sample.timestamp_uncertainty_s)
             unit_quaternion(sample.quaternion)
             vectors=[sample.gravity_down_m_s2]+[v for v in (sample.angular_velocity_rad_s,sample.linear_acceleration_m_s2) if v is not None]
             if not all(len(v)==3 and np.isfinite(v).all() for v in vectors): raise ValueError('VECTOR')
             if not math.isfinite(sample.timestamp) or sample.timestamp<0: raise ValueError('TIME')
             if sample.timestamp_uncertainty_s is not None and (not math.isfinite(sample.timestamp_uncertainty_s) or sample.timestamp_uncertainty_s<0): raise ValueError('TIME')
             if np.linalg.norm(sample.gravity_down_m_s2)<1e-6 or not sample.source or not sample.timebase or sample.quality not in ('VALID','OS_FUSED_UNVALIDATED','SIMULATED'): raise ValueError('QUALITY')
-            sample=IMUSample(sample.timestamp,tuple(sample.quaternion),tuple(sample.gravity_down_m_s2),
-                tuple(sample.angular_velocity_rad_s) if sample.angular_velocity_rad_s is not None else None,
-                tuple(sample.linear_acceleration_m_s2) if sample.linear_acceleration_m_s2 is not None else None,
-                sample.source,sample.timebase,sample.quality,sample.timestamp_uncertainty_s)
         except (ValueError,TypeError):
             with self.lock: self.rejected+=1
             return False
@@ -94,7 +96,7 @@ class IMUBuffer:
     def at(self,timestamp,timebase,verified_clock=False,camera_uncertainty_s=0):
         with self.lock: samples=list(self.samples); active=self.active; generation=self.generation
         def fail(reason): return dict(status=reason,quaternion=None,generation=generation)
-        if not verified_clock or timestamp is None or not math.isfinite(timestamp): return fail('UNSYNCED')
+        if verified_clock is not True or timestamp is None or not math.isfinite(timestamp): return fail('UNSYNCED')
         if camera_uncertainty_s is not None and (not math.isfinite(camera_uncertainty_s) or camera_uncertainty_s<0): return fail('UNSYNCED')
         if not active or not samples: return fail('UNAVAILABLE')
         if any(s.timebase!=timebase for s in samples): return fail('UNSYNCED')
@@ -114,6 +116,8 @@ class IMUBuffer:
             q=unit_quaternion(a.quaternion); status='HELD'
             timing=camera_uncertainty_s+a.timestamp_uncertainty_s+age
         intervals=np.diff([s.timestamp for s in samples])
+        with self.lock:
+            if not self.active or self.generation!=generation: return fail('UNAVAILABLE')
         return dict(status=status,quaternion=q.tolist(),gravity_down_unit=(rotation(q).T@np.array([0,0,-1])).tolist(),
             age_s=age,timing_bound_s=timing,quality=a.quality,source=a.source,generation=generation,
             observed_hz=float(1/np.median(intervals)) if len(intervals) else None)
@@ -148,9 +152,9 @@ def product(a,b):
 
 def ground_depth(request):
     def fail(reason,status='UNAVAILABLE'): return dict(status=status,reason=reason,basis='OPTICAL_AXIS_Z_METERS',optical_m=None,ray_m=None,horizontal_m=None,bounds_m=None,calibration_status='UNVERIFIED')
-    if not request.get('contact',False): return fail('GROUND_CONTACT_UNVERIFIED')
-    if not all(request.get(k,False) for k in ('calibrated','transform_valid','rectified')): return fail('CALIBRATION_MISSING')
-    if not request.get('imu_valid',False) or request.get('sync') not in ('HELD','INTERPOLATED'): return fail('IMU_UNSYNCED')
+    if request.get('contact') is not True: return fail('GROUND_CONTACT_UNVERIFIED')
+    if not all(request.get(k) is True for k in ('calibrated','transform_valid','rectified')): return fail('CALIBRATION_MISSING')
+    if request.get('imu_valid') is not True or request.get('sync') not in ('HELD','INTERPOLATED'): return fail('IMU_UNSYNCED')
     try:
         k=np.asarray(request['k'],float); intrinsics(k)
         g=np.asarray(request['gravity'],float); pixel=np.asarray(request['pixel'],float)

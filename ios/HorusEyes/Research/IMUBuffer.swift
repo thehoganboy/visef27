@@ -69,6 +69,8 @@ final class IMUBuffer {
         let timing=cameraUncertainty+(interpolate ? max(au,b!.timingUncertainty!) : au+age)
         let gaps=zip(data,data.dropFirst()).map { $1.time-$0.time }.sorted()
         let median=gaps.isEmpty ? nil : gaps.count%2==1 ? gaps[gaps.count/2] : (gaps[gaps.count/2-1]+gaps[gaps.count/2])/2
+        lock.lock(); let current=active && generation==epoch; lock.unlock()
+        guard current else { return fail("UNAVAILABLE") }
         return InertialAlignment(status:interpolate ? "INTERPOLATED":"HELD",q:q,age:age,timingBound:timing,observedHz:median.map { 1/$0 },generation:epoch)
     }
 }
