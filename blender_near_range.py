@@ -72,7 +72,8 @@ def scene(output,kind,variant,distance,verify=False):
     color=[rng.uniform(.25,.8) for _ in range(3)]
     target=material('target',color,variant%2==1)
     room=material('room',(.5,.55,.6),True)
-    bpy.ops.object.camera_add(location=(0,0,1.0)); camera=bpy.context.object; s.camera=camera
+    camera_height={'low':.25,'chair':.65,'table':.8,'box':.45}.get(kind,1.)
+    bpy.ops.object.camera_add(location=(0,0,camera_height)); camera=bpy.context.object; s.camera=camera
     camera.data.lens=24; camera.data.sensor_width=32; camera.data.sensor_fit='HORIZONTAL'
     yaw=0 if verify else (variant%3-1)*.06
     pitch=0 if verify else (variant%2)*-.06
@@ -105,6 +106,10 @@ def scene(output,kind,variant,distance,verify=False):
     bpy.context.object.data.energy=(30,150,500,1000)[variant%4]; bpy.context.object.data.shape='DISK'; bpy.context.object.data.size=3
     bpy.context.view_layer.update()
     depth,ray,mask,metadata=ground_truth(camera,width,height)
+    background={'floor','back_wall','left_wall','right_wall'}
+    target_ids=[int(k) for k,name in metadata['object_ids'].items() if name not in background]
+    visible=int(np.isin(mask,target_ids).sum())
+    if visible<16: raise ValueError('Target is outside camera field of view')
     if verify:
         error=float(np.nanmax(abs(depth-distance)))
         if error>2e-5: raise ValueError(f'Plane depth convention failed: {error}')
@@ -119,7 +124,8 @@ def scene(output,kind,variant,distance,verify=False):
     np.save(directory/'mask.npy',mask,allow_pickle=False)
     metadata.update(data_kind='SYNTHETIC_GEOMETRY',scene_id=directory.name,geometry_id=geometry_id,
         partition='verification' if verify else geometry_partition(geometry_id),seed=seed,units='m',depth_convention='OPTICAL_AXIS_Z',
-        nominal_target_front_world_y_m=distance,camera_origin_world=[0,0,1],kind=kind,variant=variant,
+        nominal_target_front_world_y_m=distance,camera_origin_world=[0,0,camera_height],kind=kind,variant=variant,
+        target_object_ids=target_ids,target_visible_pixels=visible,
         render=dict(engine='CYCLES',device='CPU',samples=8,width=width,height=height,blender=bpy.app.version_string),
         source='BVH intersections of evaluated Blender scene meshes, not AI predictions')
     (directory/'metadata.json').write_text(json.dumps(metadata,indent=2))

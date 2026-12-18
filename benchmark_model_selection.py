@@ -103,7 +103,10 @@ def main():
     a=p.parse_args()
     a.output.mkdir(parents=True,exist_ok=False); a.cache.mkdir(parents=True,exist_ok=True)
     if a.synthetic_index:
-        domains={'SYNTHETIC':json.loads(a.synthetic_index.read_text())}
+        rows=json.loads(a.synthetic_index.read_text())
+        domains={'SYNTHETIC_ALL':rows}
+        domains.update({'SYNTHETIC_'+part.upper():[r for r in rows if r['partition']==part]
+                        for part in ('calibration','validation','test')})
     else:
         directory=Path('reports/HE-004')
         nyu=json.loads((directory/'dataset-split.json').read_text())['test']

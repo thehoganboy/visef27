@@ -28,6 +28,8 @@ def main():
             verification=dict(max_error_m=error,ray_corner_m=float(ray[0,0]),optical_corner_m=float(depth[0,0]),
                               rgb_sha256=sha256(folder/'rgb.png'),depth_sha256=sha256(folder/'depth.npy'))
             continue
+        visible=int(np.isin(mask,m['target_object_ids']).sum())
+        if visible<16 or visible!=m['target_visible_pixels']: raise ValueError('Target visibility failed')
         group=m['geometry_id']; expected=geometry_partition(group)
         if m['partition']!=expected: raise ValueError('Geometry split mismatch')
         geometry_groups.setdefault(group,set()).add(expected)
