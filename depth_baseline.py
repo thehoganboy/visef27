@@ -176,6 +176,8 @@ def main():
         report.update(status='COMPLETED', calibration_compatibility=model.spec['calibration_compatibility'],
                       prediction_kind='PCHIP projected distance; see calibration compatibility',
                       projected_range_cm=[min(_KNOT_DISTS), max(_KNOT_DISTS)],
+                      verified_operating_range_cm=model.spec.get('verified_operating_range_cm')
+                      if model.spec['calibration_compatibility'] == 'VERIFIED' else None,
                       clipping_denominator='valid predictions on eligible ground truth',
                       split_validation=split, metrics=overall.report(),
                       calibration_fitting='NONE; historical PCHIP training/test overlap UNVERIFIED',
