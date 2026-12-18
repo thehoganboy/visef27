@@ -77,6 +77,6 @@ class ResearchDepthModel:
         tensor = ((image * preprocessing['scale'] - np.array(preprocessing['mean'], np.float32)) /
                   np.array(preprocessing['std'], np.float32)).transpose(2, 0, 1)[None]
         output = self.session.run(None, {self.spec['input_name']: tensor})[0].squeeze()
-        if output.ndim != 2 or not np.isfinite(output).all():
+        if output.ndim != 2:
             raise ValueError('Invalid raw model output')
         return cv2.resize(output, (bgr.shape[1], bgr.shape[0]), interpolation=cv2.INTER_LINEAR)

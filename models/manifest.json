@@ -307,5 +307,7 @@
       },
       "calibration_compatibility": "UNVERIFIED"
     }
-  }
+  },
+  "calibration_version": "horuseyes-pchip-2bca125",
+  "ios_approved_metadata_sha256": {}
 }

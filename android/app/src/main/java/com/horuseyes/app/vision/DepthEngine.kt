@@ -80,9 +80,32 @@ class DepthEngine(context: Context, modelAssetName: String = "midas_small.onnx")
 
     // Tên input từ đồ thị mô hình ONNX
     private val inputName: String
+    private val mean: FloatArray
+    private val std: FloatArray
+    private val inputScale: Float
 
     init {
-        val modelBytes = loadModelFromAssets(context, modelAssetName)
+        val manifest = context.assets.open("depth-model-manifest.json").bufferedReader().use {
+            org.json.JSONObject(it.readText())
+        }
+        val spec = manifest.getJSONObject("models")
+            .getJSONObject("android/app/src/main/assets/$modelAssetName")
+        val preprocessing = spec.getJSONObject("preprocessing")
+        check(preprocessing.getString("color") == "RGB" &&
+            preprocessing.getString("layout") == "NCHW" &&
+            preprocessing.getString("resize") == "bilinear fixed input geometry")
+        val shape = spec.getJSONArray("input_shape")
+        check(shape.length() == inputTensorShape.size &&
+            inputTensorShape.indices.all { shape.getLong(it) == inputTensorShape[it] })
+        mean = FloatArray(3) { preprocessing.getJSONArray("mean").getDouble(it).toFloat() }
+        std = FloatArray(3) { preprocessing.getJSONArray("std").getDouble(it).toFloat() }
+        inputScale = preprocessing.getDouble("scale").toFloat()
+        check(spec.getString("calibration_compatibility") == "VERIFIED" &&
+            spec.optString("calibration_version") == manifest.getString("calibration_version")) {
+            "Model $modelAssetName is unverified for metric warnings"
+        }
+        check(spec.getJSONArray("external_data").length() == 0) { "External Android weights unsupported" }
+        val modelBytes = loadModelFromAssets(context, modelAssetName, spec.getString("sha256"), spec.getInt("bytes"))
         val opts = OrtSession.SessionOptions()
         try {
             opts.setIntraOpNumThreads(4)
@@ -91,7 +114,8 @@ class DepthEngine(context: Context, modelAssetName: String = "midas_small.onnx")
             try {
                 val signature = opened.inputInfo.values.single().info as ai.onnxruntime.TensorInfo
                 check(signature.shape.contentEquals(inputTensorShape)) { "Model input signature mismatch" }
-                inputName = opened.inputNames.iterator().next()
+                inputName = opened.inputNames.single()
+                check(inputName == spec.getString("input_name")) { "Model input name mismatch" }
             } catch (failure: Throwable) {
                 opened.close()
                 throw failure
@@ -104,12 +128,7 @@ class DepthEngine(context: Context, modelAssetName: String = "midas_small.onnx")
         }
     }
 
-    private fun loadModelFromAssets(context: Context, assetName: String): ByteArray {
-        val expected = when (assetName) {
-            "midas_small.onnx" -> "0f6727bda50b289a803b8146cdf531dae409927600f017778d07828ba6f1f82d"
-            "midas_small_int8.onnx" -> "758e17ad54b3d74db480bb4a1c9c2718854964411b8e41bea31c5e08545db9a0"
-            else -> error("Unregistered model asset: $assetName")
-        }
+    private fun loadModelFromAssets(context: Context, assetName: String, expected: String, size: Int): ByteArray {
         context.assets.open(assetName).use { inputStream ->
             val buffer = ByteArrayOutputStream()
             val data = ByteArray(16384)
@@ -120,7 +139,7 @@ class DepthEngine(context: Context, modelAssetName: String = "midas_small.onnx")
             val bytes = buffer.toByteArray()
             val actual = java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
                 .joinToString("") { "%02x".format(it) }
-            check(actual == expected) { "Model asset checksum mismatch: $assetName" }
+            check(bytes.size == size && actual == expected) { "Model asset checksum mismatch: $assetName" }
             return bytes
         }
     }
@@ -140,26 +159,12 @@ class DepthEngine(context: Context, modelAssetName: String = "midas_small.onnx")
         scaledBitmap.getPixels(pixelArray, 0, inW, 0, 0, inW, inH)
         inputBuffer.clear()
 
-        val meanR = 0.485f; val meanG = 0.456f; val meanB = 0.406f
-        val stdR = 0.229f;  val stdG = 0.224f;  val stdB = 0.225f
-
-        // Kênh R
-        for (i in 0 until totalPixels) {
-            val p = pixelArray[i]
-            val r = ((p shr 16) and 0xFF) / 255.0f
-            inputBuffer.put((r - meanR) / stdR)
-        }
-        // Kênh G
-        for (i in 0 until totalPixels) {
-            val p = pixelArray[i]
-            val g = ((p shr 8) and 0xFF) / 255.0f
-            inputBuffer.put((g - meanG) / stdG)
-        }
-        // Kênh B
-        for (i in 0 until totalPixels) {
-            val p = pixelArray[i]
-            val b = (p and 0xFF) / 255.0f
-            inputBuffer.put((b - meanB) / stdB)
+        for (channel in 0..2) {
+            val shift = (2 - channel) * 8
+            for (pixel in pixelArray) {
+                val normalized = ((pixel shr shift) and 0xFF) * inputScale
+                inputBuffer.put((normalized - mean[channel]) / std[channel])
+            }
         }
         inputBuffer.flip()
 

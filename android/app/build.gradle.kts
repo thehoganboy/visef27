@@ -3,6 +3,12 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val depthManifestAssets by tasks.registering(Copy::class) {
+    from(rootProject.file("../models/manifest.json"))
+    rename { "depth-model-manifest.json" }
+    into(layout.buildDirectory.dir("generated/depthManifest/assets"))
+}
+
 android {
     namespace = "com.horuseyes.app"
     compileSdk = 34
@@ -47,6 +53,7 @@ android {
         noCompress.add("onnx")
     }
 
+    sourceSets.getByName("main").assets.srcDir(depthManifestAssets)
     sourceSets.getByName("test").resources.srcDir(rootProject.file("../tests"))
     // The JVM tests exercise the coordinator and PCM writer with an injected sink.
     testOptions.unitTests.isReturnDefaultValues = true

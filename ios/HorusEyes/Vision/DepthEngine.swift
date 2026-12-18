@@ -33,46 +33,58 @@ final class DepthEngine: ObservableObject {
 
     // ── Setup Core ML (computeUnits = .all for 16-core Apple Neural Engine) ────
     private func setupCoreMLModel() {
-        // A model cannot be promoted by copying an unverified package into the bundle.
-        guard let metadataURL = Bundle.main.url(forResource: "DepthModel",withExtension: "metadata.json"),
+        guard let manifestURL = Bundle.main.url(forResource: "DepthModel.manifest", withExtension: "json"),
+              let manifestData = try? Data(contentsOf: manifestURL),
+              let manifest = (try? JSONSerialization.jsonObject(with: manifestData)) as? [String:Any],
+              let pins = manifest["ios_approved_metadata_sha256"] as? [String:String],
+              let metadataURL = Bundle.main.url(forResource: "DepthModel.metadata", withExtension: "json"),
               let data = try? Data(contentsOf: metadataURL),
               let metadata = (try? JSONSerialization.jsonObject(with: data)) as? [String:Any],
-              metadata["calibration_compatibility"] as? String == "VERIFIED",
-              metadata["parity_status"] as? String == "VERIFIED" else {
-            print("[CoreML] Model promotion metadata missing or unverified")
+              let kind = metadata["artifact_kind"] as? String,
+              ["mlpackage", "mlmodelc"].contains(kind),
+              pins[kind] == digest(data),
+              let modelURL = Bundle.main.url(forResource: "DepthModel", withExtension: kind),
+              verifyArtifact(modelURL, metadata: metadata) else {
+            print("[CoreML] DEGRADED: approved model and exact artifact metadata required")
             return
         }
         let configuration = MLModelConfiguration()
         configuration.computeUnits = .all
         configuration.allowLowPrecisionAccumulationOnGPU = true
 
-        // Look for compiled .mlmodelc or .mlpackage in main bundle
-        if let modelUrl = Bundle.main.url(forResource: "DepthModel", withExtension: "mlmodelc") {
-            guard verifyArtifact(modelUrl,metadata: metadata) else { return }
-            loadModel(at: modelUrl, configuration: configuration)
-        } else if let pkgUrl = Bundle.main.url(forResource: "DepthModel", withExtension: "mlpackage") {
-            guard verifyArtifact(pkgUrl,metadata: metadata) else { return }
-            do {
-                let compiledUrl = try MLModel.compileModel(at: pkgUrl)
-                loadModel(at: compiledUrl, configuration: configuration)
-            } catch {
-                print("[CoreML] Compilation failed: \(error)")
-            }
-        } else {
-            print("[HorusEyes] Notice: DepthModel not bundled yet; metric evidence unavailable.")
+        do {
+            let compiled = kind == "mlmodelc" ? modelURL : try MLModel.compileModel(at: modelURL)
+            loadModel(at: compiled, configuration: configuration)
+        } catch {
+            print("[CoreML] Model compilation failed: " + String(describing: error))
         }
     }
 
+    private func digest(_ data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x",$0) }.joined()
+    }
+
     private func verifyArtifact(_ root: URL, metadata: [String:Any]) -> Bool {
-        guard let files = metadata["files"] as? [String:String], !files.isEmpty else { return false }
-        for (relative, expected) in files {
-            let file = root.appendingPathComponent(relative).standardizedFileURL.resolvingSymlinksInPath()
-            guard file.path.hasPrefix(root.standardizedFileURL.resolvingSymlinksInPath().path+"/"),
-                  let data = try? Data(contentsOf: file) else { return false }
-            let digest = SHA256.hash(data: data).map { String(format: "%02x",$0) }.joined()
-            if digest != expected { return false }
+        let keys: Set<URLResourceKey> = [.isRegularFileKey, .isDirectoryKey, .isSymbolicLinkKey]
+        let rootURL = root.standardizedFileURL
+        guard (try? rootURL.resourceValues(forKeys: keys))?.isSymbolicLink == false,
+              let files = metadata["files"] as? [String:String], !files.isEmpty else { return false }
+        var failed = false
+        guard let walker = FileManager.default.enumerator(at: rootURL, includingPropertiesForKeys: Array(keys),
+                    options: [], errorHandler: { _, _ in failed = true; return false }) else { return false }
+        var seen = Set<String>()
+        let prefix = rootURL.path + "/"
+        for case let file as URL in walker {
+            guard file.path.hasPrefix(prefix), let values = try? file.resourceValues(forKeys: keys),
+                  values.isSymbolicLink == false else { return false }
+            if values.isDirectory == true { continue }
+            let relative = String(file.path.dropFirst(prefix.count))
+            guard values.isRegularFile == true, let expected = files[relative],
+                  let data = try? Data(contentsOf: file, options: .mappedIfSafe),
+                  digest(data) == expected else { return false }
+            seen.insert(relative)
         }
-        return true
+        return !failed && seen == Set(files.keys)
     }
 
     private func loadModel(at url: URL, configuration: MLModelConfiguration) {

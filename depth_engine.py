@@ -364,6 +364,9 @@ class DepthEstimator:
     def __init__(self, device: str = None):
         from model_integrity import verify
         chosen_onnx, spec = verify(config.DEPTH_MODEL_ID)
+        if (spec["calibration_compatibility"] != "VERIFIED" or
+                spec.get("calibration_version") != config.DEPTH_CALIBRATION_VERSION):
+            raise ValueError("Runtime model is not approved for the current metric calibration")
         import onnxruntime as ort
         options = ort.SessionOptions()
         options.intra_op_num_threads = 2

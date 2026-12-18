@@ -68,18 +68,62 @@ def split_pairs(rows):
     return calibration, test, 'GROUP_DISJOINT_AND_CONTENT_CHECKED'
 
 
+class Metrics:
+    def __init__(self):
+        self.eligible = self.valid = self.delta = self.near = self.far = 0
+        self.absolute = self.squared = self.relative = np.float64(0)
+
+    def add(self, gt, pred, near=None, far=None):
+        gt, pred = np.asarray(gt, dtype=np.float64), np.asarray(pred, dtype=np.float64)
+        eligible = np.isfinite(gt) & (gt > 0)
+        valid = eligible & np.isfinite(pred) & (pred > 0)
+        self.eligible += int(eligible.sum())
+        self.valid += int(valid.sum())
+        if near is not None:
+            self.near += int(np.count_nonzero(valid & near))
+            self.far += int(np.count_nonzero(valid & far))
+        g, p = gt[valid], pred[valid]
+        error = np.abs(p-g)
+        self.absolute += error.sum(dtype=np.float64)
+        self.squared += np.square(error).sum(dtype=np.float64)
+        self.relative += (error/g).sum(dtype=np.float64)
+        self.delta += int(np.count_nonzero(np.maximum(p/g, g/p) < 1.25))
+
+    def report(self):
+        n = self.valid
+        total = self.eligible
+        return dict(n=n, eligible=total, invalid=total-n, clipped=self.near+self.far,
+                    clipped_near=self.near, clipped_far=self.far,
+                    clipped_near_rate=self.near/n if n else None,
+                    clipped_far_rate=self.far/n if n else None,
+                    outside_knot_rate=(self.near+self.far)/n if n else None,
+                    valid_rate=n/total if total else None,
+                    mae_cm=float(self.absolute/n) if n else None,
+                    rmse_cm=float(np.sqrt(self.squared/n)) if n else None,
+                    abs_rel=float(self.relative/n) if n else None,
+                    delta1=self.delta/n if n else None)
+
+
 def metrics(gt, pred):
-    gt, pred = np.asarray(gt), np.asarray(pred)
-    eligible = np.isfinite(gt) & (gt > 0)
-    valid = eligible & np.isfinite(pred) & (pred > 0)
-    n, denominator = int(valid.sum()), int(eligible.sum())
-    if not n:
-        return dict(n=0, eligible=denominator, valid_rate=0 if denominator else None,
-                    mae_cm=None, rmse_cm=None, abs_rel=None, delta1=None)
-    g, p = gt[valid], pred[valid]
-    return dict(n=n, eligible=denominator, valid_rate=n/denominator,
-                mae_cm=float(np.mean(abs(p-g))), rmse_cm=float(np.sqrt(np.mean((p-g)**2))),
-                abs_rel=float(np.mean(abs(p-g)/g)), delta1=float(np.mean(np.maximum(p/g, g/p) < 1.25)))
+    accumulator = Metrics()
+    accumulator.add(gt, pred)
+    return accumulator.report()
+
+
+def project_disparity(raw):
+    from depth_engine import _PCHIP_MODEL, _KNOT_RAWS
+    low, high = min(_KNOT_RAWS), max(_KNOT_RAWS)
+    usable = np.isfinite(raw) & (raw > 0)
+    pred = _PCHIP_MODEL(np.clip(raw, low, high))
+    pred[~usable] = np.nan
+    return pred, usable & (raw > high), usable & (raw < low)
+
+
+def distance_bins(gt, thresholds):
+    critical, danger, warning, alert, safe = thresholds
+    return ((gt > 0) & (gt <= critical), (gt > critical) & (gt < danger),
+            (gt >= danger) & (gt < warning), (gt >= warning) & (gt < alert),
+            (gt >= alert) & (gt < safe), gt >= safe)
 
 
 def main():
@@ -103,14 +147,14 @@ def main():
         rows = load_pairs(args.root, args.dataset, args.index)
         calibration, test, split = split_pairs(rows)
         model = ResearchDepthModel(args.model)
-        from depth_engine import _PCHIP_MODEL, _KNOT_RAWS
+        from depth_engine import _KNOT_DISTS
         # Warm-up is inference on an actual test RGB, excluded from latency.
         warmup = cv2.imread(str(test[0]['rgb']))
         if warmup is None:
             raise ValueError('Unreadable warm-up RGB')
         inference_started = True
         model.infer(warmup)
-        gt_all, predictions, latencies = [], [], []
+        overall, zones, latencies = Metrics(), [Metrics() for _ in range(6)], []
         for row in test:
             rgb = cv2.imread(str(row['rgb']))
             gt = np.load(row['depth'], allow_pickle=False) if row['depth'].suffix == '.npy' else cv2.imread(str(row['depth']), cv2.IMREAD_UNCHANGED)
@@ -121,18 +165,21 @@ def main():
                 raise ValueError('RGB/depth not registered; explicit registration required')
             start = time.perf_counter_ns()
             raw = model.infer(rgb)
-            pred = _PCHIP_MODEL(np.clip(raw, min(_KNOT_RAWS), max(_KNOT_RAWS)))
-            pred[~np.isfinite(raw) | (raw <= 0)] = np.nan
+            pred, near, far = project_disparity(raw)
             latencies.append((time.perf_counter_ns()-start)/1e6)
-            gt_all.append(gt.ravel()); predictions.append(pred.ravel())
-        gt, pred = np.concatenate(gt_all), np.concatenate(predictions)
-        bounds = [0] + report['thresholds_cm'] + [float('inf')]
+            overall.add(gt, pred, near, far)
+            for zone, mask in zip(zones, distance_bins(gt, report['thresholds_cm'])):
+                zone.add(gt[mask], pred[mask], near[mask], far[mask])
+        critical, danger, warning, alert, safe = report['thresholds_cm']
+        labels = [f"(0,{critical}]", f"({critical},{danger})", f"[{danger},{warning})",
+                  f"[{warning},{alert})", f"[{alert},{safe})", f"[{safe},inf)"]
         report.update(status='COMPLETED', calibration_compatibility=model.spec['calibration_compatibility'],
-                      split_validation=split, metrics=metrics(gt, pred),
-                      calibration_fitting='NONE; existing PCHIP unchanged; historical training/test overlap UNVERIFIED',
-                      zones=[dict(lower_cm=a, upper_cm=b if np.isfinite(b) else None,
-                                  metrics=metrics(gt[(gt > a) & (gt <= b)], pred[(gt > a) & (gt <= b)]))
-                             for a, b in zip(bounds[:-1], bounds[1:])],
+                      prediction_kind='PCHIP projected distance; see calibration compatibility',
+                      projected_range_cm=[min(_KNOT_DISTS), max(_KNOT_DISTS)],
+                      clipping_denominator='valid predictions on eligible ground truth',
+                      split_validation=split, metrics=overall.report(),
+                      calibration_fitting='NONE; historical PCHIP training/test overlap UNVERIFIED',
+                      zones=[dict(interval_cm=label, metrics=zone.report()) for label, zone in zip(labels, zones)],
                       latency_ms=dict(p50=float(np.percentile(latencies, 50)), p95=float(np.percentile(latencies, 95)),
                                       includes='preprocessing + ORT + resize + existing PCHIP; excludes file I/O'),
                       calibration=[{k:str(v) for k,v in r.items()} for r in calibration],

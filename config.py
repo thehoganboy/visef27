@@ -40,6 +40,7 @@ DEPTH_MODEL_ID = "midas_small_160.onnx"
 import json as _json
 from pathlib import Path as _Path
 _model_manifest = _json.loads((_Path(__file__).parent / "models/manifest.json").read_text())
+DEPTH_CALIBRATION_VERSION = _model_manifest["calibration_version"]
 ONNX_SHA256_HASHES = {_Path(k).name: v["sha256"] for k,v in _model_manifest["models"].items()}
 
 # ── Hiệu chuẩn độ sâu Metric Monotonic (PCHIP Spline / NYU Depth V2) ──────────
