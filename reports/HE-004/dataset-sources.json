@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "data_kind": "REAL",
+  "nyu": {
+    "release": "NYU Depth V2 labeled, 1449 images",
+    "url": "https://horatio.cs.nyu.edu/mit/silberman/nyu_depth_v2/nyu_depth_v2_labeled.mat",
+    "bytes": 2972037809,
+    "sha256": "2d724b0c0ab358aa1ce5df855e5bd14a2279ab7202efe22f32a30d612dcb86aa",
+    "units": "meters in official depths; centimeters for evaluation",
+    "group_source": "official scenes HDF references",
+    "ground_truth": "official filled depths; no additional hole filling or cropping"
+  },
+  "tum": {
+    "release": "TUM RGB-D Freiburg1 desk",
+    "url": "https://cvg.cit.tum.de/rgbd/dataset/freiburg1/rgbd_dataset_freiburg1_desk.tgz",
+    "bytes": 344011403,
+    "sha256": "e983d6830916e66dc4a46a71368046b149b283de87769690e7aa4e0b9483530c",
+    "units": "uint16 PNG divided by 5000 = meters",
+    "group_source": "official sequence directory",
+    "association": "nearest unused depth within 20 ms; unmatched RGB excluded",
+    "purpose": "cross-dataset test only, no tuning"
+  },
+  "exclusions": "Nonpositive or nonfinite GT excluded at pixel level; nonfinite or nonpositive predictions counted invalid. Corrupt, missing or unregistered members abort the experiment. Unmatched TUM RGB omitted by association.",
+  "pretraining_overlap": "UNKNOWN",
+  "datasets_committed": false
+}

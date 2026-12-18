@@ -1,0 +1,27 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.6",
+  "packages": {
+    "numpy": "2.3.5",
+    "scipy": "1.15.2",
+    "onnx": "1.23.1",
+    "onnxruntime": "1.30.0",
+    "opencv-contrib-python": "4.11.0.86",
+    "h5py": "3.15.1",
+    "matplotlib": "3.9.2"
+  },
+  "protocol_commit": "3cc256c",
+  "execution_note": "Experiment loaded commit 3cc256c. Later failure-status handling changes do not affect successful fits or metrics. Source hashes identify delivered files; plot encoding was corrected before figure generation.",
+  "provider": "CPUExecutionProvider",
+  "ort_intra_op_threads": 2,
+  "delivery_source_sha256": {
+    "calibrate_depth.py": "9f07bc23625effdcd85222ded457e33ed316a2cb32a9ad9c1db2a50f0fd736ce",
+    "calibration_methods.py": "c89eabc25c55f9ef2acb6f48afef6f817a817399b09f33623241de7548efa776",
+    "calibration_evaluation.py": "5d125766bebadf66c246c35c863ab53148736ec6a7f201b38c1273f6b5c2b7d9",
+    "plot_calibration.py": "42839b79106afe6015e3ebbeadbed392f8556be0387cea85e1a7109d78b434a5",
+    "models/manifest.json": "2bf495cedf43e912f3ddf8ef8bf9a12dc13976c96f0f68fd3cd7ac89bd7c700e",
+    "report_calibration.py": "9a99d308ea07b207f1c91fa1982174d94df91108da2c40785c1aa8518783b560"
+  },
+  "executed_experiment_commit": "3cc256c",
+  "plot_revision": "efc6b64"
+}
