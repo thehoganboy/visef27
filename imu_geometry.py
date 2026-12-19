@@ -33,9 +33,24 @@ def slerp(a,b,t):
     dot=float(a@b)
     if dot<0: b=-b; dot=-dot
     dot=min(1.,max(-1.,dot))
-    if dot>.9995: return unit_quaternion(a+t*(b-a))
+    if dot>1-1e-14: return unit_quaternion(a+t*(b-a))
     angle=math.acos(dot)
     return (math.sin((1-t)*angle)*a+math.sin(t*angle)*b)/math.sin(angle)
+
+
+def interpolation_bound(a,b,gap,age,angular_rate_bound):
+    """SO(3) triangle bound, excluding endpoint orientation and clock errors.
+
+    For u=age/gap and endpoint geodesic theta, each endpoint gives a route
+    from the true pose to SLERP: W*age+u*theta or W*(gap-age)+(1-u)*theta.
+    See reports/HE-006-R1.md for assumptions/proof and separate error budgets.
+    A sampled gyro magnitude is NOT a bound on motion between samples.
+    """
+    if angular_rate_bound is None: return None
+    if not all(math.isfinite(x) for x in (gap,age,angular_rate_bound)) or gap<=0 or not 0<=age<=gap or angular_rate_bound<0:
+        return None
+    theta=2*math.acos(min(1.,abs(float(unit_quaternion(a)@unit_quaternion(b)))))
+    return min(math.pi,(angular_rate_bound+theta/gap)*min(age,gap-age))
 
 
 @dataclass(frozen=True)
@@ -54,7 +69,7 @@ class IMUSample:
 class IMUBuffer:
     def __init__(self,capacity=config.RESEARCH_IMU_CAPACITY,sample_interval_s=config.RESEARCH_IMU_INTERVAL_S,freshness_intervals=config.RESEARCH_IMU_FRESHNESS_INTERVALS):
         if capacity<2 or not math.isfinite(sample_interval_s) or sample_interval_s<=0 or freshness_intervals<1: raise ValueError('CONFIG')
-        self.samples=deque(maxlen=capacity); self.lock=threading.Lock()
+        self.samples=deque(maxlen=capacity); self.lock=threading.RLock()
         self.max_age=sample_interval_s*freshness_intervals
         self.active=False; self.generation=0; self.rejected=0; self.overflow=0
 
@@ -95,7 +110,13 @@ class IMUBuffer:
             self.samples.append(sample)
             return True
 
-    def at(self,timestamp,timebase,verified_clock=False,camera_uncertainty_s=0):
+    def capture(self,*args,**kwargs):
+        """Linearizable immutable trace/alignment/epoch; lifecycle cannot split it."""
+        with self.lock:
+            aligned=self.at(*args,**kwargs)
+            return dict(alignment=aligned,samples=tuple(self.samples),generation=self.generation)
+
+    def at(self,timestamp,timebase,verified_clock=False,camera_uncertainty_s=0,angular_rate_bound=None):
         with self.lock: samples=list(self.samples); active=self.active; generation=self.generation
         def fail(reason): return dict(status=reason,quaternion=None,generation=generation)
         if verified_clock is not True or timestamp is None or not math.isfinite(timestamp): return fail('UNSYNCED')
@@ -114,14 +135,16 @@ class IMUBuffer:
             if gap>self.max_age: return fail('STALE')
             q=slerp(a.quaternion,after.quaternion,age/gap); status='INTERPOLATED'
             timing=camera_uncertainty_s+max(a.timestamp_uncertainty_s,after.timestamp_uncertainty_s)
+            motion=interpolation_bound(a.quaternion,after.quaternion,gap,age,angular_rate_bound)
         else:
             q=unit_quaternion(a.quaternion); status='HELD'
-            timing=camera_uncertainty_s+a.timestamp_uncertainty_s+age
+            timing=camera_uncertainty_s+a.timestamp_uncertainty_s
+            motion=0. if age==0 else (angular_rate_bound*age if angular_rate_bound is not None and math.isfinite(angular_rate_bound) and angular_rate_bound>=0 else None)
         intervals=np.diff([s.timestamp for s in samples])
         with self.lock:
             if not self.active or self.generation!=generation: return fail('UNAVAILABLE')
         return dict(status=status,quaternion=q.tolist(),gravity_down_unit=(rotation(q).T@np.array([0,0,-1])).tolist(),
-            age_s=age,timing_bound_s=timing,quality=a.quality,source=a.source,generation=generation,
+            age_s=age,timing_bound_s=timing,interpolation_bound_rad=motion,quality=a.quality,source=a.source,generation=generation,
             observed_hz=float(1/np.median(intervals)) if len(intervals) else None)
 
 

@@ -99,7 +99,9 @@ def main():
             calibration=dict(k=[metadata['fx'],metadata['fy'],metadata['cx'],metadata['cy']],height_m=height,bounds=bounds,
                 camera_to_device_wxyz=[1,0,0,0],transform_verified=True,pixel_transform_verified=True,
                 image_to_calibrated=np.eye(3).tolist(),intrinsics_verified=True,rectified=True,imu_validated=True,
-                camera_timing_bound_s=.0001,provenance='Controlled Blender pinhole/pose/height; bounds are experimental perturbation boxes, not native sensor calibration')
+                camera_timing_bound_s=.0001,angular_rate_bound_rad_s=1.,
+                angular_rate_bound_basis='SIMULATED analytic pose(): |world-Z yaw rate| <= 1 rad/s; fixed pitch/roll',
+                provenance='Controlled Blender pinhole/pose/height; bounds are experimental perturbation boxes, not native sensor calibration')
             packet=dict(schema=1,data_kind='SIMULATED_BLENDER',frame_id=frame,camera_source_s=t,camera_timebase='BLENDER:'+scenario,
                 camera_arrival_s=t+.003,health_arrival_s=t+.003,clock_verified=True,imu_samples=trace,
                 ground_contacts=[dict(label='geometry-labeled ground/reference pixel',pixel=point_pixel,verified_ground_contact=contact,reference_optical_m=reference)],

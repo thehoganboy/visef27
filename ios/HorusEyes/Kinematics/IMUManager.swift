@@ -68,9 +68,11 @@ final class IMUManager: ObservableObject {
         guard researchEnabled else { return }
         lock.lock()
         guard state != "PAUSED",capturePending else { lock.unlock(); return }
-        capturePending=false; let status=state,epoch=generation,available=manager.isDeviceMotionAvailable; lock.unlock()
-        let aligned=buffer.at(host ?? .nan,timebase:"APPLE_HOST_TIME",verified:host != nil,cameraUncertainty:nil)
-        let samples=buffer.snapshot()
+        capturePending=false; let status=state,acquisitionEpoch=generation,available=manager.isDeviceMotionAvailable
+        // Lifecycle -> buffer lock order matches sensor callbacks and stop.
+        let frozen=buffer.capture(host ?? .nan,timebase:"APPLE_HOST_TIME",verified:host != nil,cameraUncertainty:nil)
+        let aligned=frozen.alignment,samples=frozen.samples,epoch=frozen.generation
+        lock.unlock()
         writer.async {
             func json(_ value: Any?) -> Any { value ?? NSNull() }
             do {
@@ -85,13 +87,15 @@ final class IMUManager: ObservableObject {
                     ["timestamp_s":s.time,"quaternion_wxyz":s.q,"gravity_down_m_s2":s.gravity,
                      "angular_velocity_rad_s":json(s.angular),"linear_acceleration_m_s2":json(s.acceleration),
                      "angular_velocity_timestamp_s":s.time,"linear_acceleration_timestamp_s":s.time,
-                     "source":s.source,"timebase":s.timebase,"quality":s.quality,"timestamp_uncertainty_s":json(s.timingUncertainty)]
+                     "generation":epoch,"source":s.source,"timebase":s.timebase,"quality":s.quality,"timestamp_uncertainty_s":json(s.timingUncertainty)]
                 }
                 let packet: [String:Any] = ["schema":1,"data_kind":"NATIVE_SENSOR_CAPTURE_UNVALIDATED","frame_id":key,
                     "camera_source_s":source,"camera_host_s":json(host),"health_arrival_s":arrival,
                     "camera_clock_conversion":"AVCaptureSession.synchronizationClock -> CMClockGetHostTimeClock",
                     "imu_status":status,"imu_alignment":aligned.status,"imu_samples":rows,"generation":epoch,
-                    "session_id":self.sessionID,"imu_generation":aligned.generation,"imu_coordinate_frame":"DEVICE","world_reference":"X_ARBITRARY_Z_UP",
+                    "session_id":self.sessionID,"imu_generation":aligned.generation,"sample_generation":epoch,
+                    "acquisition_generation":acquisitionEpoch,"capture_consistency":"ATOMIC_IMU_EPOCH",
+                    "imu_coordinate_frame":"DEVICE","world_reference":"X_ARBITRARY_Z_UP",
                     "sensor_availability":["device_motion":available],"sensor_accuracy":"OS_FUSED_UNVALIDATED",
                     "rgb":"rgb.png","width":CVPixelBufferGetWidth(pixelBuffer),"height":CVPixelBufferGetHeight(pixelBuffer),
                     "intrinsics_attachment_base64":json(intrinsics?.base64EncodedString()),

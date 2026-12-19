@@ -29,6 +29,16 @@ def case_directory(root,item):
     return path
 
 
+def simulated_motion_assumption(calibration,packet):
+    # blender_imu_geometry.pose has constant 1 rad/s world-Z yaw in rotation;
+    # every other scenario has constant orientation. Translation is separate.
+    # This is a bound on the generator, NOT a bound measured on a native IMU.
+    if packet.get('data_kind')!='SIMULATED_BLENDER': raise ValueError('Expected controlled Blender trace')
+    calibration.update(angular_rate_bound_rad_s=1.,
+        angular_rate_bound_basis='SIMULATED analytic pose(): |world-Z yaw rate| <= 1 rad/s; fixed pitch/roll')
+    return calibration
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__); p.add_argument('--root',type=Path,required=True); p.add_argument('--output',type=Path,required=True)
     a=p.parse_args(); a.output.mkdir(parents=True,exist_ok=False)
@@ -36,6 +46,7 @@ def main():
     rows=[]; previous={}; motion=[]; durations=[]
     for item in index:
         directory=case_directory(a.root,item); packet=json.loads((directory/'capture.json').read_text()); calibration=json.loads((directory/'calibration.json').read_text())
+        simulated_motion_assumption(calibration,packet)
         metadata=json.loads((directory/'metadata.json').read_text())
         depth=np.load(directory/'depth.npy',allow_pickle=False); mask=np.load(directory/'mask.npy',allow_pickle=False)
         image=cv2.imread(str(directory/'rgb.png'))
@@ -50,6 +61,7 @@ def main():
         if contact_world is not None and abs(plane@np.r_[contact_world,1])>1e-5: raise ValueError('Contact reference not on exported ground plane')
         row=dict(scenario=item['scenario'],frame=item['frame'],reference_optical_m=truth,geometry=value,
             m0_optical_m=predicted,alignment=result['alignment'],geometry_ms=durations[-1],
+            angular_rate_bound_rad_s=result['angular_rate_bound_rad_s'],angular_rate_bound_basis=result['angular_rate_bound_basis'],
             input_hashes={name:sha256(directory/name) for name in ('rgb.png','depth.npy','mask.npy','metadata.json','capture.json','calibration.json')},
             contact_reason=metadata['contact_reason'],contact_eligible=metadata['contact_eligible'])
         rows.append(row)
@@ -69,6 +81,7 @@ def main():
         print(item['scenario'],item['frame'],value['status'],value['reason'],flush=True)
     # Camera still produces the same frame while optional IMU/clock evidence is lost.
     directory=case_directory(a.root,index[0]); original=json.loads((directory/'capture.json').read_text()); calibration=json.loads((directory/'calibration.json').read_text())
+    simulated_motion_assumption(calibration,original)
     for name in ('imu_missing','imu_stale','camera_clock_unknown'):
         packet=copy.deepcopy(original)
         if name=='imu_missing': packet['imu_samples']=[]
@@ -94,11 +107,13 @@ def main():
         m0_on_geometry_valid=statistics([r['m0_optical_m']-r['reference_optical_m'] for r in paired]),
         geometry_minus_m0=statistics([r['geometry']['optical_m']-r['m0_optical_m'] for r in paired]),
         bounded_reference_count=sum(contained),bounded_reference_denominator=len(contained),
+        mean_interval_width_m=float(np.mean([r['geometry']['bounds_m'][1]-r['geometry']['bounds_m'][0] for r in valid])) if valid else None,
         replay_latency_ms=dict(p50=float(np.percentile(durations,50)),p95=float(np.percentile(durations,95))),
         caveat='Controlled geometry/labels and synthetic IMU; uncertainty containment is not native calibration or a probability guarantee. No SAFE/audio publication.')
     stress=[]
     for item in index:
         directory=case_directory(a.root,item); packet=json.loads((directory/'capture.json').read_text()); calibration=json.loads((directory/'calibration.json').read_text())
+        simulated_motion_assumption(calibration,packet)
         calibration['height_m']+=.005; calibration['k'][0]+=.5; calibration['k'][2]-=.25
         calibration['camera_to_device_wxyz']=[float(np.cos(.003/2)),float(np.sin(.003/2)),0,0]
         calibration['camera_timing_bound_s']=.001; packet['camera_source_s']+=.001

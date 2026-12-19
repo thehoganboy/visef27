@@ -8,10 +8,11 @@ struct InertialSample {
 }
 struct InertialAlignment {
     let status: String; var q: [Double]?=nil; var age: Double?=nil; var timingBound: Double?=nil
-    var observedHz: Double?=nil; var generation: UInt64=0
+    var observedHz: Double?=nil; var generation: UInt64=0; var interpolationBound: Double?=nil
 }
+struct InertialCapture { let alignment: InertialAlignment; let samples: [InertialSample]; let generation: UInt64 }
 final class IMUBuffer {
-    private let lock=NSLock()
+    private let lock=NSRecursiveLock()
     private var samples=[InertialSample]()
     private var active=false; private var generation: UInt64=0
     private let capacity: Int; let maxAge: Double
@@ -53,7 +54,20 @@ final class IMUBuffer {
         if samples.count==capacity { samples.removeFirst(); overflowCount+=1 }
         samples.append(s); return true
     }
-    func at(_ t: Double,timebase: String,verified: Bool,cameraUncertainty: Double?) -> InertialAlignment {
+    func capture(_ t: Double,timebase: String,verified: Bool,cameraUncertainty: Double?,angularRateBound: Double?=nil) -> InertialCapture {
+        lock.lock(); defer { lock.unlock() }
+        let aligned=at(t,timebase:timebase,verified:verified,cameraUncertainty:cameraUncertainty,angularRateBound:angularRateBound)
+        return InertialCapture(alignment:aligned,samples:samples,generation:generation)
+    }
+    // SO(3) endpoint triangle routes; orientation and clock remain separate.
+    static func interpolationBound(_ a: [Double],_ b: [Double],gap: Double,age: Double,rate: Double?) -> Double? {
+        guard let rate=rate,rate.isFinite,rate>=0,gap.isFinite,gap>0,age.isFinite,age>=0,age<=gap,
+              let qa=try? InertialGeometry.quaternion(a),let qb=try? InertialGeometry.quaternion(b) else { return nil }
+        let dot=zip(qa,qb).reduce(0) { $0+$1.0*$1.1 }
+        let theta=2*acos(min(1,abs(dot)))
+        return min(.pi,(rate+theta/gap)*min(age,gap-age))
+    }
+    func at(_ t: Double,timebase: String,verified: Bool,cameraUncertainty: Double?,angularRateBound: Double?=nil) -> InertialAlignment {
         lock.lock(); let data=samples,running=active,epoch=generation; lock.unlock()
         func fail(_ reason: String) -> InertialAlignment { InertialAlignment(status:reason,generation:epoch) }
         guard verified,t.isFinite,cameraUncertainty.map({$0.isFinite && $0>=0}) ?? true else { return fail("UNSYNCED") }
@@ -70,11 +84,16 @@ final class IMUBuffer {
         if interpolate,b!.time-a.time>maxAge { return fail("STALE") }
         let q=interpolate ? try? InertialGeometry.slerp(a.q,b!.q,age/(b!.time-a.time)) : try? InertialGeometry.quaternion(a.q)
         guard let q=q else { return fail("UNAVAILABLE") }
-        let timing=cameraUncertainty+(interpolate ? max(au,b!.timingUncertainty!) : au+age)
+        let timing=cameraUncertainty+(interpolate ? max(au,b!.timingUncertainty!) : au)
+        let motion: Double?
+        if interpolate { motion=Self.interpolationBound(a.q,b!.q,gap:b!.time-a.time,age:age,rate:angularRateBound) }
+        else if age==0 { motion=0 }
+        else if let rate=angularRateBound,rate.isFinite,rate>=0 { motion=min(.pi,rate*age) }
+        else { motion=nil }
         let gaps=zip(data,data.dropFirst()).map { $1.time-$0.time }.sorted()
         let median=gaps.isEmpty ? nil : gaps.count%2==1 ? gaps[gaps.count/2] : (gaps[gaps.count/2-1]+gaps[gaps.count/2])/2
         lock.lock(); let current=active && generation==epoch; lock.unlock()
         guard current else { return fail("UNAVAILABLE") }
-        return InertialAlignment(status:interpolate ? "INTERPOLATED":"HELD",q:q,age:age,timingBound:timing,observedHz:median.map { 1/$0 },generation:epoch)
+        return InertialAlignment(status:interpolate ? "INTERPOLATED":"HELD",q:q,age:age,timingBound:timing,observedHz:median.map { 1/$0 },generation:epoch,interpolationBound:motion)
     }
 }

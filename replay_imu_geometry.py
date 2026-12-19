@@ -29,7 +29,18 @@ def replay(packet,calibration=None):
             verified=packet.get('camera',{}).get('timestamp_source')=='API_REALTIME_DECLARED'
     else:
         timestamp=packet.get('camera_source_s'); timebase=packet.get('camera_timebase','UNKNOWN'); verified=packet.get('clock_verified',False)
-    aligned=buffer.at(timestamp,timebase,verified,calibration.get('camera_timing_bound_s'))
+    # A bound needs an explicit physical/simulator provenance; never infer it
+    # from endpoint separation or discrete gyro readings.
+    omega=calibration.get('angular_rate_bound_rad_s') if calibration.get('angular_rate_bound_basis') else None
+    valid_rate=isinstance(omega,(int,float)) and not isinstance(omega,bool) and math.isfinite(omega) and omega>=0
+    snapshot=buffer.capture(timestamp,timebase,verified,calibration.get('camera_timing_bound_s'),omega if valid_rate else None)
+    aligned=snapshot['alignment']
+    capture_consistent=True
+    if native:
+        capture_consistent=(isinstance(packet.get('generation'),int) and packet['generation']>=0 and
+            all(s.get('generation')==packet['generation'] for s in samples) and packet.get('capture_consistency')=='ATOMIC_IMU_EPOCH' and
+            packet.get('generation')==packet.get('imu_generation')==packet.get('sample_generation'))
+        if not capture_consistent: aligned=dict(status='EPOCH_UNVERIFIED',quaternion=None,generation=snapshot['generation'])
     rows=[]; rwc=None
     try:
         if aligned.get('quaternion') is not None and calibration.get('camera_to_device_wxyz') is not None:
@@ -46,7 +57,14 @@ def replay(packet,calibration=None):
         try:
             request['pixel']=map_pixel(np.asarray(calibration['image_to_calibrated']),point['pixel']).tolist()
             bounds=list(request['bounds'])
-            bounds[8]=max(bounds[8],aligned.get('timing_bound_s') or 0)
+            if not valid_rate or aligned.get('interpolation_bound_rad') is None:
+                request['imu_valid']=False
+            else:
+                # e[7]: endpoint/extrinsic orientation only. e[8]: clock only.
+                # HELD age and path deviation occur exactly once in motion budget.
+                bounds[7]+=aligned['interpolation_bound_rad']
+                bounds[8]=max(bounds[8],aligned.get('timing_bound_s') or 0)
+                bounds[9]=omega
             request['bounds']=bounds
         except (KeyError,ValueError,TypeError): request['transform_valid']=False
         result=ground_depth(request)
@@ -57,7 +75,9 @@ def replay(packet,calibration=None):
     return dict(schema=1,data_kind='REPLAY_'+packet.get('data_kind','UNKNOWN'),alignment=aligned,points=rows,
         observed_hz=float(1/np.median(positive)) if len(positive) else None,imu_sample_count=len(samples),
         geometry_coverage=sum(r['result']['status']=='VALID_RESEARCH' for r in rows)/len(rows) if rows else 0,
-        calibration_status='UNVERIFIED',uncertainty_origin='explicit sidecar bounds' if override is not None else 'recorded trace; missing bounds remain unknown',
+        calibration_status='UNVERIFIED',capture_consistent=capture_consistent,
+        angular_rate_bound_rad_s=omega if valid_rate else None,angular_rate_bound_basis=calibration.get('angular_rate_bound_basis'),
+        uncertainty_origin='endpoint orientation + clock*rate + separate interpolation/hold bound; missing bounds remain unknown',
         note='No velocity integration, SAFE decision or production audio publication')
 
 

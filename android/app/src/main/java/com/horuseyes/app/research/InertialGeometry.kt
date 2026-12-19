@@ -19,7 +19,7 @@ internal object InertialGeometry {
         val a=quaternion(first); var b=quaternion(second); var dot=a.indices.sumOf { a[it]*b[it] }
         if (dot<0) { b=b.map { -it }.toDoubleArray(); dot=-dot }
         dot=dot.coerceIn(-1.0,1.0)
-        if (dot>.9995) return quaternion(DoubleArray(4) { a[it]+t*(b[it]-a[it]) })
+        if (dot>1-1e-14) return quaternion(DoubleArray(4) { a[it]+t*(b[it]-a[it]) })
         val angle=acos(dot)
         return DoubleArray(4) { (sin((1-t)*angle)*a[it]+sin(t*angle)*b[it])/sin(angle) }
     }

@@ -18,7 +18,7 @@ enum InertialGeometry {
         let a=try quaternion(first); var b=try quaternion(second)
         var dot=zip(a,b).reduce(0) { $0+$1.0*$1.1 }
         if dot<0 { b=b.map { -$0 }; dot = -dot }; dot=min(1,max(-1,dot))
-        if dot>0.9995 { return try quaternion((0..<4).map { a[$0]+t*(b[$0]-a[$0]) }) }
+        if dot>1-1e-14 { return try quaternion((0..<4).map { a[$0]+t*(b[$0]-a[$0]) }) }
         let angle=acos(dot)
         return (0..<4).map { (sin((1-t)*angle)*a[$0]+sin(t*angle)*b[$0])/sin(angle) }
     }

@@ -26,6 +26,11 @@ final class InertialGeometryTests: XCTestCase {
             default: equal(try InertialGeometry.map((r["matrix"] as! [[NSNumber]]).flatMap { $0.map { $0.doubleValue } },array(r,"pixel")),(c["expected"] as! [NSNumber]).map { $0.doubleValue })
             }
         }
+        for r in root["motion_bounds"] as! [[String:Any]] {
+            let actual=IMUBuffer.interpolationBound(array(r,"a"),array(r,"b"),gap:r["gap"] as! Double,age:r["age"] as! Double,rate:r["rate"] as? Double)
+            if let expected=r["expected"] as? Double { XCTAssertEqual(actual!,expected,accuracy:1e-10) }
+            else { XCTAssertNil(actual) }
+        }
         for r in root["alignment"] as! [[String:Any]] {
             let b=IMUBuffer(),lease=b.start()
             for t in array(r,"times") { _=b.append(sample(t,r["uncertainty"] as? Double),lease:lease) }
@@ -55,4 +60,28 @@ final class InertialGeometryTests: XCTestCase {
         }
         XCTAssertLessThanOrEqual(b.snapshot().count,8)
     }
+    func testAtomicCaptureAndMotionBudgets() {
+        let b=IMUBuffer(),epoch=b.start()
+        XCTAssertTrue(b.append(sample(1,0),lease:epoch)); XCTAssertTrue(b.append(sample(1.02,0),lease:epoch))
+        XCTAssertEqual(b.at(1,timebase:"SIM",verified:true,cameraUncertainty:0,angularRateBound:1).interpolationBound!,0,accuracy:1e-10)
+        XCTAssertEqual(b.at(1.01,timebase:"SIM",verified:true,cameraUncertainty:0,angularRateBound:1).interpolationBound!,0.01,accuracy:1e-10)
+        let held=b.at(1.03,timebase:"SIM",verified:true,cameraUncertainty:0,angularRateBound:1)
+        XCTAssertEqual(held.timingBound!,0,accuracy:1e-10); XCTAssertEqual(held.interpolationBound!,0.01,accuracy:1e-10)
+        for rate: Double? in [nil,-1,.nan,.infinity] {
+            XCTAssertNil(b.at(1.01,timebase:"SIM",verified:true,cameraUncertainty:0,angularRateBound:rate).interpolationBound)
+        }
+        let frozen=b.capture(1.01,timebase:"SIM",verified:true,cameraUncertainty:0,angularRateBound:1); b.stop()
+        XCTAssertEqual(frozen.samples.count,2); XCTAssertEqual(frozen.generation,frozen.alignment.generation)
+        DispatchQueue.concurrentPerform(iterations:4) { worker in
+            for _ in 0..<300 {
+                if worker==0 { b.stop(); let lease=b.start(); _=b.append(self.sample(Double(lease),0),lease:lease) }
+                else {
+                    let capture=b.capture(0,timebase:"SIM",verified:true,cameraUncertainty:0,angularRateBound:1)
+                    XCTAssertEqual(capture.generation,capture.alignment.generation)
+                    for s in capture.samples { XCTAssertEqual(s.time,Double(capture.generation)) }
+                }
+            }
+        }
+    }
+
 }

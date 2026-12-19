@@ -49,18 +49,21 @@ internal class ResearchImuManager(private val context: Context,captureOnce: Bool
         active=false; sensors.unregisterListener(this); buffer.stop(); angular=null; acceleration=null; status="PAUSED"
     }
     fun close() { stop(); thread.quitSafely(); writer.shutdown() }
+    private fun resetSensor(reason: String) {
+        buffer.stop(); angular=null; acceleration=null; status=reason
+    }
     override fun onAccuracyChanged(sensor: Sensor?,accuracy: Int) { /* Per-event accuracy retained below. */ }
     @Synchronized override fun onSensorChanged(event: SensorEvent) {
         if(!active || event.timestamp<startNs) return
         val time=event.timestamp/1e9
         val values=event.values.map { it.toDouble() }.toDoubleArray()
-        if(values.any { !it.isFinite() }) { buffer.stop(); status="INVALID_SENSOR"; return }
+        if(values.any { !it.isFinite() }) { resetSensor("INVALID_SENSOR"); return }
         when(event.sensor.type) {
             Sensor.TYPE_GYROSCOPE -> angular=time to values.copyOf()
             Sensor.TYPE_LINEAR_ACCELERATION -> acceleration=time to values.copyOf()
             Sensor.TYPE_ROTATION_VECTOR -> {
                 accuracyCode=event.accuracy
-                if(event.accuracy<=SensorManager.SENSOR_STATUS_UNRELIABLE) { buffer.stop(); status="SENSOR_UNRELIABLE"; return }
+                if(event.accuracy<=SensorManager.SENSOR_STATUS_UNRELIABLE) { resetSensor("SENSOR_UNRELIABLE"); return }
                 val q=FloatArray(4); val matrix=FloatArray(9)
                 try {
                     SensorManager.getQuaternionFromVector(q,event.values)
@@ -72,13 +75,14 @@ internal class ResearchImuManager(private val context: Context,captureOnce: Bool
                     val gy=fresh(angular); val acc=fresh(acceleration)
                     val accepted=buffer.append(ImuSample(time,q.map { it.toDouble() }.toDoubleArray(),gravity,gy?.second?.copyOf(),acc?.second?.copyOf(),
                         "ANDROID_ROTATION_VECTOR", "ANDROID_ELAPSED_REALTIME", "OS_FUSED_UNVALIDATED",null,gy?.first,acc?.first),lease)
+                    if(!accepted) { angular=null; acceleration=null }
                     status=if(accepted) "OS_FUSED_UNVALIDATED" else "SENSOR_SAMPLE_REJECTED"
-                } catch (_: Exception) { buffer.stop(); status="INVALID_SENSOR" }
+                } catch (_: Exception) { resetSensor("INVALID_SENSOR") }
             }
         }
     }
     @androidx.annotation.OptIn(androidx.camera.camera2.interop.ExperimentalCamera2Interop::class)
-    fun configureCamera(info: CameraInfo) {
+    @Synchronized fun configureCamera(info: CameraInfo) {
         try {
             val c=Camera2CameraInfo.from(info)
             realtime=c.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE)==CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE_REALTIME
@@ -90,13 +94,16 @@ internal class ResearchImuManager(private val context: Context,captureOnce: Bool
                 .put("camera_to_device",JSONObject.NULL).put("transform_version",JSONObject.NULL).toString()
         } catch (_: Exception) { realtime=false; cameraMetadata="{}" }
     }
-    fun frame(image: ImageProxy,key: Long,healthArrival: Double,arrivalElapsed: Long) {
+    @Synchronized fun frame(image: ImageProxy,key: Long,healthArrival: Double,arrivalElapsed: Long) {
         if(!active && status=="PAUSED") return
         val source=image.imageInfo.timestamp/1e9
         // API clock compatibility is distinct from a measured timing-error bound (unknown -> UNSYNCED).
-        val aligned=buffer.at(source,"ANDROID_ELAPSED_REALTIME",realtime,null)
         if(!capture.compareAndSet(true,false)) return
-        val trace=buffer.snapshot(); val metadata=cameraMetadata; val accuracy=accuracyCode; val imuStatus=status; val sensor=sensorMetadata
+        // Same manager lifecycle section and same buffer epoch for all IMU fields.
+        // Later stop/reset does not mutate this historical, immutable capture.
+        val frozen=buffer.capture(source,"ANDROID_ELAPSED_REALTIME",realtime,null)
+        val aligned=frozen.alignment; val trace=frozen.samples
+        val metadata=cameraMetadata; val accuracy=accuracyCode; val imuStatus=status; val sensor=sensorMetadata
         val rgb=image.toBitmap() // opt-in one-frame copy; all encoding/file I/O stays off camera thread
         val rotation=image.imageInfo.rotationDegrees; val timestamp=image.imageInfo.timestamp
         val crop=image.cropRect.let { listOf(it.left,it.top,it.right,it.bottom) }
@@ -109,11 +116,13 @@ internal class ResearchImuManager(private val context: Context,captureOnce: Bool
                     .put("gravity_down_m_s2",array(s.gravity)).put("angular_velocity_rad_s",array(s.angular))
                     .put("linear_acceleration_m_s2",array(s.acceleration)).put("source",s.source).put("timebase",s.timebase)
                     .put("angular_velocity_timestamp_s",s.angularTime ?: JSONObject.NULL).put("linear_acceleration_timestamp_s",s.accelerationTime ?: JSONObject.NULL)
-                    .put("quality",s.quality).put("timestamp_uncertainty_s",s.timingUncertainty ?: JSONObject.NULL) })
+                    .put("generation",frozen.generation).put("quality",s.quality).put("timestamp_uncertainty_s",s.timingUncertainty ?: JSONObject.NULL) })
                 val packet=JSONObject().put("schema",1).put("data_kind","NATIVE_SENSOR_CAPTURE_UNVALIDATED")
                     .put("frame_id",key).put("camera_source_ns",timestamp).put("camera_arrival_elapsed_ns",arrivalElapsed)
                     .put("health_arrival_s",healthArrival).put("imu_alignment",aligned.status).put("imu_samples",samples)
-                    .put("session_id",sessionId).put("imu_generation",aligned.generation).put("imu_coordinate_frame","DEVICE").put("world_reference","ANDROID_ENU_Z_UP")
+                    .put("session_id",sessionId).put("imu_generation",aligned.generation).put("generation",frozen.generation)
+                    .put("sample_generation",frozen.generation).put("capture_consistency","ATOMIC_IMU_EPOCH")
+                    .put("imu_coordinate_frame","DEVICE").put("world_reference","ANDROID_ENU_Z_UP")
                     .put("imu_status",imuStatus).put("sensor_accuracy_code",accuracy)
                     .put("sensor_identity",JSONObject(sensor)).put("device",JSONObject().put("model",android.os.Build.MODEL).put("sdk",android.os.Build.VERSION.SDK_INT))
                     .put("sensor_availability",JSONObject().put("rotation_vector",sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)!=null)

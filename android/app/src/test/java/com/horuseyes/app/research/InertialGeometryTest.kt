@@ -29,6 +29,12 @@ class InertialGeometryTest {
                 "map" -> equal(expected.asJsonArray.map { it.asDouble }.toDoubleArray(),InertialGeometry.map(r.getAsJsonArray("matrix").flatMap { it.asJsonArray.map { v -> v.asDouble } }.toDoubleArray(),r.array("pixel")))
             }
         }
+        for (element in document.getAsJsonArray("motion_bounds")) {
+            val r=element.asJsonObject
+            val rate=if(r["rate"].isJsonNull) null else r["rate"].asDouble
+            val actual=ImuBuffer.interpolationBound(r.array("a"),r.array("b"),r["gap"].asDouble,r["age"].asDouble,rate)
+            if(r["expected"].isJsonNull) assertNull(actual) else assertEquals(r["expected"].asDouble,actual!!,1e-10)
+        }
         for (element in document.getAsJsonArray("alignment")) {
             val r=element.asJsonObject; val b=ImuBuffer(); val lease=b.start()
             val u=if(r["uncertainty"].isJsonNull) null else r["uncertainty"].asDouble
@@ -48,4 +54,29 @@ class InertialGeometryTest {
         assertEquals("UNAVAILABLE",b.at(.3,"SIM",true,0.0).status)
         repeat(100) { i -> val epoch=b.start(); assertEquals(epoch,b.start()); assertTrue(b.append(sample(i.toDouble()),epoch)); b.stop() }
     }
+    @Test fun atomicCaptureAndMotionBudgets() {
+        val b=ImuBuffer(); val epoch=b.start()
+        b.append(sample(1.0,0.0),epoch); b.append(sample(1.02,0.0),epoch)
+        assertEquals(0.0,b.at(1.0,"SIM",true,0.0,1.0).interpolationBound!!,1e-10)
+        assertEquals(.01,b.at(1.01,"SIM",true,0.0,1.0).interpolationBound!!,1e-10)
+        val held=b.at(1.03,"SIM",true,0.0,1.0)
+        assertEquals(0.0,held.timingBound!!,1e-10); assertEquals(.01,held.interpolationBound!!,1e-10)
+        for(rate in listOf(null,-1.0,Double.NaN,Double.POSITIVE_INFINITY))
+            assertNull(b.at(1.01,"SIM",true,0.0,rate).interpolationBound)
+        val frozen=b.capture(1.01,"SIM",true,0.0,1.0); b.stop()
+        assertEquals(2,frozen.samples.size); assertEquals(frozen.generation,frozen.alignment.generation)
+        val executor=java.util.concurrent.Executors.newFixedThreadPool(4)
+        val tasks=(0..3).map { worker -> executor.submit {
+            repeat(300) {
+                if(worker==0) { b.stop(); val lease=b.start(); b.append(sample(lease.toDouble(),0.0),lease) }
+                else {
+                    val capture=b.capture(0.0,"SIM",true,0.0,1.0)
+                    assertEquals(capture.generation,capture.alignment.generation)
+                    for(s in capture.samples) assertEquals(capture.generation.toDouble(),s.time,0.0)
+                }
+            }
+        } }
+        try { tasks.forEach { it.get() } } finally { executor.shutdown() }
+    }
+
 }
