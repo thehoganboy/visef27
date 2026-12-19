@@ -1,0 +1,24 @@
+{
+  "source_commit": "c5cd55e65230b3b5940be880c048c35baca69243",
+  "baseline_commit": "481cd81f71d4227a30892d698fd7bf3e9e6f13aa",
+  "native_ci_commit": "5d8552fb5d4d1489c0a1722c2700813f0623f912",
+  "ci_run": 50475231799,
+  "python": "3.12.6",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "data_kind": "SIMULATION_AND_HOST_TESTS_ONLY",
+  "device_tests": "NOT_RUN",
+  "files": {
+    "reports/HE-006-R1/android-junit/TEST-com.horuseyes.app.budget.AuditorySafetyTest.xml": "50eff9e793fec21da98da5ec32f8d5afe6d250476546872bcd86d0d6c2c87e5c",
+    "reports/HE-006-R1/android-junit/TEST-com.horuseyes.app.health.ResearchDepthTest.xml": "6f3f20c942a720c67dd04a7c7c781fc35901fc2be1ecff66ec70091febd0c88e",
+    "reports/HE-006-R1/android-junit/TEST-com.horuseyes.app.health.SystemHealthTest.xml": "be633b97cd31936c3b2969c38406dc164497617d92fc7cb2df893e1d385f34cc",
+    "reports/HE-006-R1/android-junit/TEST-com.horuseyes.app.research.InertialGeometryTest.xml": "ddb2d539d906b66315883b336fcd63a1f9797a70c072faac0ab8752d414f1cb3",
+    "reports/HE-006-R1/geometry-results/results.json": "daf65543ff7b7f3a5e352b1e032b5f3b876b08283e20f9fada75a5c1404e47b0",
+    "reports/HE-006-R1/logs/android.log": "a7ae97588cc7ff36995cecae564b163c1757ff88ad10a043fa6da9af17affa3c",
+    "reports/HE-006-R1/logs/before.log": "a2a67da841741c5c1c45f5b477bb9862256b847763a81948661814a3ad6d98d7",
+    "reports/HE-006-R1/logs/blender-benchmark.log": "e8b9df0da8ebc32ad26c1a5eb3f70e56ef4b3f6bd19f0f73d726921a01c3654a",
+    "reports/HE-006-R1/logs/macos.log": "0ed08d6f32eb015d0045b6ea4c03e006c21793c355302d49ba2b487fb34518b4",
+    "reports/HE-006-R1/logs/pipeline.log": "a014517b422c06465953562636b2b8a4e7de9f37622326940fd7cca412d73164",
+    "reports/HE-006-R1/logs/python.log": "925ad09bc48d2bfd6eb17d2931939dcf80cf26457140d1f1e34a1e6a6aa128f6",
+    "reports/HE-006-R1/logs/swift.log": "7fab2ce65cfb07c6967e625923bf1dfa2a311e840b35f9beea6499471b0af947"
+  }
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.horuseyes.app.health.ResearchDepthTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-19T10:16:57" hostname="DESKTOP-ST3RSIN" time="0.031">
+  <properties/>
+  <testcase name="researchKeepsInferenceWatchdog" classname="com.horuseyes.app.health.ResearchDepthTest" time="0.017"/>
+  <testcase name="orthogonalModelProperties" classname="com.horuseyes.app.health.ResearchDepthTest" time="0.004"/>
+  <testcase name="researchAndConfigurationNeverPublishSafetyEvidence" classname="com.horuseyes.app.health.ResearchDepthTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
