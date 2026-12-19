@@ -68,6 +68,8 @@ class InertialGeometryTests(unittest.TestCase):
         def reset():
             for _ in range(100):
                 b.stop(); lease=b.start(); b.append(sample(float(lease),0),lease)
+                b.append(sample(float('nan')),lease)  # sensor fault invalidates epoch
+                lease=b.start(); b.append(sample(float(lease),0),lease)
         def read():
             local=[]
             for _ in range(300): local.append(b.capture(0,'SIM',True,0,1))
@@ -81,6 +83,32 @@ class InertialGeometryTests(unittest.TestCase):
             for s in capture['samples']: self.assertEqual(s.timestamp,capture['generation'])
         frozen=b.capture(float(b.generation),'SIM',True,0,1); b.stop()
         self.assertTrue(frozen['samples']); self.assertIsNotNone(frozen['alignment']['quaternion'])
+
+    def test_noncommuting_paths_cover_ground_truth(self):
+        rng=np.random.default_rng(60062)
+        def multiply(a,b):
+            return np.r_[a[0]*b[0]-a[1:]@b[1:],a[0]*b[1:]+b[0]*a[1:]+np.cross(a[1:],b[1:])]
+        base=np.array([math.sqrt(.5),-math.sqrt(.5),0,0])
+        for _ in range(512):
+            poses=[base]
+            for step in range(20):
+                axis=rng.normal(size=3); axis/=np.linalg.norm(axis)
+                angle=rng.uniform(-3,3)*.001
+                poses.append(multiply(poses[-1],np.r_[math.cos(angle/2),axis*math.sin(angle/2)]))
+            nominal=slerp(poses[0],poses[-1],.5)
+            bound=interpolation_bound(poses[0],poses[-1],.02,.01,3)
+            distance=2*math.acos(min(1.,abs(float(nominal@poses[10]))))
+            self.assertLessEqual(distance,bound+1e-10)
+            request=dict(k=[500,500,320,240],pixel=[420,440],height=1.2,bounds=[0]*10,
+                gravity=(rotation(nominal).T@np.array([0,0,-1])).tolist(),contact=True,calibrated=True,
+                transform_valid=True,rectified=True,imu_valid=True,sync='INTERPOLATED')
+            request['bounds'][7]=bound
+            estimate=ground_depth(request)
+            request['gravity']=(rotation(poses[10]).T@np.array([0,0,-1])).tolist(); request['bounds']=[0]*10
+            truth=ground_depth(request)['optical_m']
+            self.assertEqual(estimate['status'],'VALID_RESEARCH')
+            self.assertLessEqual(estimate['bounds_m'][0],truth+1e-10)
+            self.assertGreaterEqual(estimate['bounds_m'][1],truth-1e-10)
 
     def test_replay_missing_bounds_epoch_and_horizon(self):
         directory=Path('reports/HE-006/blender-cases/static-1.2-0')

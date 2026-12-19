@@ -68,7 +68,11 @@ class InertialGeometryTest {
         val executor=java.util.concurrent.Executors.newFixedThreadPool(4)
         val tasks=(0..3).map { worker -> executor.submit {
             repeat(300) {
-                if(worker==0) { b.stop(); val lease=b.start(); b.append(sample(lease.toDouble(),0.0),lease) }
+                if(worker==0) {
+                    b.stop(); val lease=b.start(); b.append(sample(lease.toDouble(),0.0),lease)
+                    b.append(sample(Double.NaN),lease)
+                    val recovered=b.start(); b.append(sample(recovered.toDouble(),0.0),recovered)
+                }
                 else {
                     val capture=b.capture(0.0,"SIM",true,0.0,1.0)
                     assertEquals(capture.generation,capture.alignment.generation)

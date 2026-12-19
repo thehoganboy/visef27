@@ -74,7 +74,11 @@ final class InertialGeometryTests: XCTestCase {
         XCTAssertEqual(frozen.samples.count,2); XCTAssertEqual(frozen.generation,frozen.alignment.generation)
         DispatchQueue.concurrentPerform(iterations:4) { worker in
             for _ in 0..<300 {
-                if worker==0 { b.stop(); let lease=b.start(); _=b.append(self.sample(Double(lease),0),lease:lease) }
+                if worker==0 {
+                    b.stop(); let lease=b.start(); _=b.append(self.sample(Double(lease),0),lease:lease)
+                    _=b.append(self.sample(.nan),lease:lease)
+                    let recovered=b.start(); _=b.append(self.sample(Double(recovered),0),lease:recovered)
+                }
                 else {
                     let capture=b.capture(0,timebase:"SIM",verified:true,cameraUncertainty:0,angularRateBound:1)
                     XCTAssertEqual(capture.generation,capture.alignment.generation)
