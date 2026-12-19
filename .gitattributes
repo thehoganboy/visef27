@@ -12,7 +12,8 @@
 /reports/HE-006/** -text whitespace=cr-at-eol
 /reports/HE-006/logs/*.log -text whitespace=cr-at-eol,-blank-at-eof
 /reports/HE-006-R1/** -text whitespace=cr-at-eol
-/reports/HE-006-R1/logs/*.log -text whitespace=cr-at-eol,-blank-at-eof
+# Keep verbatim CI output, including whitespace emitted by xcodebuild.
+/reports/HE-006-R1/logs/*.log -text -whitespace
 /tests/he006_geometry_cases.json -text whitespace=cr-at-eol
 /imu_geometry.py text eol=lf
 /replay_imu_geometry.py text eol=lf
