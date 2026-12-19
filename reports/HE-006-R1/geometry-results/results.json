@@ -1,0 +1,1504 @@
+{
+  "status": "COMPLETED",
+  "summary": {
+    "data_kind": "SYNTHETIC_BLENDER_AND_LABELED_FAULT_REPLAY",
+    "conditions": 20,
+    "rendered_frames": 17,
+    "geometry_valid": 12,
+    "geometry_coverage_all": 0.6,
+    "geometry_coverage_rendered": 0.7058823529411765,
+    "contact_eligible": 13,
+    "status_counts": {
+      "VALID_RESEARCH": 12,
+      "UNAVAILABLE": 7,
+      "UNKNOWN": 1
+    },
+    "reason_counts": {
+      "VALID": 12,
+      "GROUND_CONTACT_UNVERIFIED": 4,
+      "HORIZON_UNCERTAINTY": 1,
+      "IMU_UNSYNCED": 3
+    },
+    "geometry": {
+      "count": 12,
+      "mae_m": 1.6473347809927337e-06,
+      "rmse_m": 2.093160594481191e-06,
+      "signed_bias_m": 8.246364180397592e-08
+    },
+    "m0_all_observable": {
+      "count": 17,
+      "mae_m": 3.36779551196474,
+      "rmse_m": 12.200053869158362,
+      "signed_bias_m": -3.3429210294671323
+    },
+    "m0_coverage_rendered": 1.0,
+    "m0_accuracy_excludes_duplicate_fault_replays": true,
+    "m0_on_geometry_valid": {
+      "count": 12,
+      "mae_m": 0.5107357828258697,
+      "rmse_m": 0.5599917014203551,
+      "signed_bias_m": -0.5107357828258697
+    },
+    "geometry_minus_m0": {
+      "count": 12,
+      "mae_m": 0.5107358652895115,
+      "rmse_m": 0.5599916444088275,
+      "signed_bias_m": 0.5107358652895115
+    },
+    "bounded_reference_count": 12,
+    "bounded_reference_denominator": 12,
+    "mean_interval_width_m": 0.1779811452391158,
+    "replay_latency_ms": {
+      "p50": 2.4135,
+      "p95": 3.3811999999999998
+    },
+    "caveat": "Controlled geometry/labels and synthetic IMU; uncertainty containment is not native calibration or a probability guarantee. No SAFE/audio publication."
+  },
+  "rows": [
+    {
+      "scenario": "static-0.6",
+      "frame": 0,
+      "reference_optical_m": 1.4294235706329346,
+      "geometry": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.429426816424242,
+        "ray_m": 1.4496151197851506,
+        "horizontal_m": 1.3196150936957778,
+        "bounds_m": [
+          1.3336155040540199,
+          1.5355254824265951
+        ],
+        "denominator_interval": [
+          0.39725814190723513,
+          0.44240637440587316
+        ],
+        "calibration_status": "UNVERIFIED"
+      },
+      "m0_optical_m": 1.3296085830918996,
+      "alignment": {
+        "status": "INTERPOLATED",
+        "quaternion": [
+          0.5606288871243681,
+          -0.8280671777831147,
+          0.0,
+          0.0
+        ],
+        "gravity_down_unit": [
+          0.0,
+          0.9284767606895277,
+          0.37139050184338496
+        ],
+        "age_s": 0.01,
+        "timing_bound_s": 0.0002,
+        "interpolation_bound_rad": 0.01,
+        "quality": "SIMULATED",
+        "source": "BLENDER_CAMERA_POSE_SIMULATED",
+        "generation": 1,
+        "observed_hz": 50.0
+      },
+      "geometry_ms": 2.4135,
+      "angular_rate_bound_rad_s": 1.0,
+      "angular_rate_bound_basis": "SIMULATED analytic pose(): |world-Z yaw rate| <= 1 rad/s; fixed pitch/roll",
+      "input_hashes": {
+        "rgb.png": "872701c667c9367a6dfed2a53785e16a9a477aa5946f18c306c9be57353d114d",
+        "depth.npy": "c8b0e71205f4d1741c35f7af5663e4774ec00b56395833b358e704d469660f04",
+        "mask.npy": "af2781259c9245ed7f8a2961282980a04c16f9835e3a1f453d7d87470d03044b",
+        "metadata.json": "5ca17c2d96d19d0cb1f661ac1421357aacc722555fd1983f243945075cf67d99",
+        "capture.json": "5ab4f79d9808abe07363bc6adfc6304491d0304d6325162856902b50caf090e2",
+        "calibration.json": "e3f3288bfa0535cbf15b6dc6316f79d65a51656c200824e9b9a19ad405b1397a"
+      },
+      "contact_reason": null,
+      "contact_eligible": true
+    },
+    {
+      "scenario": "static-1.2",
+      "frame": 0,
+      "reference_optical_m": 1.645548939704895,
+      "geometry": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.6455467144623936,
+        "ray_m": 1.7784314263211374,
+        "horizontal_m": 1.3125617464053394,
+        "bounds_m": [
+          1.5699966449337732,
+          1.7267494877313496
+        ],
+        "denominator_interval": [
+          0.7007385892378233,
+          0.7579634031958058
+        ],
+        "calibration_status": "UNVERIFIED"
+      },
+      "m0_optical_m": 1.1832725933088346,
+      "alignment": {
+        "status": "INTERPOLATED",
+        "quaternion": [
+          0.5606288871243681,
+          -0.8280671777831147,
+          0.0,
+          0.0
+        ],
+        "gravity_down_unit": [
+          0.0,
+          0.9284767606895277,
+          0.37139050184338496
+        ],
+        "age_s": 0.01,
+        "timing_bound_s": 0.0002,
+        "interpolation_bound_rad": 0.01,
+        "quality": "SIMULATED",
+        "source": "BLENDER_CAMERA_POSE_SIMULATED",
+        "generation": 1,
+        "observed_hz": 50.0
+      },
+      "geometry_ms": 3.6204,
+      "angular_rate_bound_rad_s": 1.0,
+      "angular_rate_bound_basis": "SIMULATED analytic pose(): |world-Z yaw rate| <= 1 rad/s; fixed pitch/roll",
+      "input_hashes": {
+        "rgb.png": "858d62e81d6d753fbed75822271db9a593c8f829159e9851133308ecbfdfe552",
+        "depth.npy": "0d00675d763cbe4194a77993a8a2bcf20c5d697e4d33f057e961cc7fd19fab65",
+        "mask.npy": "93d55d7f5f029ecd37dd917c7c8bc79b44c9cdfa1d32b4c2b967b10ac2035c73",
+        "metadata.json": "7545304b245f41c14f211035be6d2a069986e6997e5e6d5db7915394a42b742a",
+        "capture.json": "a44f16800f1449719ce84d66f2952bf03d35be259f8751a86509afb2e4262567",
+        "calibration.json": "1f1fa175b8c5d3b5081c292deb55ac5add2a34410acebadfc327ddace1b52c64"
+      },
+      "contact_reason": null,
+      "contact_eligible": true
+    },
+    {
+      "scenario": "static-1.8",
+      "frame": 0,
+      "reference_optical_m": 2.039524555206299,
+      "geometry": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 2.039524394650147,
+        "ray_m": 2.231607762437408,
+        "horizontal_m": 1.3191183439596679,
+        "bounds_m": [
+          1.9628524512178895,
+          2.1205572629826177
+        ],
+        "denominator_interval": [
+          0.8535492210449385,
+          0.9119381331436095
+        ],
+        "calibration_status": "UNVERIFIED"
+      },
+      "m0_optical_m": 0.9973322224879242,
+      "alignment": {
+        "status": "INTERPOLATED",
+        "quaternion": [
+          0.4923046828682752,
+          -0.8695038559466055,
+          -0.034798681745651344,
+          -0.019702676689133107
+        ],
+        "gravity_down_unit": [
+          -0.06852621466939492,
+          0.854750385757787,
+          0.514495807514501
+        ],
+        "age_s": 0.01,
+        "timing_bound_s": 0.0002,
+        "interpolation_bound_rad": 0.01,
+        "quality": "SIMULATED",
+        "source": "BLENDER_CAMERA_POSE_SIMULATED",
+        "generation": 1,
+        "observed_hz": 50.0
+      },
+      "geometry_ms": 1.8341,
+      "angular_rate_bound_rad_s": 1.0,
+      "angular_rate_bound_basis": "SIMULATED analytic pose(): |world-Z yaw rate| <= 1 rad/s; fixed pitch/roll",
+      "input_hashes": {
+        "rgb.png": "bb50a79a4bf8d7f2cc125ec850f334848cd626398ca4e9043ad219b5b6861168",
+        "depth.npy": "a3181dad36a7ec6d80ee765d3b27b786da92e451f3b738af84cd5d9ccff9cee8",
+        "mask.npy": "336de726a4783ebfe25bee58f23b8a6d6c105c25bd8e3bd440e465c433896723",
+        "metadata.json": "ecd8cc7bd030c9ddb4533389373900360f4203a53bbca635e2189c21a46e9dbc",
+        "capture.json": "8e87abcc39f5b43b1457e869c0a141d1b91672617605f4070c52623dedb432f8",
+        "calibration.json": "c0d4f758c207c06610b601769f9f075a8e1f18e6679a90989654dd93617381ab"
+      },
+      "contact_reason": null,
+      "contact_eligible": true
+    },
+    {
+      "scenario": "rotation",
+      "frame": 0,
+      "reference_optical_m": 1.636862874031067,
+      "geometry": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.6368629616516575,
+        "ray_m": 1.7793501091922508,
+        "horizontal_m": 1.3138062304169804,
+        "bounds_m": [
+          1.5292640761351004,
+          1.7576893021160263
+        ],
+        "denominator_interval": [
+          0.6884038029606936,
+          0.7781520658011398
+        ],
+        "calibration_status": "UNVERIFIED"
+      },
+      "m0_optical_m": 1.250939791502519,
+      "alignment": {
+        "status": "INTERPOLATED",
+        "quaternion": [
+          0.5605167351712669,
+          -0.8279015905533085,
+          0.016560225622296282,
+          -0.011211818745623211
+        ],
+        "gravity_down_unit": [
+          2.054024433179036e-09,
+          0.9284767336562065,
+          0.3713905694267188
+        ],
+        "age_s": 0.01,
+        "timing_bound_s": 0.0002,
+        "interpolation_bound_rad": 0.019999992292135556,
+        "quality": "SIMULATED",
+        "source": "BLENDER_CAMERA_POSE_SIMULATED",
+        "generation": 1,
+        "observed_hz": 50.0
+      },
+      "geometry_ms": 2.9598,
+      "angular_rate_bound_rad_s": 1.0,
+      "angular_rate_bound_basis": "SIMULATED analytic pose(): |world-Z yaw rate| <= 1 rad/s; fixed pitch/roll",
+      "input_hashes": {
+        "rgb.png": "ecb959822e76c00c7bdf4ef36262f2aa8914da17b559152f7bae64bc4d3f0738",
+        "depth.npy": "8bffb263d2ce2d159b79f93240c03c4877110f5eea1221006e55939218d4de2e",
+        "mask.npy": "9acf6d535f23733ffdf34be0be911197a3e7e0273bcc10421a939378188884a4",
+        "metadata.json": "44dacc6f6223c53633decbcec632d021b998207f7e70304ea24110f773f53b8e",
+        "capture.json": "446c2329c7fe0f12d008af2abc033f6fc551991efd462b32b5f4fb51254a2385",
+        "calibration.json": "1f1fa175b8c5d3b5081c292deb55ac5add2a34410acebadfc327ddace1b52c64"
+      },
+      "contact_reason": null,
+      "contact_eligible": true
+    },
+    {
+      "scenario": "rotation",
+      "frame": 1,
+      "reference_optical_m": 1.645548939704895,
+      "geometry": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.645546386761716,
+        "ray_m": 1.7784310721572727,
+        "horizontal_m": 1.3125612665374775,
+        "bounds_m": [
+          1.5388228522761442,
+          1.765136619309878
+        ],
+        "denominator_interval": [
+          0.6854993470551181,
+          0.7733183831003132
+        ],
+        "calibration_status": "UNVERIFIED"
+      },
+      "m0_optical_m": 1.201351341960673,
+      "alignment": {
+        "status": "INTERPOLATED",
+        "quaternion": [
+          0.5606288105615364,
+          -0.8280672296186811,
+          -2.0329148422874074e-18,
+          1.5246861317155555e-18
+        ],
+        "gravity_down_unit": [
+          2.456639822464816e-19,
+          0.928476692012215,
+          0.3713906735367143
+        ],
+        "age_s": 0.010000000000000002,
+        "timing_bound_s": 0.0002,
+        "interpolation_bound_rad": 0.01999999071664597,
+        "quality": "SIMULATED",
+        "source": "BLENDER_CAMERA_POSE_SIMULATED",
+        "generation": 1,
+        "observed_hz": 50.0
+      },
+      "geometry_ms": 2.4343,
+      "angular_rate_bound_rad_s": 1.0,
+      "angular_rate_bound_basis": "SIMULATED analytic pose(): |world-Z yaw rate| <= 1 rad/s; fixed pitch/roll",
+      "input_hashes": {
+        "rgb.png": "6d6ac2515f44720457b9f625cc1c05b2f6a530cbd4fc456d0b2671497336cadb",
+        "depth.npy": "0d00675d763cbe4194a77993a8a2bcf20c5d697e4d33f057e961cc7fd19fab65",
+        "mask.npy": "93d55d7f5f029ecd37dd917c7c8bc79b44c9cdfa1d32b4c2b967b10ac2035c73",
+        "metadata.json": "e5811462942a6e4190c7fcba50fe8f95f39b47afd671f73953e32605685ef957",
+        "capture.json": "3e32e0f8842a85d2e210768f2f90bf30e9c8433675b457a0801a31ea30cd7480",
+        "calibration.json": "1f1fa175b8c5d3b5081c292deb55ac5add2a34410acebadfc327ddace1b52c64"
+      },
+      "contact_reason": null,
+      "contact_eligible": true
+    },
+    {
+      "scenario": "rotation",
+      "frame": 2,
+      "reference_optical_m": 1.6543227434158325,
+      "geometry": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.6543228349289665,
+        "ray_m": 1.7791783510998953,
+        "horizontal_m": 1.3135736009156629,
+        "bounds_m": [
+          1.5485022201172436,
+          1.7726477849318336
+        ],
+        "denominator_interval": [
+          0.6825947096120564,
+          0.7684845294635096
+        ],
+        "calibration_status": "UNVERIFIED"
+      },
+      "m0_optical_m": 1.1190399000141589,
+      "alignment": {
+        "status": "INTERPOLATED",
+        "quaternion": [
+          0.5605167351712669,
+          -0.8279015905533083,
+          -0.01656022562229628,
+          0.01121181874562321
+        ],
+        "gravity_down_unit": [
+          -2.0540244366484828e-09,
+          0.9284767336562062,
+          0.3713905694267181
+        ],
+        "age_s": 0.009999999999999995,
+        "timing_bound_s": 0.0002,
+        "interpolation_bound_rad": 0.019999992292135546,
+        "quality": "SIMULATED",
+        "source": "BLENDER_CAMERA_POSE_SIMULATED",
+        "generation": 1,
+        "observed_hz": 50.0
+      },
+      "geometry_ms": 1.9096,
+      "angular_rate_bound_rad_s": 1.0,
+      "angular_rate_bound_basis": "SIMULATED analytic pose(): |world-Z yaw rate| <= 1 rad/s; fixed pitch/roll",
+      "input_hashes": {
+        "rgb.png": "8f5f770de60e93456c2051ca980520e645f46a03e9cbce210cba2449b3f5491c",
+        "depth.npy": "dcbfaf95c79b412065e9667b7a01f8c2e2b67094b94ea2e670c6ce8dc603fa9a",
+        "mask.npy": "7b53312358ee9ee193d36db85f559d146b468951fd26899aa8af6f0c075667e1",
+        "metadata.json": "0dbc2b6d500cf2b681a2d958ade51714f967de2d85c51268645fa736686bb8e1",
+        "capture.json": "d0588d4d9720771e3b451f1de3518018f41c535fb560d37a32bfc9c4973999d0",
+        "calibration.json": "1f1fa175b8c5d3b5081c292deb55ac5add2a34410acebadfc327ddace1b52c64"
+      },
+      "contact_reason": null,
+      "contact_eligible": true
+    },
+    {
+      "scenario": "translation",
+      "frame": 0,
+      "reference_optical_m": 1.6455435752868652,
+      "geometry": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.6455467144623936,
+        "ray_m": 1.7680921605700086,
+        "horizontal_m": 1.2985183434473,
+        "bounds_m": [
+          1.5719751182430703,
+          1.7244019356694265
+        ],
+        "denominator_interval": [
+          0.7016925549496489,
+          0.7570094374839802
+        ],
+        "calibration_status": "UNVERIFIED"
+      },
+      "m0_optical_m": 1.259568214454665,
+      "alignment": {
+        "status": "INTERPOLATED",
+        "quaternion": [
+          0.5606288871243681,
+          -0.8280671777831147,
+          0.0,
+          0.0
+        ],
+        "gravity_down_unit": [
+          0.0,
+          0.9284767606895277,
+          0.37139050184338496
+        ],
+        "age_s": 0.01,
+        "timing_bound_s": 0.0002,
+        "interpolation_bound_rad": 0.01,
+        "quality": "SIMULATED",
+        "source": "BLENDER_CAMERA_POSE_SIMULATED",
+        "generation": 1,
+        "observed_hz": 50.0
+      },
+      "geometry_ms": 2.6822,
+      "angular_rate_bound_rad_s": 1.0,
+      "angular_rate_bound_basis": "SIMULATED analytic pose(): |world-Z yaw rate| <= 1 rad/s; fixed pitch/roll",
+      "input_hashes": {
+        "rgb.png": "60ff0dc67c5aac2db65159db9cbaa079752829d51b555b6fa2ed787bc78b622a",
+        "depth.npy": "1148def5a7a2a5dd1a620dc780d5b407a5e947bc713adf66b8fe70dc70ddc88a",
+        "mask.npy": "a5f55a60f5040e773ceee25e0f2a62a6e6bdba5b5fbb1c3103754aa0183e8e26",
+        "metadata.json": "0ce9977ed58f7b9dff3622ef91118b93daf6bb6d911193feb01ed5250cf39dcb",
+        "capture.json": "7b49a908efa90a25d27fd2621cd07e9755291fa818f2f07ab75158795256b40a",
+        "calibration.json": "1f1fa175b8c5d3b5081c292deb55ac5add2a34410acebadfc327ddace1b52c64"
+      },
+      "contact_reason": null,
+      "contact_eligible": true
+    },
+    {
+      "scenario": "translation",
+      "frame": 1,
+      "reference_optical_m": 1.645548939704895,
+      "geometry": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.6455467144623936,
+        "ray_m": 1.7784314263211374,
+        "horizontal_m": 1.3125617464053394,
+        "bounds_m": [
+          1.5699966449337732,
+          1.7267494877313496
+        ],
+        "denominator_interval": [
+          0.7007385892378233,
+          0.7579634031958058
+        ],
+        "calibration_status": "UNVERIFIED"
+      },
+      "m0_optical_m": 1.201351341960673,
+      "alignment": {
+        "status": "INTERPOLATED",
+        "quaternion": [
+          0.5606288871243681,
+          -0.8280671777831147,
+          0.0,
+          0.0
+        ],
+        "gravity_down_unit": [
+          0.0,
+          0.9284767606895277,
+          0.37139050184338496
+        ],
+        "age_s": 0.010000000000000002,
+        "timing_bound_s": 0.0002,
+        "interpolation_bound_rad": 0.009999999999999995,
+        "quality": "SIMULATED",
+        "source": "BLENDER_CAMERA_POSE_SIMULATED",
+        "generation": 1,
+        "observed_hz": 50.0
+      },
+      "geometry_ms": 2.3834,
+      "angular_rate_bound_rad_s": 1.0,
+      "angular_rate_bound_basis": "SIMULATED analytic pose(): |world-Z yaw rate| <= 1 rad/s; fixed pitch/roll",
+      "input_hashes": {
+        "rgb.png": "e6d34eb49da97eab8862556f85b971d96330c3f029bc32e9e7b6e943a864cad5",
+        "depth.npy": "0d00675d763cbe4194a77993a8a2bcf20c5d697e4d33f057e961cc7fd19fab65",
+        "mask.npy": "93d55d7f5f029ecd37dd917c7c8bc79b44c9cdfa1d32b4c2b967b10ac2035c73",
+        "metadata.json": "aaf211e6f18fa15ab0a8eda2e69e7d16c02a35c71a396963a4e6c5aa36e028ed",
+        "capture.json": "db68db4307a9b021c72cbe8f9cda75df39965d5008fa03abb4adbf7e1ad482b9",
+        "calibration.json": "1f1fa175b8c5d3b5081c292deb55ac5add2a34410acebadfc327ddace1b52c64"
+      },
+      "contact_reason": null,
+      "contact_eligible": true
+    },
+    {
+      "scenario": "translation",
+      "frame": 2,
+      "reference_optical_m": 1.6455434560775757,
+      "geometry": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.6455467144623936,
+        "ray_m": 1.794614627963883,
+        "horizontal_m": 1.3344068580841248,
+        "bounds_m": [
+          1.5680231455406786,
+          1.7291034402887926
+        ],
+        "denominator_interval": [
+          0.6997846235259976,
+          0.7589173689076315
+        ],
+        "calibration_status": "UNVERIFIED"
+      },
+      "m0_optical_m": 1.0479061584755738,
+      "alignment": {
+        "status": "INTERPOLATED",
+        "quaternion": [
+          0.5606288871243681,
+          -0.8280671777831147,
+          0.0,
+          0.0
+        ],
+        "gravity_down_unit": [
+          0.0,
+          0.9284767606895277,
+          0.37139050184338496
+        ],
+        "age_s": 0.009999999999999995,
+        "timing_bound_s": 0.0002,
+        "interpolation_bound_rad": 0.009999999999999995,
+        "quality": "SIMULATED",
+        "source": "BLENDER_CAMERA_POSE_SIMULATED",
+        "generation": 1,
+        "observed_hz": 50.0
+      },
+      "geometry_ms": 2.5445,
+      "angular_rate_bound_rad_s": 1.0,
+      "angular_rate_bound_basis": "SIMULATED analytic pose(): |world-Z yaw rate| <= 1 rad/s; fixed pitch/roll",
+      "input_hashes": {
+        "rgb.png": "4fbef92d07712467dda35f06c633562fb901411ef31d7e9fb110a07de92b5a6b",
+        "depth.npy": "07ad5e6bad1d3da0e617349a63323827766f8f78323e9bf35df0d08c6e65db99",
+        "mask.npy": "dfcda59d5408657ac7314d334a869a5dd3f16195f38c2c032d2e7f6da2b00dcb",
+        "metadata.json": "2f4dc0b5b817d583e1a1e0f178cec1c7b83f9019b3c853f3364d109f5cb6b4ac",
+        "capture.json": "653f84360fa6cfa301839e96d21e2ec2ae3d427f703fd32b809535c8461f2a60",
+        "calibration.json": "1f1fa175b8c5d3b5081c292deb55ac5add2a34410acebadfc327ddace1b52c64"
+      },
+      "contact_reason": null,
+      "contact_eligible": true
+    },
+    {
+      "scenario": "object-motion",
+      "frame": 0,
+      "reference_optical_m": 1.6455464363098145,
+      "geometry": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.6455467144623936,
+        "ray_m": 1.8041245936563322,
+        "horizontal_m": 1.3471694583220128,
+        "bounds_m": [
+          1.5671038760671543,
+          1.730204149244228
+        ],
+        "denominator_interval": [
+          0.6993394395271455,
+          0.7593625529064836
+        ],
+        "calibration_status": "UNVERIFIED"
+      },
+      "m0_optical_m": 0.7882533200500434,
+      "alignment": {
+        "status": "INTERPOLATED",
+        "quaternion": [
+          0.5606288871243681,
+          -0.8280671777831147,
+          0.0,
+          0.0
+        ],
+        "gravity_down_unit": [
+          0.0,
+          0.9284767606895277,
+          0.37139050184338496
+        ],
+        "age_s": 0.01,
+        "timing_bound_s": 0.0002,
+        "interpolation_bound_rad": 0.01,
+        "quality": "SIMULATED",
+        "source": "BLENDER_CAMERA_POSE_SIMULATED",
+        "generation": 1,
+        "observed_hz": 50.0
+      },
+      "geometry_ms": 2.6487,
+      "angular_rate_bound_rad_s": 1.0,
+      "angular_rate_bound_basis": "SIMULATED analytic pose(): |world-Z yaw rate| <= 1 rad/s; fixed pitch/roll",
+      "input_hashes": {
+        "rgb.png": "dd972062ddf2d2c8a01beb3cac69371d4b88e327add509daa1a82f175ab91fa1",
+        "depth.npy": "6866210bae947d3feb66a339f09f9cd0441ff41199395380609bb328b6c6e446",
+        "mask.npy": "cb5b3b25e5afb5685a299b00b0a45699990ff4d704a2a496188aac7ac4ba3774",
+        "metadata.json": "283c7a9e7f54c6dcb0c72c4a651dbb23927dc0141173cb2cc949101280f5db31",
+        "capture.json": "5fc16afb28c8eb99010af70912ac63a4f91f0802bdab9004a6686d6d61d95e2a",
+        "calibration.json": "1f1fa175b8c5d3b5081c292deb55ac5add2a34410acebadfc327ddace1b52c64"
+      },
+      "contact_reason": null,
+      "contact_eligible": true
+    },
+    {
+      "scenario": "object-motion",
+      "frame": 1,
+      "reference_optical_m": 1.645548939704895,
+      "geometry": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.6455467144623936,
+        "ray_m": 1.7784314263211374,
+        "horizontal_m": 1.3125617464053394,
+        "bounds_m": [
+          1.5699966449337732,
+          1.7267494877313496
+        ],
+        "denominator_interval": [
+          0.7007385892378233,
+          0.7579634031958058
+        ],
+        "calibration_status": "UNVERIFIED"
+      },
+      "m0_optical_m": 1.201351341960673,
+      "alignment": {
+        "status": "INTERPOLATED",
+        "quaternion": [
+          0.5606288871243681,
+          -0.8280671777831147,
+          0.0,
+          0.0
+        ],
+        "gravity_down_unit": [
+          0.0,
+          0.9284767606895277,
+          0.37139050184338496
+        ],
+        "age_s": 0.010000000000000002,
+        "timing_bound_s": 0.0002,
+        "interpolation_bound_rad": 0.009999999999999995,
+        "quality": "SIMULATED",
+        "source": "BLENDER_CAMERA_POSE_SIMULATED",
+        "generation": 1,
+        "observed_hz": 50.0
+      },
+      "geometry_ms": 1.8617,
+      "angular_rate_bound_rad_s": 1.0,
+      "angular_rate_bound_basis": "SIMULATED analytic pose(): |world-Z yaw rate| <= 1 rad/s; fixed pitch/roll",
+      "input_hashes": {
+        "rgb.png": "9715be4b6c401f1bbe92da15e39ade2ef658e7cd1a0e186888ea71099087d1e7",
+        "depth.npy": "0d00675d763cbe4194a77993a8a2bcf20c5d697e4d33f057e961cc7fd19fab65",
+        "mask.npy": "93d55d7f5f029ecd37dd917c7c8bc79b44c9cdfa1d32b4c2b967b10ac2035c73",
+        "metadata.json": "da6c26c76049826f87e3ea59f0c653679705b2c61b747a8b4e40c8f20524cd50",
+        "capture.json": "0cd7ece5b37d1d21a21b7da04ec8b0c7af80058afd356647ccf5b682f2587417",
+        "calibration.json": "1f1fa175b8c5d3b5081c292deb55ac5add2a34410acebadfc327ddace1b52c64"
+      },
+      "contact_reason": null,
+      "contact_eligible": true
+    },
+    {
+      "scenario": "object-motion",
+      "frame": 2,
+      "reference_optical_m": 1.6455464363098145,
+      "geometry": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.6455467144623936,
+        "ray_m": 1.7652981655537634,
+        "horizontal_m": 1.2947114015515124,
+        "bounds_m": [
+          1.5729001132663105,
+          1.7233085944248738
+        ],
+        "denominator_interval": [
+          0.7021377389485008,
+          0.7565642534851282
+        ],
+        "calibration_status": "UNVERIFIED"
+      },
+      "m0_optical_m": 1.2157052029117081,
+      "alignment": {
+        "status": "INTERPOLATED",
+        "quaternion": [
+          0.5606288871243681,
+          -0.8280671777831147,
+          0.0,
+          0.0
+        ],
+        "gravity_down_unit": [
+          0.0,
+          0.9284767606895277,
+          0.37139050184338496
+        ],
+        "age_s": 0.009999999999999995,
+        "timing_bound_s": 0.0002,
+        "interpolation_bound_rad": 0.009999999999999995,
+        "quality": "SIMULATED",
+        "source": "BLENDER_CAMERA_POSE_SIMULATED",
+        "generation": 1,
+        "observed_hz": 50.0
+      },
+      "geometry_ms": 3.0334,
+      "angular_rate_bound_rad_s": 1.0,
+      "angular_rate_bound_basis": "SIMULATED analytic pose(): |world-Z yaw rate| <= 1 rad/s; fixed pitch/roll",
+      "input_hashes": {
+        "rgb.png": "e54739ff4f6c48c9aca632691df18ebf0396fd905fef2aee0695ef27a3ecec47",
+        "depth.npy": "3e4e569da8fcd8a0aa397a91ff4c37b1b61136f6c8e3dbe61f3aa44c63586708",
+        "mask.npy": "dd2142c618b3954c4f5987992ee1384a06cd88c2081d7d00b19b178670744468",
+        "metadata.json": "a6f058f2733ba1f992dd95f17426a769d862a5618339e3ce6f75c57d546a7f71",
+        "capture.json": "cfd943a4193073dbe0bd64212f081b35d37583a25d44c63eb79b00eaf366631b",
+        "calibration.json": "1f1fa175b8c5d3b5081c292deb55ac5add2a34410acebadfc327ddace1b52c64"
+      },
+      "contact_reason": null,
+      "contact_eligible": true
+    },
+    {
+      "scenario": "overhead",
+      "frame": 0,
+      "reference_optical_m": 1.2999999523162842,
+      "geometry": {
+        "status": "UNAVAILABLE",
+        "reason": "GROUND_CONTACT_UNVERIFIED",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      },
+      "m0_optical_m": 1.0721421644055695,
+      "alignment": {
+        "status": "INTERPOLATED",
+        "quaternion": [
+          0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          0.0
+        ],
+        "gravity_down_unit": [
+          0.0,
+          1.0000000000000002,
+          2.220446049250313e-16
+        ],
+        "age_s": 0.01,
+        "timing_bound_s": 0.0002,
+        "interpolation_bound_rad": 0.010000021073424254,
+        "quality": "SIMULATED",
+        "source": "BLENDER_CAMERA_POSE_SIMULATED",
+        "generation": 1,
+        "observed_hz": 50.0
+      },
+      "geometry_ms": 1.0419,
+      "angular_rate_bound_rad_s": 1.0,
+      "angular_rate_bound_basis": "SIMULATED analytic pose(): |world-Z yaw rate| <= 1 rad/s; fixed pitch/roll",
+      "input_hashes": {
+        "rgb.png": "52ce02f049c54cacbcb8fa8830e1e3c54a4007c1a517fc2760f49b8cd3061a82",
+        "depth.npy": "94fe7b28b00d94a1f773c5e12991b160899a3d3aab8526471ccf00cf3ec38bfc",
+        "mask.npy": "a7799dd4d2045c3f949d3baf98f8200e2350c925e790bbfd2854755492839374",
+        "metadata.json": "4ec9311a62d54b5fbf571d0f9be1a904a60849493bbee1cd745e0b6b68106d96",
+        "capture.json": "feed3ce90baa7d61f51eb14d7d8656ce634f21cb21fb92b566fe7b3f16e47e5a",
+        "calibration.json": "1f1fa175b8c5d3b5081c292deb55ac5add2a34410acebadfc327ddace1b52c64"
+      },
+      "contact_reason": "OVERHEAD",
+      "contact_eligible": false
+    },
+    {
+      "scenario": "occluded",
+      "frame": 0,
+      "reference_optical_m": 0.8276705145835876,
+      "geometry": {
+        "status": "UNAVAILABLE",
+        "reason": "GROUND_CONTACT_UNVERIFIED",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      },
+      "m0_optical_m": 1.039103615813255,
+      "alignment": {
+        "status": "INTERPOLATED",
+        "quaternion": [
+          0.5606288871243681,
+          -0.8280671777831147,
+          0.0,
+          0.0
+        ],
+        "gravity_down_unit": [
+          0.0,
+          0.9284767606895277,
+          0.37139050184338496
+        ],
+        "age_s": 0.01,
+        "timing_bound_s": 0.0002,
+        "interpolation_bound_rad": 0.01,
+        "quality": "SIMULATED",
+        "source": "BLENDER_CAMERA_POSE_SIMULATED",
+        "generation": 1,
+        "observed_hz": 50.0
+      },
+      "geometry_ms": 3.3214,
+      "angular_rate_bound_rad_s": 1.0,
+      "angular_rate_bound_basis": "SIMULATED analytic pose(): |world-Z yaw rate| <= 1 rad/s; fixed pitch/roll",
+      "input_hashes": {
+        "rgb.png": "b6a413e84e883c1b8ba10de9519141791a978c0813443833e86023a901a19be4",
+        "depth.npy": "4a6f49b309bcede4dd7232e56fdaf49718c5ad8e95e24cb12b60d6df46adfb79",
+        "mask.npy": "ff9b0fc357145161794f1d9566cf9e6c3404817e2ba8ff7225fa2a9597c71af6",
+        "metadata.json": "2df3677508e5762ceeaced548dcb49dce36db04fba235e4178656e86980d27cb",
+        "capture.json": "0bd82b974f8497da84e5122e8e1d71dd7feced969c3776a21f9862796a708298",
+        "calibration.json": "1f1fa175b8c5d3b5081c292deb55ac5add2a34410acebadfc327ddace1b52c64"
+      },
+      "contact_reason": "OCCLUDED_CONTACT",
+      "contact_eligible": false
+    },
+    {
+      "scenario": "slope",
+      "frame": 0,
+      "reference_optical_m": 1.5147624015808105,
+      "geometry": {
+        "status": "UNAVAILABLE",
+        "reason": "GROUND_CONTACT_UNVERIFIED",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      },
+      "m0_optical_m": 1.218503615079244,
+      "alignment": {
+        "status": "INTERPOLATED",
+        "quaternion": [
+          0.5606288871243681,
+          -0.8280671777831147,
+          0.0,
+          0.0
+        ],
+        "gravity_down_unit": [
+          0.0,
+          0.9284767606895277,
+          0.37139050184338496
+        ],
+        "age_s": 0.01,
+        "timing_bound_s": 0.0002,
+        "interpolation_bound_rad": 0.01,
+        "quality": "SIMULATED",
+        "source": "BLENDER_CAMERA_POSE_SIMULATED",
+        "generation": 1,
+        "observed_hz": 50.0
+      },
+      "geometry_ms": 1.645,
+      "angular_rate_bound_rad_s": 1.0,
+      "angular_rate_bound_basis": "SIMULATED analytic pose(): |world-Z yaw rate| <= 1 rad/s; fixed pitch/roll",
+      "input_hashes": {
+        "rgb.png": "1d759ba4e0118959c6149bfbf8b0a561151a0d4644db154e8621f27691932870",
+        "depth.npy": "7c5834a66d46fba3e51184f564b41ed7166bb0b4c29496e2981a57c510c09a74",
+        "mask.npy": "779b6ddfcd752c1b9863f8d2a57a2f9b5342204bac2da7477e6d2e219dba2647",
+        "metadata.json": "ec0a6266ddb435569882e45cb3b3e9d3f283283ca65d99a4f37beed395805a6e",
+        "capture.json": "232cec2ca0d390f0fec5e6a3ab364c2a87d6b666ccbcbd336c714f80a3a6dc0a",
+        "calibration.json": "1f1fa175b8c5d3b5081c292deb55ac5add2a34410acebadfc327ddace1b52c64"
+      },
+      "contact_reason": "SLOPED_GROUND",
+      "contact_eligible": false
+    },
+    {
+      "scenario": "stairs",
+      "frame": 0,
+      "reference_optical_m": 1.260916829109192,
+      "geometry": {
+        "status": "UNAVAILABLE",
+        "reason": "GROUND_CONTACT_UNVERIFIED",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      },
+      "m0_optical_m": 1.1354733567301722,
+      "alignment": {
+        "status": "INTERPOLATED",
+        "quaternion": [
+          0.5606288871243681,
+          -0.8280671777831147,
+          0.0,
+          0.0
+        ],
+        "gravity_down_unit": [
+          0.0,
+          0.9284767606895277,
+          0.37139050184338496
+        ],
+        "age_s": 0.01,
+        "timing_bound_s": 0.0002,
+        "interpolation_bound_rad": 0.01,
+        "quality": "SIMULATED",
+        "source": "BLENDER_CAMERA_POSE_SIMULATED",
+        "generation": 1,
+        "observed_hz": 50.0
+      },
+      "geometry_ms": 1.5726,
+      "angular_rate_bound_rad_s": 1.0,
+      "angular_rate_bound_basis": "SIMULATED analytic pose(): |world-Z yaw rate| <= 1 rad/s; fixed pitch/roll",
+      "input_hashes": {
+        "rgb.png": "c38bfe8a1603f59b5890ef54c43ea66b0e277e6cecced25f86e851bc047ff994",
+        "depth.npy": "f5e1968afe95c7bb8c4ae36553d0e74a18aec44e465d78d667015ae17459a6ad",
+        "mask.npy": "c33e17bb0ed8d7abce72223f5e9fe954697f2a0a30637cce72aacd02e11d2d5e",
+        "metadata.json": "55cdc9fe5fc8b065d158f49f27e88998c2943ad19bea9d66c4dda5a14cce6bf9",
+        "capture.json": "654d4f67801891698697a2844b290b0c20aa74c135ca87ca17cfce9fdd6aad83",
+        "calibration.json": "1f1fa175b8c5d3b5081c292deb55ac5add2a34410acebadfc327ddace1b52c64"
+      },
+      "contact_reason": "STAIRCASE",
+      "contact_eligible": false
+    },
+    {
+      "scenario": "horizon",
+      "frame": 0,
+      "reference_optical_m": 52.364009857177734,
+      "geometry": {
+        "status": "UNKNOWN",
+        "reason": "HORIZON_UNCERTAINTY",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      },
+      "m0_optical_m": 2.101308695708551,
+      "alignment": {
+        "status": "INTERPOLATED",
+        "quaternion": [
+          0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          0.0
+        ],
+        "gravity_down_unit": [
+          0.0,
+          1.0000000000000002,
+          2.220446049250313e-16
+        ],
+        "age_s": 0.01,
+        "timing_bound_s": 0.0002,
+        "interpolation_bound_rad": 0.010000021073424254,
+        "quality": "SIMULATED",
+        "source": "BLENDER_CAMERA_POSE_SIMULATED",
+        "generation": 1,
+        "observed_hz": 50.0
+      },
+      "geometry_ms": 2.3815,
+      "angular_rate_bound_rad_s": 1.0,
+      "angular_rate_bound_basis": "SIMULATED analytic pose(): |world-Z yaw rate| <= 1 rad/s; fixed pitch/roll",
+      "input_hashes": {
+        "rgb.png": "73f1e1f11942cc2ffc903715a7e8eca8609bb2c8c284623aed51c15a355bdc5e",
+        "depth.npy": "3cda12b072ea4054f2ec4cb68a176629c57408dd78711d07555256f0242f3bf3",
+        "mask.npy": "4c7de9e33c39f469861b68b77eeb54748f3ea55e26e9237cbd0c6fcd9319dfc7",
+        "metadata.json": "1400fd1059b2d5ad1030f320f4bd9cbe9ed8220855676c0ae564dd34a95cbebe",
+        "capture.json": "8bad208e6e7546b43520becd7aaa950eca8b7dd3ff32d8d8d6d1ad21a2edb490",
+        "calibration.json": "0790b86f2edd49c10c661c8424abbf63752966f16a2d2fd6f31956c06a780d54"
+      },
+      "contact_reason": null,
+      "contact_eligible": true
+    },
+    {
+      "scenario": "imu_missing",
+      "frame": 0,
+      "reference_optical_m": 1.4294235706329346,
+      "geometry": {
+        "status": "UNAVAILABLE",
+        "reason": "IMU_UNSYNCED",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      },
+      "m0_optical_m": 1.3296085830918996,
+      "alignment": {
+        "status": "UNAVAILABLE",
+        "quaternion": null,
+        "generation": 1
+      },
+      "fault_injection": true,
+      "note": "Same original camera frame, only inertial/clock evidence changed"
+    },
+    {
+      "scenario": "imu_stale",
+      "frame": 0,
+      "reference_optical_m": 1.4294235706329346,
+      "geometry": {
+        "status": "UNAVAILABLE",
+        "reason": "IMU_UNSYNCED",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      },
+      "m0_optical_m": 1.3296085830918996,
+      "alignment": {
+        "status": "STALE",
+        "quaternion": null,
+        "generation": 1
+      },
+      "fault_injection": true,
+      "note": "Same original camera frame, only inertial/clock evidence changed"
+    },
+    {
+      "scenario": "camera_clock_unknown",
+      "frame": 0,
+      "reference_optical_m": 1.4294235706329346,
+      "geometry": {
+        "status": "UNAVAILABLE",
+        "reason": "IMU_UNSYNCED",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      },
+      "m0_optical_m": 1.3296085830918996,
+      "alignment": {
+        "status": "UNSYNCED",
+        "quaternion": null,
+        "generation": 1
+      },
+      "fault_injection": true,
+      "note": "Same original camera frame, only inertial/clock evidence changed"
+    }
+  ],
+  "motion": [
+    {
+      "scenario": "rotation",
+      "frame": 1,
+      "observed_pixel": [
+        126.50578498840332,
+        212.21411883831024
+      ],
+      "rotation_predicted_pixel": [
+        126.50579761634863,
+        212.21405732097386
+      ],
+      "residual_px": 6.280006112785555e-05,
+      "source": "Blender labeled feature projection; not a measured feature tracker"
+    },
+    {
+      "scenario": "rotation",
+      "frame": 2,
+      "observed_pixel": [
+        134.19270515441895,
+        211.3526326417923
+      ],
+      "rotation_predicted_pixel": [
+        134.19270009168903,
+        211.35267780346797
+      ],
+      "residual_px": 4.544456165115082e-05,
+      "source": "Blender labeled feature projection; not a measured feature tracker"
+    },
+    {
+      "scenario": "translation",
+      "frame": 1,
+      "observed_pixel": [
+        126.50578498840332,
+        212.21411883831024
+      ],
+      "rotation_predicted_pixel": [
+        141.06848716735837,
+        212.21411883831024
+      ],
+      "residual_px": 14.56270217895505,
+      "source": "Blender labeled feature projection; not a measured feature tracker"
+    },
+    {
+      "scenario": "translation",
+      "frame": 2,
+      "observed_pixel": [
+        111.94308280944824,
+        212.21411883831024
+      ],
+      "rotation_predicted_pixel": [
+        126.50578498840329,
+        212.21411883831024
+      ],
+      "residual_px": 14.56270217895505,
+      "source": "Blender labeled feature projection; not a measured feature tracker"
+    },
+    {
+      "scenario": "object-motion",
+      "frame": 1,
+      "observed_pixel": [
+        126.50578498840332,
+        212.21411883831024
+      ],
+      "rotation_predicted_pixel": [
+        104.66173171997067,
+        212.21411883831024
+      ],
+      "residual_px": 21.844053268432646,
+      "source": "Blender labeled feature projection; not a measured feature tracker"
+    },
+    {
+      "scenario": "object-motion",
+      "frame": 2,
+      "observed_pixel": [
+        148.34983825683594,
+        212.21411883831024
+      ],
+      "rotation_predicted_pixel": [
+        126.50578498840329,
+        212.21411883831024
+      ],
+      "residual_px": 21.844053268432646,
+      "source": "Blender labeled feature projection; not a measured feature tracker"
+    }
+  ],
+  "motion_orientation_source": "timestamp-aligned synthetic IMU with SLERP, not GT pose substitution",
+  "perturbation_summary": {
+    "data_kind": "CONTROLLED_SIMULATED_CALIBRATION_BIAS",
+    "assumptions": "height +5mm; fx +0.5px; cx -0.25px; pixel +0.25px; extrinsic pitch +0.003rad; camera time +1ms with declared timing bound 1ms",
+    "error": {
+      "count": 12,
+      "mae_m": 0.01054699100956528,
+      "rmse_m": 0.010791751970015357,
+      "signed_bias_m": 0.01054699100956528
+    },
+    "contained": 12,
+    "denominator": 12,
+    "conditions": 17,
+    "coverage": 0.7058823529411765
+  },
+  "perturbation_rows": [
+    {
+      "scenario": "static-0.6",
+      "frame": 0,
+      "reference_optical_m": 1.4294235706329346,
+      "result": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.4474110098967594,
+        "ray_m": 1.4673832399027589,
+        "horizontal_m": 1.3368577234498507,
+        "bounds_m": [
+          1.3507033471743344,
+          1.554480059772017
+        ],
+        "denominator_interval": [
+          0.3956306780095957,
+          0.44051123530917236
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "scenario": "static-1.2",
+      "frame": 0,
+      "reference_optical_m": 1.645548939704895,
+      "result": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.6555610088599957,
+        "ray_m": 1.789367960982786,
+        "horizontal_m": 1.322804860813451,
+        "bounds_m": [
+          1.579832946563869,
+          1.7369300625688517
+        ],
+        "denominator_interval": [
+          0.6995100298989945,
+          0.7564090890743357
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "scenario": "static-1.8",
+      "frame": 0,
+      "reference_optical_m": 2.039524555206299,
+      "result": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 2.0479590215429577,
+        "ray_m": 2.240998814553889,
+        "horizontal_m": 1.3281756987808264,
+        "bounds_m": [
+          1.9712755039102519,
+          2.1289821332539547
+        ],
+        "denominator_interval": [
+          0.8525200712821099,
+          0.9105779463293745
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "scenario": "rotation",
+      "frame": 0,
+      "reference_optical_m": 1.636862874031067,
+      "result": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.6467973793270367,
+        "ray_m": 1.7901306356276094,
+        "horizontal_m": 1.323836354166371,
+        "bounds_m": [
+          1.5419120626433283,
+          1.7640423343251035
+        ],
+        "denominator_interval": [
+          0.6887589806425144,
+          0.7750117720406112
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "scenario": "rotation",
+      "frame": 1,
+      "reference_optical_m": 1.645548939704895,
+      "result": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.655560677767352,
+        "ray_m": 1.7893676031303325,
+        "horizontal_m": 1.322804376743739,
+        "bounds_m": [
+          1.5515117280788457,
+          1.771635853158627
+        ],
+        "denominator_interval": [
+          0.6858068478540846,
+          0.7702165432417998
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "scenario": "rotation",
+      "frame": 2,
+      "reference_optical_m": 1.6543227434158325,
+      "result": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.6644181476504905,
+        "ray_m": 1.7902769280927189,
+        "horizontal_m": 1.3240341684643575,
+        "bounds_m": [
+          1.561232024378123,
+          1.7792955017134455
+        ],
+        "denominator_interval": [
+          0.6828545336229793,
+          0.7654211426235621
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "scenario": "translation",
+      "frame": 0,
+      "reference_optical_m": 1.6455435752868652,
+      "result": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.6555610088599957,
+        "ray_m": 1.7792095326594315,
+        "horizontal_m": 1.3090307716422074,
+        "bounds_m": [
+          1.581810627891055,
+          1.7345849688940316
+        ],
+        "denominator_interval": [
+          0.7004557411648055,
+          0.7554633778085247
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "scenario": "translation",
+      "frame": 1,
+      "reference_optical_m": 1.645548939704895,
+      "result": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.6555610088599957,
+        "ray_m": 1.789367960982786,
+        "horizontal_m": 1.322804860813451,
+        "bounds_m": [
+          1.579832946563869,
+          1.7369300625688517
+        ],
+        "denominator_interval": [
+          0.6995100298989945,
+          0.7564090890743357
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "scenario": "translation",
+      "frame": 2,
+      "reference_optical_m": 1.6455434560775757,
+      "result": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.6555610088599957,
+        "ray_m": 1.8053844570351096,
+        "horizontal_m": 1.3443913261041067,
+        "bounds_m": [
+          1.5778602043101804,
+          1.739281505785006
+        ],
+        "denominator_interval": [
+          0.6985643186331834,
+          0.7573548003401468
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "scenario": "object-motion",
+      "frame": 0,
+      "reference_optical_m": 1.6455464363098145,
+      "result": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.6555610088599957,
+        "ray_m": 1.8148220693985884,
+        "horizontal_m": 1.3570387406320334,
+        "bounds_m": [
+          1.5769412763159691,
+          1.7403810261675432
+        ],
+        "denominator_interval": [
+          0.6981229867091381,
+          0.757796132264192
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "scenario": "object-motion",
+      "frame": 1,
+      "reference_optical_m": 1.645548939704895,
+      "result": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.6555610088599957,
+        "ray_m": 1.789367960982786,
+        "horizontal_m": 1.322804860813451,
+        "bounds_m": [
+          1.579832946563869,
+          1.7369300625688517
+        ],
+        "denominator_interval": [
+          0.6995100298989945,
+          0.7564090890743357
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "scenario": "object-motion",
+      "frame": 2,
+      "reference_optical_m": 1.6455464363098145,
+      "result": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.6555610088599957,
+        "ray_m": 1.776504145196248,
+        "horizontal_m": 1.3053512852483244,
+        "bounds_m": [
+          1.5827352413267657,
+          1.7334927575678118
+        ],
+        "denominator_interval": [
+          0.7008970730888506,
+          0.7550220458844794
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "scenario": "overhead",
+      "frame": 0,
+      "reference_optical_m": 1.2999999523162842,
+      "result": {
+        "status": "UNAVAILABLE",
+        "reason": "GROUND_CONTACT_UNVERIFIED",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "scenario": "occluded",
+      "frame": 0,
+      "reference_optical_m": 0.8276705145835876,
+      "result": {
+        "status": "UNAVAILABLE",
+        "reason": "GROUND_CONTACT_UNVERIFIED",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "scenario": "slope",
+      "frame": 0,
+      "reference_optical_m": 1.5147624015808105,
+      "result": {
+        "status": "UNAVAILABLE",
+        "reason": "GROUND_CONTACT_UNVERIFIED",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "scenario": "stairs",
+      "frame": 0,
+      "reference_optical_m": 1.260916829109192,
+      "result": {
+        "status": "UNAVAILABLE",
+        "reason": "GROUND_CONTACT_UNVERIFIED",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "scenario": "horizon",
+      "frame": 0,
+      "reference_optical_m": 52.364009857177734,
+      "result": {
+        "status": "UNKNOWN",
+        "reason": "HORIZON_UNCERTAINTY",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      }
+    }
+  ]
+}

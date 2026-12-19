@@ -50,6 +50,11 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
     // Callbacks
     var onFrameProcessed: ((_ pixelBuffer: CVPixelBuffer, _ frameId: UInt64, _ aeSettle: Int, _ luma: Float, _ capturedAt: Double) -> Void)?
     var onTorchToggled: ((_ isOn: Bool) -> Void)?
+    private var onInertialFrame: ((CVPixelBuffer,UInt64,Double,Double?,Double,Data?) -> Void)?
+    private var inertialResearchEnabled=false
+    func setInertialObserver(enabled: Bool,observer: ((CVPixelBuffer,UInt64,Double,Double?,Double,Data?) -> Void)?) {
+        sessionQueue.async { self.inertialResearchEnabled=enabled; self.onInertialFrame=observer }
+    }
 
     // ── Health Watchdog ────────────────────────────────────────────────────────
     var isCameraHealthy: Bool {
@@ -128,6 +133,7 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
             }
 
             if let connection = videoOutput.connection(with: .video) {
+                if self.inertialResearchEnabled && connection.isCameraIntrinsicMatrixDeliverySupported { connection.isCameraIntrinsicMatrixDeliveryEnabled=true }
                 if connection.isVideoOrientationSupported {
                     connection.videoOrientation = .landscapeRight
                 }
@@ -241,6 +247,16 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
         let now = Double(DispatchTime.now().uptimeNanoseconds)/1e9
         lastFrameTimestamp = now
         frameId += 1
+        if inertialResearchEnabled {
+            var imuHostTime: Double?
+            if let clock=captureSession.synchronizationClock {
+                let time=CMSyncConvertTime(CMSampleBufferGetPresentationTimeStamp(sampleBuffer),from:clock,to:CMClockGetHostTimeClock())
+                let seconds=CMTimeGetSeconds(time)
+                if seconds.isFinite { imuHostTime=seconds }
+            }
+            let matrix=CMGetAttachment(sampleBuffer,key:kCMSampleBufferAttachmentKey_CameraIntrinsicMatrix,attachmentModeOut:nil) as? Data
+            onInertialFrame?(pixelBuffer,frameId,source,imuHostTime,now,matrix)
+        }
 
         // Fast Luma extraction from Plane 0 (Y channel)
         let luma = calculateMeanLuma(pixelBuffer: pixelBuffer)

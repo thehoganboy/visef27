@@ -1,0 +1,87 @@
+[
+  {
+    "case_id": "static-0.6-0",
+    "scenario": "static-0.6",
+    "frame": 0
+  },
+  {
+    "case_id": "static-1.2-0",
+    "scenario": "static-1.2",
+    "frame": 0
+  },
+  {
+    "case_id": "static-1.8-0",
+    "scenario": "static-1.8",
+    "frame": 0
+  },
+  {
+    "case_id": "rotation-0",
+    "scenario": "rotation",
+    "frame": 0
+  },
+  {
+    "case_id": "rotation-1",
+    "scenario": "rotation",
+    "frame": 1
+  },
+  {
+    "case_id": "rotation-2",
+    "scenario": "rotation",
+    "frame": 2
+  },
+  {
+    "case_id": "translation-0",
+    "scenario": "translation",
+    "frame": 0
+  },
+  {
+    "case_id": "translation-1",
+    "scenario": "translation",
+    "frame": 1
+  },
+  {
+    "case_id": "translation-2",
+    "scenario": "translation",
+    "frame": 2
+  },
+  {
+    "case_id": "object-motion-0",
+    "scenario": "object-motion",
+    "frame": 0
+  },
+  {
+    "case_id": "object-motion-1",
+    "scenario": "object-motion",
+    "frame": 1
+  },
+  {
+    "case_id": "object-motion-2",
+    "scenario": "object-motion",
+    "frame": 2
+  },
+  {
+    "case_id": "overhead-0",
+    "scenario": "overhead",
+    "frame": 0
+  },
+  {
+    "case_id": "occluded-0",
+    "scenario": "occluded",
+    "frame": 0
+  },
+  {
+    "case_id": "slope-0",
+    "scenario": "slope",
+    "frame": 0
+  },
+  {
+    "case_id": "stairs-0",
+    "scenario": "stairs",
+    "frame": 0
+  },
+  {
+    "case_id": "horizon-0",
+    "scenario": "horizon",
+    "frame": 0
+  }
+]

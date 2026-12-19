@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.horuseyes.app.research.InertialGeometryTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-18T18:41:53" hostname="DESKTOP-ST3RSIN" time="0.09">
+  <properties/>
+  <testcase name="lifecycleFaultsAndBoundedBuffer" classname="com.horuseyes.app.research.InertialGeometryTest" time="0.012"/>
+  <testcase name="sharedMathAndAlignment" classname="com.horuseyes.app.research.InertialGeometryTest" time="0.077"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

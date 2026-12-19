@@ -1,0 +1,181 @@
+Building for debugging...
+[Computing dependencies]
+[Provisioning 4 / 6]
+[Using on-disk description]
+[1 / 2] HorusSafetyTests-product
+[3 / 4] HorusSafetyTests-product
+[4 / 5] HorusSafetyTests-product
+[8 / 8] HorusSafetyTests-product
+[10 / 16] HorusSafetyTests-test-runner
+[12 / 18] HorusSafetyTests-test-runner
+[14 / 16] HorusSafetyTests-test-runner
+[15 / 17] HorusSafetyTests-test-runner
+[17 / 17] HorusSafetyTests-test-runner
+Build complete! (18.66 secs)
+warning: unable to create symbolic link at C:\Users\DELL\.codex\worktrees\33d7\visef27 project\ios\.build\debug: encountered an I/O error (code: 512) while reading C:\Users\DELL\.codex\worktrees\33d7\visef27 project\ios\.build\debug
+Test Suite 'All tests' started at 2026-12-19 17:16:58.381
+
+Test Suite 'Debug-windows-x86_64.xctest' started at 2026-12-19 17:16:58.390
+
+Test Suite 'AudioDeliveryTests' started at 2026-12-19 17:16:58.390
+
+Test Case 'AudioDeliveryTests.testAcceptanceToPCMWithoutWatchdogBenchmark' started at 2026-12-19 17:16:58.390
+
+[HE-002-R2 Swift HOST] 60 finish-acceptance-call-to-first-PCM-block trials (gate + publication + render), no watchdog; P50=0.371 ms P95=0.517 ms P99=1.427 ms
+
+Test Case 'AudioDeliveryTests.testAcceptanceToPCMWithoutWatchdogBenchmark' passed (0.313 seconds)
+
+Test Case 'AudioDeliveryTests.testAcceptanceToPacedPCMOnSeparateOwnerBenchmark' started at 2026-12-19 17:16:58.703
+
+[HE-002-R2 Swift HOST] 60 accepted-gate-to-PCM trials on separate render owner, 10 ms paced mock callback, 44.1 kHz/441 frames; P50=12.022 ms P95=25.632 ms P99=28.033 ms
+
+Test Case 'AudioDeliveryTests.testAcceptanceToPacedPCMOnSeparateOwnerBenchmark' passed (1.027 seconds)
+
+Test Case 'AudioDeliveryTests.testConcurrentAcceptanceWatchPauseAndPCM' started at 2026-12-19 17:16:59.729
+
+[HE-002-R2 Swift] concurrent acceptance/watchdog/pause/mute and 2000 render blocks recovered without stale coordinates PASS
+
+Test Case 'AudioDeliveryTests.testConcurrentAcceptanceWatchPauseAndPCM' passed (1.163 seconds)
+
+Test Case 'AudioDeliveryTests.testCriticalReachesFirstCallbackBeforeAudioReadinessHeartbeat' started at 2026-12-19 17:17:00.892
+
+Test Case 'AudioDeliveryTests.testCriticalReachesFirstCallbackBeforeAudioReadinessHeartbeat' passed (0.001 seconds)
+
+Test Case 'AudioDeliveryTests.testDelayedWatchdogAndLateCompletionCannotOverwritePause' started at 2026-12-19 17:17:00.893
+
+Test Case 'AudioDeliveryTests.testDelayedWatchdogAndLateCompletionCannotOverwritePause' passed (0.002 seconds)
+
+Test Case 'AudioDeliveryTests.testFailedReadCannotRestoreExpiredOrPausedCoordinates' started at 2026-12-19 17:17:00.895
+
+[HE-002-R2 Swift] injected one-shot read misses: expiry, pause, mute, resume reject cached coordinates PASS
+
+Test Case 'AudioDeliveryTests.testFailedReadCannotRestoreExpiredOrPausedCoordinates' passed (0.007 seconds)
+
+Test Case 'AudioDeliveryTests.testOriginalCoastDeadlineExpiresInsidePCMWithoutPublisher' started at 2026-12-19 17:17:00.902
+
+[HE-002-R2 Swift] original 600 ms retention deadline enforced inside PCM block with watchdog/publication stalled PASS
+
+Test Case 'AudioDeliveryTests.testOriginalCoastDeadlineExpiresInsidePCMWithoutPublisher' passed (0.003 seconds)
+
+Test Case 'AudioDeliveryTests.testWarningAndInvalidDeadlinesFailClosed' started at 2026-12-19 17:17:00.906
+
+Test Case 'AudioDeliveryTests.testWarningAndInvalidDeadlinesFailClosed' passed (0.003 seconds)
+
+Test Suite 'AudioDeliveryTests' passed at 2026-12-19 17:17:00.908
+
+	 Executed 8 tests, with 0 failures (0 unexpected) in 2.518 (2.518) seconds
+
+Test Suite 'AuditorySafetyTests' started at 2026-12-19 17:17:00.909
+
+Test Case 'AuditorySafetyTests.test512RandomizedOrderBoundaryAndTies' started at 2026-12-19 17:17:00.909
+
+[HE-001 iOS] 512 seeded ordering, boundary, uncertainty, tie trials PASS
+
+Test Case 'AuditorySafetyTests.test512RandomizedOrderBoundaryAndTies' passed (0.132 seconds)
+
+Test Case 'AuditorySafetyTests.testConcurrentMailboxCoherence' started at 2026-12-19 17:17:01.040
+
+[HE-001 iOS] 20,000 concurrent publications/read attempts yielded coherent snapshots PASS
+
+Test Case 'AuditorySafetyTests.testConcurrentMailboxCoherence' passed (0.037 seconds)
+
+Test Case 'AuditorySafetyTests.testDecisionToPCMHostBenchmark' started at 2026-12-19 17:17:01.077
+
+[HE-001 iOS HOST] 60 synchronous publication-to-first-PCM-block trials, 44.1 kHz, 441 frames P50=0.680 ms P95=2.221 ms P99=8.857 ms
+
+Test Case 'AuditorySafetyTests.testDecisionToPCMHostBenchmark' passed (0.302 seconds)
+
+Test Case 'AuditorySafetyTests.testSharedFixtures' started at 2026-12-19 17:17:01.379
+
+[HE-001 iOS] Shared fixtures 6 sequences, 27 frames PASS
+
+Test Case 'AuditorySafetyTests.testSharedFixtures' passed (0.004 seconds)
+
+Test Case 'AuditorySafetyTests.testTrackIDsSurviveReorderingAndTTCAreIndependent' started at 2026-12-19 17:17:01.384
+
+[HE-001 iOS] Stable tracks, independent TTC, repeated timestamps PASS
+
+Test Case 'AuditorySafetyTests.testTrackIDsSurviveReorderingAndTTCAreIndependent' passed (0.001 seconds)
+
+Test Case 'AuditorySafetyTests.testTrackingAndDetectionToPCM' started at 2026-12-19 17:17:01.385
+
+[HE-001 iOS] Production detection → tracking → coordinator → PCM preemption/coast/expiry/fault PASS
+
+Test Case 'AuditorySafetyTests.testTrackingAndDetectionToPCM' passed (0.111 seconds)
+
+Test Suite 'AuditorySafetyTests' passed at 2026-12-19 17:17:01.496
+
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.587 (0.587) seconds
+
+Test Suite 'InertialGeometryTests' started at 2026-12-19 17:17:01.496
+
+Test Case 'InertialGeometryTests.testAtomicCaptureAndMotionBudgets' started at 2026-12-19 17:17:01.496
+
+Test Case 'InertialGeometryTests.testAtomicCaptureAndMotionBudgets' passed (0.035 seconds)
+
+Test Case 'InertialGeometryTests.testConcurrentSnapshotsAndOneHundredEpochs' started at 2026-12-19 17:17:01.531
+
+Test Case 'InertialGeometryTests.testConcurrentSnapshotsAndOneHundredEpochs' passed (0.017 seconds)
+
+Test Case 'InertialGeometryTests.testLifecycleFaultsAndBoundedBuffer' started at 2026-12-19 17:17:01.548
+
+Test Case 'InertialGeometryTests.testLifecycleFaultsAndBoundedBuffer' passed (0.001 seconds)
+
+Test Case 'InertialGeometryTests.testSharedMathAndAlignment' started at 2026-12-19 17:17:01.549
+
+Test Case 'InertialGeometryTests.testSharedMathAndAlignment' passed (0.038 seconds)
+
+Test Suite 'InertialGeometryTests' passed at 2026-12-19 17:17:01.587
+
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.091 (0.091) seconds
+
+Test Suite 'SystemHealthTests' started at 2026-12-19 17:17:01.587
+
+Test Case 'SystemHealthTests.testAudioRecovery100CyclesAndNoDuplicateSession' started at 2026-12-19 17:17:01.587
+
+[HE-002-R1 Swift] 100 mock audio recovery cycles, peak one native session PASS
+
+Test Case 'SystemHealthTests.testAudioRecovery100CyclesAndNoDuplicateSession' passed (0.003 seconds)
+
+Test Case 'SystemHealthTests.testCriticalRetentionRecoveryThroughPCM' started at 2026-12-19 17:17:01.590
+
+[HE-002-R1 Swift] UNKNOWN recovery retained critical PCM, expiry emitted fault PASS
+
+Test Case 'SystemHealthTests.testCriticalRetentionRecoveryThroughPCM' passed (0.001 seconds)
+
+Test Case 'SystemHealthTests.testHE002SharedTraces' started at 2026-12-19 17:17:01.591
+
+[HE-002-R1 Swift] 11 shared HE-002 traces, 67 transitions PASS
+
+Test Case 'SystemHealthTests.testHE002SharedTraces' passed (0.004 seconds)
+
+Test Case 'SystemHealthTests.testHealthGateHostBenchmark' started at 2026-12-19 17:17:01.596
+
+[HE-002-R1 Swift HOST] health gate 1000 trials P50=14.500 us P95=19.300 us P99=31.600 us
+
+Test Case 'SystemHealthTests.testHealthGateHostBenchmark' passed (0.025 seconds)
+
+Test Case 'SystemHealthTests.testQualityAndUntrustedFallback' started at 2026-12-19 17:17:01.621
+
+Test Case 'SystemHealthTests.testQualityAndUntrustedFallback' passed (0.017 seconds)
+
+Test Suite 'SystemHealthTests' passed at 2026-12-19 17:17:01.637
+
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.05 (0.05) seconds
+
+Test Suite 'Debug-windows-x86_64.xctest' passed at 2026-12-19 17:17:01.637
+
+	 Executed 23 tests, with 0 failures (0 unexpected) in 3.246 (3.246) seconds
+
+Test Suite 'All tests' passed at 2026-12-19 17:17:01.637
+
+	 Executed 23 tests, with 0 failures (0 unexpected) in 3.246 (3.246) seconds
+
+◊ Test run started.
+
+→ Testing Library Version: 6.4.3 (ba0861fb203553c)
+
+→ Target Platform: x86_64-unknown-windows-msvc
+
+√ Test run with 0 tests in 0 suites passed after 0.001 seconds.
+

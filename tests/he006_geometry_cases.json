@@ -1,0 +1,5837 @@
+{
+  "schema": 1,
+  "tolerance": 1e-06,
+  "units": "SI",
+  "quaternion": "Hamilton wxyz local-to-world RH Z up",
+  "cases": [
+    {
+      "id": "ground-0",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          1.0,
+          0.0
+        ],
+        "pixel": [
+          150,
+          250
+        ],
+        "height": 0.5,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 25.0,
+        "ray_m": 26.410225292488512,
+        "horizontal_m": 26.405491853021786,
+        "bounds_m": [
+          15.8144442694711,
+          54.27291137043035
+        ],
+        "denominator_interval": [
+          0.009581207030719803,
+          0.030351999211670887
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-1",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9992001066609779,
+          0.03998933418663416
+        ],
+        "pixel": [
+          200,
+          268
+        ],
+        "height": 0.7,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 7.29588154610174,
+        "ray_m": 7.514177132864142,
+        "horizontal_m": 7.481501051530927,
+        "bounds_m": [
+          6.418500765404613,
+          8.398124060445346
+        ],
+        "denominator_interval": [
+          0.08573343223055685,
+          0.10594374369559395
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-2",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9968017063026194,
+          0.0799146939691727
+        ],
+        "pixel": [
+          250,
+          286
+        ],
+        "height": 0.9,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 5.244130259670387,
+        "ray_m": 5.317206738427713,
+        "horizontal_m": 5.240485425910569,
+        "bounds_m": [
+          4.849245932279139,
+          5.692272535523029
+        ],
+        "denominator_interval": [
+          0.16162261983393716,
+          0.18147151377542142
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-3",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9928086358538663,
+          0.11971220728891936
+        ],
+        "pixel": [
+          300,
+          304
+        ],
+        "height": 1.1,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 4.45719991187169,
+        "ray_m": 4.497100459993209,
+        "horizontal_m": 4.3604945301274185,
+        "bounds_m": [
+          4.208297880443448,
+          4.725470728950893
+        ],
+        "denominator_interval": [
+          0.23701342453318983,
+          0.2566358253817801
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-4",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9872272833756269,
+          0.15931820661424598
+        ],
+        "pixel": [
+          350,
+          322
+        ],
+        "height": 1.3,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 4.047026685588011,
+        "ray_m": 4.108272318441693,
+        "horizontal_m": 3.897165821783092,
+        "bounds_m": [
+          3.8613036722238885,
+          4.244085547843128
+        ],
+        "denominator_interval": [
+          0.31102106334091983,
+          0.3314942591041522
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-5",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9800665778412416,
+          0.19866933079506122
+        ],
+        "pixel": [
+          400,
+          340
+        ],
+        "height": 1.5,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 3.800521795982979,
+        "ray_m": 3.9231989608236724,
+        "horizontal_m": 3.625119320271809,
+        "bounds_m": [
+          3.6470612234429094,
+          3.962151616973625
+        ],
+        "denominator_interval": [
+          0.38362994325820576,
+          0.4058061845758778
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-6",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9713379748520296,
+          0.23770262642713458
+        ],
+        "pixel": [
+          150,
+          358
+        ],
+        "height": 1.7000000000000002,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 3.6407372833265104,
+        "ray_m": 3.940239962101614,
+        "horizontal_m": 3.5546435769205504,
+        "bounds_m": [
+          3.504818087105459,
+          3.783463756685925
+        ],
+        "denominator_interval": [
+          0.45460987883404796,
+          0.47934014212631215
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-7",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9610554383107709,
+          0.27635564856411376
+        ],
+        "pixel": [
+          200,
+          376
+        ],
+        "height": 0.5,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 0.9297780864430488,
+        "ray_m": 0.9890601526706884,
+        "horizontal_m": 0.8533697824512918,
+        "bounds_m": [
+          0.8728610196821499,
+          0.989184949871275
+        ],
+        "denominator_interval": [
+          0.525685313012161,
+          0.5499157244698483
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-8",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          1.0,
+          0.0
+        ],
+        "pixel": [
+          250,
+          394
+        ],
+        "height": 0.7,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 2.2727272727272725,
+        "ray_m": 2.39927675052709,
+        "horizontal_m": 2.294891920248061,
+        "bounds_m": [
+          2.1355154805277254,
+          2.4326861336362433
+        ],
+        "denominator_interval": [
+          0.29596913060205765,
+          0.3184242896857668
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-9",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9992001066609779,
+          0.03998933418663416
+        ],
+        "pixel": [
+          300,
+          250
+        ],
+        "height": 0.9,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 15.006668883652916,
+        "ray_m": 15.021668056696095,
+        "horizontal_m": 14.994682764418988,
+        "bounds_m": [
+          12.80655148705123,
+          17.97454213663532
+        ],
+        "denominator_interval": [
+          0.05118350125452576,
+          0.06871482935041276
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-10",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9968017063026194,
+          0.0799146939691727
+        ],
+        "pixel": [
+          350,
+          268
+        ],
+        "height": 1.1,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 8.103991030449274,
+        "ray_m": 8.131239462893058,
+        "horizontal_m": 8.05649149462155,
+        "bounds_m": [
+          7.453765892243664,
+          8.853189060405422
+        ],
+        "denominator_interval": [
+          0.12650808565797317,
+          0.14489320104939712
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-11",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9928086358538663,
+          0.11971220728891936
+        ],
+        "pixel": [
+          400,
+          286
+        ],
+        "height": 1.3,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 6.159660237828089,
+        "ray_m": 6.263693046465355,
+        "horizontal_m": 6.127303695781566,
+        "bounds_m": [
+          5.786445870991282,
+          6.568545464146217
+        ],
+        "denominator_interval": [
+          0.20095773215015333,
+          0.22120659702649598
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-12",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9872272833756269,
+          0.15931820661424598
+        ],
+        "pixel": [
+          150,
+          304
+        ],
+        "height": 1.5,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 5.250569444722255,
+        "ray_m": 5.586329536589065,
+        "horizontal_m": 5.3811780951170345,
+        "bounds_m": [
+          4.980913757625955,
+          5.541417844993366
+        ],
+        "denominator_interval": [
+          0.27429803030885136,
+          0.29713423520615423
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-13",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9800665778412416,
+          0.19866933079506122
+        ],
+        "pixel": [
+          200,
+          322
+        ],
+        "height": 1.7000000000000002,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 4.73010244727542,
+        "ray_m": 4.925887900714924,
+        "horizontal_m": 4.623242542892346,
+        "bounds_m": [
+          4.532936902404807,
+          4.939008916527336
+        ],
+        "denominator_interval": [
+          0.3482480046238403,
+          0.37062064532791733
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-14",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9713379748520296,
+          0.23770262642713458
+        ],
+        "pixel": [
+          250,
+          340
+        ],
+        "height": 0.5,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.157487195257036,
+        "ray_m": 1.1914811341234768,
+        "horizontal_m": 1.0814930850320617,
+        "bounds_m": [
+          1.083638800311722,
+          1.2349813548110522
+        ],
+        "denominator_interval": [
+          0.42105898844080786,
+          0.4429520241079611
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-15",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9610554383107709,
+          0.27635564856411376
+        ],
+        "pixel": [
+          300,
+          358
+        ],
+        "height": 0.7,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.391194484577687,
+        "ray_m": 1.4304943335129225,
+        "horizontal_m": 1.2475231613932387,
+        "bounds_m": [
+          1.3232165272615348,
+          1.461919675240095
+        ],
+        "denominator_interval": [
+          0.4925031191482887,
+          0.5138992643987716
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-16",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          1.0,
+          0.0
+        ],
+        "pixel": [
+          350,
+          376
+        ],
+        "height": 0.9,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 3.3088235294117645,
+        "ray_m": 3.4347819546696945,
+        "horizontal_m": 3.314774061097463,
+        "bounds_m": [
+          3.122272701893825,
+          3.528420243796975
+        ],
+        "denominator_interval": [
+          0.2607399165724027,
+          0.2818459769597425
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-17",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9992001066609779,
+          0.03998933418663416
+        ],
+        "pixel": [
+          400,
+          394
+        ],
+        "height": 1.1,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 3.163255922524855,
+        "ray_m": 3.348368776942254,
+        "horizontal_m": 3.1625264372652704,
+        "bounds_m": [
+          3.0123669589660342,
+          3.337236353424856
+        ],
+        "denominator_interval": [
+          0.3356070356990431,
+          0.35852205747559374
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-18",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9968017063026194,
+          0.0799146939691727
+        ],
+        "pixel": [
+          150,
+          250
+        ],
+        "height": 1.3,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 13.019434357656595,
+        "ray_m": 13.753847782659046,
+        "horizontal_m": 13.692272595466216,
+        "bounds_m": [
+          11.60821969967602,
+          14.758209111693002
+        ],
+        "denominator_interval": [
+          0.08944174662453844,
+          0.11026669318084359
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-19",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9928086358538663,
+          0.11971220728891936
+        ],
+        "pixel": [
+          200,
+          268
+        ],
+        "height": 1.5,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 8.5562965948236,
+        "ray_m": 8.812304285447105,
+        "horizontal_m": 8.683703519772507,
+        "bounds_m": [
+          7.975835311484865,
+          9.205487293129446
+        ],
+        "denominator_interval": [
+          0.16511890697350248,
+          0.18556050146482622
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-20",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9872272833756269,
+          0.15931820661424598
+        ],
+        "pixel": [
+          250,
+          286
+        ],
+        "height": 1.7000000000000002,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 6.796109453381877,
+        "ray_m": 6.890812621211606,
+        "horizontal_m": 6.677821394785067,
+        "bounds_m": [
+          6.457271575172666,
+          7.161373106380646
+        ],
+        "denominator_interval": [
+          0.24017740375341054,
+          0.2601718048315286
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-21",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9800665778412416,
+          0.19866933079506122
+        ],
+        "pixel": [
+          300,
+          304
+        ],
+        "height": 0.5,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.5426487487320828,
+        "ray_m": 1.5564584345999841,
+        "horizontal_m": 1.473961620476406,
+        "bounds_m": [
+          1.43748281391762,
+          1.654027477015774
+        ],
+        "denominator_interval": [
+          0.31438413643417423,
+          0.33391703563525743
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-22",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9713379748520296,
+          0.23770262642713458
+        ],
+        "pixel": [
+          350,
+          322
+        ],
+        "height": 0.7,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.7632150574867798,
+        "ray_m": 1.789898652738939,
+        "horizontal_m": 1.6473424619904233,
+        "bounds_m": [
+          1.6698815664159112,
+          1.8611504407883128
+        ],
+        "denominator_interval": [
+          0.38685749642841083,
+          0.40721450770876694
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-23",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9610554383107709,
+          0.27635564856411376
+        ],
+        "pixel": [
+          400,
+          340
+        ],
+        "height": 0.9,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.9207509420075342,
+        "ray_m": 1.9827509232152805,
+        "horizontal_m": 1.7667204712435547,
+        "bounds_m": [
+          1.8347945102475673,
+          2.01055107643988
+        ],
+        "denominator_interval": [
+          0.45758598763333136,
+          0.47961774197878015
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-24",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          1.0,
+          0.0
+        ],
+        "pixel": [
+          150,
+          358
+        ],
+        "height": 1.1,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 4.661016949152543,
+        "ray_m": 5.044452213344923,
+        "horizontal_m": 4.923057803105758,
+        "bounds_m": [
+          4.368587975575796,
+          5.009865460943182
+        ],
+        "denominator_interval": [
+          0.22355889768527704,
+          0.24721946909118894
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-25",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9992001066609779,
+          0.03998933418663416
+        ],
+        "pixel": [
+          200,
+          376
+        ],
+        "height": 1.3,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 4.1697169322311085,
+        "ray_m": 4.435575462273132,
+        "horizontal_m": 4.240793520264752,
+        "bounds_m": [
+          3.9651658497983635,
+          4.406771234942089
+        ],
+        "denominator_interval": [
+          0.2995390342783125,
+          0.322811213575112
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-26",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9968017063026194,
+          0.0799146939691727
+        ],
+        "pixel": [
+          250,
+          394
+        ],
+        "height": 1.5,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 3.8766740108914357,
+        "ray_m": 4.092534082429948,
+        "horizontal_m": 3.8077336062086506,
+        "bounds_m": [
+          3.715428468537861,
+          4.054282236832969
+        ],
+        "denominator_interval": [
+          0.37491223136634877,
+          0.3983389836549395
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-27",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9928086358538663,
+          0.11971220728891936
+        ],
+        "pixel": [
+          300,
+          250
+        ],
+        "height": 1.7000000000000002,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 12.180409344344026,
+        "ray_m": 12.1925836695663,
+        "horizontal_m": 12.073487339595584,
+        "bounds_m": [
+          11.32103427493538,
+          13.150032859971871
+        ],
+        "denominator_interval": [
+          0.13079815224155109,
+          0.14839633545845698
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-28",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9872272833756269,
+          0.15931820661424598
+        ],
+        "pixel": [
+          350,
+          268
+        ],
+        "height": 0.5,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 2.329884263716595,
+        "ray_m": 2.337718143803972,
+        "horizontal_m": 2.2836212733004326,
+        "bounds_m": [
+          2.144197495299082,
+          2.5315694551767747
+        ],
+        "denominator_interval": [
+          0.2054061755788128,
+          0.2238599760760599
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-29",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9800665778412416,
+          0.19866933079506122
+        ],
+        "pixel": [
+          400,
+          286
+        ],
+        "height": 0.7,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 2.4235251786592684,
+        "ray_m": 2.4644570030463804,
+        "horizontal_m": 2.362953304630531,
+        "bounds_m": [
+          2.2746403152225505,
+          2.582632301589923
+        ],
+        "denominator_interval": [
+          0.27878533059342314,
+          0.29894836359368265
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-30",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9713379748520296,
+          0.23770262642713458
+        ],
+        "pixel": [
+          150,
+          304
+        ],
+        "height": 0.9,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 2.4859551323780864,
+        "ray_m": 2.64492541787027,
+        "horizontal_m": 2.48709277392224,
+        "bounds_m": [
+          2.356540280322557,
+          2.623293365628559
+        ],
+        "denominator_interval": [
+          0.35070419955854304,
+          0.3734287961670436
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "ground-31",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          0.9610554383107709,
+          0.27635564856411376
+        ],
+        "pixel": [
+          200,
+          322
+        ],
+        "height": 1.1,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 2.534744781079775,
+        "ray_m": 2.639661357802754,
+        "horizontal_m": 2.399544140847815,
+        "bounds_m": [
+          2.426315536029445,
+          2.6484696413831976
+        ],
+        "denominator_interval": [
+          0.4228857233247596,
+          0.44511935235240296
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "invalid-32",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          1,
+          0
+        ],
+        "pixel": [
+          420,
+          440
+        ],
+        "height": 1.2,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": false,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "UNAVAILABLE",
+        "reason": "GROUND_CONTACT_UNVERIFIED",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "invalid-33",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          1,
+          0
+        ],
+        "pixel": [
+          420,
+          440
+        ],
+        "height": 1.2,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": false,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "UNAVAILABLE",
+        "reason": "CALIBRATION_MISSING",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "invalid-34",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          1,
+          0
+        ],
+        "pixel": [
+          420,
+          440
+        ],
+        "height": 1.2,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": false,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "UNAVAILABLE",
+        "reason": "CALIBRATION_MISSING",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "invalid-35",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          1,
+          0
+        ],
+        "pixel": [
+          420,
+          440
+        ],
+        "height": 1.2,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": false,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "UNAVAILABLE",
+        "reason": "CALIBRATION_MISSING",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "invalid-36",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          1,
+          0
+        ],
+        "pixel": [
+          420,
+          440
+        ],
+        "height": 1.2,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": false,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "UNAVAILABLE",
+        "reason": "IMU_UNSYNCED",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "invalid-37",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          1,
+          0
+        ],
+        "pixel": [
+          420,
+          440
+        ],
+        "height": 1.2,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "UNSYNCED"
+      },
+      "expected": {
+        "status": "UNAVAILABLE",
+        "reason": "IMU_UNSYNCED",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "invalid-38",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          1,
+          0
+        ],
+        "pixel": [
+          420,
+          440
+        ],
+        "height": 0,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "UNAVAILABLE",
+        "reason": "HEIGHT",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "invalid-39",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          1,
+          0
+        ],
+        "pixel": [
+          420,
+          440
+        ],
+        "height": -0.2,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "UNAVAILABLE",
+        "reason": "HEIGHT",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "invalid-40",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          2,
+          0
+        ],
+        "pixel": [
+          420,
+          440
+        ],
+        "height": 1.2,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "UNAVAILABLE",
+        "reason": "GRAVITY_NOT_UNIT",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "invalid-41",
+      "kind": "ground",
+      "input": {
+        "k": [
+          0,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          1,
+          0
+        ],
+        "pixel": [
+          420,
+          440
+        ],
+        "height": 1.2,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "UNAVAILABLE",
+        "reason": "INVALID_INPUT",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "invalid-42",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          1,
+          0
+        ],
+        "pixel": [
+          320,
+          240
+        ],
+        "height": 1.2,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "UNAVAILABLE",
+        "reason": "RAY_ABOVE_GROUND",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "invalid-43",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          1,
+          0
+        ],
+        "pixel": [
+          320,
+          239
+        ],
+        "height": 1.2,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "UNAVAILABLE",
+        "reason": "RAY_ABOVE_GROUND",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "horizon-uncertainty",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          1,
+          0
+        ],
+        "pixel": [
+          320,
+          241
+        ],
+        "height": 1.2,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "UNKNOWN",
+        "reason": "HORIZON_UNCERTAINTY",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "slerp-0",
+      "kind": "slerp",
+      "input": {
+        "a": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "b": [
+          1.0,
+          0,
+          0.0,
+          0
+        ],
+        "t": 0.0
+      },
+      "expected": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "slerp-1",
+      "kind": "slerp",
+      "input": {
+        "a": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "b": [
+          -0.9945218953682733,
+          0,
+          -0.10452846326765346,
+          0
+        ],
+        "t": 0.25
+      },
+      "expected": [
+        0.9996573249755573,
+        0.0,
+        0.02617694830787315,
+        0.0
+      ]
+    },
+    {
+      "id": "slerp-2",
+      "kind": "slerp",
+      "input": {
+        "a": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "b": [
+          0.9781476007338057,
+          0,
+          0.20791169081775931,
+          0
+        ],
+        "t": 0.5
+      },
+      "expected": [
+        0.9945218953682734,
+        0.0,
+        0.10452846326765346,
+        0.0
+      ]
+    },
+    {
+      "id": "slerp-3",
+      "kind": "slerp",
+      "input": {
+        "a": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "b": [
+          -0.9510565162951535,
+          0,
+          -0.3090169943749474,
+          0
+        ],
+        "t": 0.75
+      },
+      "expected": [
+        0.9723699203976766,
+        0.0,
+        0.23344536385590542,
+        0.0
+      ]
+    },
+    {
+      "id": "slerp-4",
+      "kind": "slerp",
+      "input": {
+        "a": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "b": [
+          0.9135454576426009,
+          0,
+          0.40673664307580015,
+          0
+        ],
+        "t": 1.0
+      },
+      "expected": [
+        0.913545457642601,
+        0.0,
+        0.4067366430758002,
+        0.0
+      ]
+    },
+    {
+      "id": "slerp-5",
+      "kind": "slerp",
+      "input": {
+        "a": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "b": [
+          -0.8660254037844387,
+          0,
+          -0.49999999999999994,
+          0
+        ],
+        "t": 0.0
+      },
+      "expected": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "slerp-6",
+      "kind": "slerp",
+      "input": {
+        "a": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "b": [
+          0.8090169943749475,
+          0,
+          0.5877852522924731,
+          0
+        ],
+        "t": 0.25
+      },
+      "expected": [
+        0.9876883405951377,
+        0.0,
+        0.15643446504023087,
+        0.0
+      ]
+    },
+    {
+      "id": "slerp-7",
+      "kind": "slerp",
+      "input": {
+        "a": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "b": [
+          -0.7431448254773942,
+          0,
+          -0.6691306063588582,
+          0
+        ],
+        "t": 0.5
+      },
+      "expected": [
+        0.9335804264972019,
+        0.0,
+        0.35836794954530027,
+        0.0
+      ]
+    },
+    {
+      "id": "slerp-8",
+      "kind": "slerp",
+      "input": {
+        "a": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "b": [
+          0.6691306063588582,
+          0,
+          0.7431448254773941,
+          0
+        ],
+        "t": 0.75
+      },
+      "expected": [
+        0.8090169943749476,
+        0.0,
+        0.5877852522924731,
+        0.0
+      ]
+    },
+    {
+      "id": "slerp-9",
+      "kind": "slerp",
+      "input": {
+        "a": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "b": [
+          -0.5877852522924731,
+          0,
+          -0.8090169943749475,
+          0
+        ],
+        "t": 1.0
+      },
+      "expected": [
+        0.5877852522924731,
+        0.0,
+        0.8090169943749475,
+        0.0
+      ]
+    },
+    {
+      "id": "slerp-10",
+      "kind": "slerp",
+      "input": {
+        "a": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "b": [
+          0.5000000000000001,
+          0,
+          0.8660254037844386,
+          0
+        ],
+        "t": 0.0
+      },
+      "expected": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "slerp-11",
+      "kind": "slerp",
+      "input": {
+        "a": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "b": [
+          -0.4067366430758004,
+          0,
+          -0.9135454576426009,
+          0
+        ],
+        "t": 0.25
+      },
+      "expected": [
+        0.9588197348681929,
+        0.0,
+        0.2840153447039226,
+        0.0
+      ]
+    },
+    {
+      "id": "slerp-12",
+      "kind": "slerp",
+      "input": {
+        "a": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "b": [
+          0.30901699437494745,
+          0,
+          0.9510565162951535,
+          0
+        ],
+        "t": 0.5
+      },
+      "expected": [
+        0.8090169943749475,
+        0.0,
+        0.5877852522924731,
+        0.0
+      ]
+    },
+    {
+      "id": "slerp-13",
+      "kind": "slerp",
+      "input": {
+        "a": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "b": [
+          -0.20791169081775923,
+          0,
+          -0.9781476007338057,
+          0
+        ],
+        "t": 0.75
+      },
+      "expected": [
+        0.5224985647159488,
+        0.0,
+        0.8526401643540922,
+        0.0
+      ]
+    },
+    {
+      "id": "slerp-14",
+      "kind": "slerp",
+      "input": {
+        "a": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "b": [
+          0.10452846326765346,
+          0,
+          0.9945218953682733,
+          0
+        ],
+        "t": 1.0
+      },
+      "expected": [
+        0.10452846326765347,
+        0.0,
+        0.9945218953682734,
+        0.0
+      ]
+    },
+    {
+      "id": "slerp-15",
+      "kind": "slerp",
+      "input": {
+        "a": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "b": [
+          -2.83276944882399e-16,
+          0,
+          -1.0,
+          0
+        ],
+        "t": 0.0
+      },
+      "expected": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "warp-0",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "k2": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "q1": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "q2": [
+          0.9992001066609779,
+          0,
+          -0.03998933418663416,
+          0
+        ],
+        "pixel": [
+          200,
+          280
+        ]
+      },
+      "expected": [
+        241.59416414822738,
+        279.3708059819054
+      ]
+    },
+    {
+      "id": "warp-1",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "k2": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "q1": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "q2": [
+          0.9993875625234886,
+          0,
+          -0.034992854604336196,
+          0
+        ],
+        "pixel": [
+          210,
+          280
+        ]
+      },
+      "expected": [
+        246.19572484277808,
+        279.4890735181169
+      ]
+    },
+    {
+      "id": "warp-2",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "k2": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "q1": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "q2": [
+          0.9995500337489875,
+          0,
+          -0.02999550020249566,
+          0
+        ],
+        "pixel": [
+          220,
+          280
+        ]
+      },
+      "expected": [
+        250.86664908255239,
+        279.5963805812194
+      ]
+    },
+    {
+      "id": "warp-3",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "k2": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "q1": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "q2": [
+          0.9996875162757026,
+          0,
+          -0.024997395914712332,
+          0
+        ],
+        "pixel": [
+          230,
+          280
+        ]
+      },
+      "expected": [
+        255.60092930057672,
+        279.6925214513697
+      ]
+    },
+    {
+      "id": "warp-4",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "k2": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "q1": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "q2": [
+          0.9998000066665778,
+          0,
+          -0.01999866669333308,
+          0
+        ],
+        "pixel": [
+          240,
+          280
+        ]
+      },
+      "expected": [
+        260.3923659467218,
+        279.7773106985806
+      ]
+    },
+    {
+      "id": "warp-5",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "k2": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "q1": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "q2": [
+          0.9998875021093592,
+          0,
+          -0.01499943750632809,
+          0
+        ],
+        "pixel": [
+          250,
+          280
+        ]
+      },
+      "expected": [
+        265.23458539122026,
+        279.8505840695605
+      ]
+    },
+    {
+      "id": "warp-6",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "k2": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "q1": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "q2": [
+          0.9999500004166653,
+          0,
+          -0.009999833334166664,
+          0
+        ],
+        "pixel": [
+          260,
+          280
+        ]
+      },
+      "expected": [
+        270.121058968991,
+        279.91219928132745
+      ]
+    },
+    {
+      "id": "warp-7",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "k2": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "q1": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "q2": [
+          0.9999875000260416,
+          0,
+          -0.004999979166692708,
+          0
+        ],
+        "pixel": [
+          270,
+          280
+        ]
+      },
+      "expected": [
+        275.04512304884065,
+        279.962036714501
+      ]
+    },
+    {
+      "id": "warp-8",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "k2": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "q1": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "q2": [
+          1.0,
+          0,
+          0.0,
+          0
+        ],
+        "pixel": [
+          280,
+          280
+        ]
+      },
+      "expected": [
+        280.0,
+        280.0
+      ]
+    },
+    {
+      "id": "warp-9",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "k2": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "q1": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "q2": [
+          0.9999875000260416,
+          0,
+          0.004999979166692708,
+          0
+        ],
+        "pixel": [
+          290,
+          280
+        ]
+      },
+      "expected": [
+        284.97881991816575,
+        280.0260164937854
+      ]
+    },
+    {
+      "id": "warp-10",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "k2": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "q1": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "q2": [
+          0.9999500004166653,
+          0,
+          0.009999833334166664,
+          0
+        ],
+        "pixel": [
+          300,
+          280
+        ]
+      },
+      "expected": [
+        289.9746429644531,
+        280.04003763527925
+      ]
+    },
+    {
+      "id": "warp-11",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "k2": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "q1": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "q2": [
+          0.9998875021093592,
+          0,
+          0.01499943750632809,
+          0
+        ],
+        "pixel": [
+          310,
+          280
+        ]
+      },
+      "expected": [
+        294.9804821635727,
+        280.0420391861458
+      ]
+    },
+    {
+      "id": "warp-12",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "k2": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "q1": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "q2": [
+          0.9998000066665778,
+          0,
+          0.01999866669333308,
+          0
+        ],
+        "pixel": [
+          320,
+          280
+        ]
+      },
+      "expected": [
+        299.9893265022427,
+        280.03202134722324
+      ]
+    },
+    {
+      "id": "warp-13",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "k2": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "q1": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "q2": [
+          0.9996875162757026,
+          0,
+          0.024997395914712332,
+          0
+        ],
+        "pixel": [
+          330,
+          280
+        ]
+      },
+      "expected": [
+        304.99416416544597,
+        280.0100087525365
+      ]
+    },
+    {
+      "id": "warp-14",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "k2": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "q1": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "q2": [
+          0.9995500337489875,
+          0,
+          0.02999550020249566,
+          0
+        ],
+        "pixel": [
+          340,
+          280
+        ]
+      },
+      "expected": [
+        309.98800574668513,
+        279.97605034047047
+      ]
+    },
+    {
+      "id": "warp-15",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "k2": [
+          500,
+          510,
+          320,
+          240
+        ],
+        "q1": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "q2": [
+          0.9993875625234886,
+          0,
+          0.034992854604336196,
+          0
+        ],
+        "pixel": [
+          350,
+          280
+        ]
+      },
+      "expected": [
+        314.9639072689132,
+        279.93021910333664
+      ]
+    },
+    {
+      "id": "pixel-0",
+      "kind": "map",
+      "input": {
+        "matrix": [
+          [
+            0.5,
+            0,
+            -20
+          ],
+          [
+            0,
+            0.5,
+            -30
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "pixel": [
+          150,
+          200
+        ]
+      },
+      "expected": [
+        55.0,
+        70.0
+      ]
+    },
+    {
+      "id": "pixel-1",
+      "kind": "map",
+      "input": {
+        "matrix": [
+          [
+            0,
+            -1,
+            479
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "pixel": [
+          150,
+          200
+        ]
+      },
+      "expected": [
+        279.0,
+        150.0
+      ]
+    },
+    {
+      "id": "pixel-2",
+      "kind": "map",
+      "input": {
+        "matrix": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            479
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "pixel": [
+          150,
+          200
+        ]
+      },
+      "expected": [
+        150.0,
+        279.0
+      ]
+    },
+    {
+      "id": "arbitrary-warp-0",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          510,
+          480,
+          320,
+          240
+        ],
+        "k2": [
+          480,
+          530,
+          310,
+          220
+        ],
+        "q1": [
+          0.9992497563721684,
+          -0.019554302395898983,
+          0.021840735341144453,
+          -0.02530881126663028
+        ],
+        "q2": [
+          0.9970965152923663,
+          -0.061042274143147265,
+          0.013858086394999893,
+          0.04336281126404755
+        ],
+        "pixel": [
+          424.8575568464204,
+          275.30097507789253
+        ]
+      },
+      "expected": [
+        419.9981009952655,
+        197.8879747277859
+      ]
+    },
+    {
+      "id": "rolled-ground-0",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          -0.5984055509925571,
+          0.7992644196006194,
+          0.05556243426794115
+        ],
+        "pixel": [
+          150,
+          250
+        ],
+        "height": 0.5,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.818144728046404,
+        "ray_m": 1.9207044752822315,
+        "horizontal_m": 1.854482591282321,
+        "bounds_m": [
+          1.6696750641327156,
+          1.9798131058762176
+        ],
+        "denominator_interval": [
+          0.26265105451449194,
+          0.28748108557836544
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "arbitrary-warp-1",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          510,
+          480,
+          320,
+          240
+        ],
+        "k2": [
+          480,
+          530,
+          310,
+          220
+        ],
+        "q1": [
+          0.9994066042593878,
+          -0.006245802415288199,
+          -0.029462101388369164,
+          -0.01671567817021366
+        ],
+        "q2": [
+          0.9969496328472494,
+          0.03675429985293749,
+          0.06723597046273003,
+          0.014828192202352746
+        ],
+        "pixel": [
+          151.392291410957,
+          249.3031086597323
+        ]
+      },
+      "expected": [
+        39.93337756285623,
+        293.75505415906974
+      ]
+    },
+    {
+      "id": "rolled-ground-1",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0.8346424661715386,
+          0.5484593139562988,
+          0.05063925945033248
+        ],
+        "pixel": [
+          200,
+          268
+        ],
+        "height": 0.7,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "UNAVAILABLE",
+        "reason": "RAY_ABOVE_GROUND",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "arbitrary-warp-2",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          510,
+          480,
+          320,
+          240
+        ],
+        "k2": [
+          480,
+          530,
+          310,
+          220
+        ],
+        "q1": [
+          0.998515000364174,
+          0.02971451208370787,
+          -0.02063170874260772,
+          -0.04073296470576553
+        ],
+        "q2": [
+          0.9954606634570095,
+          -0.0077393432903224415,
+          0.009911492487394789,
+          0.0943394529973402
+        ],
+        "pixel": [
+          272.44525198405023,
+          309.5736641988966
+        ]
+      },
+      "expected": [
+        249.53285111121932,
+        274.2130827331816
+      ]
+    },
+    {
+      "id": "rolled-ground-2",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          -0.0009499297056889377,
+          0.9993981212599063,
+          0.034676978757151526
+        ],
+        "pixel": [
+          250,
+          286
+        ],
+        "height": 0.9,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 7.1003342513101035,
+        "ray_m": 7.199276764061187,
+        "horizontal_m": 7.142799585985268,
+        "bounds_m": [
+          6.453023482436796,
+          7.879987758898112
+        ],
+        "denominator_interval": [
+          0.11675145040182741,
+          0.13637018405327322
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "arbitrary-warp-3",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          510,
+          480,
+          320,
+          240
+        ],
+        "k2": [
+          480,
+          530,
+          310,
+          220
+        ],
+        "q1": [
+          0.9999385307908839,
+          -0.010562628601419863,
+          0.001833436154502752,
+          -0.0028291392090901
+        ],
+        "q2": [
+          0.9985323503354351,
+          -0.00848502598588402,
+          0.006734773654473,
+          -0.05306404141632766
+        ],
+        "pixel": [
+          343.04773207687276,
+          182.25494558908298
+        ]
+      },
+      "expected": [
+        332.0271898232,
+        160.99844361018896
+      ]
+    },
+    {
+      "id": "rolled-ground-3",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0.2332773602441998,
+          0.9692616032123089,
+          0.07818962677876358
+        ],
+        "pixel": [
+          300,
+          304
+        ],
+        "height": 1.1,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 5.701726585404983,
+        "ray_m": 5.752768051010047,
+        "horizontal_m": 5.646622021060197,
+        "bounds_m": [
+          5.310121100967164,
+          6.137390521112367
+        ],
+        "denominator_interval": [
+          0.18248798021687668,
+          0.20338519206337746
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "arbitrary-warp-4",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          510,
+          480,
+          320,
+          240
+        ],
+        "k2": [
+          480,
+          530,
+          310,
+          220
+        ],
+        "q1": [
+          0.9987965032913444,
+          0.03501033784584298,
+          -0.03195348787119179,
+          -0.012601423323136894
+        ],
+        "q2": [
+          0.9996619727067615,
+          -0.0029453756117171614,
+          0.013603869761839924,
+          -0.021959048568524975
+        ],
+        "pixel": [
+          177.345015567683,
+          282.01593915594583
+        ]
+      },
+      "expected": [
+        128.20771601834602,
+        222.41548160242212
+      ]
+    },
+    {
+      "id": "rolled-ground-4",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0.5260720629790449,
+          0.8492652028411389,
+          0.04468556585935812
+        ],
+        "pixel": [
+          350,
+          322
+        ],
+        "height": 1.3,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 6.031660196321131,
+        "ray_m": 6.1229402581002095,
+        "horizontal_m": 5.9833433299673064,
+        "bounds_m": [
+          5.638640714722275,
+          6.465306499226261
+        ],
+        "denominator_interval": [
+          0.20416665476848958,
+          0.22700506465289924
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "arbitrary-warp-5",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          510,
+          480,
+          320,
+          240
+        ],
+        "k2": [
+          480,
+          530,
+          310,
+          220
+        ],
+        "q1": [
+          0.9998401004173244,
+          -0.0017889807274307516,
+          0.01776533509506012,
+          -0.0009828603114338066
+        ],
+        "q2": [
+          0.9984518921512033,
+          0.04544677156677446,
+          -0.03204911563236338,
+          0.001124366943023718
+        ],
+        "pixel": [
+          289.85683567904687,
+          325.322284322222
+        ]
+      },
+      "expected": [
+        330.03034736164153,
+        366.90830625633225
+      ]
+    },
+    {
+      "id": "rolled-ground-5",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0.41963257972248086,
+          0.8747234395333809,
+          0.24241988855361565
+        ],
+        "pixel": [
+          400,
+          340
+        ],
+        "height": 1.5,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 3.0959382393088837,
+        "ray_m": 3.1958721289452328,
+        "horizontal_m": 2.821984880287089,
+        "bounds_m": [
+          2.9792998278076874,
+          3.217818376612627
+        ],
+        "denominator_interval": [
+          0.47236973069937294,
+          0.496761012834702
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "arbitrary-warp-6",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          510,
+          480,
+          320,
+          240
+        ],
+        "k2": [
+          480,
+          530,
+          310,
+          220
+        ],
+        "q1": [
+          0.9978999909246928,
+          0.024248279730516912,
+          -0.03402676800848384,
+          0.049495536177572005
+        ],
+        "q2": [
+          0.9983123542969192,
+          -0.05527169985364642,
+          0.017678441269657348,
+          0.0022260205987610915
+        ],
+        "pixel": [
+          341.80406554810713,
+          195.561607677459
+        ]
+      },
+      "expected": [
+        285.5818547561175,
+        84.63125166854783
+      ]
+    },
+    {
+      "id": "rolled-ground-6",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0.08052417017204712,
+          0.9950975266216737,
+          0.05741751065250645
+        ],
+        "pixel": [
+          150,
+          358
+        ],
+        "height": 1.7000000000000002,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 6.417944655970138,
+        "ray_m": 6.945912335894883,
+        "horizontal_m": 6.734663924646627,
+        "bounds_m": [
+          6.0527156988380995,
+          6.822473727856112
+        ],
+        "denominator_interval": [
+          0.252107969720316,
+          0.2775613598244006
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "arbitrary-warp-7",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          510,
+          480,
+          320,
+          240
+        ],
+        "k2": [
+          480,
+          530,
+          310,
+          220
+        ],
+        "q1": [
+          0.9991606325958019,
+          0.02102912197706193,
+          -0.024998766765971195,
+          -0.02471574315717254
+        ],
+        "q2": [
+          0.9988277064939908,
+          0.037923472906198845,
+          0.008116756244217496,
+          -0.028967934181765232
+        ],
+        "pixel": [
+          374.5054291208065,
+          216.39015786476534
+        ]
+      },
+      "expected": [
+        329.16479990219113,
+        211.38386135758086
+      ]
+    },
+    {
+      "id": "rolled-ground-7",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0.3003305941928516,
+          0.9096388256913674,
+          0.28698212659780553
+        ],
+        "pixel": [
+          200,
+          376
+        ],
+        "height": 0.5,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.0814913589644868,
+        "ray_m": 1.1504465680639213,
+        "horizontal_m": 1.036111628141512,
+        "bounds_m": [
+          1.0096584171369432,
+          1.1574527543450617
+        ],
+        "denominator_interval": [
+          0.4492623980097047,
+          0.47540830824856684
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "arbitrary-warp-8",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          510,
+          480,
+          320,
+          240
+        ],
+        "k2": [
+          480,
+          530,
+          310,
+          220
+        ],
+        "q1": [
+          0.9995717162749918,
+          0.010705858814999192,
+          -0.010225966761260509,
+          0.025242785383121455
+        ],
+        "q2": [
+          0.9991243338761379,
+          0.033059766099047955,
+          -0.01517151012896984,
+          -0.02067468506281494
+        ],
+        "pixel": [
+          174.61971104638334,
+          294.9213705100544
+        ]
+      },
+      "expected": [
+        173.22384127266972,
+        289.92540485130587
+      ]
+    },
+    {
+      "id": "rolled-ground-8",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          -0.746661288299325,
+          0.6628977047940601,
+          0.05534937699703173
+        ],
+        "pixel": [
+          250,
+          394
+        ],
+        "height": 0.7,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.9227892947404166,
+        "ray_m": 2.0298536064545476,
+        "horizontal_m": 1.9053361025384823,
+        "bounds_m": [
+          1.8017954726197691,
+          2.0522442164760495
+        ],
+        "denominator_interval": [
+          0.3508354386966317,
+          0.37740132569613777
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "arbitrary-warp-9",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          510,
+          480,
+          320,
+          240
+        ],
+        "k2": [
+          480,
+          530,
+          310,
+          220
+        ],
+        "q1": [
+          0.998249635413578,
+          -0.03769656461266651,
+          0.040106546784998434,
+          0.021635603020123392
+        ],
+        "q2": [
+          0.9996762243287322,
+          0.023607020622399232,
+          -0.0009420873634831098,
+          0.009448151172767082
+        ],
+        "pixel": [
+          209.43987873350423,
+          309.82278124036316
+        ]
+      },
+      "expected": [
+        243.1913894860051,
+        360.7379248127209
+      ]
+    },
+    {
+      "id": "rolled-ground-9",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          -0.7471260370987449,
+          0.6645061011835797,
+          0.015307716319657237
+        ],
+        "pixel": [
+          300,
+          250
+        ],
+        "height": 0.9,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 15.389119049164982,
+        "ray_m": 15.404500481339578,
+        "horizontal_m": 15.378186989355775,
+        "bounds_m": [
+          12.815657953022217,
+          19.007317406351568
+        ],
+        "denominator_interval": [
+          0.04840241157295394,
+          0.06866600241874249
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "arbitrary-warp-10",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          510,
+          480,
+          320,
+          240
+        ],
+        "k2": [
+          480,
+          530,
+          310,
+          220
+        ],
+        "q1": [
+          0.9982856225536723,
+          -0.00299740990544513,
+          0.03396060564993255,
+          -0.04757634496654208
+        ],
+        "q2": [
+          0.9976208275176148,
+          -0.05118821970142989,
+          -0.03268446126131924,
+          -0.0326217206616221
+        ],
+        "pixel": [
+          246.22089298725513,
+          290.33908531269753
+        ]
+      },
+      "expected": [
+        308.18784167782377,
+        227.7690827018367
+      ]
+    },
+    {
+      "id": "rolled-ground-10",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          -0.6505609126361361,
+          0.7580746955916761,
+          0.045752102177116734
+        ],
+        "pixel": [
+          350,
+          268
+        ],
+        "height": 1.1,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 22.371077850255634,
+        "ray_m": 22.446297183693563,
+        "horizontal_m": 22.419327761079046,
+        "bounds_m": [
+          18.075209693459126,
+          29.020480872221242
+        ],
+        "denominator_interval": [
+          0.038593433545481934,
+          0.05975034416285746
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "arbitrary-warp-11",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          510,
+          480,
+          320,
+          240
+        ],
+        "k2": [
+          480,
+          530,
+          310,
+          220
+        ],
+        "q1": [
+          0.9953759632752323,
+          -0.03483150150497903,
+          -0.0613731476390134,
+          0.0651674380783223
+        ],
+        "q2": [
+          0.9954153845847853,
+          0.029052235452690905,
+          0.023713308431527802,
+          0.08798783296772762
+        ],
+        "pixel": [
+          213.4563468057764,
+          307.1655827930764
+        ]
+      },
+      "expected": [
+        126.24774319847718,
+        385.5719861589614
+      ]
+    },
+    {
+      "id": "rolled-ground-11",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          -0.12708919307917443,
+          0.9895898662888457,
+          0.06752950126358867
+        ],
+        "pixel": [
+          400,
+          286
+        ],
+        "height": 1.3,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 9.404105384969178,
+        "ray_m": 9.562934842787477,
+        "horizontal_m": 9.47416079699932,
+        "bounds_m": [
+          8.601915950997306,
+          10.337458214400952
+        ],
+        "denominator_interval": [
+          0.12769096354470663,
+          0.14880405799031282
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "arbitrary-warp-12",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          510,
+          480,
+          320,
+          240
+        ],
+        "k2": [
+          480,
+          530,
+          310,
+          220
+        ],
+        "q1": [
+          0.9983218139385255,
+          -0.0012521056660373957,
+          -0.05569264762294802,
+          0.015821411019224463
+        ],
+        "q2": [
+          0.9983925988504015,
+          -0.04043877713298274,
+          -0.0370852897490069,
+          0.014198772797754687
+        ],
+        "pixel": [
+          290.2350505564714,
+          271.72907182688914
+        ]
+      },
+      "expected": [
+        263.5177267612936,
+        213.80403584789883
+      ]
+    },
+    {
+      "id": "rolled-ground-12",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0.4537307725818453,
+          0.8901680529568544,
+          0.041583933282995186
+        ],
+        "pixel": [
+          150,
+          304
+        ],
+        "height": 1.5,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "UNKNOWN",
+        "reason": "HORIZON_UNCERTAINTY",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "arbitrary-warp-13",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          510,
+          480,
+          320,
+          240
+        ],
+        "k2": [
+          480,
+          530,
+          310,
+          220
+        ],
+        "q1": [
+          0.9998109176034888,
+          -0.008652800135673135,
+          0.006402291552323497,
+          0.0161947137535916
+        ],
+        "q2": [
+          0.9980223774514185,
+          0.04387411393659317,
+          0.0237342383865066,
+          0.03825025700187625
+        ],
+        "pixel": [
+          178.80033860625656,
+          235.84986337291542
+        ]
+      },
+      "expected": [
+        160.42012031426793,
+        278.76908663560783
+      ]
+    },
+    {
+      "id": "rolled-ground-13",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0.7841691177144318,
+          0.615453031088438,
+          0.0793496146620994
+        ],
+        "pixel": [
+          200,
+          322
+        ],
+        "height": 1.7000000000000002,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "UNAVAILABLE",
+        "reason": "RAY_ABOVE_GROUND",
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null,
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "arbitrary-warp-14",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          510,
+          480,
+          320,
+          240
+        ],
+        "k2": [
+          480,
+          530,
+          310,
+          220
+        ],
+        "q1": [
+          0.9999958310441157,
+          -0.00040128413135313986,
+          0.00154634182076638,
+          -0.002405346629427003
+        ],
+        "q2": [
+          0.9998616725368364,
+          -0.0021777897451467723,
+          0.016454740585750117,
+          0.001065145962651183
+        ],
+        "pixel": [
+          383.4676416940409,
+          346.63306086813907
+        ]
+      },
+      "expected": [
+        355.94227772168443,
+        334.93387060890717
+      ]
+    },
+    {
+      "id": "rolled-ground-14",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          -0.5670101403195034,
+          0.8200832339346668,
+          0.07722040011626215
+        ],
+        "pixel": [
+          250,
+          340
+        ],
+        "height": 0.5,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 1.5594859690505698,
+        "ray_m": 1.6052861048207152,
+        "horizontal_m": 1.5254322267247615,
+        "bounds_m": [
+          1.4412256657738765,
+          1.6866269986376263
+        ],
+        "denominator_interval": [
+          0.3083076462193658,
+          0.33304985568811707
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "arbitrary-warp-15",
+      "kind": "warp",
+      "input": {
+        "k1": [
+          510,
+          480,
+          320,
+          240
+        ],
+        "k2": [
+          480,
+          530,
+          310,
+          220
+        ],
+        "q1": [
+          0.9971418054890546,
+          -0.007345336197696409,
+          0.07300234208299673,
+          -0.018025643749065214
+        ],
+        "q2": [
+          0.998956237335201,
+          0.03479484216545787,
+          -0.027188180552686503,
+          0.011685789918227265
+        ],
+        "pixel": [
+          205.99346545636757,
+          211.9664990422629
+        ]
+      },
+      "expected": [
+        299.93955963717144,
+        237.79440187018548
+      ]
+    },
+    {
+      "id": "rolled-ground-15",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          -0.23514071110091891,
+          0.971290997732623,
+          0.036092155747751306
+        ],
+        "pixel": [
+          300,
+          358
+        ],
+        "height": 0.7,
+        "bounds": [
+          0.02,
+          2,
+          2,
+          1,
+          1,
+          0.5,
+          0.5,
+          0.005,
+          0.002,
+          0.2
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "VALID_RESEARCH",
+        "reason": null,
+        "basis": "OPTICAL_AXIS_Z_METERS",
+        "optical_m": 2.548026109240469,
+        "ray_m": 2.6200052913650906,
+        "horizontal_m": 2.5247629050627847,
+        "bounds_m": [
+          2.3755993638591053,
+          2.7343708766877572
+        ],
+        "denominator_interval": [
+          0.2633146827807653,
+          0.2862435519831744
+        ],
+        "calibration_status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "r1-interpolation-bound-crosses-horizon",
+      "kind": "ground",
+      "input": {
+        "k": [
+          500,
+          500,
+          320,
+          240
+        ],
+        "gravity": [
+          0,
+          1,
+          0
+        ],
+        "pixel": [
+          320,
+          241
+        ],
+        "height": 1.2,
+        "bounds": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.01,
+          0,
+          1
+        ],
+        "contact": true,
+        "calibrated": true,
+        "transform_valid": true,
+        "rectified": true,
+        "imu_valid": true,
+        "sync": "INTERPOLATED"
+      },
+      "expected": {
+        "status": "UNKNOWN",
+        "reason": "HORIZON_UNCERTAINTY",
+        "optical_m": null,
+        "ray_m": null,
+        "horizontal_m": null,
+        "bounds_m": null
+      }
+    }
+  ],
+  "alignment": [
+    {
+      "id": "interpolation",
+      "times": [
+        0,
+        0.04
+      ],
+      "query": 0.02,
+      "clock": true,
+      "base": "SIM",
+      "uncertainty": 0.001,
+      "expected": "INTERPOLATED"
+    },
+    {
+      "id": "held",
+      "times": [
+        0,
+        0.04
+      ],
+      "query": 0.05,
+      "clock": true,
+      "base": "SIM",
+      "uncertainty": 0.001,
+      "expected": "HELD"
+    },
+    {
+      "id": "stale",
+      "times": [
+        0,
+        0.04
+      ],
+      "query": 0.2,
+      "clock": true,
+      "base": "SIM",
+      "uncertainty": 0.001,
+      "expected": "STALE"
+    },
+    {
+      "id": "unknown-clock",
+      "times": [
+        0,
+        0.04
+      ],
+      "query": 0.02,
+      "clock": false,
+      "base": "SIM",
+      "uncertainty": 0.001,
+      "expected": "UNSYNCED"
+    },
+    {
+      "id": "wrong-timebase",
+      "times": [
+        0,
+        0.04
+      ],
+      "query": 0.02,
+      "clock": true,
+      "base": "OTHER",
+      "uncertainty": 0.001,
+      "expected": "UNSYNCED"
+    },
+    {
+      "id": "future-only",
+      "times": [
+        0.04
+      ],
+      "query": 0.02,
+      "clock": true,
+      "base": "SIM",
+      "uncertainty": 0.001,
+      "expected": "UNAVAILABLE"
+    },
+    {
+      "id": "gap",
+      "times": [
+        0,
+        0.2
+      ],
+      "query": 0.01,
+      "clock": true,
+      "base": "SIM",
+      "uncertainty": 0.001,
+      "expected": "STALE"
+    },
+    {
+      "id": "unknown-bound",
+      "times": [
+        0,
+        0.04
+      ],
+      "query": 0.02,
+      "clock": true,
+      "base": "SIM",
+      "uncertainty": null,
+      "expected": "UNSYNCED"
+    }
+  ],
+  "motion_bounds": [
+    {
+      "id": "out-back-0",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        1.0,
+        0.0,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.0,
+      "rate": 1,
+      "expected": 0.0
+    },
+    {
+      "id": "out-back-0.1",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        1.0,
+        0.0,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.002,
+      "rate": 1,
+      "expected": 0.002
+    },
+    {
+      "id": "out-back-0.25",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        1.0,
+        0.0,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.005,
+      "rate": 1,
+      "expected": 0.005
+    },
+    {
+      "id": "out-back-0.5",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        1.0,
+        0.0,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.01,
+      "rate": 1,
+      "expected": 0.01
+    },
+    {
+      "id": "out-back-0.9",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        1.0,
+        0.0,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.018000000000000002,
+      "rate": 1,
+      "expected": 0.0019999999999999996
+    },
+    {
+      "id": "out-back-1",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        1.0,
+        0.0,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.02,
+      "rate": 1,
+      "expected": 0.0
+    },
+    {
+      "id": "nonuniform-0",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        0.9999875000260416,
+        0.004999979166692708,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.0,
+      "rate": 2,
+      "expected": 0.0
+    },
+    {
+      "id": "nonuniform-0.1",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        0.9999875000260416,
+        0.004999979166692708,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.002,
+      "rate": 2,
+      "expected": 0.005
+    },
+    {
+      "id": "nonuniform-0.25",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        0.9999875000260416,
+        0.004999979166692708,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.005,
+      "rate": 2,
+      "expected": 0.0125
+    },
+    {
+      "id": "nonuniform-0.5",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        0.9999875000260416,
+        0.004999979166692708,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.01,
+      "rate": 2,
+      "expected": 0.025
+    },
+    {
+      "id": "nonuniform-0.9",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        0.9999875000260416,
+        0.004999979166692708,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.018000000000000002,
+      "rate": 2,
+      "expected": 0.004999999999999999
+    },
+    {
+      "id": "nonuniform-1",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        0.9999875000260416,
+        0.004999979166692708,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.02,
+      "rate": 2,
+      "expected": 0.0
+    },
+    {
+      "id": "reverse-0",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        0.999995500003375,
+        0.002999995500002025,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.0,
+      "rate": 3,
+      "expected": 0.0
+    },
+    {
+      "id": "reverse-0.1",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        0.999995500003375,
+        0.002999995500002025,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.002,
+      "rate": 3,
+      "expected": 0.0066
+    },
+    {
+      "id": "reverse-0.25",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        0.999995500003375,
+        0.002999995500002025,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.005,
+      "rate": 3,
+      "expected": 0.0165
+    },
+    {
+      "id": "reverse-0.5",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        0.999995500003375,
+        0.002999995500002025,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.01,
+      "rate": 3,
+      "expected": 0.033
+    },
+    {
+      "id": "reverse-0.9",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        0.999995500003375,
+        0.002999995500002025,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.018000000000000002,
+      "rate": 3,
+      "expected": 0.006599999999999998
+    },
+    {
+      "id": "reverse-1",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        0.999995500003375,
+        0.002999995500002025,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.02,
+      "rate": 3,
+      "expected": 0.0
+    },
+    {
+      "id": "antipodal-0",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        -1,
+        0,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.0,
+      "rate": 1,
+      "expected": 0.0
+    },
+    {
+      "id": "antipodal-0.1",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        -1,
+        0,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.002,
+      "rate": 1,
+      "expected": 0.002
+    },
+    {
+      "id": "antipodal-0.25",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        -1,
+        0,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.005,
+      "rate": 1,
+      "expected": 0.005
+    },
+    {
+      "id": "antipodal-0.5",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        -1,
+        0,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.01,
+      "rate": 1,
+      "expected": 0.01
+    },
+    {
+      "id": "antipodal-0.9",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        -1,
+        0,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.018000000000000002,
+      "rate": 1,
+      "expected": 0.0019999999999999996
+    },
+    {
+      "id": "antipodal-1",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        -1,
+        0,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.02,
+      "rate": 1,
+      "expected": 0.0
+    },
+    {
+      "id": "pi-0",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        6.123233995736766e-17,
+        1.0,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.0,
+      "rate": 200,
+      "expected": 0.0
+    },
+    {
+      "id": "pi-0.1",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        6.123233995736766e-17,
+        1.0,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.002,
+      "rate": 200,
+      "expected": 0.7141592653589794
+    },
+    {
+      "id": "pi-0.25",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        6.123233995736766e-17,
+        1.0,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.005,
+      "rate": 200,
+      "expected": 1.7853981633974485
+    },
+    {
+      "id": "pi-0.5",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        6.123233995736766e-17,
+        1.0,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.01,
+      "rate": 200,
+      "expected": 3.141592653589793
+    },
+    {
+      "id": "pi-0.9",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        6.123233995736766e-17,
+        1.0,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.018000000000000002,
+      "rate": 200,
+      "expected": 0.7141592653589792
+    },
+    {
+      "id": "pi-1",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        6.123233995736766e-17,
+        1.0,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.02,
+      "rate": 200,
+      "expected": 0.0
+    },
+    {
+      "id": "invalid-None",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.01,
+      "rate": null,
+      "expected": null
+    },
+    {
+      "id": "invalid--1",
+      "a": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "gap": 0.02,
+      "age": 0.01,
+      "rate": -1,
+      "expected": null
+    }
+  ]
+}

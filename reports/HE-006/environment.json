@@ -1,0 +1,35 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.6",
+  "source_commit": "a31d1be4a7a68a8d124a6db5cdd9eaac51647cc0",
+  "source_git_blob_sha256": {
+    "imu_geometry.py": "2e8844dd852db63a192db555f97f88837eb5850a44149d13676251ddd4ef4c50",
+    "replay_imu_geometry.py": "c12597621d6e61eef77604bc7df5b18c0352760d32f1006111949ea1b1051f94",
+    "blender_imu_geometry.py": "895ef347b0a8d862230ec6235c5c77b6d6d21170056959e41c3cc203f632ecbb",
+    "benchmark_geometry_fusion.py": "792759f75bef4417d8f1d7ee96b8db203efc1d8af2c4c1e9ad5425830061b15f",
+    "models/inertial-geometry.schema.json": "ba1ae3c20f9d754beace85cdf497cf5cf329695f7ee5e593bf1a0ec55f73939d",
+    "tests/he006_geometry_cases.json": "7e6b81d49bf1f97349fb4891c156d48ab369443acebd04b66daa12a0733bb9e1",
+    "config.py": "41a0776d242fce7e076fb89a02d77851e147f3b48f76db8b918a6e3a30f2371c",
+    "android/app/src/main/java/com/horuseyes/app/research/ImuBuffer.kt": "8548c84601422baae75667189401ac4b280531e24a45233a782c777818158cc1",
+    "android/app/src/main/java/com/horuseyes/app/research/InertialGeometry.kt": "5cea608f6065d8f4039395c00cb3b55d63360a01be11e0be3584abc81c795891",
+    "android/app/src/main/java/com/horuseyes/app/research/ResearchImuManager.kt": "d27e587f3a53578c700e3fa1c6d96311a60ac5f3a668e9a0492e58d209814225",
+    "ios/HorusEyes/Research/IMUBuffer.swift": "e096fa420f808dd09857d4d65848d4129b980caf5fc0972a039739944513c471",
+    "ios/HorusEyes/Research/InertialGeometry.swift": "4ac17ed9ef047adbf975f520ecce7df7d1c7a68875d159cb4405eced78d00e8a",
+    "ios/HorusEyes/Kinematics/IMUManager.swift": "6c60aa3b25b7fc5341a217e2771207abf4861064a368843fc2f86f5f35f7ae0a"
+  },
+  "packages": {
+    "numpy": "2.3.5",
+    "opencv-contrib-python": "4.11.0.86",
+    "onnxruntime": "1.30.0",
+    "jsonschema": "4.23.0",
+    "matplotlib": "3.9.2"
+  },
+  "native_ci": {
+    "run_id": 50361437234,
+    "head": "a31d1be4a7a68a8d124a6db5cdd9eaac51647cc0",
+    "swift_release_tests": 22,
+    "swift_tsan_tests": 22,
+    "unsigned_ios_build": "PASS"
+  },
+  "caveat": "Source identities refer to committed Git blobs, avoiding platform text-line-ending ambiguity. No native hardware or physical accuracy measurement was performed."
+}

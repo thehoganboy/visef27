@@ -1,0 +1,192 @@
+{
+  "schema": 1,
+  "data_kind": "SIMULATED_BLENDER",
+  "frame_id": 2,
+  "camera_source_s": 0.09,
+  "camera_timebase": "BLENDER:rotation",
+  "camera_arrival_s": 0.093,
+  "health_arrival_s": 0.093,
+  "clock_verified": true,
+  "imu_samples": [
+    {
+      "timestamp_s": 0.0,
+      "quaternion_wxyz": [
+        0.5604537129402161,
+        -0.8278084397315979,
+        0.020699506625533104,
+        -0.014014248736202717
+      ],
+      "gravity_down_m_s2": [
+        8.967746228782935e-09,
+        9.105245944207907,
+        3.642097734709084
+      ],
+      "angular_velocity_rad_s": [
+        -9.144556223361633e-10,
+        -0.9284766912460327,
+        -0.37139061093330383
+      ],
+      "linear_acceleration_m_s2": [
+        0,
+        0,
+        0
+      ],
+      "source": "BLENDER_CAMERA_POSE_SIMULATED",
+      "timebase": "BLENDER:rotation",
+      "quality": "SIMULATED",
+      "timestamp_uncertainty_s": 0.0001
+    },
+    {
+      "timestamp_s": 0.02,
+      "quaternion_wxyz": [
+        0.5605657696723938,
+        -0.8279740810394287,
+        0.01242053136229515,
+        -0.008409108966588974
+      ],
+      "gravity_down_m_s2": [
+        8.901950474071718e-09,
+        9.105246528729795,
+        3.642097734709084
+      ],
+      "angular_velocity_rad_s": [
+        -9.077463225537485e-10,
+        -0.9284767508506775,
+        -0.37139061093330383
+      ],
+      "linear_acceleration_m_s2": [
+        0,
+        0,
+        0
+      ],
+      "source": "BLENDER_CAMERA_POSE_SIMULATED",
+      "timebase": "BLENDER:rotation",
+      "quality": "SIMULATED",
+      "timestamp_uncertainty_s": 0.0001
+    },
+    {
+      "timestamp_s": 0.04,
+      "quaternion_wxyz": [
+        0.5606217980384827,
+        -0.8280568718910217,
+        0.0041403151117265224,
+        -0.0028031296096742153
+      ],
+      "gravity_down_m_s2": [
+        -5.198882065474141e-10,
+        9.105245944207907,
+        3.6420983192309735
+      ],
+      "angular_velocity_rad_s": [
+        5.3013843315241616e-11,
+        -0.9284766912460327,
+        -0.3713906705379486
+      ],
+      "linear_acceleration_m_s2": [
+        0,
+        0,
+        0
+      ],
+      "source": "BLENDER_CAMERA_POSE_SIMULATED",
+      "timebase": "BLENDER:rotation",
+      "quality": "SIMULATED",
+      "timestamp_uncertainty_s": 0.0001
+    },
+    {
+      "timestamp_s": 0.06,
+      "quaternion_wxyz": [
+        0.5606217980384827,
+        -0.8280568718910217,
+        -0.0041403151117265224,
+        0.0028031296096742153
+      ],
+      "gravity_down_m_s2": [
+        5.198882065474141e-10,
+        9.105245944207907,
+        3.6420983192309735
+      ],
+      "angular_velocity_rad_s": [
+        -5.3013843315241616e-11,
+        -0.9284766912460327,
+        -0.3713906705379486
+      ],
+      "linear_acceleration_m_s2": [
+        0,
+        0,
+        0
+      ],
+      "source": "BLENDER_CAMERA_POSE_SIMULATED",
+      "timebase": "BLENDER:rotation",
+      "quality": "SIMULATED",
+      "timestamp_uncertainty_s": 0.0001
+    },
+    {
+      "timestamp_s": 0.08,
+      "quaternion_wxyz": [
+        0.5605657696723938,
+        -0.8279740810394287,
+        -0.01242053136229515,
+        0.008409108966588974
+      ],
+      "gravity_down_m_s2": [
+        -8.901950474071718e-09,
+        9.105246528729795,
+        3.642097734709084
+      ],
+      "angular_velocity_rad_s": [
+        9.077463225537485e-10,
+        -0.9284767508506775,
+        -0.37139061093330383
+      ],
+      "linear_acceleration_m_s2": [
+        0,
+        0,
+        0
+      ],
+      "source": "BLENDER_CAMERA_POSE_SIMULATED",
+      "timebase": "BLENDER:rotation",
+      "quality": "SIMULATED",
+      "timestamp_uncertainty_s": 0.0001
+    },
+    {
+      "timestamp_s": 0.1,
+      "quaternion_wxyz": [
+        0.5604537129402161,
+        -0.8278084397315979,
+        -0.020699506625533104,
+        0.014014248736202717
+      ],
+      "gravity_down_m_s2": [
+        -8.967746228782935e-09,
+        9.105245944207907,
+        3.642097734709084
+      ],
+      "angular_velocity_rad_s": [
+        9.144556223361633e-10,
+        -0.9284766912460327,
+        -0.37139061093330383
+      ],
+      "linear_acceleration_m_s2": [
+        0,
+        0,
+        0
+      ],
+      "source": "BLENDER_CAMERA_POSE_SIMULATED",
+      "timebase": "BLENDER:rotation",
+      "quality": "SIMULATED",
+      "timestamp_uncertainty_s": 0.0001
+    }
+  ],
+  "ground_contacts": [
+    {
+      "label": "geometry-labeled ground/reference pixel",
+      "pixel": [
+        134.5,
+        211.5
+      ],
+      "verified_ground_contact": true,
+      "reference_optical_m": 1.6543227434158325
+    }
+  ],
+  "calibration_status": "UNVERIFIED"
+}
