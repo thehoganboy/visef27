@@ -4,7 +4,7 @@ import json
 import math
 from pathlib import Path
 import numpy as np
-from imu_geometry import IMUSample,IMUBuffer,rotation,ground_depth,map_pixel,intrinsics
+from imu_geometry import IMUSample,IMUBuffer,rotation,ground_depth,map_pixel,intrinsics,unit_quaternion
 
 
 def replay(packet,calibration=None):
@@ -33,8 +33,26 @@ def replay(packet,calibration=None):
     # from endpoint separation or discrete gyro readings.
     omega=calibration.get('angular_rate_bound_rad_s') if calibration.get('angular_rate_bound_basis') else None
     valid_rate=isinstance(omega,(int,float)) and not isinstance(omega,bool) and math.isfinite(omega) and omega>=0
+    rate_status='DECLARED_ASSUMPTION' if valid_rate else 'MISSING_OR_INVALID'
     snapshot=buffer.capture(timestamp,timebase,verified,calibration.get('camera_timing_bound_s'),omega if valid_rate else None)
     aligned=snapshot['alignment']
+    # Necessary endpoint consistency condition, allowing the separately declared
+    # endpoint orientation and sample-clock errors. Passing is not proof of an
+    # intersample physical speed limit (an out-and-back excursion is invisible).
+    if valid_rate:
+        try:
+            epsilon=float(calibration['bounds'][7])
+            if not math.isfinite(epsilon) or epsilon<0: raise ValueError('ORIENTATION_BOUND')
+            snapshot_samples=snapshot['samples']
+            for a,b in zip(snapshot_samples,snapshot_samples[1:]):
+                if a.timestamp_uncertainty_s is None or b.timestamp_uncertainty_s is None: continue
+                theta=2*math.acos(min(1.,abs(float(unit_quaternion(a.quaternion)@unit_quaternion(b.quaternion)))))
+                allowed=2*epsilon+omega*(b.timestamp-a.timestamp+a.timestamp_uncertainty_s+b.timestamp_uncertainty_s)
+                if theta>allowed+1e-10:
+                    valid_rate=False; rate_status='CONTRADICTED_BY_ENDPOINTS'; break
+        except (KeyError,TypeError,ValueError,IndexError):
+            valid_rate=False; rate_status='INVALID_ORIENTATION_BUDGET'
+    if not valid_rate: aligned['interpolation_bound_rad']=None
     capture_consistent=True
     if native:
         capture_consistent=(isinstance(packet.get('generation'),int) and packet['generation']>=0 and
@@ -77,6 +95,7 @@ def replay(packet,calibration=None):
         geometry_coverage=sum(r['result']['status']=='VALID_RESEARCH' for r in rows)/len(rows) if rows else 0,
         calibration_status='UNVERIFIED',capture_consistent=capture_consistent,
         angular_rate_bound_rad_s=omega if valid_rate else None,angular_rate_bound_basis=calibration.get('angular_rate_bound_basis'),
+        angular_rate_bound_status=rate_status,
         uncertainty_origin='endpoint orientation + clock*rate + separate interpolation/hold bound; missing bounds remain unknown',
         note='No velocity integration, SAFE decision or production audio publication')
 

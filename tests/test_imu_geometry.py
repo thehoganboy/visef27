@@ -130,6 +130,15 @@ class InertialGeometryTests(unittest.TestCase):
         packet['sample_generation']=1
         for s in packet['imu_samples']: s['generation']=1
         self.assertEqual(replay(packet,cal)['geometry_coverage'],1)
+        packet['imu_samples'][0]['generation']=2
+        self.assertEqual(replay(packet,cal)['geometry_coverage'],0)
+        rotating=Path('reports/HE-006/blender-cases/rotation-0')
+        packet=json.loads((rotating/'capture.json').read_text()); cal=json.loads((rotating/'calibration.json').read_text())
+        cal.update(angular_rate_bound_rad_s=0,angular_rate_bound_basis='Deliberately contradictory assumption')
+        cal['bounds'][7]=0
+        result=replay(packet,cal)
+        self.assertEqual(result['angular_rate_bound_status'],'CONTRADICTED_BY_ENDPOINTS')
+        self.assertEqual(result['geometry_coverage'],0)
 
     def test_shared_parity(self):
         data=json.loads(Path('tests/he006_geometry_cases.json').read_text())
