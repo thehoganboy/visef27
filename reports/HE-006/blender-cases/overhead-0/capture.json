@@ -1,0 +1,192 @@
+{
+  "schema": 1,
+  "data_kind": "SIMULATED_BLENDER",
+  "frame_id": 0,
+  "camera_source_s": 0.01,
+  "camera_timebase": "BLENDER:overhead",
+  "camera_arrival_s": 0.013000000000000001,
+  "health_arrival_s": 0.013000000000000001,
+  "clock_verified": true,
+  "imu_samples": [
+    {
+      "timestamp_s": 0.0,
+      "quaternion_wxyz": [
+        0.7071067690849304,
+        -0.7071067690849304,
+        -0.0,
+        -0.0
+      ],
+      "gravity_down_m_s2": [
+        0.0,
+        9.806649415478109,
+        3.356673292341128e-07
+      ],
+      "angular_velocity_rad_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "linear_acceleration_m_s2": [
+        0,
+        0,
+        0
+      ],
+      "source": "BLENDER_CAMERA_POSE_SIMULATED",
+      "timebase": "BLENDER:overhead",
+      "quality": "SIMULATED",
+      "timestamp_uncertainty_s": 0.0001
+    },
+    {
+      "timestamp_s": 0.02,
+      "quaternion_wxyz": [
+        0.7071067690849304,
+        -0.7071067690849304,
+        -0.0,
+        -0.0
+      ],
+      "gravity_down_m_s2": [
+        0.0,
+        9.806649415478109,
+        3.356673292341128e-07
+      ],
+      "angular_velocity_rad_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "linear_acceleration_m_s2": [
+        0,
+        0,
+        0
+      ],
+      "source": "BLENDER_CAMERA_POSE_SIMULATED",
+      "timebase": "BLENDER:overhead",
+      "quality": "SIMULATED",
+      "timestamp_uncertainty_s": 0.0001
+    },
+    {
+      "timestamp_s": 0.04,
+      "quaternion_wxyz": [
+        0.7071067690849304,
+        -0.7071067690849304,
+        -0.0,
+        -0.0
+      ],
+      "gravity_down_m_s2": [
+        0.0,
+        9.806649415478109,
+        3.356673292341128e-07
+      ],
+      "angular_velocity_rad_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "linear_acceleration_m_s2": [
+        0,
+        0,
+        0
+      ],
+      "source": "BLENDER_CAMERA_POSE_SIMULATED",
+      "timebase": "BLENDER:overhead",
+      "quality": "SIMULATED",
+      "timestamp_uncertainty_s": 0.0001
+    },
+    {
+      "timestamp_s": 0.06,
+      "quaternion_wxyz": [
+        0.7071067690849304,
+        -0.7071067690849304,
+        -0.0,
+        -0.0
+      ],
+      "gravity_down_m_s2": [
+        0.0,
+        9.806649415478109,
+        3.356673292341128e-07
+      ],
+      "angular_velocity_rad_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "linear_acceleration_m_s2": [
+        0,
+        0,
+        0
+      ],
+      "source": "BLENDER_CAMERA_POSE_SIMULATED",
+      "timebase": "BLENDER:overhead",
+      "quality": "SIMULATED",
+      "timestamp_uncertainty_s": 0.0001
+    },
+    {
+      "timestamp_s": 0.08,
+      "quaternion_wxyz": [
+        0.7071067690849304,
+        -0.7071067690849304,
+        -0.0,
+        -0.0
+      ],
+      "gravity_down_m_s2": [
+        0.0,
+        9.806649415478109,
+        3.356673292341128e-07
+      ],
+      "angular_velocity_rad_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "linear_acceleration_m_s2": [
+        0,
+        0,
+        0
+      ],
+      "source": "BLENDER_CAMERA_POSE_SIMULATED",
+      "timebase": "BLENDER:overhead",
+      "quality": "SIMULATED",
+      "timestamp_uncertainty_s": 0.0001
+    },
+    {
+      "timestamp_s": 0.1,
+      "quaternion_wxyz": [
+        0.7071067690849304,
+        -0.7071067690849304,
+        -0.0,
+        -0.0
+      ],
+      "gravity_down_m_s2": [
+        0.0,
+        9.806649415478109,
+        3.356673292341128e-07
+      ],
+      "angular_velocity_rad_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "linear_acceleration_m_s2": [
+        0,
+        0,
+        0
+      ],
+      "source": "BLENDER_CAMERA_POSE_SIMULATED",
+      "timebase": "BLENDER:overhead",
+      "quality": "SIMULATED",
+      "timestamp_uncertainty_s": 0.0001
+    }
+  ],
+  "ground_contacts": [
+    {
+      "label": "geometry-labeled ground/reference pixel",
+      "pixel": [
+        160.5,
+        27.5
+      ],
+      "verified_ground_contact": false,
+      "reference_optical_m": 1.2999999523162842
+    }
+  ],
+  "calibration_status": "UNVERIFIED"
+}
