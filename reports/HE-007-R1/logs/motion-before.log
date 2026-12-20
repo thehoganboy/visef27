@@ -1,0 +1,10 @@
+requested_16ms 0 300 UNKNOWN UNKNOWN raw= 0.0 filtered= 0.0
+requested_16ms 0.016 295 UNKNOWN UNKNOWN raw= 0.0 filtered= 0.0
+requested_16ms 0.032 290 NONCLOSING NO_HAZARD_OBSERVED raw= 0.0 filtered= 0.0
+noisy_stationary 0 300 UNKNOWN UNKNOWN raw= 0.0 filtered= 0.0
+noisy_stationary 0.1 301 UNKNOWN UNKNOWN raw= 0.0 filtered= 0.0
+noisy_stationary 0.2 299 NONCLOSING NO_HAZARD_OBSERVED raw= 0.0 filtered= 0.0
+noisy_stationary 0.3 300 NONCLOSING NO_HAZARD_OBSERVED raw= 0.0 filtered= 0.0
+slow_closing 0 300 UNKNOWN UNKNOWN raw= 0.0 filtered= 0.0
+slow_closing 0.1 299 UNKNOWN UNKNOWN raw= 0.0 filtered= 0.0
+slow_closing 0.2 298 NONCLOSING NO_HAZARD_OBSERVED raw= 0.0 filtered= 0.0

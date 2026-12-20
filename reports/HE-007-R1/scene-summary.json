@@ -1,0 +1,1196 @@
+{
+  "GT_EVIDENCE": {
+    "B0": {
+      "positive_scenarios": 7,
+      "unwarned_positive_scenarios": 1,
+      "false_alarm_scenarios": 3,
+      "all_unavailable_scenarios": 1,
+      "first_warning_lead_s_median": 0.9500000000000001,
+      "first_warning_lead_s_min": 0.8749999923706054,
+      "stage_adjusted_first_lead_s_min": 0.8744521923706055,
+      "scenarios": [
+        {
+          "scenario": "approach",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9500000000000001,
+          "measured_stage_adjusted_first_lead_s": 0.9489359
+        },
+        {
+          "scenario": "camera_rotation",
+          "event_s": null,
+          "alert_in_supplied_window": false,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "crossing",
+          "event_s": 0.8749999923706054,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.8749999923706054,
+          "measured_stage_adjusted_first_lead_s": 0.8744521923706055
+        },
+        {
+          "scenario": "near_miss",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "occlusion",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9500000000000001,
+          "measured_stage_adjusted_first_lead_s": 0.9491112
+        },
+        {
+          "scenario": "overhead_clear",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "overhead_intersect",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9500000000000001,
+          "measured_stage_adjusted_first_lead_s": 0.949134
+        },
+        {
+          "scenario": "parallel",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "stair_dropoff",
+          "event_s": 1.2750000076293944,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "thin",
+          "event_s": 1.3875000000000002,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9875000000000002,
+          "measured_stage_adjusted_first_lead_s": 0.9866436000000002
+        },
+        {
+          "scenario": "wide",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9500000000000001,
+          "measured_stage_adjusted_first_lead_s": 0.9487064000000001
+        }
+      ]
+    },
+    "B1": {
+      "positive_scenarios": 7,
+      "unwarned_positive_scenarios": 0,
+      "false_alarm_scenarios": 3,
+      "all_unavailable_scenarios": 1,
+      "first_warning_lead_s_median": 0.9500000000000001,
+      "first_warning_lead_s_min": 0.8749999923706054,
+      "stage_adjusted_first_lead_s_min": 0.8744327923706054,
+      "scenarios": [
+        {
+          "scenario": "approach",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9500000000000001,
+          "measured_stage_adjusted_first_lead_s": 0.9492523
+        },
+        {
+          "scenario": "camera_rotation",
+          "event_s": null,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "crossing",
+          "event_s": 0.8749999923706054,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.8749999923706054,
+          "measured_stage_adjusted_first_lead_s": 0.8744327923706054
+        },
+        {
+          "scenario": "near_miss",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "occlusion",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9500000000000001,
+          "measured_stage_adjusted_first_lead_s": 0.9490422000000001
+        },
+        {
+          "scenario": "overhead_clear",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "overhead_intersect",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 1.35,
+          "measured_stage_adjusted_first_lead_s": 1.3493890000000002
+        },
+        {
+          "scenario": "parallel",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "stair_dropoff",
+          "event_s": 1.2750000076293944,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 1.2750000076293944,
+          "measured_stage_adjusted_first_lead_s": 1.2740851076293944
+        },
+        {
+          "scenario": "thin",
+          "event_s": 1.3875000000000002,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9875000000000002,
+          "measured_stage_adjusted_first_lead_s": 0.9865579000000002
+        },
+        {
+          "scenario": "wide",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9500000000000001,
+          "measured_stage_adjusted_first_lead_s": 0.948925
+        }
+      ]
+    },
+    "G2_GEOMETRY_ONLY": {
+      "positive_scenarios": 7,
+      "unwarned_positive_scenarios": 0,
+      "false_alarm_scenarios": 0,
+      "all_unavailable_scenarios": 1,
+      "first_warning_lead_s_median": 0.9500000000000001,
+      "first_warning_lead_s_min": 0.4749999923706054,
+      "stage_adjusted_first_lead_s_min": 0.4734126923706054,
+      "scenarios": [
+        {
+          "scenario": "approach",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9500000000000001,
+          "measured_stage_adjusted_first_lead_s": 0.9487566000000001
+        },
+        {
+          "scenario": "camera_rotation",
+          "event_s": null,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "crossing",
+          "event_s": 0.8749999923706054,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.4749999923706054,
+          "measured_stage_adjusted_first_lead_s": 0.4734126923706054
+        },
+        {
+          "scenario": "near_miss",
+          "event_s": null,
+          "alert_in_supplied_window": false,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "occlusion",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9500000000000001,
+          "measured_stage_adjusted_first_lead_s": 0.9489730000000001
+        },
+        {
+          "scenario": "overhead_clear",
+          "event_s": null,
+          "alert_in_supplied_window": false,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "overhead_intersect",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9500000000000001,
+          "measured_stage_adjusted_first_lead_s": 0.9488547
+        },
+        {
+          "scenario": "parallel",
+          "event_s": null,
+          "alert_in_supplied_window": false,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "stair_dropoff",
+          "event_s": 1.2750000076293944,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.8750000076293943,
+          "measured_stage_adjusted_first_lead_s": 0.8738276076293944
+        },
+        {
+          "scenario": "thin",
+          "event_s": 1.3875000000000002,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9875000000000002,
+          "measured_stage_adjusted_first_lead_s": 0.9861563000000002
+        },
+        {
+          "scenario": "wide",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9500000000000001,
+          "measured_stage_adjusted_first_lead_s": 0.9489835000000001
+        }
+      ]
+    },
+    "G3_BOUNDED_GEOMETRY_ONLY": {
+      "positive_scenarios": 7,
+      "unwarned_positive_scenarios": 0,
+      "false_alarm_scenarios": 1,
+      "all_unavailable_scenarios": 1,
+      "first_warning_lead_s_median": 0.9500000000000001,
+      "first_warning_lead_s_min": 0.4749999923706054,
+      "stage_adjusted_first_lead_s_min": 0.47270709237060543,
+      "scenarios": [
+        {
+          "scenario": "approach",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9500000000000001,
+          "measured_stage_adjusted_first_lead_s": 0.9486402
+        },
+        {
+          "scenario": "camera_rotation",
+          "event_s": null,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "crossing",
+          "event_s": 0.8749999923706054,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.4749999923706054,
+          "measured_stage_adjusted_first_lead_s": 0.47270709237060543
+        },
+        {
+          "scenario": "near_miss",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "occlusion",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9500000000000001,
+          "measured_stage_adjusted_first_lead_s": 0.9487076000000001
+        },
+        {
+          "scenario": "overhead_clear",
+          "event_s": null,
+          "alert_in_supplied_window": false,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "overhead_intersect",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9500000000000001,
+          "measured_stage_adjusted_first_lead_s": 0.9489444
+        },
+        {
+          "scenario": "parallel",
+          "event_s": null,
+          "alert_in_supplied_window": false,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "stair_dropoff",
+          "event_s": 1.2750000076293944,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.8750000076293943,
+          "measured_stage_adjusted_first_lead_s": 0.8738346076293944
+        },
+        {
+          "scenario": "thin",
+          "event_s": 1.3875000000000002,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9875000000000002,
+          "measured_stage_adjusted_first_lead_s": 0.9863664000000002
+        },
+        {
+          "scenario": "wide",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9500000000000001,
+          "measured_stage_adjusted_first_lead_s": 0.9489885
+        }
+      ]
+    },
+    "B2_INTEGRATED": {
+      "positive_scenarios": 7,
+      "unwarned_positive_scenarios": 0,
+      "false_alarm_scenarios": 3,
+      "all_unavailable_scenarios": 1,
+      "first_warning_lead_s_median": 0.9500000000000001,
+      "first_warning_lead_s_min": 0.8749999923706054,
+      "stage_adjusted_first_lead_s_min": 0.8744216923706054,
+      "scenarios": [
+        {
+          "scenario": "approach",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9500000000000001,
+          "measured_stage_adjusted_first_lead_s": 0.9487639000000001
+        },
+        {
+          "scenario": "camera_rotation",
+          "event_s": null,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "crossing",
+          "event_s": 0.8749999923706054,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.8749999923706054,
+          "measured_stage_adjusted_first_lead_s": 0.8744216923706054
+        },
+        {
+          "scenario": "near_miss",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "occlusion",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9500000000000001,
+          "measured_stage_adjusted_first_lead_s": 0.9485317000000001
+        },
+        {
+          "scenario": "overhead_clear",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "overhead_intersect",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 1.35,
+          "measured_stage_adjusted_first_lead_s": 1.3496482
+        },
+        {
+          "scenario": "parallel",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "stair_dropoff",
+          "event_s": 1.2750000076293944,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 1.2750000076293944,
+          "measured_stage_adjusted_first_lead_s": 1.2745791076293944
+        },
+        {
+          "scenario": "thin",
+          "event_s": 1.3875000000000002,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9875000000000002,
+          "measured_stage_adjusted_first_lead_s": 0.9864475000000001
+        },
+        {
+          "scenario": "wide",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9500000000000001,
+          "measured_stage_adjusted_first_lead_s": 0.9489052000000001
+        }
+      ]
+    },
+    "B3_BOUNDED_INTEGRATED": {
+      "positive_scenarios": 7,
+      "unwarned_positive_scenarios": 0,
+      "false_alarm_scenarios": 3,
+      "all_unavailable_scenarios": 1,
+      "first_warning_lead_s_median": 0.9500000000000001,
+      "first_warning_lead_s_min": 0.8749999923706054,
+      "stage_adjusted_first_lead_s_min": 0.8746198923706054,
+      "scenarios": [
+        {
+          "scenario": "approach",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9500000000000001,
+          "measured_stage_adjusted_first_lead_s": 0.9488249000000001
+        },
+        {
+          "scenario": "camera_rotation",
+          "event_s": null,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "crossing",
+          "event_s": 0.8749999923706054,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.8749999923706054,
+          "measured_stage_adjusted_first_lead_s": 0.8746198923706054
+        },
+        {
+          "scenario": "near_miss",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "occlusion",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9500000000000001,
+          "measured_stage_adjusted_first_lead_s": 0.9484973000000001
+        },
+        {
+          "scenario": "overhead_clear",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "overhead_intersect",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 1.35,
+          "measured_stage_adjusted_first_lead_s": 1.3496700000000001
+        },
+        {
+          "scenario": "parallel",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "stair_dropoff",
+          "event_s": 1.2750000076293944,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 1.2750000076293944,
+          "measured_stage_adjusted_first_lead_s": 1.2744658076293944
+        },
+        {
+          "scenario": "thin",
+          "event_s": 1.3875000000000002,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9875000000000002,
+          "measured_stage_adjusted_first_lead_s": 0.9864515000000001
+        },
+        {
+          "scenario": "wide",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.9500000000000001,
+          "measured_stage_adjusted_first_lead_s": 0.9487595000000001
+        }
+      ]
+    }
+  },
+  "PREDICTED_EVIDENCE": {
+    "B0": {
+      "positive_scenarios": 7,
+      "unwarned_positive_scenarios": 1,
+      "false_alarm_scenarios": 4,
+      "all_unavailable_scenarios": 1,
+      "first_warning_lead_s_median": 1.35,
+      "first_warning_lead_s_min": 0.4749999923706054,
+      "stage_adjusted_first_lead_s_min": 0.2841532923706054,
+      "scenarios": [
+        {
+          "scenario": "approach",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 1.35,
+          "measured_stage_adjusted_first_lead_s": 1.1860775000000001
+        },
+        {
+          "scenario": "camera_rotation",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "crossing",
+          "event_s": 0.8749999923706054,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.4749999923706054,
+          "measured_stage_adjusted_first_lead_s": 0.2841532923706054
+        },
+        {
+          "scenario": "near_miss",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "occlusion",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 1.35,
+          "measured_stage_adjusted_first_lead_s": 1.2241289000000002
+        },
+        {
+          "scenario": "overhead_clear",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "overhead_intersect",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 1.35,
+          "measured_stage_adjusted_first_lead_s": 1.1933432000000002
+        },
+        {
+          "scenario": "parallel",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "stair_dropoff",
+          "event_s": 1.2750000076293944,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "thin",
+          "event_s": 1.3875000000000002,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 1.3875000000000002,
+          "measured_stage_adjusted_first_lead_s": 1.2356030000000002
+        },
+        {
+          "scenario": "wide",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.55,
+          "measured_stage_adjusted_first_lead_s": 0.37241690000000005
+        }
+      ]
+    },
+    "B1": {
+      "positive_scenarios": 7,
+      "unwarned_positive_scenarios": 1,
+      "false_alarm_scenarios": 4,
+      "all_unavailable_scenarios": 1,
+      "first_warning_lead_s_median": 1.35,
+      "first_warning_lead_s_min": 0.4749999923706054,
+      "stage_adjusted_first_lead_s_min": 0.3104135923706054,
+      "scenarios": [
+        {
+          "scenario": "approach",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 1.35,
+          "measured_stage_adjusted_first_lead_s": 1.1872906
+        },
+        {
+          "scenario": "camera_rotation",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "crossing",
+          "event_s": 0.8749999923706054,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.4749999923706054,
+          "measured_stage_adjusted_first_lead_s": 0.3104135923706054
+        },
+        {
+          "scenario": "near_miss",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "occlusion",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 1.35,
+          "measured_stage_adjusted_first_lead_s": 1.2246212
+        },
+        {
+          "scenario": "overhead_clear",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "overhead_intersect",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 1.35,
+          "measured_stage_adjusted_first_lead_s": 1.1882524
+        },
+        {
+          "scenario": "parallel",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "stair_dropoff",
+          "event_s": 1.2750000076293944,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "thin",
+          "event_s": 1.3875000000000002,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 1.3875000000000002,
+          "measured_stage_adjusted_first_lead_s": 1.2383663000000003
+        },
+        {
+          "scenario": "wide",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.55,
+          "measured_stage_adjusted_first_lead_s": 0.3716708000000001
+        }
+      ]
+    },
+    "G2_GEOMETRY_ONLY": {
+      "positive_scenarios": 7,
+      "unwarned_positive_scenarios": 7,
+      "false_alarm_scenarios": 0,
+      "all_unavailable_scenarios": 11,
+      "first_warning_lead_s_median": null,
+      "first_warning_lead_s_min": null,
+      "stage_adjusted_first_lead_s_min": null,
+      "scenarios": [
+        {
+          "scenario": "approach",
+          "event_s": 1.35,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "camera_rotation",
+          "event_s": null,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "crossing",
+          "event_s": 0.8749999923706054,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "near_miss",
+          "event_s": null,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "occlusion",
+          "event_s": 1.35,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "overhead_clear",
+          "event_s": null,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "overhead_intersect",
+          "event_s": 1.35,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "parallel",
+          "event_s": null,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "stair_dropoff",
+          "event_s": 1.2750000076293944,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "thin",
+          "event_s": 1.3875000000000002,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "wide",
+          "event_s": 1.35,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        }
+      ]
+    },
+    "G3_BOUNDED_GEOMETRY_ONLY": {
+      "positive_scenarios": 7,
+      "unwarned_positive_scenarios": 7,
+      "false_alarm_scenarios": 0,
+      "all_unavailable_scenarios": 11,
+      "first_warning_lead_s_median": null,
+      "first_warning_lead_s_min": null,
+      "stage_adjusted_first_lead_s_min": null,
+      "scenarios": [
+        {
+          "scenario": "approach",
+          "event_s": 1.35,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "camera_rotation",
+          "event_s": null,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "crossing",
+          "event_s": 0.8749999923706054,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "near_miss",
+          "event_s": null,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "occlusion",
+          "event_s": 1.35,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "overhead_clear",
+          "event_s": null,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "overhead_intersect",
+          "event_s": 1.35,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "parallel",
+          "event_s": null,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "stair_dropoff",
+          "event_s": 1.2750000076293944,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "thin",
+          "event_s": 1.3875000000000002,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "wide",
+          "event_s": 1.35,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        }
+      ]
+    },
+    "B2_INTEGRATED": {
+      "positive_scenarios": 7,
+      "unwarned_positive_scenarios": 1,
+      "false_alarm_scenarios": 4,
+      "all_unavailable_scenarios": 1,
+      "first_warning_lead_s_median": 1.35,
+      "first_warning_lead_s_min": 0.4749999923706054,
+      "stage_adjusted_first_lead_s_min": 0.31163889237060544,
+      "scenarios": [
+        {
+          "scenario": "approach",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 1.35,
+          "measured_stage_adjusted_first_lead_s": 1.1576728
+        },
+        {
+          "scenario": "camera_rotation",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "crossing",
+          "event_s": 0.8749999923706054,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.4749999923706054,
+          "measured_stage_adjusted_first_lead_s": 0.31163889237060544
+        },
+        {
+          "scenario": "near_miss",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "occlusion",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 1.35,
+          "measured_stage_adjusted_first_lead_s": 1.2248946
+        },
+        {
+          "scenario": "overhead_clear",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "overhead_intersect",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 1.35,
+          "measured_stage_adjusted_first_lead_s": 1.1911066000000001
+        },
+        {
+          "scenario": "parallel",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "stair_dropoff",
+          "event_s": 1.2750000076293944,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "thin",
+          "event_s": 1.3875000000000002,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 1.3875000000000002,
+          "measured_stage_adjusted_first_lead_s": 1.2037816000000001
+        },
+        {
+          "scenario": "wide",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.55,
+          "measured_stage_adjusted_first_lead_s": 0.36408330000000005
+        }
+      ]
+    },
+    "B3_BOUNDED_INTEGRATED": {
+      "positive_scenarios": 7,
+      "unwarned_positive_scenarios": 1,
+      "false_alarm_scenarios": 4,
+      "all_unavailable_scenarios": 1,
+      "first_warning_lead_s_median": 1.35,
+      "first_warning_lead_s_min": 0.4749999923706054,
+      "stage_adjusted_first_lead_s_min": 0.3049418923706054,
+      "scenarios": [
+        {
+          "scenario": "approach",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 1.35,
+          "measured_stage_adjusted_first_lead_s": 1.1841881
+        },
+        {
+          "scenario": "camera_rotation",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "crossing",
+          "event_s": 0.8749999923706054,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.4749999923706054,
+          "measured_stage_adjusted_first_lead_s": 0.3049418923706054
+        },
+        {
+          "scenario": "near_miss",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "occlusion",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 1.35,
+          "measured_stage_adjusted_first_lead_s": 1.2246077
+        },
+        {
+          "scenario": "overhead_clear",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "overhead_intersect",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 1.35,
+          "measured_stage_adjusted_first_lead_s": 1.1901081
+        },
+        {
+          "scenario": "parallel",
+          "event_s": null,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "stair_dropoff",
+          "event_s": 1.2750000076293944,
+          "alert_in_supplied_window": false,
+          "all_unavailable": true,
+          "first_warning_lead_s": null,
+          "measured_stage_adjusted_first_lead_s": null
+        },
+        {
+          "scenario": "thin",
+          "event_s": 1.3875000000000002,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 1.3875000000000002,
+          "measured_stage_adjusted_first_lead_s": 1.2293633000000002
+        },
+        {
+          "scenario": "wide",
+          "event_s": 1.35,
+          "alert_in_supplied_window": true,
+          "all_unavailable": false,
+          "first_warning_lead_s": 0.55,
+          "measured_stage_adjusted_first_lead_s": 0.3697332000000001
+        }
+      ]
+    }
+  },
+  "definition": "First warning in six supplied frames (0..1 s); BVH future event horizon 3 s. Negative lead retained. Not a paced live camera/audio trial. Unknown frames never count as correct negatives.",
+  "evaluation_sha256": "9b432a0271001ca54ab02a171c0fa2460dd771ea5d6d692bbcfff3ea552ebced"
+}

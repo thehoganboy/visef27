@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.horuseyes.app.research.InertialGeometryTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-20T18:18:08" hostname="DESKTOP-ST3RSIN" time="0.282">
+  <properties/>
+  <testcase name="atomicCaptureAndMotionBudgets" classname="com.horuseyes.app.research.InertialGeometryTest" time="0.177"/>
+  <testcase name="lifecycleFaultsAndBoundedBuffer" classname="com.horuseyes.app.research.InertialGeometryTest" time="0.001"/>
+  <testcase name="sharedMathAndAlignment" classname="com.horuseyes.app.research.InertialGeometryTest" time="0.103"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
