@@ -1,0 +1,796 @@
+diff --git a/android/app/src/main/java/com/horuseyes/app/kinematics/KinematicsEngine.kt b/android/app/src/main/java/com/horuseyes/app/kinematics/KinematicsEngine.kt
+index 9e05a3c..bbb46aa 100644
+--- a/android/app/src/main/java/com/horuseyes/app/kinematics/KinematicsEngine.kt
++++ b/android/app/src/main/java/com/horuseyes/app/kinematics/KinematicsEngine.kt
+@@ -302,6 +302,7 @@ class KinematicsEngine {
+     private var prevTimestamp: Float = 0f
+     private var timeOrigin: Double? = null
+     private var lastMeasurement: Double? = null
++    private var lastMeasurementBasis: String? = null
+     private var lastResult: KinematicsResult? = null
+     private var prevDistCm: Float? = null
+     private var prevPan: Float = 0f
+@@ -321,12 +322,15 @@ class KinematicsEngine {
+             Float.NaN, Float.NaN, emptyMap(), "NONE", false, "UNKNOWN", emptyMap(), emptyMap(), emptyMap()
+         )
+         if (previous?.frameTimestamp?.let { timestamp <= it } == true) return previous
+-        val measurement=measurementTimestamp ?: timestamp
++        val measurement=measurementTimestamp ?: Double.NaN
++        val timebaseChanged=lastMeasurementBasis?.let { it!=measurementBasis } ?: false
++        if(timebaseChanged) { lastMeasurement=null; timeOrigin=null }
++        lastMeasurementBasis=measurementBasis
+         val validMeasurement=measurement.isFinite() && (lastMeasurement?.let { measurement>it } ?: true)
+         val measurementGap=lastMeasurement?.let { validMeasurement && measurement-it>=Config.HEALTH_DEADLINE_SEC } ?: false
+-        lastMeasurement=measurement.takeIf { it.isFinite() }
+-        val origin = timeOrigin ?: (if(measurement.isFinite()) measurement else timestamp).also { timeOrigin = it }
+-        val now = ((if(measurement.isFinite()) measurement else timestamp) - origin).toFloat()
++        if(validMeasurement) lastMeasurement=measurement
++        val origin = timeOrigin ?: (if(validMeasurement) measurement.also { timeOrigin=it } else 0.0)
++        val now = if(validMeasurement) (measurement-origin).toFloat() else 0f
+         val dt = if (previous != null && now > prevTimestamp) {
+             (now - prevTimestamp).coerceIn(0.010f, 1.200f)
+         } else {
+@@ -336,12 +340,12 @@ class KinematicsEngine {
+         val secDists = depthRes.sectorDists
+         val allObs = depthRes.allObstacles.filter { isRealObstacle(it) && ((it.distCm.isFinite() && it.distCm>0) || HazardPolicy.type(it.modeText)!="OBSTACLE") }
+         val rotating=prevDistCm?.let { abs(depthRes.pan-prevPan)>0.15f && abs(depthRes.distCm-it)<10 } ?: false
+-        if (!validMeasurement || measurementGap || !motionObservable || rotating || previous?.frameTimestamp?.let { timestamp-it>=Config.HEALTH_DEADLINE_SEC } == true) tracker.tracks.clear()
++        if (timebaseChanged || !validMeasurement || measurementGap || !motionObservable || rotating || previous?.frameTimestamp?.let { timestamp-it>=Config.HEALTH_DEADLINE_SEC } == true) tracker.tracks.clear()
+         val metrics=allObs.filter { it.distCm.isFinite() && it.distCm>0 }
+         for(o in allObs.filter { it !in metrics }) o.id=-(mapOf("DROP_OFF" to 1,"OVERHEAD" to 2,"SATURATION" to 3)[HazardPolicy.type(o.modeText)] ?: 4)
+ 
+         // Cập nhật Centroid Tracker
+-        val obsVzs = tracker.update(metrics, now)
++        val obsVzs = if(validMeasurement) tracker.update(metrics, now) else emptyMap<Int,Float>()
+ 
+         val currDist = depthRes.distCm
+         val currPan = depthRes.pan
+diff --git a/android/app/src/test/java/com/horuseyes/app/budget/AuditorySafetyTest.kt b/android/app/src/test/java/com/horuseyes/app/budget/AuditorySafetyTest.kt
+index a5dc2a7..aec0006 100644
+--- a/android/app/src/test/java/com/horuseyes/app/budget/AuditorySafetyTest.kt
++++ b/android/app/src/test/java/com/horuseyes/app/budget/AuditorySafetyTest.kt
+@@ -157,7 +157,7 @@ class AuditorySafetyTest {
+         val budget = AuditoryBudgetManager()
+         fun process(at: Double, vararg obstacles: Obstacle): BudgetDecision {
+             val frame = detection(obstacles.toList())
+-            return budget.coordinate(frame, kin.compute(frame, at)).also { pcm.decision = it }
++            return budget.coordinate(frame, kin.compute(frame, at,measurementTimestamp=at)).also { pcm.decision = it }
+         }
+ 
+         val start = 1_000_000_000.0
+diff --git a/android/app/src/test/java/com/horuseyes/app/kinematics/HazardAssessmentTest.kt b/android/app/src/test/java/com/horuseyes/app/kinematics/HazardAssessmentTest.kt
+index d013ab3..117d5ad 100644
+--- a/android/app/src/test/java/com/horuseyes/app/kinematics/HazardAssessmentTest.kt
++++ b/android/app/src/test/java/com/horuseyes/app/kinematics/HazardAssessmentTest.kt
+@@ -75,7 +75,7 @@ class HazardAssessmentTest {
+     val o=com.horuseyes.app.vision.Obstacle(1,x,100,android.graphics.Rect(x-25,75,x+25,125),pan,z,.6f,Float.NaN,modeText="OBJECT")
+     val scene=com.horuseyes.app.vision.DepthResult(floatArrayOf(135f),800,480,z,pan,.6f,Float.NaN,false,mapOf("LEFT" to 350f,"CENTER" to 350f,"RIGHT" to 350f),listOf(o))
+     val measurement=if(f.get("measurement_time_s")?.isJsonNull==true) Double.NaN else f.get("measurement_time_s")?.asDouble ?: at
+-    val kin=engine.compute(scene,at,f["observable"].asBoolean,measurement,"SHARED_FIXTURE_SOURCE_TIME"); val e=kin.hazardEvidence.values.first()
++    val kin=engine.compute(scene,at,f["observable"].asBoolean,measurement,f.get("measurement_basis")?.asString ?: "SHARED_FIXTURE_SOURCE_TIME"); val e=kin.hazardEvidence.values.first()
+     assertEquals(sequence.asJsonObject["id"].asString,f["motion"].asString,e["motion_status"])
+     assertEquals(at,e["frame_timestamp_s"] as Double,1e-9)
+     if(measurement.isFinite()) assertEquals(measurement,e["measurement_timestamp_s"] as Double,1e-9) else org.junit.Assert.assertNull(e["measurement_timestamp_s"])
+diff --git a/diagnose_system.py b/diagnose_system.py
+index e6992c0..a8cdac3 100644
+--- a/diagnose_system.py
++++ b/diagnose_system.py
+@@ -60,7 +60,7 @@ def test_scenario_01_clear_corridor(depth_est, kin_engine, budget_mgr):
+ 
+     t_now = time.perf_counter()
+     obs_res = depth_est.detect_obstacle(mock_norm, mock_raw)
+-    kin_res = kin_engine.compute(obs_res, t_now)
++    kin_res = kin_engine.compute(obs_res, t_now, measurement_timestamp=t_now)
+     decision = budget_mgr.coordinate(obs_res, kin_res)
+ 
+     print(f"  [Output] is_active={decision.is_active}, cue_mode='{decision.cue_mode}', "
+@@ -89,7 +89,7 @@ def test_scenario_02_lens_saturation(depth_est, kin_engine, budget_mgr, audio_en
+     mock_norm_800 = np.full((h, w), 200, dtype=np.uint8)
+     t_now = time.perf_counter()
+     obs_res_800 = depth_est.detect_obstacle(mock_norm_800, mock_raw_800)
+-    decision_800 = budget_mgr.coordinate(obs_res_800, kin_engine.compute(obs_res_800, t_now))
++    decision_800 = budget_mgr.coordinate(obs_res_800, kin_engine.compute(obs_res_800, t_now, measurement_timestamp=t_now))
+ 
+     assert obs_res_800.mode_text == "CRITICAL_SATURATED", f"Lỗi 2A: nhận '{obs_res_800.mode_text}'"
+     assert decision_800.is_active is True, "Lỗi 2A: không kích hoạt cảnh báo"
+@@ -100,7 +100,7 @@ def test_scenario_02_lens_saturation(depth_est, kin_engine, budget_mgr, audio_en
+     mock_raw_1200 = np.full((h, w), 1200.0, dtype=np.float32)
+     mock_norm_1200 = np.full((h, w), 255, dtype=np.uint8)
+     obs_res_1200 = depth_est.detect_obstacle(mock_norm_1200, mock_raw_1200)
+-    decision_1200 = budget_mgr.coordinate(obs_res_1200, kin_engine.compute(obs_res_1200, t_now + 0.05))
++    decision_1200 = budget_mgr.coordinate(obs_res_1200, kin_engine.compute(obs_res_1200, t_now + 0.05, measurement_timestamp=t_now + 0.05))
+     audio_engine.update_state(decision_1200)
+     beep_interval = audio_engine.get_current_beep_interval()
+ 
+@@ -128,7 +128,7 @@ def test_scenario_03_thin_obstacle_survival(depth_est, kin_engine, budget_mgr):
+ 
+     t_now = time.perf_counter()
+     obs_res = depth_est.detect_obstacle(mock_norm, mock_raw)
+-    kin_res = kin_engine.compute(obs_res, t_now)
++    kin_res = kin_engine.compute(obs_res, t_now, measurement_timestamp=t_now)
+     decision = budget_mgr.coordinate(obs_res, kin_res)
+ 
+     print(f"  [Output] Detected Obstacles: {len(obs_res.all_obstacles)} | Dist: {decision.dist_cm:.1f}cm | "
+@@ -188,7 +188,7 @@ def test_scenario_05_specular_white_wall(depth_est, kin_engine, budget_mgr):
+ 
+     t_now = time.perf_counter()
+     obs_res = depth_est.detect_obstacle(mock_norm, mock_raw, frame_bgr=white_rgb)
+-    kin_res = kin_engine.compute(obs_res, t_now)
++    kin_res = kin_engine.compute(obs_res, t_now, measurement_timestamp=t_now)
+     decision = budget_mgr.coordinate(obs_res, kin_res)
+ 
+     assert obs_res.is_valid and decision.evidence_state == "CURRENT"
+@@ -228,7 +228,7 @@ def test_scenario_06a_stationary_camera_stationary_obstacle(budget_mgr):
+             sector_dists={"LEFT": 250.0, "CENTER": 90.0, "RIGHT": 250.0},
+             all_obstacles=[obs]
+         )
+-        kin_res = kin_engine.compute(res_i, t_i)
++        kin_res = kin_engine.compute(res_i, t_i, measurement_timestamp=t_i)
+ 
+     vz = kin_res.primary_velocity_z
+     ttc = kin_res.primary_ttc
+@@ -263,7 +263,7 @@ def test_scenario_06b_stationary_camera_approaching_obstacle(budget_mgr):
+             sector_dists={"LEFT": 250.0, "CENTER": d_i, "RIGHT": 250.0},
+             all_obstacles=[obs]
+         )
+-        kin_res = kin_engine.compute(res_i, t_i)
++        kin_res = kin_engine.compute(res_i, t_i, measurement_timestamp=t_i)
+ 
+     print(f"  [Output 6B] vz={kin_res.primary_velocity_z:.1f}cm/s | ttc={kin_res.primary_ttc:.2f}s | threat={kin_res.threat_level}")
+     assert kin_res.primary_velocity_z >= 50.0, f"LỖI 6B: Vận tốc tiếp cận phải >= 50cm/s, nhận {kin_res.primary_velocity_z}"
+@@ -294,7 +294,7 @@ def test_scenario_06c_moving_camera_stationary_obstacle(budget_mgr):
+             sector_dists={"LEFT": 250.0, "CENTER": d_i, "RIGHT": 250.0},
+             all_obstacles=[obs]
+         )
+-        kin_res = kin_engine.compute(res_i, t_i)
++        kin_res = kin_engine.compute(res_i, t_i, measurement_timestamp=t_i)
+ 
+     print(f"  [Output 6C] v_rel={kin_res.primary_velocity_z:.1f}cm/s | ttc={kin_res.primary_ttc:.2f}s")
+     assert kin_res.primary_velocity_z >= 40.0, f"LỖI 6C: Phải ghi nhận vận tốc tiếp cận tương đối, nhận {kin_res.primary_velocity_z}"
+@@ -324,7 +324,7 @@ def test_scenario_06d_rotating_camera_stationary_obstacle(budget_mgr):
+             sector_dists={"LEFT": 150.0, "CENTER": 150.0, "RIGHT": 150.0},
+             all_obstacles=[obs]
+         )
+-        kin_res = kin_engine.compute(res_i, t_i)
++        kin_res = kin_engine.compute(res_i, t_i, measurement_timestamp=t_i)
+ 
+     print(f"  [Output 6D] vz={kin_res.primary_velocity_z:.1f}cm/s | ttc={kin_res.primary_ttc}")
+     assert abs(kin_res.primary_velocity_z) < 25.0, f"LỖI 6D: Xoay camera tạo vận tốc z giả {kin_res.primary_velocity_z}cm/s!"
+@@ -354,7 +354,7 @@ def test_scenario_07_critical_preemption(budget_mgr):
+         sector_dists={"LEFT": 110.0, "CENTER": 200.0, "RIGHT": 200.0},
+         all_obstacles=[obs_locked]
+     )
+-    k_res_lock = kin_engine.compute(res_lock, time.perf_counter())
++    k_res_lock = kin_engine.compute(res_lock, time.perf_counter(), measurement_timestamp=time.perf_counter())
+     dec_lock = budget_mgr.coordinate(res_lock, k_res_lock)
+     assert dec_lock.active_obstacle_id == 1, "Setup: Vật #1 phải đang giữ stream active!"
+ 
+@@ -371,7 +371,7 @@ def test_scenario_07_critical_preemption(budget_mgr):
+         sector_dists={"LEFT": 110.0, "CENTER": 150.0, "RIGHT": 30.0},
+         all_obstacles=[obs_locked, obs_crit]
+     )
+-    k_res_crit = kin_engine.compute(res_crit, time.perf_counter() + 0.033)
++    k_res_crit = kin_engine.compute(res_crit, time.perf_counter() + 0.033, measurement_timestamp=time.perf_counter() + 0.033)
+     k_res_crit.obstacle_ttcs[2] = 0.60
+     k_res_crit.obstacle_vzs[2] = 50.0
+ 
+@@ -421,7 +421,7 @@ def test_scenario_08_anti_thrashing_and_hysteresis(budget_mgr):
+             sector_dists={"LEFT": 52.0, "CENTER": 150.0, "RIGHT": 50.0},
+             all_obstacles=[o1, o2]
+         )
+-        kin_res = kin_engine.compute(res, t_curr)
++        kin_res = kin_engine.compute(res, t_curr, measurement_timestamp=t_curr)
+         kin_res.obstacle_ttcs[1] = 1.05 + jitter_1 * 0.01
+         kin_res.obstacle_ttcs[2] = 1.00 + jitter_2 * 0.01
+ 
+@@ -467,7 +467,7 @@ def test_scenario_09_sector_p20_rejection(depth_est, kin_engine, budget_mgr):
+ 
+     t_now = time.perf_counter()
+     obs_res = depth_est.detect_obstacle(mock_norm, mock_raw)
+-    kin_res = kin_engine.compute(obs_res, t_now)
++    kin_res = kin_engine.compute(obs_res, t_now, measurement_timestamp=t_now)
+     decision = budget_mgr.coordinate(obs_res, kin_res)
+ 
+     print(f"  [Output] Sector Dists: Left={obs_res.sector_dists['LEFT']:.1f}cm, Right={obs_res.sector_dists['RIGHT']:.1f}cm")
+@@ -516,7 +516,7 @@ def test_scenario_10_false_evasion_immunity(budget_mgr):
+             dist_cm=d_i, mode_text="WARNING", uncertainty_score=0.10, is_wall=False,
+             sector_dists={"LEFT": 180.0, "CENTER": d_i, "RIGHT": 180.0}, all_obstacles=[obs_i]
+         )
+-        kin_out = kin.compute(res_i, t_i, frame_id=i + 1)
++        kin_out = kin.compute(res_i, t_i, frame_id=i + 1, measurement_timestamp=t_i)
+         dec_out = budget_mgr.coordinate(res_i, kin_out)
+ 
+     print(f"  [Output Frame 5] is_evading={kin_out.is_evading}, volume_factor={dec_out.volume_factor:.2f}, dist={dec_out.dist_cm:.1f}cm")
+@@ -553,7 +553,7 @@ def test_scenario_11_zero_lux_auto_flash(audio_engine):
+         sector_dists={"LEFT": 200.0, "CENTER": 100.0, "RIGHT": 200.0},
+         all_obstacles=[SingleObstacle(id=1, x=320, y=240, bbox=(280, 200, 80, 80), pan=0.0, proximity=0.5, dist_cm=100.0, mode_text="WARNING", uncertainty_score=0.1, is_wall=False)]
+     )
+-    k0 = kin.compute(obs0, time.perf_counter(), frame_id=1)
++    k0 = kin.compute(obs0, time.perf_counter(), frame_id=1, measurement_timestamp=time.perf_counter())
+ 
+     obs_flash_spike = ObstacleDetectionResult(
+         x=320, y=240, bbox=(280, 200, 80, 80), pan=0.0, proximity=dist_to_proximity(30.0), dist_cm=30.0,
+@@ -561,7 +561,7 @@ def test_scenario_11_zero_lux_auto_flash(audio_engine):
+         sector_dists={"LEFT": 200.0, "CENTER": 30.0, "RIGHT": 200.0},
+         all_obstacles=[SingleObstacle(id=1, x=320, y=240, bbox=(280, 200, 80, 80), pan=0.0, proximity=1.0, dist_cm=30.0, mode_text="WARNING", uncertainty_score=0.1, is_wall=False)]
+     )
+-    k_settle = kin.compute(obs_flash_spike, time.perf_counter() + 0.033, frame_id=2, ae_settle_counter=light_stat["ae_settle_counter"])
++    k_settle = kin.compute(obs_flash_spike, time.perf_counter() + 0.033, frame_id=2, ae_settle_counter=light_stat["ae_settle_counter"], measurement_timestamp=time.perf_counter() + 0.033)
+     assert k_settle.primary_velocity_z == k0.primary_velocity_z, "AE settle freeze thất bại: v_z bị vọt gai giả!"
+     print("  [Output Bước 2] AE Settle Freeze: Chặn thành công gai vận tốc giả!")
+ 
+@@ -700,7 +700,7 @@ def test_scenario_15_phone_rotation_and_coasting_persistence(budget_mgr):
+             dist_cm=d_i, mode_text="WARNING", uncertainty_score=0.10, is_wall=False,
+             sector_dists={"LEFT": 180.0, "CENTER": d_i, "RIGHT": 180.0}, all_obstacles=[obs_i]
+         )
+-        kin_out = kin.compute(res_i, t_i, frame_id=i + 1)
++        kin_out = kin.compute(res_i, t_i, frame_id=i + 1, measurement_timestamp=t_i)
+         dec_out = budget_mgr.coordinate(res_i, kin_out)
+         assert dec_out.volume_factor == 1.0, f"LỖI 15 (Frame {i+1}): volume_factor bị hạ ({dec_out.volume_factor}) khi chỉ xoay camera!"
+ 
+@@ -711,7 +711,7 @@ def test_scenario_15_phone_rotation_and_coasting_persistence(budget_mgr):
+         dist_cm=250.0, mode_text="NO_OBSTACLE_DETECTED (Unverified Path)", uncertainty_score=0.05,
+         is_wall=False, sector_dists={"LEFT": 250.0, "CENTER": 250.0, "RIGHT": 250.0}, all_obstacles=[]
+     )
+-    kin_out_5 = kin.compute(empty_res, t_5, frame_id=5)
++    kin_out_5 = kin.compute(empty_res, t_5, frame_id=5, measurement_timestamp=t_5)
+     dec_out_5 = budget_mgr.coordinate(empty_res, kin_out_5)
+ 
+     print(f"  [Output Frame 5 Coasting] persistence={kin_out_5.hazard_persistence_active}, active={dec_out_5.is_active}, threat={dec_out_5.threat_level}")
+@@ -747,11 +747,11 @@ def test_scenario_16_stationary_close_obstacle_at_30cm(depth_est, kin_engine, bu
+     )
+ 
+     # Repeated range, even after three samples, does not establish NONCLOSING.
+-    kin.compute(res, t_now, frame_id=1)
+-    first_motion = kin.compute(res, t_now + 0.05, frame_id=2)
++    kin.compute(res, t_now, frame_id=1, measurement_timestamp=t_now)
++    first_motion = kin.compute(res, t_now + 0.05, frame_id=2, measurement_timestamp=t_now + 0.05)
+     assert first_motion.primary_dynamic_risk == "UNKNOWN"
+     assert first_motion.threat_level == "CRITICAL"
+-    kin_out = kin.compute(res, t_now + 0.10, frame_id=3)
++    kin_out = kin.compute(res, t_now + 0.10, frame_id=3, measurement_timestamp=t_now + 0.1)
+     decision = budget_mgr.coordinate(res, kin_out)
+ 
+     print(f"  [Output 16] static_risk='{kin_out.primary_static_risk}', dynamic_risk='{kin_out.primary_dynamic_risk}', threat='{kin_out.threat_level}', ttc={kin_out.primary_ttc}")
+@@ -839,7 +839,7 @@ def test_scenario_18_timestamp_hazard_retention(budget_mgr):
+         dist_cm=35.0, mode_text="CRITICAL (35.0cm)", uncertainty_score=0.10, is_wall=False,
+         sector_dists={"LEFT": 150.0, "CENTER": 35.0, "RIGHT": 150.0}, all_obstacles=[obs]
+     )
+-    k1 = kin.compute(res, t_start, frame_id=1)
++    k1 = kin.compute(res, t_start, frame_id=1, measurement_timestamp=t_start)
+     assert k1.threat_level == "CRITICAL", f"LỖI 18.1: Vật cản 35cm phải là CRITICAL, nhận {k1.threat_level}"
+ 
+     # Frame 2 (t = 100.20s): Mất dấu hoàn toàn (all_obstacles = [])
+@@ -848,24 +848,24 @@ def test_scenario_18_timestamp_hazard_retention(budget_mgr):
+         dist_cm=250.0, mode_text="NO_OBSTACLE_DETECTED", uncertainty_score=0.05,
+         is_wall=False, sector_dists={"LEFT": 250.0, "CENTER": 250.0, "RIGHT": 250.0}, all_obstacles=[]
+     )
+-    k2 = kin.compute(empty_res, t_start + 0.20, frame_id=2)
++    k2 = kin.compute(empty_res, t_start + 0.20, frame_id=2, measurement_timestamp=t_start + 0.2)
+     print(f"  [Output 18 Coasting 0.2s] persistence={k2.hazard_persistence_active}, threat={k2.threat_level}, remaining={k2.coasting_time_remaining:.2f}s")
+     assert k2.hazard_persistence_active is True, "LỖI 18.2: Phải kích hoạt coasting khi mất dấu ở 35cm!"
+     assert k2.threat_level == "CRITICAL", f"LỖI 18.2: Mối nguy CRITICAL khi coasting TUYỆT ĐỐI KHÔNG được hạ cấp xuống WARNING, nhận {k2.threat_level}"
+ 
+     # Frame 3 (t = 100.50s): Vẫn còn trong cửa sổ 0.60s
+-    k3 = kin.compute(empty_res, t_start + 0.50, frame_id=3)
++    k3 = kin.compute(empty_res, t_start + 0.50, frame_id=3, measurement_timestamp=t_start + 0.5)
+     assert k3.hazard_persistence_active is True, "LỖI 18.3: Vẫn phải coasting ở 0.50s!"
+     assert k3.threat_level == "CRITICAL", "LỖI 18.3: Vẫn phải là CRITICAL!"
+ 
+     # Frame 4 (t = 100.75s): Đã vượt quá 0.60s duration -> Coasting hết hạn an toàn
+-    k4 = kin.compute(empty_res, t_start + 0.75, frame_id=4)
++    k4 = kin.compute(empty_res, t_start + 0.75, frame_id=4, measurement_timestamp=t_start + 0.75)
+     print(f"  [Output 18 Expired 0.75s] persistence={k4.hazard_persistence_active}, threat={k4.threat_level}")
+     assert k4.hazard_persistence_active is False, "LỖI 18.4: Coasting phải hết hạn sau 0.60s!"
+     assert k4.threat_level == "UNKNOWN", f"LỖI 18.4: Mất dấu vật cản vẫn chưa xác nhận an toàn, nhận {k4.threat_level}"
+ 
+     # Frame 5: Duplicate timestamp guard
+-    k5 = kin.compute(empty_res, t_start + 0.75, frame_id=4)
++    k5 = kin.compute(empty_res, t_start + 0.75, frame_id=4, measurement_timestamp=t_start + 0.75)
+     assert k5 == k4, "LỖI 18.5: Trùng timestamp phải trả về kết quả cached an toàn!"
+ 
+     return True
+@@ -898,7 +898,7 @@ def test_scenario_19_peripheral_corridor_candidate(budget_mgr):
+         sector_dists={"LEFT": 250.0, "CENTER": 250.0, "RIGHT": 50.0}, all_obstacles=[obs]
+     )
+ 
+-    k_res = kin.compute(res, t_now, frame_id=1)
++    k_res = kin.compute(res, t_now, frame_id=1, measurement_timestamp=t_now)
+     decision = budget_mgr.coordinate(res, k_res)
+ 
+     print(f"  [Output 19 Peripheral] path_risk='{k_res.primary_path_risk}', threat='{k_res.threat_level}', evasion='{k_res.evasion_state}', vol={decision.volume_factor}")
+@@ -950,7 +950,7 @@ def run_stress_test_500_cycles(depth_est, kin_engine, budget_mgr, audio_engine,
+         t1 = time.perf_counter()
+ 
+         # T2: Kinematics
+-        k_res = kin_engine.compute(o_res, t1, frame_id=frame_idx)
++        k_res = kin_engine.compute(o_res, t1, frame_id=frame_idx, measurement_timestamp=t1)
+         t2 = time.perf_counter()
+ 
+         # T3: Budget
+diff --git a/ios/HorusEyes/Kinematics/KinematicsEngine.swift b/ios/HorusEyes/Kinematics/KinematicsEngine.swift
+index 19b8104..19978e2 100644
+--- a/ios/HorusEyes/Kinematics/KinematicsEngine.swift
++++ b/ios/HorusEyes/Kinematics/KinematicsEngine.swift
+@@ -36,6 +36,7 @@ final class KinematicsEngine {
+     private var tracks: [Int: Track] = [:]
+     private var nextID = 1
+     private var lastFrameID: UInt64?
++    private var lastMeasurementBasis: String?
+     private var lastMeasurement: Double?
+     private var cached: KinematicsResult?
+ 
+@@ -54,14 +55,17 @@ final class KinematicsEngine {
+         if let previous = cached, let at = previous.frameTimestamp,
+             timestamp <= at || lastFrameID.map({ frameId <= $0 }) == true { return previous }
+         lastFrameID = frameId
+-        let measurement=measurementTimestamp ?? timestamp
++        let measurement=measurementTimestamp ?? Double.nan
++        let timebaseChanged=lastMeasurementBasis.map({$0 != measurementTimestampBasis}) ?? false
++        if timebaseChanged { lastMeasurement=nil }
++        lastMeasurementBasis=measurementTimestampBasis
+         let validMeasurement=measurement.isFinite && lastMeasurement.map({measurement>$0}) != false
+         let measurementGap=lastMeasurement.map({validMeasurement && measurement-$0>=Config.healthDeadline}) ?? false
+-        lastMeasurement=measurement.isFinite ? measurement:nil
++        if validMeasurement { lastMeasurement=measurement }
+ 
+         let motionObservable=aeSettleRemaining==0 && obstacleResult.qualityState=="OBSERVABLE" && obstacleResult.isValid
+         let rotating=cached?.trackedObstacles.first.map { abs($0.pan-obstacleResult.pan)>0.15 && abs($0.distCM-obstacleResult.distCM)<10 } ?? false
+-        if !validMeasurement || measurementGap || !motionObservable || rotating || cached?.frameTimestamp.map({timestamp-$0>=Config.healthDeadline}) == true { tracks.removeAll() }
++        if timebaseChanged || !validMeasurement || measurementGap || !motionObservable || rotating || cached?.frameTimestamp.map({timestamp-$0>=Config.healthDeadline}) == true { tracks.removeAll() }
+         let observations = obstacleResult.allObstacles.filter { isRealObstacle($0) }
+ 
+         // Global greedy centroid/IoU assignment, independent of detection rank IDs.
+@@ -114,8 +118,10 @@ final class KinematicsEngine {
+             track.obstacle = obstacle
+             if track.missing>0 { track.times.removeAll();track.distances.removeAll();track.velocity=0 }
+             track.missing = 0
+-            track.times.append(measurement.isFinite ? measurement:timestamp)
+-            track.distances.append(obstacle.distCM)
++            if validMeasurement {
++                track.times.append(measurement)
++                track.distances.append(obstacle.distCM)
++            }
+             if track.times.count > Config.motionHistoryLen {
+                 track.times.removeFirst()
+                 track.distances.removeFirst()
+diff --git a/ios/Tests/AuditorySafetyTests.swift b/ios/Tests/AuditorySafetyTests.swift
+index 4418866..4ceefec 100644
+--- a/ios/Tests/AuditorySafetyTests.swift
++++ b/ios/Tests/AuditorySafetyTests.swift
+@@ -138,7 +138,7 @@ final class AuditorySafetyTests: XCTestCase {
+         }
+         func process(_ observations: [SingleObstacle], _ at: Double, _ frame: UInt64) -> BudgetDecision {
+             var result = scene(observations)
+-            let kin = engine.compute(obstacleResult: result,frameId: frame,timestamp: at,aeSettleRemaining: 0)
++            let kin = engine.compute(obstacleResult: result,frameId: frame,timestamp: at,aeSettleRemaining: 0,measurementTimestamp:at)
+             result.allObstacles = kin.trackedObstacles
+             let decision = budget.coordinate(obstacleResult: result,kinematicsResult: kin)
+             mailbox.publish(decision)
+@@ -196,7 +196,7 @@ final class AuditorySafetyTests: XCTestCase {
+             let approaching = obstacle(1,Float(150-i*6),pan: -0.5)
+             let stationary = obstacle(2,35,pan: 0.5)
+             final = engine.compute(obstacleResult: scene(i%2 == 0 ? [approaching,stationary] : [stationary,approaching]),
+-                frameId: UInt64(i+1),timestamp: 100+Double(i)*0.05,aeSettleRemaining: 0)
++                frameId: UInt64(i+1),timestamp: 100+Double(i)*0.05,aeSettleRemaining: 0,measurementTimestamp:100+Double(i)*0.05)
+             let a = final.trackedObstacles.first { $0.pan < 0 }!.id
+             let b = final.trackedObstacles.first { $0.pan > 0 }!.id
+             if i == 0 { firstID = a; secondID = b }
+diff --git a/ios/Tests/HazardAssessmentTests.swift b/ios/Tests/HazardAssessmentTests.swift
+index aa07fd9..00a46fc 100644
+--- a/ios/Tests/HazardAssessmentTests.swift
++++ b/ios/Tests/HazardAssessmentTests.swift
+@@ -72,7 +72,7 @@ final class HazardAssessmentTests: XCTestCase {
+     let o=SingleObstacle(id:1,x:x,y:100,bbox:(x-25,75,50,50),pan:pan,proximity:0.6,distCM:z,modeText:"OBJECT",uncertaintyScore:.nan,isWall:false)
+     let scene=ObstacleDetectionResult(x:x,y:100,bbox:o.bbox,pan:pan,proximity:0.6,distCM:z,modeText:"OBJECT",uncertaintyScore:.nan,isWall:false,sectorDists:["LEFT":350,"CENTER":350,"RIGHT":350],allObstacles:[o],isZeroLuxBlind:false,isOverheadHazard:false,isDropOffHazard:false,camWidth:800,camHeight:480)
+     let measurement=f["measurement_time_s"] is NSNull ? Double.nan:((f["measurement_time_s"] as? Double) ?? at)
+-    let kin=engine.compute(obstacleResult:scene,frameId:UInt64(i+1),timestamp:at,aeSettleRemaining:observable ? 0:1,measurementTimestamp:measurement,measurementTimestampBasis:"SHARED_FIXTURE_SOURCE_TIME")
++    let kin=engine.compute(obstacleResult:scene,frameId:UInt64(i+1),timestamp:at,aeSettleRemaining:observable ? 0:1,measurementTimestamp:measurement,measurementTimestampBasis:(f["measurement_basis"] as? String) ?? "SHARED_FIXTURE_SOURCE_TIME")
+     let evidence=kin.hazardEvidence.values.first!
+     XCTAssertEqual(evidence["motion_status"] as! String,f["motion"] as! String,sequence["id"] as! String)
+     XCTAssertEqual(evidence["frame_timestamp_s"] as! Double,at)
+diff --git a/motion_ttc.py b/motion_ttc.py
+index 45f63c8..9b1c59f 100644
+--- a/motion_ttc.py
++++ b/motion_ttc.py
+@@ -357,8 +357,7 @@ class KinematicsEngine:
+         """
+         Tính toán TTC, vận tốc tiếp cận và hướng né an toàn từ kết quả depth.
+         Health/retention uses timestamp. Motion uses measurement_timestamp, with
+-        separately declared provenance; None is the legacy caller-supplied clock,
+-        NaN explicitly means unavailable source time. Neither is called exposure time.
++        separately declared provenance; None/NaN mean unavailable source time and never enter motion history. Neither is called exposure time.
+         """
+         # Bỏ qua frame trùng lặp (Frame-ID Deduplication hoặc Timestamp không đổi)
+         is_dup_frame = (frame_id is not None and frame_id == self.prev_frame_id)
+@@ -369,11 +368,13 @@ class KinematicsEngine:
+             return self.last_result
+ 
+         now = timestamp  # Health/retention clock; never substituted for a camera exposure time.
+-        measurement = timestamp if measurement_timestamp is None else measurement_timestamp
+-        previous_measurement = getattr(self, '_measurement_last', None)
++        measurement = math.nan if measurement_timestamp is None else measurement_timestamp
++        timebase_changed = getattr(self, '_measurement_basis', measurement_timestamp_basis) != measurement_timestamp_basis
++        previous_measurement = None if timebase_changed else getattr(self, '_measurement_last', None)
+         measurement_valid = math.isfinite(measurement) and (previous_measurement is None or measurement>previous_measurement)
+         measurement_gap = measurement_valid and previous_measurement is not None and measurement-previous_measurement>=config.HEALTH_DEADLINE_SEC
+-        self._measurement_last = measurement if math.isfinite(measurement) else None
++        if measurement_valid: self._measurement_last = measurement
++        elif timebase_changed: self._measurement_last = None
+         self._measurement_time = measurement if math.isfinite(measurement) else None
+         self._measurement_basis = measurement_timestamp_basis
+         if self.last_result is not None and now > self.prev_timestamp:
+@@ -390,10 +391,10 @@ class KinematicsEngine:
+         # The health freshness deadline is also the maximum reusable motion gap.
+         degraded = (not measurement_valid or not obs_res.is_valid or obs_res.quality_state!='OBSERVABLE' or ae_settle_counter>0)
+         rotation_suspected = self.prev_dist_cm is not None and abs(obs_res.pan-self.prev_pan)>.15 and abs(obs_res.dist_cm-self.prev_dist_cm)<10
+-        if degraded or measurement_gap or rotation_suspected or (self.last_result is not None and now-self.prev_timestamp>=config.HEALTH_DEADLINE_SEC):
++        if degraded or timebase_changed or measurement_gap or rotation_suspected or (self.last_result is not None and now-self.prev_timestamp>=config.HEALTH_DEADLINE_SEC):
+             self.tracker.tracks.clear()
+         metrics=[o for o in all_obs if math.isfinite(o.dist_cm) and o.dist_cm>0]
+-        obs_vzs = self.tracker.update(metrics, measurement if math.isfinite(measurement) else now, freeze_vz=freeze_vz)
++        obs_vzs = self.tracker.update(metrics, measurement, freeze_vz=freeze_vz) if measurement_valid else {}
+         for o in all_obs:
+             if o not in metrics: o.id=-({'DROP_OFF':1,'OVERHEAD':2,'SATURATION':3}.get(hazard_type(o.mode_text),4))
+         self._frame_obstacles=all_obs
+diff --git a/test_pipeline.py b/test_pipeline.py
+index 01af5cf..ee71905 100644
+--- a/test_pipeline.py
++++ b/test_pipeline.py
+@@ -94,7 +94,7 @@ def test_stage_1_static_security_parity_audit(synthetic_depth=False):
+     assert obs_right.pan > 0.30, f"Vật cản ở bên phải ảnh (x={obs_right.x}) phải có pan > +0.30, nhận {obs_right.pan:+.2f}!"
+ 
+     kin = KinematicsEngine()
+-    kin_res = kin.compute(obs_right, time.perf_counter())
++    kin_res = kin.compute(obs_right, time.perf_counter(), measurement_timestamp=time.perf_counter())
+     print(f"  [Audit 1.1] Định vị Mối nguy: Hazard Direction = '{getattr(kin_res, 'hazard_direction', 'NONE')}', Safe Dir = '{kin_res.safe_direction}'")
+     assert getattr(kin_res, "hazard_direction", "") in ["RIGHT", "CENTER"], (
+         f"Vật cản ở bên phải thì hazard_direction phải là RIGHT/CENTER, nhận '{getattr(kin_res, 'hazard_direction', '')}'!"
+@@ -237,7 +237,7 @@ def test_stage_2_numerical_torture_tests():
+             dist_cm=d_i, mode_text="WARNING", uncertainty_score=0.1, is_wall=False,
+             sector_dists={"LEFT": 250.0, "CENTER": d_i, "RIGHT": 250.0}, all_obstacles=[obs_i]
+         )
+-        kin_out = kin.compute(res_i, t_i, frame_id=i + 1)
++        kin_out = kin.compute(res_i, t_i, frame_id=i + 1, measurement_timestamp=t_i)
+ 
+     calc_vz = kin_out.primary_velocity_z
+     print(f"  [Torture 2.2] Kinematics Regression v_z với Large Unix Timestamp: {calc_vz:.2f} cm/s (Target: 100 +- 2 cm/s)")
+@@ -248,11 +248,11 @@ def test_stage_2_numerical_torture_tests():
+     # Giả lập camera bị chậm (gửi 4 frame liên tiếp có cùng frame_id hoặc cùng timestamp)
+     for rep in range(4):
+         # Cùng frame_id = 8 và cùng timestamp
+-        dup_out = kin.compute(res_i, t_i, frame_id=8)
++        dup_out = kin.compute(res_i, t_i, frame_id=8, measurement_timestamp=t_i)
+         assert dup_out.primary_velocity_z == calc_vz, "Deduplication thất bại: v_z bị thay đổi khi frame trùng lặp!"
+ 
+     # Gửi frame có timestamp không đổi (dt = 0)
+-    dup_ts_out = kin.compute(res_i, t_i, frame_id=99)
++    dup_ts_out = kin.compute(res_i, t_i, frame_id=99, measurement_timestamp=t_i)
+     assert dup_ts_out.primary_velocity_z == calc_vz, "Timestamp deduplication thất bại: v_z bị tụt về 0 khi dt == 0!"
+     print("  [Torture 2.2] Kinematics Time-Shift & Duplicate Frame Protection: PASS!")
+ 
+@@ -351,7 +351,7 @@ def test_remaining_pipeline_modules(synthetic_depth=False):
+     dummy_frame = np.full((480, 640, 3), 120, dtype=np.uint8)
+     canvas = hud.render(
+         frame_rgb=dummy_frame, depth_norm=overhead_norm, obs_res=res_oh,
+-        kinematics_res=KinematicsEngine().compute(res_oh, time.perf_counter()),
++        kinematics_res=KinematicsEngine().compute(res_oh, time.perf_counter(), measurement_timestamp=time.perf_counter()),
+         decision=BudgetDecision(
+             is_active=False, pan=0.0, proximity=0.0, dist_cm=250.0, ttc=float("inf"),
+             priority_score=0.0, volume_factor=0.0, safe_direction="LEFT",
+diff --git a/tests/he007_motion_cases.json b/tests/he007_motion_cases.json
+index 4a0fef3..54b5d7c 100644
+--- a/tests/he007_motion_cases.json
++++ b/tests/he007_motion_cases.json
+@@ -557,6 +557,271 @@
+           "measurement_time_s": null
+         }
+       ]
++    },
++    {
++      "id": "missing_then_three_distinct_clocks",
++      "frames": [
++        {
++          "distance_cm": 320,
++          "time_s": 100,
++          "x": 80,
++          "observable": true,
++          "expected": "UNKNOWN",
++          "motion": "UNKNOWN",
++          "measurement_time_s": null
++        },
++        {
++          "distance_cm": 300,
++          "time_s": 100.1,
++          "x": 80,
++          "observable": true,
++          "expected": "UNKNOWN",
++          "motion": "UNKNOWN",
++          "measurement_time_s": 10
++        },
++        {
++          "distance_cm": 280,
++          "time_s": 100.2,
++          "x": 80,
++          "observable": true,
++          "expected": "UNKNOWN",
++          "motion": "UNKNOWN",
++          "measurement_time_s": 10.016
++        },
++        {
++          "distance_cm": 260,
++          "time_s": 100.3,
++          "x": 80,
++          "observable": true,
++          "expected": "CRITICAL",
++          "motion": "CLOSING",
++          "measurement_time_s": 10.032
++        }
++      ]
++    },
++    {
++      "id": "missing_then_three_near_clocks",
++      "frames": [
++        {
++          "distance_cm": 320,
++          "time_s": 10,
++          "x": 80,
++          "observable": true,
++          "expected": "UNKNOWN",
++          "motion": "UNKNOWN",
++          "measurement_time_s": null
++        },
++        {
++          "distance_cm": 300,
++          "time_s": 10.001,
++          "x": 80,
++          "observable": true,
++          "expected": "UNKNOWN",
++          "motion": "UNKNOWN",
++          "measurement_time_s": 10
++        },
++        {
++          "distance_cm": 280,
++          "time_s": 10.017,
++          "x": 80,
++          "observable": true,
++          "expected": "UNKNOWN",
++          "motion": "UNKNOWN",
++          "measurement_time_s": 10.016
++        },
++        {
++          "distance_cm": 260,
++          "time_s": 10.033,
++          "x": 80,
++          "observable": true,
++          "expected": "CRITICAL",
++          "motion": "CLOSING",
++          "measurement_time_s": 10.032
++        }
++      ]
++    },
++    {
++      "id": "timebase_change_three_new_samples",
++      "frames": [
++        {
++          "distance_cm": 500,
++          "time_s": 100.0,
++          "x": 80,
++          "observable": true,
++          "expected": "UNKNOWN",
++          "motion": "UNKNOWN",
++          "measurement_time_s": 10.0,
++          "measurement_basis": "A"
++        },
++        {
++          "distance_cm": 480,
++          "time_s": 100.05,
++          "x": 80,
++          "observable": true,
++          "expected": "UNKNOWN",
++          "motion": "UNKNOWN",
++          "measurement_time_s": 10.016,
++          "measurement_basis": "A"
++        },
++        {
++          "distance_cm": 460,
++          "time_s": 100.1,
++          "x": 80,
++          "observable": true,
++          "expected": "CRITICAL",
++          "motion": "CLOSING",
++          "measurement_time_s": 10.032,
++          "measurement_basis": "A"
++        },
++        {
++          "distance_cm": 440,
++          "time_s": 100.15,
++          "x": 80,
++          "observable": true,
++          "expected": "UNKNOWN",
++          "motion": "UNKNOWN",
++          "measurement_time_s": 10.048,
++          "measurement_basis": "B"
++        },
++        {
++          "distance_cm": 420,
++          "time_s": 100.2,
++          "x": 80,
++          "observable": true,
++          "expected": "UNKNOWN",
++          "motion": "UNKNOWN",
++          "measurement_time_s": 10.064,
++          "measurement_basis": "B"
++        },
++        {
++          "distance_cm": 400,
++          "time_s": 100.25,
++          "x": 80,
++          "observable": true,
++          "expected": "CRITICAL",
++          "motion": "CLOSING",
++          "measurement_time_s": 10.08,
++          "measurement_basis": "B"
++        }
++      ]
++    },
++    {
++      "id": "invalid_then_three_10.016",
++      "frames": [
++        {
++          "distance_cm": 400,
++          "time_s": 100.0,
++          "x": 80,
++          "observable": true,
++          "expected": "UNKNOWN",
++          "motion": "UNKNOWN",
++          "measurement_time_s": 10
++        },
++        {
++          "distance_cm": 380,
++          "time_s": 100.05,
++          "x": 80,
++          "observable": true,
++          "expected": "UNKNOWN",
++          "motion": "UNKNOWN",
++          "measurement_time_s": 10.016
++        },
++        {
++          "distance_cm": 360,
++          "time_s": 100.1,
++          "x": 80,
++          "observable": true,
++          "expected": "UNKNOWN",
++          "motion": "UNKNOWN",
++          "measurement_time_s": 10.016
++        },
++        {
++          "distance_cm": 340,
++          "time_s": 100.15,
++          "x": 80,
++          "observable": true,
++          "expected": "UNKNOWN",
++          "motion": "UNKNOWN",
++          "measurement_time_s": 10.032
++        },
++        {
++          "distance_cm": 320,
++          "time_s": 100.2,
++          "x": 80,
++          "observable": true,
++          "expected": "UNKNOWN",
++          "motion": "UNKNOWN",
++          "measurement_time_s": 10.048
++        },
++        {
++          "distance_cm": 300,
++          "time_s": 100.25,
++          "x": 80,
++          "observable": true,
++          "expected": "CRITICAL",
++          "motion": "CLOSING",
++          "measurement_time_s": 10.064
++        }
++      ]
++    },
++    {
++      "id": "invalid_then_three_10.0",
++      "frames": [
++        {
++          "distance_cm": 400,
++          "time_s": 100.0,
++          "x": 80,
++          "observable": true,
++          "expected": "UNKNOWN",
++          "motion": "UNKNOWN",
++          "measurement_time_s": 10
++        },
++        {
++          "distance_cm": 380,
++          "time_s": 100.05,
++          "x": 80,
++          "observable": true,
++          "expected": "UNKNOWN",
++          "motion": "UNKNOWN",
++          "measurement_time_s": 10.016
++        },
++        {
++          "distance_cm": 360,
++          "time_s": 100.1,
++          "x": 80,
++          "observable": true,
++          "expected": "UNKNOWN",
++          "motion": "UNKNOWN",
++          "measurement_time_s": 10.0
++        },
++        {
++          "distance_cm": 340,
++          "time_s": 100.15,
++          "x": 80,
++          "observable": true,
++          "expected": "UNKNOWN",
++          "motion": "UNKNOWN",
++          "measurement_time_s": 10.032
++        },
++        {
++          "distance_cm": 320,
++          "time_s": 100.2,
++          "x": 80,
++          "observable": true,
++          "expected": "UNKNOWN",
++          "motion": "UNKNOWN",
++          "measurement_time_s": 10.048
++        },
++        {
++          "distance_cm": 300,
++          "time_s": 100.25,
++          "x": 80,
++          "observable": true,
++          "expected": "CRITICAL",
++          "motion": "CLOSING",
++          "measurement_time_s": 10.064
++        }
++      ]
+     }
+   ]
+ }
+diff --git a/tests/test_hazard_assessment.py b/tests/test_hazard_assessment.py
+index 0d6f74c..72b145a 100644
+--- a/tests/test_hazard_assessment.py
++++ b/tests/test_hazard_assessment.py
+@@ -27,7 +27,7 @@ class HazardTests(unittest.TestCase):
+             self.assertTrue(all(__import__('hazard_assessment').hazard_type(o.mode_text)!='OBSTACLE' for o in scene.all_obstacles))
+             now=[1.]; health=SystemHealth(audio_enabled=False,clock=lambda:now[0])
+             self.assertTrue(health.camera_frame(1,now[0])); ticket=health.begin(1,now[0])
+-            kin=KinematicsEngine().compute(scene,now[0],1)
++            kin=KinematicsEngine().compute(scene,now[0],1, measurement_timestamp=now[0])
+             decision=AuditoryBudgetManager().coordinate(scene,kin)
+             self.assertTrue(health.finish(ticket,decision)); self.assertEqual(health.snapshot().phase,Phase.OPERATIONAL)
+             selected=health.output(); self.assertTrue(selected.is_active)
+@@ -75,7 +75,7 @@ class HazardTests(unittest.TestCase):
+                 o.pan=f.get('pan',0);o.x=f['x'];o.bbox=(o.x-25,75,50,50)
+                 scene=_he001_detection([o],scene_range=f['distance_cm'])
+                 kin=engine.compute(scene,f['time_s'],i+1,0 if f['observable'] else 1,
+-                    measurement_timestamp=(f.get('measurement_time_s',f['time_s']) if f.get('measurement_time_s',f['time_s']) is not None else math.nan),measurement_timestamp_basis='SHARED_FIXTURE_SOURCE_TIME')
++                    measurement_timestamp=(f.get('measurement_time_s',f['time_s']) if f.get('measurement_time_s',f['time_s']) is not None else math.nan),measurement_timestamp_basis=f.get('measurement_basis','SHARED_FIXTURE_SOURCE_TIME'))
+                 record=kin.hazard_evidence[o.id]
+                 self.assertEqual(record['motion_status'],f['motion'],sequence['id'])
+                 self.assertEqual(record['frame_timestamp_s'],f['time_s'])
+@@ -93,7 +93,7 @@ class HazardTests(unittest.TestCase):
+                     self.assertTrue(h.finish(h.begin(1,f['time_s']),decision))
+                     self.assertEqual(h.output().threat_level,'CRITICAL')
+                     self.assertEqual(h.output().hazard_evidence['frame_timestamp_s'],f['time_s'])
+-                self.assertIs(kin,engine.compute(scene,f['time_s'],i+1))
++                self.assertIs(kin,engine.compute(scene,f['time_s'],i+1, measurement_timestamp=f['time_s']))
+ 
+     def test_actual_evidence_contract(self):
+         import jsonschema
+@@ -131,7 +131,7 @@ class HazardTests(unittest.TestCase):
+         engine=KinematicsEngine()
+         for i in range(10):
+             obstacle=_he001_obstacle(1,450-10*i,None)[0]
+-            result=engine.compute(_he001_detection([obstacle]),timestamp=1+i*.05,frame_id=i)
++            result=engine.compute(_he001_detection([obstacle]),timestamp=1+i*.05,frame_id=i, measurement_timestamp=1 + i * 0.05)
+         self.assertTrue(math.isfinite(result.obstacle_ttcs[obstacle.id]))
+         self.assertGreater(obstacle.dist_cm,250)
+         hole=_he001_obstacle(2,math.nan,None,mode='DROP_OFF_HAZARD')[0]
