@@ -100,49 +100,9 @@ final class DepthPostprocessor {
             )
         }
 
-        // Step 3: Overhead Hazard Check (top 15% ROI)
-        var isOverhead = false
-        let topCut = max(1, Int(Double(gridH) * Double(Config.topMaskRatio)))
-        var topRaws = [Float]()
-        for y in 0..<topCut {
-            for x in 0..<gridW {
-                topRaws.append(rawDisparity[y * gridW + x])
-            }
-        }
-        if !topRaws.isEmpty {
-            let topFgRaw = Self.percentile(topRaws, 0.85)
-            let topFgDist = pchip.interpolate(topFgRaw)
-            let topBgRaw = Self.percentile(topRaws, 0.30)
-            let topBgDist = pchip.interpolate(topBgRaw)
-            if topFgDist < (topBgDist - Config.overheadDepthDeltaCM) && topFgDist < Config.distWarningCM {
-                isOverhead = true
-            }
-        }
-
-        // Step 4: Drop-Off Hazard Check (bottom 15% ROI)
-        var isDropOff = false
-        let botCut = Int(Double(gridH) * (1.0 - Double(Config.bottomMaskRatio)))
-        var groundRaws = [Float]()
-        var aboveGroundRaws = [Float]()
-        for y in botCut..<gridH {
-            for x in 0..<gridW {
-                groundRaws.append(rawDisparity[y * gridW + x])
-            }
-        }
-        let aboveYStart = max(0, botCut - Int(Double(gridH) * 0.05))
-        for y in aboveYStart..<botCut {
-            for x in 0..<gridW {
-                aboveGroundRaws.append(rawDisparity[y * gridW + x])
-            }
-        }
-        if !groundRaws.isEmpty && !aboveGroundRaws.isEmpty {
-            let groundMed = Self.median(groundRaws)
-            let aboveMed = Self.median(aboveGroundRaws)
-            let gradRatio = abs(aboveMed - groundMed) / max(aboveMed, 1.0)
-            if gradRatio > Config.dropOffGradientThresh && groundMed < aboveMed * 0.6 {
-                isDropOff = true
-            }
-        }
+        let specialCandidates=SpecialHazards.detect(rawDisparity,gridW,gridH) { self.pchip.interpolate($0) }
+        let isOverhead=specialCandidates.contains { HazardPolicy.type($0.modeText)=="OVERHEAD" }
+        let isDropOff=specialCandidates.contains { HazardPolicy.type($0.modeText)=="DROP_OFF" }
 
         // Step 5: Multi-Obstacle Blob Clustering (Connected-Component Search)
         let peakRaw = rawDisparity.max() ?? 200.0
@@ -241,7 +201,7 @@ final class DepthPostprocessor {
             ))
         }
 
-        detectedObstacles.append(contentsOf: SpecialHazards.detect(rawDisparity,gridW,gridH) { self.pchip.interpolate($0) }.map { o in
+        detectedObstacles.append(contentsOf: specialCandidates.map { o in
             let sx=Float(w)/Float(gridW),sy=Float(h)/Float(gridH)
             return SingleObstacle(id:o.id,x:Int(Float(o.x)*sx),y:Int(Float(o.y)*sy),bbox:(Int(Float(o.bbox.x)*sx),Int(Float(o.bbox.y)*sy),Int(Float(o.bbox.w)*sx),Int(Float(o.bbox.h)*sy)),pan:o.pan,proximity:o.proximity,distCM:o.distCM,modeText:o.modeText,uncertaintyScore:o.uncertaintyScore,isWall:false)
         })

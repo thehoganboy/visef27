@@ -31,6 +31,11 @@ class HazardAssessmentTest {
    else raw.fill(1200f)
    val scene=com.horuseyes.app.vision.DepthPostprocessor(w,h).interpret(raw)
    org.junit.Assert.assertTrue(scene.allObstacles.any { HazardPolicy.type(it.modeText)==kind })
+   org.junit.Assert.assertTrue(scene.allObstacles.all { HazardPolicy.type(it.modeText)!="OBSTACLE" })
+   if(kind=="DROP_OFF") {
+    val bad=com.horuseyes.app.vision.Obstacle(99,40,30,android.graphics.Rect(20,15,60,45),0f,Float.NaN,0f,Float.NaN,modeText="OBJECT")
+    assertEquals("INFERENCE_ERROR",com.horuseyes.app.vision.VisualEvidence.error(scene.copy(allObstacles=listOf(bad)+scene.allObstacles)))
+   }
    org.junit.Assert.assertNull(com.horuseyes.app.vision.VisualEvidence.error(scene))
    var now=1.0; val health=com.horuseyes.app.health.SystemHealth(false) { now }
    val kin=KinematicsEngine().compute(scene,now)

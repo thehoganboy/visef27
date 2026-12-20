@@ -29,6 +29,12 @@ final class HazardAssessmentTests: XCTestCase {
    var now=1.0
    let scene=DepthPostprocessor(gridW:w,gridH:h).evaluate(rawDisparity:raw,w:w,h:h,meanLuma:100)
    XCTAssertTrue(scene.allObstacles.contains { HazardPolicy.type($0.modeText)==kind })
+   XCTAssertTrue(scene.allObstacles.allSatisfy { HazardPolicy.type($0.modeText) != "OBSTACLE" })
+   if kind=="DROP_OFF" {
+    var bad=scene
+    bad.allObstacles.insert(SingleObstacle(id:99,x:40,y:30,bbox:(20,15,40,30),pan:0,proximity:0,distCM:.nan,modeText:"OBJECT",uncertaintyScore:.nan,isWall:false),at:0)
+    XCTAssertEqual(inferenceHealthError(bad),"INFERENCE_ERROR")
+   }
    XCTAssertNil(inferenceHealthError(scene)); XCTAssertNil(disparityHealthError(raw,width:w,height:h))
    let kin=KinematicsEngine().compute(obstacleResult:scene,frameId:1,timestamp:now,aeSettleRemaining:0)
    let decision=AuditoryBudgetManager().coordinate(obstacleResult:scene,kinematicsResult:kin)

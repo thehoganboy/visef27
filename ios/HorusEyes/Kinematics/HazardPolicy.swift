@@ -14,7 +14,7 @@ enum HazardPolicy {
   return ["DROP_OFF","OVERHEAD","SATURATION"].first { mode.hasPrefix($0) } ?? "OBSTACLE"
  }
  static func nonmetric(_ scene: ObstacleDetectionResult) -> Bool {
-  scene.distCM.isNaN && scene.allObstacles.contains { type($0.modeText) != "OBSTACLE" }
+  scene.distCM.isNaN && scene.allObstacles.first.map { $0.distCM.isNaN && type($0.modeText) != "OBSTACLE" } == true
  }
  static func evidence(_ o: SingleObstacle,_ time: Double,_ ttc: Float = .nan,_ v: Float = .nan,_ motion: String="UNKNOWN") -> [String:Any] {
   let metric=o.distCM.isFinite && o.distCM>0

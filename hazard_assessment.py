@@ -83,7 +83,7 @@ def swept_aabb(body_min,body_max,obstacle_min,obstacle_max,velocity,horizon,
 
 def intentional_nonmetric(scene):
     """Missing range on an explicit special candidate is not a hardware fault."""
-    return math.isnan(scene.dist_cm) and any(hazard_type(o.mode_text)!='OBSTACLE' for o in (scene.all_obstacles or []))
+    return math.isnan(scene.dist_cm) and bool(scene.all_obstacles) and math.isnan(scene.all_obstacles[0].dist_cm) and hazard_type(scene.all_obstacles[0].mode_text)!='OBSTACLE'
 
 
 def evidence_for(obstacle,timestamp,ttc=math.nan,velocity=math.nan,motion_status='UNKNOWN'):

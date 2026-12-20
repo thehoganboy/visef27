@@ -24,6 +24,7 @@ class HazardTests(unittest.TestCase):
             scene=DepthEstimator.__new__(DepthEstimator).detect_obstacle(np.zeros_like(raw),raw,frame_bgr=image)
             self.assertIsNone(inference_health_error(scene))
             self.assertTrue(any(__import__('hazard_assessment').hazard_type(o.mode_text)==kind for o in scene.all_obstacles))
+            self.assertTrue(all(__import__('hazard_assessment').hazard_type(o.mode_text)!='OBSTACLE' for o in scene.all_obstacles))
             now=[1.]; health=SystemHealth(audio_enabled=False,clock=lambda:now[0])
             self.assertTrue(health.camera_frame(1,now[0])); ticket=health.begin(1,now[0])
             kin=KinematicsEngine().compute(scene,now[0],1)
@@ -53,6 +54,11 @@ class HazardTests(unittest.TestCase):
         self.assertEqual(classify(260,math.inf,motion_status='NONCLOSING'),'SAFE')
         self.assertEqual(hazard_type('CRITICAL_SATURATED (Lens)'), 'SATURATION')
         self.assertEqual(classify(math.nan,math.nan,'SATURATION'),'CRITICAL')
+        from test_pipeline import _he001_obstacle,_he001_detection
+        from depth_engine import inference_health_error
+        ordinary=_he001_obstacle(1,math.nan,None)[0]
+        special=_he001_obstacle(2,math.nan,None,mode='DROP_OFF_HAZARD')[0]
+        self.assertEqual(inference_health_error(_he001_detection([ordinary,special],scene_range=math.nan)),'INFERENCE_ERROR')
 
     def test_shared_motion_quality_gaps_and_identity(self):
         from test_pipeline import _he001_obstacle,_he001_detection

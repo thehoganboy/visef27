@@ -4,7 +4,7 @@ HorusEyes 2.0 - Comprehensive Diagnostic Test Suite & Performance Benchmark (Har
 Kịch bản kiểm thử chẩn đoán tự động toàn diện (Headless Automated Adversarial Suite):
   1. Synthetic Adversarial Benchmark (Không cần webcam, 12 kịch bản biên thực tế & đối kháng):
      - [Scenario 01] Clear Corridor (>2.5m): Phòng trống -> cue_mode == "MUTED", is_active == False.
-     - [Scenario 02] Lens Saturation (<15cm): Bão hòa thấu kính -> CRITICAL_SATURATED, d <= 15cm, beep <= 0.08s.
+     - [Scenario 02] Lens Saturation (nonmetric CRITICAL): Bão hòa thấu kính -> CRITICAL_SATURATED, d <= 15cm, beep <= 0.08s.
      - [Scenario 03] Thin Obstacle Survival: Cột/gậy mảnh chiếm 2% diện tích -> Kịch bản B không nuốt, Kịch bản C cảnh báo ~70cm.
      - [Scenario 04] Drop-Off / Curb & Overhead Hazard: 4A (Overhead) & 4B (Drop-off) phát hiện chính xác.
      - [Scenario 05] Non-Circular Specular / White Wall Uncertainty: Tường trắng/kính không vân (V_std<4, Lap<15) -> u >= 0.48, ACOUSTIC_BLUR, Threat Score không bị phạt.
@@ -746,9 +746,12 @@ def test_scenario_16_stationary_close_obstacle_at_30cm(depth_est, kin_engine, bu
         sector_dists={"LEFT": 100.0, "CENTER": 30.0, "RIGHT": 100.0}, all_obstacles=[obs]
     )
 
-    # Frame 1 & Frame 2 đứng yên hoàn toàn (vz = 0)
+    # Two samples retain UNKNOWN motion; the third confirms nonclosing.
     kin.compute(res, t_now, frame_id=1)
-    kin_out = kin.compute(res, t_now + 0.05, frame_id=2)
+    first_motion = kin.compute(res, t_now + 0.05, frame_id=2)
+    assert first_motion.primary_dynamic_risk == "UNKNOWN"
+    assert first_motion.threat_level == "CRITICAL"
+    kin_out = kin.compute(res, t_now + 0.10, frame_id=3)
     decision = budget_mgr.coordinate(res, kin_out)
 
     print(f"  [Output 16] static_risk='{kin_out.primary_static_risk}', dynamic_risk='{kin_out.primary_dynamic_risk}', threat='{kin_out.threat_level}', ttc={kin_out.primary_ttc}")
@@ -1087,7 +1090,7 @@ def main():
 
     scenarios = [
         ("[Scenario 01] Clear Corridor (>2.5m)", lambda: test_scenario_01_clear_corridor(depth_est, kin_engine, budget_mgr)),
-        ("[Scenario 02] Lens Saturation (<15cm)", lambda: test_scenario_02_lens_saturation(depth_est, kin_engine, budget_mgr, audio_engine)),
+        ("[Scenario 02] Lens Saturation (nonmetric CRITICAL)", lambda: test_scenario_02_lens_saturation(depth_est, kin_engine, budget_mgr, audio_engine)),
         ("[Scenario 03] Thin Obstacle Survival (2% Area)", lambda: test_scenario_03_thin_obstacle_survival(depth_est, kin_engine, budget_mgr)),
         ("[Scenario 04] Drop-Off & Overhead Hazard", lambda: test_scenario_04_dropoff_and_overhead(depth_est)),
         ("[Scenario 05] Specular White Wall Uncertainty", lambda: test_scenario_05_specular_white_wall(depth_est, kin_engine, budget_mgr)),

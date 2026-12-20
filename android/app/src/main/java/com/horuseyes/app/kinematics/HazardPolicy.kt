@@ -12,7 +12,7 @@ object HazardPolicy {
   return if(metric && ((motion=="NONCLOSING" && closing==Float.POSITIVE_INFINITY) || (motion=="CLOSING" && dynamic))) "SAFE" else "UNKNOWN"
  }
  fun type(mode: String)=if(mode.startsWith("CRITICAL_SATURATED")) "SATURATION" else listOf("DROP_OFF","OVERHEAD","SATURATION").firstOrNull { mode.startsWith(it) } ?: "OBSTACLE"
- fun nonmetric(scene: com.horuseyes.app.vision.DepthResult)=scene.distCm.isNaN() && scene.allObstacles.any { type(it.modeText)!="OBSTACLE" }
+ fun nonmetric(scene: com.horuseyes.app.vision.DepthResult)=scene.distCm.isNaN() && scene.allObstacles.firstOrNull()?.let { it.distCm.isNaN() && type(it.modeText)!="OBSTACLE" } == true
  fun evidence(o: com.horuseyes.app.vision.Obstacle,time: Double,ttc: Float=Float.NaN,v: Float=Float.NaN,motion: String="UNKNOWN"): Map<String,Any?> {
   val metric=o.distCm.isFinite() && o.distCm>0
   val level=classify(o.distCm,ttc,type(o.modeText),motion)
