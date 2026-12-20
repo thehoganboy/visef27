@@ -727,7 +727,7 @@ def test_scenario_16_stationary_close_obstacle_at_30cm(depth_est, kin_engine, bu
     Vật cản tĩnh cự ly 30cm (vz = 0.0 cm/s -> TTC = inf).
     Assert:
     - primary_static_risk == 'CRITICAL'
-    - primary_dynamic_risk == 'NONE'
+    - primary_dynamic_risk == 'UNKNOWN' (no quantified stationary evidence)
     - Tổng quan threat_level == 'CRITICAL' (TTC vô cùng KHÔNG ĐƯỢC biến vật cản 30cm thành an toàn!)
     - Âm thanh cảnh báo PHẢI hoạt động (decision.is_active == True) với 100% âm lượng (volume_factor == 1.0).
     """
@@ -746,7 +746,7 @@ def test_scenario_16_stationary_close_obstacle_at_30cm(depth_est, kin_engine, bu
         sector_dists={"LEFT": 100.0, "CENTER": 30.0, "RIGHT": 100.0}, all_obstacles=[obs]
     )
 
-    # Two samples retain UNKNOWN motion; the third confirms nonclosing.
+    # Repeated range, even after three samples, does not establish NONCLOSING.
     kin.compute(res, t_now, frame_id=1)
     first_motion = kin.compute(res, t_now + 0.05, frame_id=2)
     assert first_motion.primary_dynamic_risk == "UNKNOWN"
@@ -756,7 +756,7 @@ def test_scenario_16_stationary_close_obstacle_at_30cm(depth_est, kin_engine, bu
 
     print(f"  [Output 16] static_risk='{kin_out.primary_static_risk}', dynamic_risk='{kin_out.primary_dynamic_risk}', threat='{kin_out.threat_level}', ttc={kin_out.primary_ttc}")
     assert kin_out.primary_static_risk == "CRITICAL", f"LỖI 16: Rủi ro cự ly tĩnh ở 30cm phải là CRITICAL, nhận {kin_out.primary_static_risk}"
-    assert kin_out.primary_dynamic_risk == "NONE", f"LỖI 16: Rủi ro động học của vật tĩnh phải là NONE, nhận {kin_out.primary_dynamic_risk}"
+    assert kin_out.primary_dynamic_risk == "UNKNOWN", "LỖI 16: Filtered zero must not certify stationary/nonclosing motion"
     assert kin_out.threat_level == "CRITICAL", f"LỖI 16: Tổng quan threat_level ở 30cm phải là CRITICAL, nhận {kin_out.threat_level}"
     assert decision.is_active is True, "LỖI 16: Vật cản 30cm phải kích hoạt cảnh báo âm thanh!"
     assert decision.volume_factor == 1.0, f"LỖI 16: Âm lượng phải giữ nguyên 1.0, nhận {decision.volume_factor}"

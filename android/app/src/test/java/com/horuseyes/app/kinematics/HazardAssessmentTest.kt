@@ -74,10 +74,24 @@ class HazardAssessmentTest {
     val pan=f.get("pan")?.asFloat ?: 0f
     val o=com.horuseyes.app.vision.Obstacle(1,x,100,android.graphics.Rect(x-25,75,x+25,125),pan,z,.6f,Float.NaN,modeText="OBJECT")
     val scene=com.horuseyes.app.vision.DepthResult(floatArrayOf(135f),800,480,z,pan,.6f,Float.NaN,false,mapOf("LEFT" to 350f,"CENTER" to 350f,"RIGHT" to 350f),listOf(o))
-    val kin=engine.compute(scene,at,f["observable"].asBoolean); val e=kin.hazardEvidence.values.first()
+    val measurement=if(f.get("measurement_time_s")?.isJsonNull==true) Double.NaN else f.get("measurement_time_s")?.asDouble ?: at
+    val kin=engine.compute(scene,at,f["observable"].asBoolean,measurement,"SHARED_FIXTURE_SOURCE_TIME"); val e=kin.hazardEvidence.values.first()
     assertEquals(sequence.asJsonObject["id"].asString,f["motion"].asString,e["motion_status"])
+    assertEquals(at,e["frame_timestamp_s"] as Double,1e-9)
+    if(measurement.isFinite()) assertEquals(measurement,e["measurement_timestamp_s"] as Double,1e-9) else org.junit.Assert.assertNull(e["measurement_timestamp_s"])
+    for((key,actual) in listOf("raw_expected" to "raw_estimated_closing_velocity_cm_s","filtered_expected" to "filtered_closing_velocity_cm_s","ttc_expected" to "closing_time_s")) {
+     if(f.has(key) && !f[key].isJsonNull) assertEquals(sequence.asJsonObject["id"].asString,f[key].asDouble,(e[actual] as Number).toDouble(),.001)
+    }
+    if(f["motion"].asString=="UNKNOWN") org.junit.Assert.assertNull(e["relative_closing_velocity_cm_s"])
     val expected=f["expected"].asString
     assertEquals(if(expected=="SAFE") "NO_HAZARD_OBSERVED" else expected,e["physical_level"])
+    if(sequence.asJsonObject["id"].asString=="separate_source_and_health_clocks" && f["motion"].asString=="CLOSING") {
+     val h=com.horuseyes.app.health.SystemHealth(false) { at }
+     h.cameraFrame(1,at)
+     val selected=com.horuseyes.app.budget.AuditoryBudgetManager().coordinate(scene,kin)
+     org.junit.Assert.assertTrue(h.finish(h.begin(1,at)!!,selected))
+     assertEquals("CRITICAL",h.output().threatLevel); assertEquals(at,h.output().hazardEvidence["frame_timestamp_s"] as Double,1e-9)
+    }
     org.junit.Assert.assertSame(kin,engine.compute(scene,at))
    }
   }

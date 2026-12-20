@@ -148,6 +148,33 @@
         "UNVERIFIED",
         "FAULT"
       ]
+    },
+    "raw_estimated_closing_velocity_cm_s": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "filtered_closing_velocity_cm_s": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "motion_evidence_reason": {
+      "type": "string"
+    },
+    "frame_timestamp_basis": {
+      "type": "string"
+    },
+    "measurement_timestamp_s": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "measurement_timestamp_basis": {
+      "type": "string"
     }
   },
   "required": [

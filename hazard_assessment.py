@@ -48,9 +48,53 @@ class HazardEvidence:
     physical_level: str = 'UNKNOWN'
     reason_codes: tuple = ()
     evidence_status: str = 'UNVERIFIED'
+    raw_estimated_closing_velocity_cm_s: float | None = None
+    filtered_closing_velocity_cm_s: float | None = None
+    motion_evidence_reason: str = 'INSUFFICIENT_HISTORY'
+    frame_timestamp_basis: str = 'HEALTH_MONOTONIC'
+    measurement_timestamp_s: float | None = None
+    measurement_timestamp_basis: str = 'CALLER_SUPPLIED_UNVERIFIED'
 
     def to_dict(self):
         record=asdict(self);record['reason_codes']=list(record['reason_codes']);return record
+
+
+def estimate_motion(times, distances, previous_filtered=0.0):
+    """Raw OLS, legacy filtered velocity, and directional evidence are independent.
+
+    Zero after displacement/deadband filtering is never stationary evidence.
+    Mixed window directions withhold confirmation, including an EMA-lag reversal.
+    No bound on distance error is available to certify noisy/exact stationarity.
+    """
+    if len(times)<2:
+        return math.nan, 0.0, 'UNKNOWN', 'INSUFFICIENT_HISTORY'
+    if any(not math.isfinite(x) for x in [*times,*distances]) or any(b<=a for a,b in zip(times,times[1:])):
+        return math.nan, 0.0, 'UNKNOWN', 'INVALID_MEASUREMENT_TIME'
+    ts=[t-times[0] for t in times]; tm=sum(ts)/len(ts); dm=sum(distances)/len(distances)
+    denom=sum((t-tm)**2 for t in ts)
+    if denom<=1e-9:
+        return math.nan, 0.0, 'UNKNOWN', 'UNDERDETERMINED_TIME'
+    raw=-sum((t-tm)*(d-dm) for t,d in zip(ts,distances))/denom
+    if not math.isfinite(raw):
+        return math.nan, 0.0, 'UNKNOWN', 'NONFINITE_ESTIMATE'
+    if len(ts)<3:
+        return raw, 0.0, 'UNKNOWN', 'INSUFFICIENT_HISTORY'
+    net=distances[0]-distances[-1]; spread=max(distances)-min(distances)
+    if spread<config.MOTION_DISP_THRESHOLD_CM or abs(net)<config.MIN_NET_DISPLACEMENT_CM:
+        return raw, 0.0, 'UNKNOWN', 'BELOW_DISPLACEMENT_CONFIRMATION'
+    filtered=raw if previous_filtered==0 else config.VELOCITY_SMOOTHING*raw+(1-config.VELOCITY_SMOOTHING)*previous_filtered
+    if not math.isfinite(filtered):
+        return raw, 0.0, 'UNKNOWN', 'NONFINITE_ESTIMATE'
+    if abs(filtered)<config.VZ_DEADBAND_CM_S:
+        filtered=0.0
+    steps=[a-b for a,b in zip(distances,distances[1:])]
+    if any(s>0 for s in steps) and any(s<0 for s in steps):
+        return raw, filtered, 'UNKNOWN', 'DIRECTION_REVERSAL_OR_NOISE'
+    if raw>=config.VZ_MIN_APPROACH_CM_S and filtered>=config.VZ_MIN_APPROACH_CM_S and net>=config.MIN_NET_DISPLACEMENT_CM:
+        return raw, filtered, 'CLOSING', 'CONFIRMED_CLOSING_TREND'
+    if raw<=-config.VZ_MIN_APPROACH_CM_S and filtered<=-config.VZ_MIN_APPROACH_CM_S and net<=-config.MIN_NET_DISPLACEMENT_CM:
+        return raw, filtered, 'NONCLOSING', 'CONFIRMED_RECEDING_TREND'
+    return raw, filtered, 'UNKNOWN', 'BELOW_VELOCITY_CONFIRMATION'
 
 
 def swept_aabb(body_min,body_max,obstacle_min,obstacle_max,velocity,horizon,

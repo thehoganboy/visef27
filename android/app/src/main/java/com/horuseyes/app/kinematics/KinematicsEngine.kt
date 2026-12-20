@@ -90,7 +90,8 @@ internal class TrackedObstacle(
     val historyD = ArrayDeque<Float>()
     var missingCount: Int = 0
     var smoothedVz: Float = 0f
-    var rawVz: Float = 0f
+    var rawVz: Float = Float.NaN
+    var motionEstimate = HazardPolicy.MotionEstimate()
     var deltaD: Float = 0f
     var deltaT: Float = 0f
     var approachConfirmCount: Int = 0
@@ -285,62 +286,11 @@ internal class LightweightCentroidTracker(
     }
 
     private fun calculateVz(trk: TrackedObstacle): Float {
-        val n = trk.historyT.size
-        if (n < 2) {
-            trk.rawVz = 0f
-            trk.smoothedVz = 0f
-            trk.deltaD = 0f
-            trk.deltaT = 0f
-            return 0f
-        }
-
-        val tList = trk.historyT.toList()
-        val dList = trk.historyD.toList()
-
-        val dt = (tList.last() - tList[n - 2]).coerceIn(0.010f, 1.200f)
-        val dd = dList.last() - dList[n - 2]
-        trk.deltaD = dd
-        trk.deltaT = dt
-
-        // ── Kiểm tra mốc dao động (Oscillation & Net Displacement) ──
-        val dMin = dList.minOrNull() ?: dList.last()
-        val dMax = dList.maxOrNull() ?: dList.last()
-        val oscillation = dMax - dMin
-        val netDisp = dList.first() - dList.last() // > 0: đang tiến lại gần
-
-        if (oscillation < Config.MOTION_DISP_THRESHOLD_CM || abs(netDisp) < Config.MIN_NET_DISPLACEMENT_CM) {
-            trk.rawVz = 0f
-            trk.smoothedVz = 0f
-            trk.approachConfirmCount = 0
-            return 0f
-        }
-
-        val tSpan = tList.last() - tList.first()
-        if(tSpan<=0 || !tSpan.isFinite()) return 0f
-        val tMean=tList.map { it-tList.first() }.average()
-        val dMean=dList.average()
-        var numerator=0.0;var denominator=0.0
-        for(i in tList.indices) {
-            val dt=tList[i]-tList.first()-tMean
-            numerator+=dt*(dList[i]-dMean);denominator+=dt*dt
-        }
-        val vzCalculated=if(denominator>1e-9) (-numerator/denominator).toFloat() else 0f
-        trk.rawVz = vzCalculated
-
-        val alpha = Config.VELOCITY_SMOOTHING
-        var vzSmooth = if (trk.smoothedVz == 0f) {
-            vzCalculated
-        } else {
-            alpha * vzCalculated + (1f - alpha) * trk.smoothedVz
-        }
-
-        if (abs(vzSmooth) < Config.VZ_DEADBAND_CM_S) {
-            vzSmooth = 0f
-        }
-
-        trk.smoothedVz = vzSmooth
-        return vzSmooth
+        val m=HazardPolicy.motion(trk.historyT.map { it.toDouble() },trk.historyD.toList(),trk.smoothedVz)
+        trk.motionEstimate=m;trk.rawVz=m.raw;trk.smoothedVz=m.filtered
+        return m.filtered
     }
+
 }
 
 /**
@@ -351,6 +301,7 @@ class KinematicsEngine {
 
     private var prevTimestamp: Float = 0f
     private var timeOrigin: Double? = null
+    private var lastMeasurement: Double? = null
     private var lastResult: KinematicsResult? = null
     private var prevDistCm: Float? = null
     private var prevPan: Float = 0f
@@ -364,14 +315,18 @@ class KinematicsEngine {
     private var lastEvasionDir = "NONE"
     private var dirHysteresisFrames = 0
 
-    fun compute(depthRes: DepthResult, timestamp: Double, motionObservable: Boolean = true): KinematicsResult {
+    fun compute(depthRes: DepthResult, timestamp: Double, motionObservable: Boolean = true, measurementTimestamp: Double? = null, measurementBasis: String = "CALLER_SUPPLIED_UNVERIFIED"): KinematicsResult {
         val previous = lastResult
         if (!timestamp.isFinite()) return previous ?: KinematicsResult(
             Float.NaN, Float.NaN, emptyMap(), "NONE", false, "UNKNOWN", emptyMap(), emptyMap(), emptyMap()
         )
         if (previous?.frameTimestamp?.let { timestamp <= it } == true) return previous
-        val origin = timeOrigin ?: timestamp.also { timeOrigin = it }
-        val now = (timestamp - origin).toFloat()
+        val measurement=measurementTimestamp ?: timestamp
+        val validMeasurement=measurement.isFinite() && (lastMeasurement?.let { measurement>it } ?: true)
+        val measurementGap=lastMeasurement?.let { validMeasurement && measurement-it>=Config.HEALTH_DEADLINE_SEC } ?: false
+        lastMeasurement=measurement.takeIf { it.isFinite() }
+        val origin = timeOrigin ?: (if(measurement.isFinite()) measurement else timestamp).also { timeOrigin = it }
+        val now = ((if(measurement.isFinite()) measurement else timestamp) - origin).toFloat()
         val dt = if (previous != null && now > prevTimestamp) {
             (now - prevTimestamp).coerceIn(0.010f, 1.200f)
         } else {
@@ -381,7 +336,7 @@ class KinematicsEngine {
         val secDists = depthRes.sectorDists
         val allObs = depthRes.allObstacles.filter { isRealObstacle(it) && ((it.distCm.isFinite() && it.distCm>0) || HazardPolicy.type(it.modeText)!="OBSTACLE") }
         val rotating=prevDistCm?.let { abs(depthRes.pan-prevPan)>0.15f && abs(depthRes.distCm-it)<10 } ?: false
-        if (!motionObservable || rotating || previous?.frameTimestamp?.let { timestamp-it>=Config.HEALTH_DEADLINE_SEC } == true) tracker.tracks.clear()
+        if (!validMeasurement || measurementGap || !motionObservable || rotating || previous?.frameTimestamp?.let { timestamp-it>=Config.HEALTH_DEADLINE_SEC } == true) tracker.tracks.clear()
         val metrics=allObs.filter { it.distCm.isFinite() && it.distCm>0 }
         for(o in allObs.filter { it !in metrics }) o.id=-(mapOf("DROP_OFF" to 1,"OVERHEAD" to 2,"SATURATION" to 3)[HazardPolicy.type(o.modeText)] ?: 4)
 
@@ -436,7 +391,7 @@ class KinematicsEngine {
                 val dList = trk.historyD.toList()
                 val osc = (dList.maxOrNull() ?: dList.last()) - (dList.minOrNull() ?: dList.last())
                 val netDisp = dList.first() - dList.last()
-                osc >= Config.MOTION_DISP_THRESHOLD_CM && netDisp >= Config.MIN_NET_DISPLACEMENT_CM && ovz >= Config.VZ_MIN_APPROACH_CM_S
+                osc >= Config.MOTION_DISP_THRESHOLD_CM && netDisp >= Config.MIN_NET_DISPLACEMENT_CM && ovz >= Config.VZ_MIN_APPROACH_CM_S && trk.motionEstimate.status=="CLOSING"
             } else false
 
             val isTrulyApproaching = if (trk != null) {
@@ -450,11 +405,11 @@ class KinematicsEngine {
             obsTtcs[o.id] = ottc
 
             // Phân loại mức độ đe dọa vật thể tĩnh vs động (Bản chất chuẩn xác từ Python)
-            val observed=trk!=null && reliableTime && trk.historyD.size>=3 && motionObservable && !rotating
-            val status=if(observed && ottc.isFinite()) "CLOSING" else if(observed && ovz<=0) "NONCLOSING" else "UNKNOWN"
+            val observed=validMeasurement && trk!=null && reliableTime && trk.historyD.size>=3 && motionObservable && !rotating
+            val status=if(observed && ottc.isFinite()) "CLOSING" else if(observed && trk?.motionEstimate?.status=="NONCLOSING") "NONCLOSING" else "UNKNOWN"
 
             val oLevel = HazardPolicy.classify(o.distCm,ottc,HazardPolicy.type(o.modeText),status)
-            evidence[o.id]=HazardPolicy.evidence(o,timestamp,ottc,ovz,status)
+            evidence[o.id]=HazardPolicy.evidence(o,timestamp,ottc,ovz,status,trk?.motionEstimate,measurement,measurementBasis)
             obsThreats[o.id] = oLevel
         }
 

@@ -74,10 +74,25 @@ class HazardTests(unittest.TestCase):
                 o=_he001_obstacle(1,f['distance_cm'],None)[0]
                 o.pan=f.get('pan',0);o.x=f['x'];o.bbox=(o.x-25,75,50,50)
                 scene=_he001_detection([o],scene_range=f['distance_cm'])
-                kin=engine.compute(scene,f['time_s'],i+1,0 if f['observable'] else 1)
+                kin=engine.compute(scene,f['time_s'],i+1,0 if f['observable'] else 1,
+                    measurement_timestamp=(f.get('measurement_time_s',f['time_s']) if f.get('measurement_time_s',f['time_s']) is not None else math.nan),measurement_timestamp_basis='SHARED_FIXTURE_SOURCE_TIME')
                 record=kin.hazard_evidence[o.id]
                 self.assertEqual(record['motion_status'],f['motion'],sequence['id'])
+                self.assertEqual(record['frame_timestamp_s'],f['time_s'])
+                self.assertEqual(record['measurement_timestamp_s'],f.get('measurement_time_s',f['time_s']))
+                for key,actual in [('raw_expected','raw_estimated_closing_velocity_cm_s'),('filtered_expected','filtered_closing_velocity_cm_s'),('ttc_expected','closing_time_s')]:
+                    if f.get(key) is not None: self.assertAlmostEqual(record[actual],f[key],delta=.001,msg=sequence['id'])
+                if f['motion']=='UNKNOWN': self.assertIsNone(record['relative_closing_velocity_cm_s'])
                 self.assertEqual(record['physical_level'],'NO_HAZARD_OBSERVED' if f['expected']=='SAFE' else f['expected'],sequence['id'])
+                if sequence['id']=='separate_source_and_health_clocks' and f['motion']=='CLOSING':
+                    from auditory_budget import AuditoryBudgetManager
+                    from system_health import SystemHealth
+                    h=SystemHealth(audio_enabled=False,clock=lambda:f['time_s'])
+                    h.camera_frame(1,f['time_s'])
+                    decision=AuditoryBudgetManager().coordinate(scene,kin)
+                    self.assertTrue(h.finish(h.begin(1,f['time_s']),decision))
+                    self.assertEqual(h.output().threat_level,'CRITICAL')
+                    self.assertEqual(h.output().hazard_evidence['frame_timestamp_s'],f['time_s'])
                 self.assertIs(kin,engine.compute(scene,f['time_s'],i+1))
 
     def test_actual_evidence_contract(self):

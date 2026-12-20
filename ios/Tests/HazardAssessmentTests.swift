@@ -71,11 +71,25 @@ final class HazardAssessmentTests: XCTestCase {
     let pan=(f["pan"] as? NSNumber)?.floatValue ?? 0
     let o=SingleObstacle(id:1,x:x,y:100,bbox:(x-25,75,50,50),pan:pan,proximity:0.6,distCM:z,modeText:"OBJECT",uncertaintyScore:.nan,isWall:false)
     let scene=ObstacleDetectionResult(x:x,y:100,bbox:o.bbox,pan:pan,proximity:0.6,distCM:z,modeText:"OBJECT",uncertaintyScore:.nan,isWall:false,sectorDists:["LEFT":350,"CENTER":350,"RIGHT":350],allObstacles:[o],isZeroLuxBlind:false,isOverheadHazard:false,isDropOffHazard:false,camWidth:800,camHeight:480)
-    let kin=engine.compute(obstacleResult:scene,frameId:UInt64(i+1),timestamp:at,aeSettleRemaining:observable ? 0:1)
+    let measurement=f["measurement_time_s"] is NSNull ? Double.nan:((f["measurement_time_s"] as? Double) ?? at)
+    let kin=engine.compute(obstacleResult:scene,frameId:UInt64(i+1),timestamp:at,aeSettleRemaining:observable ? 0:1,measurementTimestamp:measurement,measurementTimestampBasis:"SHARED_FIXTURE_SOURCE_TIME")
     let evidence=kin.hazardEvidence.values.first!
     XCTAssertEqual(evidence["motion_status"] as! String,f["motion"] as! String,sequence["id"] as! String)
+    XCTAssertEqual(evidence["frame_timestamp_s"] as! Double,at)
+    if measurement.isFinite { XCTAssertEqual(evidence["measurement_timestamp_s"] as! Double,measurement) } else { XCTAssertTrue(evidence["measurement_timestamp_s"] is NSNull) }
+    for (key,actual) in [("raw_expected","raw_estimated_closing_velocity_cm_s"),("filtered_expected","filtered_closing_velocity_cm_s"),("ttc_expected","closing_time_s")] {
+     if let expected=f[key] as? Double { XCTAssertEqual((evidence[actual] as! NSNumber).doubleValue,expected,accuracy:0.001,sequence["id"] as! String) }
+    }
+    if f["motion"] as! String=="UNKNOWN" { XCTAssertTrue(evidence["relative_closing_velocity_cm_s"] is NSNull) }
     let expected=f["expected"] as! String
     XCTAssertEqual(evidence["physical_level"] as! String,expected=="SAFE" ? "NO_HAZARD_OBSERVED":expected,sequence["id"] as! String)
+    if sequence["id"] as! String=="separate_source_and_health_clocks" && f["motion"] as! String=="CLOSING" {
+     let h=SystemHealth(audioEnabled:false,clock:{at})
+     XCTAssertTrue(h.cameraFrame(1,at))
+     let selected=AuditoryBudgetManager().coordinate(obstacleResult:scene,kinematicsResult:kin)
+     XCTAssertTrue(h.finish(h.begin(1,at)!,selected))
+     XCTAssertEqual(h.output().threatLevel,"CRITICAL");XCTAssertEqual(h.output().hazardEvidence["frame_timestamp_s"] as! Double,at)
+    }
     let repeated=engine.compute(obstacleResult:scene,frameId:UInt64(i+1),timestamp:at,aeSettleRemaining:0)
     XCTAssertEqual(repeated.frameTimestamp,kin.frameTimestamp)
    }

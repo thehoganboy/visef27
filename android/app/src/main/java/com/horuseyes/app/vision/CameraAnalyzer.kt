@@ -54,6 +54,7 @@ internal class CameraAnalyzer(
             if (timestamp <= 0 || timestamp <= lastSource) return
             sourceTimestamp.set(timestamp)
             lastTimestamp = timestamp
+            // Legacy capturedAt is callback arrival in the health clock, not exposure.
             val capturedAt = health.clock()
             val key = sequence.incrementAndGet()
             val rgba = image.planes.firstOrNull()
@@ -83,7 +84,7 @@ internal class CameraAnalyzer(
             val ae = androidx.camera.core.impl.CameraCaptureResults.retrieveCameraCaptureResult(image.imageInfo)?.aeState?.name
             stableAeFrames=if(ae=="CONVERGED" || ae=="LOCKED") stableAeFrames+1 else 0
             val exposureSettled=stableAeFrames>=Config.FLASH_AE_SETTLE_FRAMES
-            inferenceExecutor.execute { runInference(accepted, engine, input, frameFps, exposureSettled) }
+            inferenceExecutor.execute { runInference(accepted, engine, input, frameFps, exposureSettled, timestamp/1e9) }
         } catch (failure: Exception) {
             ticket?.let { health.finish(it, error = "INFERENCE_ERROR") }
             android.util.Log.e("CameraAnalyzer", "Frame preparation failed", failure)
@@ -92,7 +93,7 @@ internal class CameraAnalyzer(
         }
     }
 
-    private fun runInference(ticket: Ticket, engine: DepthEngine, input: Bitmap, fps: Float, motionObservable: Boolean) {
+    private fun runInference(ticket: Ticket, engine: DepthEngine, input: Bitmap, fps: Float, motionObservable: Boolean, measurementTime: Double) {
         try {
             if (!health.canComplete(ticket)) return
             if (research) {
@@ -118,7 +119,7 @@ internal class CameraAnalyzer(
                 budget = AuditoryBudgetManager()
                 generation = ticket.generation
             }
-            val motion = kinematics.compute(depth, ticket.capturedAt,motionObservable)
+            val motion = kinematics.compute(depth, ticket.capturedAt,motionObservable,measurementTime,"CAMERAX_IMAGE_TIMESTAMP")
             val decision = budget.coordinate(depth, motion)
             if (health.finish(ticket, decision)) {
                 onTelemetry(Telemetry(ticket.key, depth, motion, decision, fps,

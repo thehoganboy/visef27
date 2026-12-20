@@ -10,7 +10,7 @@ def summarize(data):
     output={}
     for split in ('GT_EVIDENCE','PREDICTED_EVIDENCE'):
         output[split]={}
-        for version in ('B0','B1','B2','B3'):
+        for version in data['summary'][split]:
             rows=[r for r in data['rows'] if r['split']==split and r['version']==version]
             cases=[]
             for name in sorted({r['scenario'] for r in rows}):
