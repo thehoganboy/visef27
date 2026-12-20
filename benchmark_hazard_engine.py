@@ -104,11 +104,18 @@ def main():
     prediction_flag=True if observed else False if decision.threat_level=='SAFE' else None
     status=decision.threat_level
     if version in ('B2','B3'):
-     if split=='PREDICTED_EVIDENCE' or not metadata['geometry_applicable']:
+     history=state.setdefault('geometry_history',[])
+     history.append((t,center.copy()))
+     if len(history)>config.MOTION_HISTORY_LEN: history.pop(0)
+     if split=='PREDICTED_EVIDENCE' or not metadata['geometry_applicable'] or len(history)<3:
       prediction_flag=None; status='UNAVAILABLE_UNVERIFIED_3D_BOUNDS'
      else:
       error=[.15]*3 if version=='B3' else [0]*3; v_error=[.04]*3 if version=='B3' else [0]*3
-      geom=swept_aabb(metadata['body_min_m'],metadata['body_max_m'],(center-size/2).tolist(),(center+size/2).tolist(),velocity.tolist(),metadata['prediction_horizon_s'],error,v_error,metadata['parameter_provenance'])
+      # Estimate all velocity components from the same supplied pose history;
+      # never give geometry an instantaneous oracle-velocity advantage at frame 0.
+      ht=np.array([p[0]-history[0][0] for p in history]); hp=np.array([p[1] for p in history])
+      dt=ht-ht.mean(); estimated_v=np.sum(dt[:,None]*(hp-hp.mean(axis=0)),axis=0)/float(dt@dt)
+      geom=swept_aabb(metadata['body_min_m'],metadata['body_max_m'],(center-size/2).tolist(),(center+size/2).tolist(),estimated_v.tolist(),metadata['prediction_horizon_s'],error,v_error,metadata['parameter_provenance'])
       prediction_flag=geom['status']=='POSSIBLE_INTERSECTION' if geom['status']!='UNAVAILABLE' else None; status=geom['status']
     elapsed=(time.perf_counter_ns()-start)/1e6
     rows.append(dict(split=split,version=version,case_id=metadata['case_id'],scenario=metadata['scenario'],time_s=t,gt_event_s=event,gt_hazard=truth,prediction=prediction_flag,status=status,engine_ms=elapsed,detector_ms=detector_ms,model_total_ms=prediction.latency_ms["total"] if split=="PREDICTED_EVIDENCE" else None,
