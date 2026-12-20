@@ -21,7 +21,7 @@ object HazardPolicy {
    "relative_closing_velocity_cm_s" to v.takeIf { it.isFinite() && motion!="UNKNOWN" },"motion_status" to motion,
    "closing_time_s" to ttc.takeIf { it.isFinite() && it>=0 },"closing_status" to if(ttc.isFinite() && ttc>=0) "CLOSING" else if(motion=="NONCLOSING" && ttc==Float.POSITIVE_INFINITY) "NONCLOSING" else "UNKNOWN",
    "geometric_collision_time_s" to null,"geometry_applicability" to "UNVERIFIED",
-   "position_extent" to mapOf("image_bbox_xywh" to listOf(o.bbox.left,o.bbox.top,o.bbox.width(),o.bbox.height()),"pan" to o.pan),
+   "position_extent" to mapOf("image_bbox_xywh" to listOf(o.bbox.left,o.bbox.top,o.bbox.width(),o.bbox.height()),"pan" to o.pan.takeIf { it.isFinite() }),
    "path_overlap" to "UNKNOWN","hazard_type" to type(o.modeText),"numerical_validity" to if(metric) "VALID" else if(type(o.modeText)!="OBSTACLE") "NONMETRIC" else "INVALID",
    "visual_observability" to "OBSERVABLE","calibration_trust" to "UNVERIFIED","motion_uncertainty" to "UNKNOWN",
    "uncertainty_provenance" to "NOT_QUANTIFIED","physical_level" to if(level=="SAFE") "NO_HAZARD_OBSERVED" else level,

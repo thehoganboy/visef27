@@ -83,6 +83,10 @@ final class HazardAssessmentTests: XCTestCase {
   XCTAssertEqual(HazardPolicy.classify(Config.distWarningCM,.nan),"UNKNOWN")
   XCTAssertEqual(HazardPolicy.classify(300,Config.ttcCritical),"CRITICAL")
   XCTAssertEqual(HazardPolicy.classify(300,Config.ttcWarning),"WARNING")
+  let unknownPan=SingleObstacle(id:8,x:40,y:30,bbox:(20,15,40,30),pan:.nan,proximity:1,distCM:35,modeText:"OBJECT",uncertaintyScore:.nan,isWall:false)
+  let record=HazardPolicy.evidence(unknownPan,1)
+  XCTAssertTrue(JSONSerialization.isValidJSONObject(record))
+  XCTAssertTrue((record["position_extent"] as! [String:Any])["pan"] is NSNull)
  }
 
 }

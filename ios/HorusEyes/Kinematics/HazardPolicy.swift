@@ -25,7 +25,7 @@ enum HazardPolicy {
    "relative_closing_velocity_cm_s":optional(v.isFinite && motion != "UNKNOWN" ? v:nil),"motion_status":motion,
    "closing_time_s":optional(ttc.isFinite && ttc>=0 ? ttc:nil),"closing_status":ttc.isFinite && ttc>=0 ? "CLOSING":motion=="NONCLOSING" && ttc == .infinity ? "NONCLOSING":"UNKNOWN",
    "geometric_collision_time_s":NSNull(),"geometry_applicability":"UNVERIFIED",
-   "position_extent":["image_bbox_xywh":[o.bbox.x,o.bbox.y,o.bbox.w,o.bbox.h],"pan":o.pan],
+   "position_extent":["image_bbox_xywh":[o.bbox.x,o.bbox.y,o.bbox.w,o.bbox.h],"pan":optional(o.pan.isFinite ? o.pan:nil)],
    "path_overlap":"UNKNOWN","hazard_type":type(o.modeText),"numerical_validity":metric ? "VALID":type(o.modeText) != "OBSTACLE" ? "NONMETRIC":"INVALID",
    "visual_observability":"OBSERVABLE","calibration_trust":"UNVERIFIED","motion_uncertainty":"UNKNOWN",
    "uncertainty_provenance":"NOT_QUANTIFIED","physical_level":level=="SAFE" ? "NO_HAZARD_OBSERVED":level,

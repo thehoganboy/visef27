@@ -84,6 +84,10 @@ class HazardAssessmentTest {
   assertEquals("UNKNOWN",HazardPolicy.classify(com.horuseyes.app.Config.DIST_WARNING_CM,Float.NaN))
   assertEquals("CRITICAL",HazardPolicy.classify(300f,com.horuseyes.app.Config.TTC_CRITICAL))
   assertEquals("WARNING",HazardPolicy.classify(300f,com.horuseyes.app.Config.TTC_WARNING))
+  val unknownPan=com.horuseyes.app.vision.Obstacle(8,40,30,android.graphics.Rect(20,15,60,45),Float.NaN,35f,1f,Float.NaN,modeText="OBJECT")
+  val record=HazardPolicy.evidence(unknownPan,1.0)
+  org.junit.Assert.assertNull((record["position_extent"] as Map<*,*>)["pan"])
+  com.google.gson.GsonBuilder().serializeNulls().create().toJson(record)
  }
 
 }
