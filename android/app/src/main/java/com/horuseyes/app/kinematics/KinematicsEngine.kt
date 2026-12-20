@@ -302,6 +302,7 @@ class KinematicsEngine {
     private var prevTimestamp: Float = 0f
     private var timeOrigin: Double? = null
     private var lastMeasurement: Double? = null
+    private var lastMeasurementBasis: String? = null
     private var lastResult: KinematicsResult? = null
     private var prevDistCm: Float? = null
     private var prevPan: Float = 0f
@@ -321,12 +322,15 @@ class KinematicsEngine {
             Float.NaN, Float.NaN, emptyMap(), "NONE", false, "UNKNOWN", emptyMap(), emptyMap(), emptyMap()
         )
         if (previous?.frameTimestamp?.let { timestamp <= it } == true) return previous
-        val measurement=measurementTimestamp ?: timestamp
+        val measurement=measurementTimestamp ?: Double.NaN
+        val timebaseChanged=lastMeasurementBasis?.let { it!=measurementBasis } ?: false
+        if(timebaseChanged) { lastMeasurement=null; timeOrigin=null }
+        lastMeasurementBasis=measurementBasis
         val validMeasurement=measurement.isFinite() && (lastMeasurement?.let { measurement>it } ?: true)
         val measurementGap=lastMeasurement?.let { validMeasurement && measurement-it>=Config.HEALTH_DEADLINE_SEC } ?: false
-        lastMeasurement=measurement.takeIf { it.isFinite() }
-        val origin = timeOrigin ?: (if(measurement.isFinite()) measurement else timestamp).also { timeOrigin = it }
-        val now = ((if(measurement.isFinite()) measurement else timestamp) - origin).toFloat()
+        if(validMeasurement) lastMeasurement=measurement
+        val origin = timeOrigin ?: (if(validMeasurement) measurement.also { timeOrigin=it } else 0.0)
+        val now = if(validMeasurement) (measurement-origin).toFloat() else 0f
         val dt = if (previous != null && now > prevTimestamp) {
             (now - prevTimestamp).coerceIn(0.010f, 1.200f)
         } else {
@@ -336,12 +340,12 @@ class KinematicsEngine {
         val secDists = depthRes.sectorDists
         val allObs = depthRes.allObstacles.filter { isRealObstacle(it) && ((it.distCm.isFinite() && it.distCm>0) || HazardPolicy.type(it.modeText)!="OBSTACLE") }
         val rotating=prevDistCm?.let { abs(depthRes.pan-prevPan)>0.15f && abs(depthRes.distCm-it)<10 } ?: false
-        if (!validMeasurement || measurementGap || !motionObservable || rotating || previous?.frameTimestamp?.let { timestamp-it>=Config.HEALTH_DEADLINE_SEC } == true) tracker.tracks.clear()
+        if (timebaseChanged || !validMeasurement || measurementGap || !motionObservable || rotating || previous?.frameTimestamp?.let { timestamp-it>=Config.HEALTH_DEADLINE_SEC } == true) tracker.tracks.clear()
         val metrics=allObs.filter { it.distCm.isFinite() && it.distCm>0 }
         for(o in allObs.filter { it !in metrics }) o.id=-(mapOf("DROP_OFF" to 1,"OVERHEAD" to 2,"SATURATION" to 3)[HazardPolicy.type(o.modeText)] ?: 4)
 
         // Cập nhật Centroid Tracker
-        val obsVzs = tracker.update(metrics, now)
+        val obsVzs = if(validMeasurement) tracker.update(metrics, now) else emptyMap<Int,Float>()
 
         val currDist = depthRes.distCm
         val currPan = depthRes.pan

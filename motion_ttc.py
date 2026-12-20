@@ -357,8 +357,7 @@ class KinematicsEngine:
         """
         Tính toán TTC, vận tốc tiếp cận và hướng né an toàn từ kết quả depth.
         Health/retention uses timestamp. Motion uses measurement_timestamp, with
-        separately declared provenance; None is the legacy caller-supplied clock,
-        NaN explicitly means unavailable source time. Neither is called exposure time.
+        separately declared provenance; None/NaN mean unavailable source time and never enter motion history. Neither is called exposure time.
         """
         # Bỏ qua frame trùng lặp (Frame-ID Deduplication hoặc Timestamp không đổi)
         is_dup_frame = (frame_id is not None and frame_id == self.prev_frame_id)
@@ -369,11 +368,13 @@ class KinematicsEngine:
             return self.last_result
 
         now = timestamp  # Health/retention clock; never substituted for a camera exposure time.
-        measurement = timestamp if measurement_timestamp is None else measurement_timestamp
-        previous_measurement = getattr(self, '_measurement_last', None)
+        measurement = math.nan if measurement_timestamp is None else measurement_timestamp
+        timebase_changed = getattr(self, '_measurement_basis', measurement_timestamp_basis) != measurement_timestamp_basis
+        previous_measurement = None if timebase_changed else getattr(self, '_measurement_last', None)
         measurement_valid = math.isfinite(measurement) and (previous_measurement is None or measurement>previous_measurement)
         measurement_gap = measurement_valid and previous_measurement is not None and measurement-previous_measurement>=config.HEALTH_DEADLINE_SEC
-        self._measurement_last = measurement if math.isfinite(measurement) else None
+        if measurement_valid: self._measurement_last = measurement
+        elif timebase_changed: self._measurement_last = None
         self._measurement_time = measurement if math.isfinite(measurement) else None
         self._measurement_basis = measurement_timestamp_basis
         if self.last_result is not None and now > self.prev_timestamp:
@@ -390,10 +391,10 @@ class KinematicsEngine:
         # The health freshness deadline is also the maximum reusable motion gap.
         degraded = (not measurement_valid or not obs_res.is_valid or obs_res.quality_state!='OBSERVABLE' or ae_settle_counter>0)
         rotation_suspected = self.prev_dist_cm is not None and abs(obs_res.pan-self.prev_pan)>.15 and abs(obs_res.dist_cm-self.prev_dist_cm)<10
-        if degraded or measurement_gap or rotation_suspected or (self.last_result is not None and now-self.prev_timestamp>=config.HEALTH_DEADLINE_SEC):
+        if degraded or timebase_changed or measurement_gap or rotation_suspected or (self.last_result is not None and now-self.prev_timestamp>=config.HEALTH_DEADLINE_SEC):
             self.tracker.tracks.clear()
         metrics=[o for o in all_obs if math.isfinite(o.dist_cm) and o.dist_cm>0]
-        obs_vzs = self.tracker.update(metrics, measurement if math.isfinite(measurement) else now, freeze_vz=freeze_vz)
+        obs_vzs = self.tracker.update(metrics, measurement, freeze_vz=freeze_vz) if measurement_valid else {}
         for o in all_obs:
             if o not in metrics: o.id=-({'DROP_OFF':1,'OVERHEAD':2,'SATURATION':3}.get(hazard_type(o.mode_text),4))
         self._frame_obstacles=all_obs

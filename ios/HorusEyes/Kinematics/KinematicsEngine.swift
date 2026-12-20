@@ -36,6 +36,7 @@ final class KinematicsEngine {
     private var tracks: [Int: Track] = [:]
     private var nextID = 1
     private var lastFrameID: UInt64?
+    private var lastMeasurementBasis: String?
     private var lastMeasurement: Double?
     private var cached: KinematicsResult?
 
@@ -54,14 +55,17 @@ final class KinematicsEngine {
         if let previous = cached, let at = previous.frameTimestamp,
             timestamp <= at || lastFrameID.map({ frameId <= $0 }) == true { return previous }
         lastFrameID = frameId
-        let measurement=measurementTimestamp ?? timestamp
+        let measurement=measurementTimestamp ?? Double.nan
+        let timebaseChanged=lastMeasurementBasis.map({$0 != measurementTimestampBasis}) ?? false
+        if timebaseChanged { lastMeasurement=nil }
+        lastMeasurementBasis=measurementTimestampBasis
         let validMeasurement=measurement.isFinite && lastMeasurement.map({measurement>$0}) != false
         let measurementGap=lastMeasurement.map({validMeasurement && measurement-$0>=Config.healthDeadline}) ?? false
-        lastMeasurement=measurement.isFinite ? measurement:nil
+        if validMeasurement { lastMeasurement=measurement }
 
         let motionObservable=aeSettleRemaining==0 && obstacleResult.qualityState=="OBSERVABLE" && obstacleResult.isValid
         let rotating=cached?.trackedObstacles.first.map { abs($0.pan-obstacleResult.pan)>0.15 && abs($0.distCM-obstacleResult.distCM)<10 } ?? false
-        if !validMeasurement || measurementGap || !motionObservable || rotating || cached?.frameTimestamp.map({timestamp-$0>=Config.healthDeadline}) == true { tracks.removeAll() }
+        if timebaseChanged || !validMeasurement || measurementGap || !motionObservable || rotating || cached?.frameTimestamp.map({timestamp-$0>=Config.healthDeadline}) == true { tracks.removeAll() }
         let observations = obstacleResult.allObstacles.filter { isRealObstacle($0) }
 
         // Global greedy centroid/IoU assignment, independent of detection rank IDs.
@@ -114,8 +118,10 @@ final class KinematicsEngine {
             track.obstacle = obstacle
             if track.missing>0 { track.times.removeAll();track.distances.removeAll();track.velocity=0 }
             track.missing = 0
-            track.times.append(measurement.isFinite ? measurement:timestamp)
-            track.distances.append(obstacle.distCM)
+            if validMeasurement {
+                track.times.append(measurement)
+                track.distances.append(obstacle.distCM)
+            }
             if track.times.count > Config.motionHistoryLen {
                 track.times.removeFirst()
                 track.distances.removeFirst()

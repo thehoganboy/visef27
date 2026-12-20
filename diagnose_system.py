@@ -60,7 +60,7 @@ def test_scenario_01_clear_corridor(depth_est, kin_engine, budget_mgr):
 
     t_now = time.perf_counter()
     obs_res = depth_est.detect_obstacle(mock_norm, mock_raw)
-    kin_res = kin_engine.compute(obs_res, t_now)
+    kin_res = kin_engine.compute(obs_res, t_now, measurement_timestamp=t_now)
     decision = budget_mgr.coordinate(obs_res, kin_res)
 
     print(f"  [Output] is_active={decision.is_active}, cue_mode='{decision.cue_mode}', "
@@ -89,7 +89,7 @@ def test_scenario_02_lens_saturation(depth_est, kin_engine, budget_mgr, audio_en
     mock_norm_800 = np.full((h, w), 200, dtype=np.uint8)
     t_now = time.perf_counter()
     obs_res_800 = depth_est.detect_obstacle(mock_norm_800, mock_raw_800)
-    decision_800 = budget_mgr.coordinate(obs_res_800, kin_engine.compute(obs_res_800, t_now))
+    decision_800 = budget_mgr.coordinate(obs_res_800, kin_engine.compute(obs_res_800, t_now, measurement_timestamp=t_now))
 
     assert obs_res_800.mode_text == "CRITICAL_SATURATED", f"Lỗi 2A: nhận '{obs_res_800.mode_text}'"
     assert decision_800.is_active is True, "Lỗi 2A: không kích hoạt cảnh báo"
@@ -100,7 +100,7 @@ def test_scenario_02_lens_saturation(depth_est, kin_engine, budget_mgr, audio_en
     mock_raw_1200 = np.full((h, w), 1200.0, dtype=np.float32)
     mock_norm_1200 = np.full((h, w), 255, dtype=np.uint8)
     obs_res_1200 = depth_est.detect_obstacle(mock_norm_1200, mock_raw_1200)
-    decision_1200 = budget_mgr.coordinate(obs_res_1200, kin_engine.compute(obs_res_1200, t_now + 0.05))
+    decision_1200 = budget_mgr.coordinate(obs_res_1200, kin_engine.compute(obs_res_1200, t_now + 0.05, measurement_timestamp=t_now + 0.05))
     audio_engine.update_state(decision_1200)
     beep_interval = audio_engine.get_current_beep_interval()
 
@@ -128,7 +128,7 @@ def test_scenario_03_thin_obstacle_survival(depth_est, kin_engine, budget_mgr):
 
     t_now = time.perf_counter()
     obs_res = depth_est.detect_obstacle(mock_norm, mock_raw)
-    kin_res = kin_engine.compute(obs_res, t_now)
+    kin_res = kin_engine.compute(obs_res, t_now, measurement_timestamp=t_now)
     decision = budget_mgr.coordinate(obs_res, kin_res)
 
     print(f"  [Output] Detected Obstacles: {len(obs_res.all_obstacles)} | Dist: {decision.dist_cm:.1f}cm | "
@@ -188,7 +188,7 @@ def test_scenario_05_specular_white_wall(depth_est, kin_engine, budget_mgr):
 
     t_now = time.perf_counter()
     obs_res = depth_est.detect_obstacle(mock_norm, mock_raw, frame_bgr=white_rgb)
-    kin_res = kin_engine.compute(obs_res, t_now)
+    kin_res = kin_engine.compute(obs_res, t_now, measurement_timestamp=t_now)
     decision = budget_mgr.coordinate(obs_res, kin_res)
 
     assert obs_res.is_valid and decision.evidence_state == "CURRENT"
@@ -228,7 +228,7 @@ def test_scenario_06a_stationary_camera_stationary_obstacle(budget_mgr):
             sector_dists={"LEFT": 250.0, "CENTER": 90.0, "RIGHT": 250.0},
             all_obstacles=[obs]
         )
-        kin_res = kin_engine.compute(res_i, t_i)
+        kin_res = kin_engine.compute(res_i, t_i, measurement_timestamp=t_i)
 
     vz = kin_res.primary_velocity_z
     ttc = kin_res.primary_ttc
@@ -263,7 +263,7 @@ def test_scenario_06b_stationary_camera_approaching_obstacle(budget_mgr):
             sector_dists={"LEFT": 250.0, "CENTER": d_i, "RIGHT": 250.0},
             all_obstacles=[obs]
         )
-        kin_res = kin_engine.compute(res_i, t_i)
+        kin_res = kin_engine.compute(res_i, t_i, measurement_timestamp=t_i)
 
     print(f"  [Output 6B] vz={kin_res.primary_velocity_z:.1f}cm/s | ttc={kin_res.primary_ttc:.2f}s | threat={kin_res.threat_level}")
     assert kin_res.primary_velocity_z >= 50.0, f"LỖI 6B: Vận tốc tiếp cận phải >= 50cm/s, nhận {kin_res.primary_velocity_z}"
@@ -294,7 +294,7 @@ def test_scenario_06c_moving_camera_stationary_obstacle(budget_mgr):
             sector_dists={"LEFT": 250.0, "CENTER": d_i, "RIGHT": 250.0},
             all_obstacles=[obs]
         )
-        kin_res = kin_engine.compute(res_i, t_i)
+        kin_res = kin_engine.compute(res_i, t_i, measurement_timestamp=t_i)
 
     print(f"  [Output 6C] v_rel={kin_res.primary_velocity_z:.1f}cm/s | ttc={kin_res.primary_ttc:.2f}s")
     assert kin_res.primary_velocity_z >= 40.0, f"LỖI 6C: Phải ghi nhận vận tốc tiếp cận tương đối, nhận {kin_res.primary_velocity_z}"
@@ -324,7 +324,7 @@ def test_scenario_06d_rotating_camera_stationary_obstacle(budget_mgr):
             sector_dists={"LEFT": 150.0, "CENTER": 150.0, "RIGHT": 150.0},
             all_obstacles=[obs]
         )
-        kin_res = kin_engine.compute(res_i, t_i)
+        kin_res = kin_engine.compute(res_i, t_i, measurement_timestamp=t_i)
 
     print(f"  [Output 6D] vz={kin_res.primary_velocity_z:.1f}cm/s | ttc={kin_res.primary_ttc}")
     assert abs(kin_res.primary_velocity_z) < 25.0, f"LỖI 6D: Xoay camera tạo vận tốc z giả {kin_res.primary_velocity_z}cm/s!"
@@ -354,7 +354,7 @@ def test_scenario_07_critical_preemption(budget_mgr):
         sector_dists={"LEFT": 110.0, "CENTER": 200.0, "RIGHT": 200.0},
         all_obstacles=[obs_locked]
     )
-    k_res_lock = kin_engine.compute(res_lock, time.perf_counter())
+    k_res_lock = kin_engine.compute(res_lock, time.perf_counter(), measurement_timestamp=time.perf_counter())
     dec_lock = budget_mgr.coordinate(res_lock, k_res_lock)
     assert dec_lock.active_obstacle_id == 1, "Setup: Vật #1 phải đang giữ stream active!"
 
@@ -371,7 +371,7 @@ def test_scenario_07_critical_preemption(budget_mgr):
         sector_dists={"LEFT": 110.0, "CENTER": 150.0, "RIGHT": 30.0},
         all_obstacles=[obs_locked, obs_crit]
     )
-    k_res_crit = kin_engine.compute(res_crit, time.perf_counter() + 0.033)
+    k_res_crit = kin_engine.compute(res_crit, time.perf_counter() + 0.033, measurement_timestamp=time.perf_counter() + 0.033)
     k_res_crit.obstacle_ttcs[2] = 0.60
     k_res_crit.obstacle_vzs[2] = 50.0
 
@@ -421,7 +421,7 @@ def test_scenario_08_anti_thrashing_and_hysteresis(budget_mgr):
             sector_dists={"LEFT": 52.0, "CENTER": 150.0, "RIGHT": 50.0},
             all_obstacles=[o1, o2]
         )
-        kin_res = kin_engine.compute(res, t_curr)
+        kin_res = kin_engine.compute(res, t_curr, measurement_timestamp=t_curr)
         kin_res.obstacle_ttcs[1] = 1.05 + jitter_1 * 0.01
         kin_res.obstacle_ttcs[2] = 1.00 + jitter_2 * 0.01
 
@@ -467,7 +467,7 @@ def test_scenario_09_sector_p20_rejection(depth_est, kin_engine, budget_mgr):
 
     t_now = time.perf_counter()
     obs_res = depth_est.detect_obstacle(mock_norm, mock_raw)
-    kin_res = kin_engine.compute(obs_res, t_now)
+    kin_res = kin_engine.compute(obs_res, t_now, measurement_timestamp=t_now)
     decision = budget_mgr.coordinate(obs_res, kin_res)
 
     print(f"  [Output] Sector Dists: Left={obs_res.sector_dists['LEFT']:.1f}cm, Right={obs_res.sector_dists['RIGHT']:.1f}cm")
@@ -516,7 +516,7 @@ def test_scenario_10_false_evasion_immunity(budget_mgr):
             dist_cm=d_i, mode_text="WARNING", uncertainty_score=0.10, is_wall=False,
             sector_dists={"LEFT": 180.0, "CENTER": d_i, "RIGHT": 180.0}, all_obstacles=[obs_i]
         )
-        kin_out = kin.compute(res_i, t_i, frame_id=i + 1)
+        kin_out = kin.compute(res_i, t_i, frame_id=i + 1, measurement_timestamp=t_i)
         dec_out = budget_mgr.coordinate(res_i, kin_out)
 
     print(f"  [Output Frame 5] is_evading={kin_out.is_evading}, volume_factor={dec_out.volume_factor:.2f}, dist={dec_out.dist_cm:.1f}cm")
@@ -553,7 +553,7 @@ def test_scenario_11_zero_lux_auto_flash(audio_engine):
         sector_dists={"LEFT": 200.0, "CENTER": 100.0, "RIGHT": 200.0},
         all_obstacles=[SingleObstacle(id=1, x=320, y=240, bbox=(280, 200, 80, 80), pan=0.0, proximity=0.5, dist_cm=100.0, mode_text="WARNING", uncertainty_score=0.1, is_wall=False)]
     )
-    k0 = kin.compute(obs0, time.perf_counter(), frame_id=1)
+    k0 = kin.compute(obs0, time.perf_counter(), frame_id=1, measurement_timestamp=time.perf_counter())
 
     obs_flash_spike = ObstacleDetectionResult(
         x=320, y=240, bbox=(280, 200, 80, 80), pan=0.0, proximity=dist_to_proximity(30.0), dist_cm=30.0,
@@ -561,7 +561,7 @@ def test_scenario_11_zero_lux_auto_flash(audio_engine):
         sector_dists={"LEFT": 200.0, "CENTER": 30.0, "RIGHT": 200.0},
         all_obstacles=[SingleObstacle(id=1, x=320, y=240, bbox=(280, 200, 80, 80), pan=0.0, proximity=1.0, dist_cm=30.0, mode_text="WARNING", uncertainty_score=0.1, is_wall=False)]
     )
-    k_settle = kin.compute(obs_flash_spike, time.perf_counter() + 0.033, frame_id=2, ae_settle_counter=light_stat["ae_settle_counter"])
+    k_settle = kin.compute(obs_flash_spike, time.perf_counter() + 0.033, frame_id=2, ae_settle_counter=light_stat["ae_settle_counter"], measurement_timestamp=time.perf_counter() + 0.033)
     assert k_settle.primary_velocity_z == k0.primary_velocity_z, "AE settle freeze thất bại: v_z bị vọt gai giả!"
     print("  [Output Bước 2] AE Settle Freeze: Chặn thành công gai vận tốc giả!")
 
@@ -700,7 +700,7 @@ def test_scenario_15_phone_rotation_and_coasting_persistence(budget_mgr):
             dist_cm=d_i, mode_text="WARNING", uncertainty_score=0.10, is_wall=False,
             sector_dists={"LEFT": 180.0, "CENTER": d_i, "RIGHT": 180.0}, all_obstacles=[obs_i]
         )
-        kin_out = kin.compute(res_i, t_i, frame_id=i + 1)
+        kin_out = kin.compute(res_i, t_i, frame_id=i + 1, measurement_timestamp=t_i)
         dec_out = budget_mgr.coordinate(res_i, kin_out)
         assert dec_out.volume_factor == 1.0, f"LỖI 15 (Frame {i+1}): volume_factor bị hạ ({dec_out.volume_factor}) khi chỉ xoay camera!"
 
@@ -711,7 +711,7 @@ def test_scenario_15_phone_rotation_and_coasting_persistence(budget_mgr):
         dist_cm=250.0, mode_text="NO_OBSTACLE_DETECTED (Unverified Path)", uncertainty_score=0.05,
         is_wall=False, sector_dists={"LEFT": 250.0, "CENTER": 250.0, "RIGHT": 250.0}, all_obstacles=[]
     )
-    kin_out_5 = kin.compute(empty_res, t_5, frame_id=5)
+    kin_out_5 = kin.compute(empty_res, t_5, frame_id=5, measurement_timestamp=t_5)
     dec_out_5 = budget_mgr.coordinate(empty_res, kin_out_5)
 
     print(f"  [Output Frame 5 Coasting] persistence={kin_out_5.hazard_persistence_active}, active={dec_out_5.is_active}, threat={dec_out_5.threat_level}")
@@ -747,11 +747,11 @@ def test_scenario_16_stationary_close_obstacle_at_30cm(depth_est, kin_engine, bu
     )
 
     # Repeated range, even after three samples, does not establish NONCLOSING.
-    kin.compute(res, t_now, frame_id=1)
-    first_motion = kin.compute(res, t_now + 0.05, frame_id=2)
+    kin.compute(res, t_now, frame_id=1, measurement_timestamp=t_now)
+    first_motion = kin.compute(res, t_now + 0.05, frame_id=2, measurement_timestamp=t_now + 0.05)
     assert first_motion.primary_dynamic_risk == "UNKNOWN"
     assert first_motion.threat_level == "CRITICAL"
-    kin_out = kin.compute(res, t_now + 0.10, frame_id=3)
+    kin_out = kin.compute(res, t_now + 0.10, frame_id=3, measurement_timestamp=t_now + 0.1)
     decision = budget_mgr.coordinate(res, kin_out)
 
     print(f"  [Output 16] static_risk='{kin_out.primary_static_risk}', dynamic_risk='{kin_out.primary_dynamic_risk}', threat='{kin_out.threat_level}', ttc={kin_out.primary_ttc}")
@@ -839,7 +839,7 @@ def test_scenario_18_timestamp_hazard_retention(budget_mgr):
         dist_cm=35.0, mode_text="CRITICAL (35.0cm)", uncertainty_score=0.10, is_wall=False,
         sector_dists={"LEFT": 150.0, "CENTER": 35.0, "RIGHT": 150.0}, all_obstacles=[obs]
     )
-    k1 = kin.compute(res, t_start, frame_id=1)
+    k1 = kin.compute(res, t_start, frame_id=1, measurement_timestamp=t_start)
     assert k1.threat_level == "CRITICAL", f"LỖI 18.1: Vật cản 35cm phải là CRITICAL, nhận {k1.threat_level}"
 
     # Frame 2 (t = 100.20s): Mất dấu hoàn toàn (all_obstacles = [])
@@ -848,24 +848,24 @@ def test_scenario_18_timestamp_hazard_retention(budget_mgr):
         dist_cm=250.0, mode_text="NO_OBSTACLE_DETECTED", uncertainty_score=0.05,
         is_wall=False, sector_dists={"LEFT": 250.0, "CENTER": 250.0, "RIGHT": 250.0}, all_obstacles=[]
     )
-    k2 = kin.compute(empty_res, t_start + 0.20, frame_id=2)
+    k2 = kin.compute(empty_res, t_start + 0.20, frame_id=2, measurement_timestamp=t_start + 0.2)
     print(f"  [Output 18 Coasting 0.2s] persistence={k2.hazard_persistence_active}, threat={k2.threat_level}, remaining={k2.coasting_time_remaining:.2f}s")
     assert k2.hazard_persistence_active is True, "LỖI 18.2: Phải kích hoạt coasting khi mất dấu ở 35cm!"
     assert k2.threat_level == "CRITICAL", f"LỖI 18.2: Mối nguy CRITICAL khi coasting TUYỆT ĐỐI KHÔNG được hạ cấp xuống WARNING, nhận {k2.threat_level}"
 
     # Frame 3 (t = 100.50s): Vẫn còn trong cửa sổ 0.60s
-    k3 = kin.compute(empty_res, t_start + 0.50, frame_id=3)
+    k3 = kin.compute(empty_res, t_start + 0.50, frame_id=3, measurement_timestamp=t_start + 0.5)
     assert k3.hazard_persistence_active is True, "LỖI 18.3: Vẫn phải coasting ở 0.50s!"
     assert k3.threat_level == "CRITICAL", "LỖI 18.3: Vẫn phải là CRITICAL!"
 
     # Frame 4 (t = 100.75s): Đã vượt quá 0.60s duration -> Coasting hết hạn an toàn
-    k4 = kin.compute(empty_res, t_start + 0.75, frame_id=4)
+    k4 = kin.compute(empty_res, t_start + 0.75, frame_id=4, measurement_timestamp=t_start + 0.75)
     print(f"  [Output 18 Expired 0.75s] persistence={k4.hazard_persistence_active}, threat={k4.threat_level}")
     assert k4.hazard_persistence_active is False, "LỖI 18.4: Coasting phải hết hạn sau 0.60s!"
     assert k4.threat_level == "UNKNOWN", f"LỖI 18.4: Mất dấu vật cản vẫn chưa xác nhận an toàn, nhận {k4.threat_level}"
 
     # Frame 5: Duplicate timestamp guard
-    k5 = kin.compute(empty_res, t_start + 0.75, frame_id=4)
+    k5 = kin.compute(empty_res, t_start + 0.75, frame_id=4, measurement_timestamp=t_start + 0.75)
     assert k5 == k4, "LỖI 18.5: Trùng timestamp phải trả về kết quả cached an toàn!"
 
     return True
@@ -898,7 +898,7 @@ def test_scenario_19_peripheral_corridor_candidate(budget_mgr):
         sector_dists={"LEFT": 250.0, "CENTER": 250.0, "RIGHT": 50.0}, all_obstacles=[obs]
     )
 
-    k_res = kin.compute(res, t_now, frame_id=1)
+    k_res = kin.compute(res, t_now, frame_id=1, measurement_timestamp=t_now)
     decision = budget_mgr.coordinate(res, k_res)
 
     print(f"  [Output 19 Peripheral] path_risk='{k_res.primary_path_risk}', threat='{k_res.threat_level}', evasion='{k_res.evasion_state}', vol={decision.volume_factor}")
@@ -950,7 +950,7 @@ def run_stress_test_500_cycles(depth_est, kin_engine, budget_mgr, audio_engine, 
         t1 = time.perf_counter()
 
         # T2: Kinematics
-        k_res = kin_engine.compute(o_res, t1, frame_id=frame_idx)
+        k_res = kin_engine.compute(o_res, t1, frame_id=frame_idx, measurement_timestamp=t1)
         t2 = time.perf_counter()
 
         # T3: Budget

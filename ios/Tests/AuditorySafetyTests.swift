@@ -138,7 +138,7 @@ final class AuditorySafetyTests: XCTestCase {
         }
         func process(_ observations: [SingleObstacle], _ at: Double, _ frame: UInt64) -> BudgetDecision {
             var result = scene(observations)
-            let kin = engine.compute(obstacleResult: result,frameId: frame,timestamp: at,aeSettleRemaining: 0)
+            let kin = engine.compute(obstacleResult: result,frameId: frame,timestamp: at,aeSettleRemaining: 0,measurementTimestamp:at)
             result.allObstacles = kin.trackedObstacles
             let decision = budget.coordinate(obstacleResult: result,kinematicsResult: kin)
             mailbox.publish(decision)
@@ -196,7 +196,7 @@ final class AuditorySafetyTests: XCTestCase {
             let approaching = obstacle(1,Float(150-i*6),pan: -0.5)
             let stationary = obstacle(2,35,pan: 0.5)
             final = engine.compute(obstacleResult: scene(i%2 == 0 ? [approaching,stationary] : [stationary,approaching]),
-                frameId: UInt64(i+1),timestamp: 100+Double(i)*0.05,aeSettleRemaining: 0)
+                frameId: UInt64(i+1),timestamp: 100+Double(i)*0.05,aeSettleRemaining: 0,measurementTimestamp:100+Double(i)*0.05)
             let a = final.trackedObstacles.first { $0.pan < 0 }!.id
             let b = final.trackedObstacles.first { $0.pan > 0 }!.id
             if i == 0 { firstID = a; secondID = b }

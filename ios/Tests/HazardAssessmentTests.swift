@@ -72,7 +72,7 @@ final class HazardAssessmentTests: XCTestCase {
     let o=SingleObstacle(id:1,x:x,y:100,bbox:(x-25,75,50,50),pan:pan,proximity:0.6,distCM:z,modeText:"OBJECT",uncertaintyScore:.nan,isWall:false)
     let scene=ObstacleDetectionResult(x:x,y:100,bbox:o.bbox,pan:pan,proximity:0.6,distCM:z,modeText:"OBJECT",uncertaintyScore:.nan,isWall:false,sectorDists:["LEFT":350,"CENTER":350,"RIGHT":350],allObstacles:[o],isZeroLuxBlind:false,isOverheadHazard:false,isDropOffHazard:false,camWidth:800,camHeight:480)
     let measurement=f["measurement_time_s"] is NSNull ? Double.nan:((f["measurement_time_s"] as? Double) ?? at)
-    let kin=engine.compute(obstacleResult:scene,frameId:UInt64(i+1),timestamp:at,aeSettleRemaining:observable ? 0:1,measurementTimestamp:measurement,measurementTimestampBasis:"SHARED_FIXTURE_SOURCE_TIME")
+    let kin=engine.compute(obstacleResult:scene,frameId:UInt64(i+1),timestamp:at,aeSettleRemaining:observable ? 0:1,measurementTimestamp:measurement,measurementTimestampBasis:(f["measurement_basis"] as? String) ?? "SHARED_FIXTURE_SOURCE_TIME")
     let evidence=kin.hazardEvidence.values.first!
     XCTAssertEqual(evidence["motion_status"] as! String,f["motion"] as! String,sequence["id"] as! String)
     XCTAssertEqual(evidence["frame_timestamp_s"] as! Double,at)

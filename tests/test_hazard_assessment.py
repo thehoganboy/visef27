@@ -27,7 +27,7 @@ class HazardTests(unittest.TestCase):
             self.assertTrue(all(__import__('hazard_assessment').hazard_type(o.mode_text)!='OBSTACLE' for o in scene.all_obstacles))
             now=[1.]; health=SystemHealth(audio_enabled=False,clock=lambda:now[0])
             self.assertTrue(health.camera_frame(1,now[0])); ticket=health.begin(1,now[0])
-            kin=KinematicsEngine().compute(scene,now[0],1)
+            kin=KinematicsEngine().compute(scene,now[0],1, measurement_timestamp=now[0])
             decision=AuditoryBudgetManager().coordinate(scene,kin)
             self.assertTrue(health.finish(ticket,decision)); self.assertEqual(health.snapshot().phase,Phase.OPERATIONAL)
             selected=health.output(); self.assertTrue(selected.is_active)
@@ -75,7 +75,7 @@ class HazardTests(unittest.TestCase):
                 o.pan=f.get('pan',0);o.x=f['x'];o.bbox=(o.x-25,75,50,50)
                 scene=_he001_detection([o],scene_range=f['distance_cm'])
                 kin=engine.compute(scene,f['time_s'],i+1,0 if f['observable'] else 1,
-                    measurement_timestamp=(f.get('measurement_time_s',f['time_s']) if f.get('measurement_time_s',f['time_s']) is not None else math.nan),measurement_timestamp_basis='SHARED_FIXTURE_SOURCE_TIME')
+                    measurement_timestamp=(f.get('measurement_time_s',f['time_s']) if f.get('measurement_time_s',f['time_s']) is not None else math.nan),measurement_timestamp_basis=f.get('measurement_basis','SHARED_FIXTURE_SOURCE_TIME'))
                 record=kin.hazard_evidence[o.id]
                 self.assertEqual(record['motion_status'],f['motion'],sequence['id'])
                 self.assertEqual(record['frame_timestamp_s'],f['time_s'])
@@ -93,7 +93,7 @@ class HazardTests(unittest.TestCase):
                     self.assertTrue(h.finish(h.begin(1,f['time_s']),decision))
                     self.assertEqual(h.output().threat_level,'CRITICAL')
                     self.assertEqual(h.output().hazard_evidence['frame_timestamp_s'],f['time_s'])
-                self.assertIs(kin,engine.compute(scene,f['time_s'],i+1))
+                self.assertIs(kin,engine.compute(scene,f['time_s'],i+1, measurement_timestamp=f['time_s']))
 
     def test_actual_evidence_contract(self):
         import jsonschema
@@ -131,7 +131,7 @@ class HazardTests(unittest.TestCase):
         engine=KinematicsEngine()
         for i in range(10):
             obstacle=_he001_obstacle(1,450-10*i,None)[0]
-            result=engine.compute(_he001_detection([obstacle]),timestamp=1+i*.05,frame_id=i)
+            result=engine.compute(_he001_detection([obstacle]),timestamp=1+i*.05,frame_id=i, measurement_timestamp=1 + i * 0.05)
         self.assertTrue(math.isfinite(result.obstacle_ttcs[obstacle.id]))
         self.assertGreater(obstacle.dist_cm,250)
         hole=_he001_obstacle(2,math.nan,None,mode='DROP_OFF_HAZARD')[0]

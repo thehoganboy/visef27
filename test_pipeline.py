@@ -94,7 +94,7 @@ def test_stage_1_static_security_parity_audit(synthetic_depth=False):
     assert obs_right.pan > 0.30, f"Vật cản ở bên phải ảnh (x={obs_right.x}) phải có pan > +0.30, nhận {obs_right.pan:+.2f}!"
 
     kin = KinematicsEngine()
-    kin_res = kin.compute(obs_right, time.perf_counter())
+    kin_res = kin.compute(obs_right, time.perf_counter(), measurement_timestamp=time.perf_counter())
     print(f"  [Audit 1.1] Định vị Mối nguy: Hazard Direction = '{getattr(kin_res, 'hazard_direction', 'NONE')}', Safe Dir = '{kin_res.safe_direction}'")
     assert getattr(kin_res, "hazard_direction", "") in ["RIGHT", "CENTER"], (
         f"Vật cản ở bên phải thì hazard_direction phải là RIGHT/CENTER, nhận '{getattr(kin_res, 'hazard_direction', '')}'!"
@@ -237,7 +237,7 @@ def test_stage_2_numerical_torture_tests():
             dist_cm=d_i, mode_text="WARNING", uncertainty_score=0.1, is_wall=False,
             sector_dists={"LEFT": 250.0, "CENTER": d_i, "RIGHT": 250.0}, all_obstacles=[obs_i]
         )
-        kin_out = kin.compute(res_i, t_i, frame_id=i + 1)
+        kin_out = kin.compute(res_i, t_i, frame_id=i + 1, measurement_timestamp=t_i)
 
     calc_vz = kin_out.primary_velocity_z
     print(f"  [Torture 2.2] Kinematics Regression v_z với Large Unix Timestamp: {calc_vz:.2f} cm/s (Target: 100 +- 2 cm/s)")
@@ -248,11 +248,11 @@ def test_stage_2_numerical_torture_tests():
     # Giả lập camera bị chậm (gửi 4 frame liên tiếp có cùng frame_id hoặc cùng timestamp)
     for rep in range(4):
         # Cùng frame_id = 8 và cùng timestamp
-        dup_out = kin.compute(res_i, t_i, frame_id=8)
+        dup_out = kin.compute(res_i, t_i, frame_id=8, measurement_timestamp=t_i)
         assert dup_out.primary_velocity_z == calc_vz, "Deduplication thất bại: v_z bị thay đổi khi frame trùng lặp!"
 
     # Gửi frame có timestamp không đổi (dt = 0)
-    dup_ts_out = kin.compute(res_i, t_i, frame_id=99)
+    dup_ts_out = kin.compute(res_i, t_i, frame_id=99, measurement_timestamp=t_i)
     assert dup_ts_out.primary_velocity_z == calc_vz, "Timestamp deduplication thất bại: v_z bị tụt về 0 khi dt == 0!"
     print("  [Torture 2.2] Kinematics Time-Shift & Duplicate Frame Protection: PASS!")
 
@@ -351,7 +351,7 @@ def test_remaining_pipeline_modules(synthetic_depth=False):
     dummy_frame = np.full((480, 640, 3), 120, dtype=np.uint8)
     canvas = hud.render(
         frame_rgb=dummy_frame, depth_norm=overhead_norm, obs_res=res_oh,
-        kinematics_res=KinematicsEngine().compute(res_oh, time.perf_counter()),
+        kinematics_res=KinematicsEngine().compute(res_oh, time.perf_counter(), measurement_timestamp=time.perf_counter()),
         decision=BudgetDecision(
             is_active=False, pan=0.0, proximity=0.0, dist_cm=250.0, ttc=float("inf"),
             priority_score=0.0, volume_factor=0.0, safe_direction="LEFT",

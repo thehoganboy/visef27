@@ -75,7 +75,7 @@ class HazardAssessmentTest {
     val o=com.horuseyes.app.vision.Obstacle(1,x,100,android.graphics.Rect(x-25,75,x+25,125),pan,z,.6f,Float.NaN,modeText="OBJECT")
     val scene=com.horuseyes.app.vision.DepthResult(floatArrayOf(135f),800,480,z,pan,.6f,Float.NaN,false,mapOf("LEFT" to 350f,"CENTER" to 350f,"RIGHT" to 350f),listOf(o))
     val measurement=if(f.get("measurement_time_s")?.isJsonNull==true) Double.NaN else f.get("measurement_time_s")?.asDouble ?: at
-    val kin=engine.compute(scene,at,f["observable"].asBoolean,measurement,"SHARED_FIXTURE_SOURCE_TIME"); val e=kin.hazardEvidence.values.first()
+    val kin=engine.compute(scene,at,f["observable"].asBoolean,measurement,f.get("measurement_basis")?.asString ?: "SHARED_FIXTURE_SOURCE_TIME"); val e=kin.hazardEvidence.values.first()
     assertEquals(sequence.asJsonObject["id"].asString,f["motion"].asString,e["motion_status"])
     assertEquals(at,e["frame_timestamp_s"] as Double,1e-9)
     if(measurement.isFinite()) assertEquals(measurement,e["measurement_timestamp_s"] as Double,1e-9) else org.junit.Assert.assertNull(e["measurement_timestamp_s"])
