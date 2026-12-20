@@ -429,7 +429,7 @@ class KinematicsEngine {
             var ottc = Float.POSITIVE_INFINITY
 
             val trk = tracker.tracks[o.id]
-            val shifted=trk?.historyT?.map { (it-trk.historyT.first).toDouble() } ?: emptyList()
+            val shifted=trk?.let { track -> track.historyT.map { (it-track.historyT.first()).toDouble() } } ?: emptyList()
             val average=if(shifted.isEmpty()) 0.0 else shifted.average()
             val reliableTime=shifted.size>=3 && shifted.sumOf { (it-average)*(it-average) }>1e-9
             val hasApproachTrend = if (trk != null && reliableTime && trk.historyD.size >= 3) {
