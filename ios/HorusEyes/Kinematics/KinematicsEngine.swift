@@ -117,13 +117,16 @@ final class KinematicsEngine {
             var ttc = Float.infinity
             let displacement = (track.distances.first ?? obstacle.distCM) - obstacle.distCM
             let spread = (track.distances.max() ?? 0) - (track.distances.min() ?? 0)
-            if displacement >= Config.minNetDisplacementCM && spread >= Config.motionDispThresholdCM &&
+            let shifted=track.times.map { $0-track.times[0] }
+            let average=shifted.reduce(0,+)/Double(shifted.count)
+            let reliableTime=shifted.count>=3 && shifted.reduce(0) { $0+($1-average)*($1-average) }>1e-9
+            if reliableTime && displacement >= Config.minNetDisplacementCM && spread >= Config.motionDispThresholdCM &&
                 track.velocity >= Config.vzMinApproachCmS && aeSettleRemaining == 0 {
                 ttc = obstacle.distCM / track.velocity
             }
             result.obstacleTTCs[id] = ttc
             result.obstacleVzs[id] = track.velocity
-            let observed=track.times.count>=3 && motionObservable && !rotating
+            let observed=reliableTime && track.times.count>=3 && motionObservable && !rotating
             let status=observed && ttc.isFinite ? "CLOSING":observed && track.velocity<=0 ? "NONCLOSING":"UNKNOWN"
 
             result.obstacleThreats[id]=HazardPolicy.classify(obstacle.distCM,ttc,HazardPolicy.type(obstacle.modeText),status)

@@ -203,6 +203,35 @@
           "motion": "UNKNOWN"
         }
       ]
+    },
+    {
+      "id": "underdetermined_time",
+      "frames": [
+        {
+          "distance_cm": 260,
+          "time_s": 1.0,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 1.000000001,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 1.000000002,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        }
+      ]
     }
   ]
 }

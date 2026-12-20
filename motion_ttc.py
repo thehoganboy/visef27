@@ -569,8 +569,11 @@ class KinematicsEngine:
                 oscillation = 0.0
                 net_disp = 0.0
 
+            times=np.asarray(trk.history_t,dtype=float) if trk is not None else np.array([])
+            shifted=times-times[0] if len(times) else times
+            reliable_time=len(shifted)>=3 and float(np.sum((shifted-np.mean(shifted))**2))>1e-9
             has_approach_trend = (
-                trk is not None and
+                trk is not None and reliable_time and
                 len(trk.history_d) >= 3 and
                 oscillation >= disp_thresh and
                 net_disp >= min_net_disp and
@@ -652,7 +655,7 @@ class KinematicsEngine:
             else:
                 o_path_risk = "COLLISION_GEOMETRY_UNKNOWN"
 
-            observed=trk is not None and len(trk.history_d)>=3 and not degraded and not rotation_suspected
+            observed=trk is not None and reliable_time and len(trk.history_d)>=3 and not degraded and not rotation_suspected
             status='CLOSING' if observed and math.isfinite(ottc) else 'NONCLOSING' if observed and ovz<=0 else 'UNKNOWN'
             self._motion_status[o.id]=status
             o_level = classify(o.dist_cm, ottc, hazard_type(o.mode_text), status)

@@ -429,7 +429,10 @@ class KinematicsEngine {
             var ottc = Float.POSITIVE_INFINITY
 
             val trk = tracker.tracks[o.id]
-            val hasApproachTrend = if (trk != null && trk.historyD.size >= 3) {
+            val shifted=trk?.historyT?.map { (it-trk.historyT.first).toDouble() } ?: emptyList()
+            val average=if(shifted.isEmpty()) 0.0 else shifted.average()
+            val reliableTime=shifted.size>=3 && shifted.sumOf { (it-average)*(it-average) }>1e-9
+            val hasApproachTrend = if (trk != null && reliableTime && trk.historyD.size >= 3) {
                 val dList = trk.historyD.toList()
                 val osc = (dList.maxOrNull() ?: dList.last()) - (dList.minOrNull() ?: dList.last())
                 val netDisp = dList.first() - dList.last()
@@ -447,7 +450,7 @@ class KinematicsEngine {
             obsTtcs[o.id] = ottc
 
             // Phân loại mức độ đe dọa vật thể tĩnh vs động (Bản chất chuẩn xác từ Python)
-            val observed=trk!=null && trk.historyD.size>=3 && motionObservable && !rotating
+            val observed=trk!=null && reliableTime && trk.historyD.size>=3 && motionObservable && !rotating
             val status=if(observed && ottc.isFinite()) "CLOSING" else if(observed && ovz<=0) "NONCLOSING" else "UNKNOWN"
 
             val oLevel = HazardPolicy.classify(o.distCm,ottc,HazardPolicy.type(o.modeText),status)
