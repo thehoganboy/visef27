@@ -61,7 +61,10 @@ def stats(rows):
   fallback_gt_positive=sum(r['gt_hazard'] and r.get('fallback_used',False) for r in rows),
   fallback_alerts=sum(r.get('fallback_used',False) and r['prediction'] is True for r in rows),
   fallback_unknown=sum(r.get('fallback_used',False) and r['prediction'] is None for r in rows),
-  geometry_added_alerts=sum(r.get('fusion_reason')=='ADD_GEOMETRY_WARNING_RESEARCH_ONLY' for r in rows))
+  geometry_added_alerts=sum(r.get('fusion_reason')=='ADD_GEOMETRY_WARNING_RESEARCH_ONLY' for r in rows),
+  fallback_missed_hazards=sum(r.get('fallback_used',False) and r['gt_hazard'] and r['prediction'] is not True for r in rows),
+  fallback_false_alarms=sum(r.get('fallback_used',False) and not r['gt_hazard'] and r['prediction'] is True for r in rows),
+  fallback_latency_ms={p:float(np.percentile([r['engine_ms'] for r in rows if r.get('fallback_used',False)],n)) if any(r.get('fallback_used',False) for r in rows) else None for p,n in [('p50',50),('p95',95),('p99',99)]})
 
 
 def main():
@@ -129,13 +132,14 @@ def main():
     status=decision.threat_level
     b1_level=decision.threat_level
     b1_prediction=prediction_flag
-    geometry_status='NOT_EVALUATED';geometry_prediction=None;fallback=False;fusion_reason='B1_ONLY'
+    geometry_status='NOT_EVALUATED';geometry_reason='NOT_EVALUATED';geometry_prediction=None;fallback=False;fusion_reason='B1_ONLY'
     if version not in ('B0','B1'):
      history=state.setdefault('geometry_history',[])
      history.append((t,center.copy()))
      if len(history)>config.MOTION_HISTORY_LEN: history.pop(0)
      if split=='PREDICTED_EVIDENCE' or not metadata['geometry_applicable'] or len(history)<3:
       geometry_status='UNAVAILABLE'
+      geometry_reason='UNVERIFIED_PREDICTED_3D_BOUNDS' if split=='PREDICTED_EVIDENCE' else 'LOSS_OF_SUPPORT_NOT_AABB' if not metadata['geometry_applicable'] else 'INSUFFICIENT_GEOMETRY_HISTORY'
      else:
       error=[.15]*3 if version in ('G3_BOUNDED_GEOMETRY_ONLY','B3_BOUNDED_INTEGRATED') else [0]*3; v_error=[.04]*3 if version in ('G3_BOUNDED_GEOMETRY_ONLY','B3_BOUNDED_INTEGRATED') else [0]*3
       # Estimate all velocity components from the same supplied pose history;
@@ -143,7 +147,7 @@ def main():
       ht=np.array([p[0]-history[0][0] for p in history]); hp=np.array([p[1] for p in history])
       dt=ht-ht.mean(); estimated_v=np.sum(dt[:,None]*(hp-hp.mean(axis=0)),axis=0)/float(dt@dt)
       geom=swept_aabb(metadata['body_min_m'],metadata['body_max_m'],(center-size/2).tolist(),(center+size/2).tolist(),estimated_v.tolist(),metadata['prediction_horizon_s'],error,v_error,metadata['parameter_provenance'])
-      geometry_status=geom['status']
+      geometry_status=geom['status'];geometry_reason='SYNTHETIC_DECLARED_GEOMETRY_ASSUMPTIONS'
      geometry_prediction=geometry_status=='POSSIBLE_INTERSECTION' if geometry_status!='UNAVAILABLE' else None
      if version.startswith('G'):
       prediction_flag=geometry_prediction;status=geometry_status;fusion_reason='GEOMETRY_ONLY_COMPARISON'
@@ -154,7 +158,7 @@ def main():
       if geometry_status=='UNAVAILABLE': assert prediction_flag is b1_prediction
     elapsed=(time.perf_counter_ns()-start)/1e6
     rows.append(dict(split=split,version=version,case_id=metadata['case_id'],scenario=metadata['scenario'],time_s=t,gt_event_s=event,gt_hazard=truth,prediction=prediction_flag,status=status,engine_ms=elapsed,detector_ms=detector_ms,model_total_ms=prediction.latency_ms["total"] if split=="PREDICTED_EVIDENCE" else None,
-     b1_threat=b1_level,b1_prediction=b1_prediction,geometry_status=geometry_status,
+     b1_threat=b1_level,b1_prediction=b1_prediction,geometry_status=geometry_status,geometry_reason=geometry_reason,
      geometry_prediction=geometry_prediction,geometry_available=geometry_status not in ('NOT_EVALUATED','UNAVAILABLE'),
      fallback_used=fallback,fusion_reason=fusion_reason,
      interpretation='OFFLINE_RESEARCH_ONLY; integrated variants add evidence; production budget/audio unchanged'))
