@@ -232,6 +232,38 @@
           "motion": "UNKNOWN"
         }
       ]
+    },
+    {
+      "id": "camera_rotation_hint",
+      "frames": [
+        {
+          "distance_cm": 260,
+          "time_s": 1.0,
+          "x": 80,
+          "pan": 0,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 1.1,
+          "x": 80,
+          "pan": 0,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 1.2,
+          "x": 80,
+          "pan": 0.8,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        }
+      ]
     }
   ]
 }

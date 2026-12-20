@@ -71,8 +71,9 @@ class HazardAssessmentTest {
    val engine=KinematicsEngine()
    for(frame in sequence.asJsonObject.getAsJsonArray("frames")) {
     val f=frame.asJsonObject; val z=f["distance_cm"].asFloat;val x=f["x"].asInt;val at=f["time_s"].asDouble
-    val o=com.horuseyes.app.vision.Obstacle(1,x,100,android.graphics.Rect(x-25,75,x+25,125),0f,z,.6f,Float.NaN,modeText="OBJECT")
-    val scene=com.horuseyes.app.vision.DepthResult(floatArrayOf(135f),800,480,z,0f,.6f,Float.NaN,false,mapOf("LEFT" to 350f,"CENTER" to 350f,"RIGHT" to 350f),listOf(o))
+    val pan=f.get("pan")?.asFloat ?: 0f
+    val o=com.horuseyes.app.vision.Obstacle(1,x,100,android.graphics.Rect(x-25,75,x+25,125),pan,z,.6f,Float.NaN,modeText="OBJECT")
+    val scene=com.horuseyes.app.vision.DepthResult(floatArrayOf(135f),800,480,z,pan,.6f,Float.NaN,false,mapOf("LEFT" to 350f,"CENTER" to 350f,"RIGHT" to 350f),listOf(o))
     val kin=engine.compute(scene,at,f["observable"].asBoolean); val e=kin.hazardEvidence.values.first()
     assertEquals(sequence.asJsonObject["id"].asString,f["motion"].asString,e["motion_status"])
     val expected=f["expected"].asString

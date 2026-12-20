@@ -72,7 +72,7 @@ class HazardTests(unittest.TestCase):
             engine=KinematicsEngine()
             for i,f in enumerate(sequence['frames']):
                 o=_he001_obstacle(1,f['distance_cm'],None)[0]
-                o.x=f['x'];o.bbox=(o.x-25,75,50,50)
+                o.pan=f.get('pan',0);o.x=f['x'];o.bbox=(o.x-25,75,50,50)
                 scene=_he001_detection([o],scene_range=f['distance_cm'])
                 kin=engine.compute(scene,f['time_s'],i+1,0 if f['observable'] else 1)
                 record=kin.hazard_evidence[o.id]

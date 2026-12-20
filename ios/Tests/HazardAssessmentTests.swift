@@ -68,8 +68,9 @@ final class HazardAssessmentTests: XCTestCase {
    let engine=KinematicsEngine()
    for (i,f) in (sequence["frames"] as! [[String:Any]]).enumerated() {
     let z=(f["distance_cm"] as! NSNumber).floatValue,x=f["x"] as! Int,at=f["time_s"] as! Double,observable=f["observable"] as! Bool
-    let o=SingleObstacle(id:1,x:x,y:100,bbox:(x-25,75,50,50),pan:0,proximity:0.6,distCM:z,modeText:"OBJECT",uncertaintyScore:.nan,isWall:false)
-    let scene=ObstacleDetectionResult(x:x,y:100,bbox:o.bbox,pan:0,proximity:0.6,distCM:z,modeText:"OBJECT",uncertaintyScore:.nan,isWall:false,sectorDists:["LEFT":350,"CENTER":350,"RIGHT":350],allObstacles:[o],isZeroLuxBlind:false,isOverheadHazard:false,isDropOffHazard:false,camWidth:800,camHeight:480)
+    let pan=(f["pan"] as? NSNumber)?.floatValue ?? 0
+    let o=SingleObstacle(id:1,x:x,y:100,bbox:(x-25,75,50,50),pan:pan,proximity:0.6,distCM:z,modeText:"OBJECT",uncertaintyScore:.nan,isWall:false)
+    let scene=ObstacleDetectionResult(x:x,y:100,bbox:o.bbox,pan:pan,proximity:0.6,distCM:z,modeText:"OBJECT",uncertaintyScore:.nan,isWall:false,sectorDists:["LEFT":350,"CENTER":350,"RIGHT":350],allObstacles:[o],isZeroLuxBlind:false,isOverheadHazard:false,isDropOffHazard:false,camWidth:800,camHeight:480)
     let kin=engine.compute(obstacleResult:scene,frameId:UInt64(i+1),timestamp:at,aeSettleRemaining:observable ? 0:1)
     let evidence=kin.hazardEvidence.values.first!
     XCTAssertEqual(evidence["motion_status"] as! String,f["motion"] as! String,sequence["id"] as! String)
