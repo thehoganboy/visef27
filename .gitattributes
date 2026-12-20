@@ -41,3 +41,4 @@
 /reports/HE-007-R2/** -text whitespace=cr-at-eol
 /reports/HE-007-R2/logs/*.log -text -whitespace
 /reports/HE-007-R2/verify.py text eol=lf
+/reports/HE-007-R2/diff.patch -text -whitespace
