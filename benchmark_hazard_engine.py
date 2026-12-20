@@ -7,6 +7,7 @@ import config
 import depth_engine,motion_ttc,auditory_budget
 from hazard_assessment import swept_aabb
 from research_depth_models import ResearchAdapter
+from system_health import SystemHealth
 
 
 def baseline():
@@ -33,9 +34,11 @@ def stats(rows):
   if not r['gt_hazard'] and known and r['prediction']: false+=1
   if r['gt_hazard'] and r['prediction']: leads.append(max(r['time_s'],r['gt_event_s'])-r['time_s'])
  times=[r['engine_ms'] for r in rows]
+ adjusted=[max(r['time_s'],r['gt_event_s'])-r['time_s']-(r['engine_ms']+r['detector_ms']+(r['model_total_ms'] or 0))/1000 for r in rows if r['gt_hazard'] and r['prediction']]
  # Unavailable is reported separately, not silently counted as a correct negative.
  return dict(frames=len(rows),gt_positive=sum(r['gt_hazard'] for r in rows),missed_hazards=sum(r['gt_hazard'] and r['prediction'] is not True for r in rows),known_negative_misses=misses,unavailable_gt_positive=sum(r['gt_hazard'] and r['prediction'] is None for r in rows),false_alarms=false,
   unavailable=unavailable,coverage=(len(rows)-unavailable)/len(rows),warning_lead_time_s=dict(count=len(leads),min=min(leads) if leads else None,median=float(np.median(leads)) if leads else None),
+  host_latency_adjusted_lead_s=dict(count=len(adjusted),min=min(adjusted) if adjusted else None,median=float(np.median(adjusted)) if adjusted else None),
   latency_ms={p:float(np.percentile(times,n)) for p,n in [('p50',50),('p95',95),('p99',99)]})
 
 
@@ -45,7 +48,9 @@ def main():
  adapter=ResearchAdapter('B0'); pools={}; rows=[]; evidence=[]; inference=[]
  def engines(split,scenario,version):
   key=(split,scenario,version)
-  if key not in pools: pools[key]=(old_motion.KinematicsEngine(),old_budget.AuditoryBudgetManager()) if version=='B0' else (motion_ttc.KinematicsEngine(),auditory_budget.AuditoryBudgetManager())
+  if key not in pools:
+   clock=[1.]
+   pools[key]=dict(clock=clock,health=SystemHealth(audio_enabled=False,clock=lambda clock=clock:clock[0]),generation=None,engine=None,budget=None)
   return pools[key]
  for metadata in index:
   directory=a.root/metadata['case_id']; image=cv2.imread(str(directory/'rgb.png'))
@@ -63,15 +68,30 @@ def main():
   inference.append(dict(case_id=metadata['case_id'],model_id=prediction.model_id,calibration_status=prediction.calibration_status,latency_ms=prediction.latency_ms))
   for split in ('GT_EVIDENCE','PREDICTED_EVIDENCE'):
    for version in ('B0','B1','B2','B3'):
-    engine,budget=engines(split,metadata['scenario'],version); start=time.perf_counter_ns()
+    state=engines(split,metadata['scenario'],version); state['clock'][0]=now; health=state['health']; start=time.perf_counter_ns()
     if split=='GT_EVIDENCE': scene=copy.deepcopy(oracle)
     else:
      detector=old_depth.DepthEstimator if version=='B0' else depth_engine.DepthEstimator
      scene=detector.__new__(detector).detect_obstacle(norm,raw,frame_bgr=image)
     detector_ms=(time.perf_counter_ns()-start)/1e6
     start=time.perf_counter_ns()
-    kin=engine.compute(scene,now,frame_id=int(t*10)+1)
-    decision=budget.coordinate(scene,kin)
+    key=int(round(t*10))+1
+    health.camera_frame(key,now); ticket=health.begin(key,now)
+    if ticket is None: raise RuntimeError('Replay frame rejected')
+    validator=old_depth.inference_health_error if version=='B0' else depth_engine.inference_health_error
+    error=validator(scene)
+    kin=None
+    if error:
+     health.finish(ticket,error=error)
+    else:
+     if state['generation']!=ticket.generation:
+      state['engine']=old_motion.KinematicsEngine() if version=='B0' else motion_ttc.KinematicsEngine()
+      state['budget']=old_budget.AuditoryBudgetManager() if version=='B0' else auditory_budget.AuditoryBudgetManager()
+      state['generation']=ticket.generation
+     kin=state['engine'].compute(scene,now,frame_id=key)
+     decision=state['budget'].coordinate(scene,kin)
+     health.finish(ticket,decision)
+    decision=health.output()
     observed=decision.threat_level in ('WARNING','CRITICAL')
     prediction_flag=True if observed else False if decision.threat_level=='SAFE' else None
     status=decision.threat_level
@@ -85,7 +105,7 @@ def main():
     elapsed=(time.perf_counter_ns()-start)/1e6
     rows.append(dict(split=split,version=version,case_id=metadata['case_id'],scenario=metadata['scenario'],time_s=t,gt_event_s=event,gt_hazard=truth,prediction=prediction_flag,status=status,engine_ms=elapsed,detector_ms=detector_ms,model_total_ms=prediction.latency_ms["total"] if split=="PREDICTED_EVIDENCE" else None,
      interpretation='Research comparison only; geometry never updates production audio'))
-    if version=='B1': evidence.extend(dict(split=split,case_id=metadata['case_id'],evidence=x) for x in kin.hazard_evidence.values())
+    if version=='B1' and kin is not None: evidence.extend(dict(split=split,case_id=metadata['case_id'],evidence=x) for x in kin.hazard_evidence.values())
   print(metadata['case_id'],flush=True)
  summary={split:{version:stats([r for r in rows if r['split']==split and r['version']==version]) for version in ('B0','B1','B2','B3')} for split in ('GT_EVIDENCE','PREDICTED_EVIDENCE')}
  # Stable microbenchmark isolates the policy from ORT, rendering and file I/O.
@@ -98,6 +118,7 @@ def main():
   policy_only_latency_ms={p:float(np.percentile(samples,n)) for p,n in [('p50',50),('p95',95),('p99',99)]},
   warning_lead_time_definition='per positive frame with a warning: oracle event minus current frame time, not independent scene samples',
   exclusions='Predicted geometry unavailable: no validated monocular 3D extent/intrinsic uncertainty. No GT dimensions leaked into predicted evidence. Unavailable not counted as correct negatives.',
+  execution_profile='CONTROLLED_RESEARCH raw model + real detector + kinematics + budget + health output; production model-approval gate not bypassed in application; no audio/device output from this benchmark',
   parameters=dict(position_error_m=[.15]*3,velocity_error_m_s=[.04]*3,provenance='Fixed synthetic uncertainty box, not native calibration; declared before results'),
   manifest={p.relative_to(a.root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in a.root.rglob('*') if p.is_file()})
  (a.output/'results.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
