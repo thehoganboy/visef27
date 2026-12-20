@@ -1,0 +1,6443 @@
+{
+  "schema": 1,
+  "coordinate_frame": "CAMERA_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+  "data_kind": "SYNTHETIC_ANALYTIC",
+  "cases": [
+    {
+      "id": "approach",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          3
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          3.1
+        ],
+        "velocity": [
+          0,
+          0,
+          -2
+        ],
+        "horizon": 3,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.4
+      }
+    },
+    {
+      "id": "near_miss",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          0.31,
+          -0.1,
+          3
+        ],
+        "obstacle_max": [
+          0.4,
+          0.1,
+          3.1
+        ],
+        "velocity": [
+          0,
+          0,
+          -2
+        ],
+        "horizon": 3,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "NO_INTERSECTION_UNDER_ASSUMPTIONS",
+        "time": null
+      }
+    },
+    {
+      "id": "wide",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          3
+        ],
+        "obstacle_max": [
+          2,
+          0.1,
+          3.1
+        ],
+        "velocity": [
+          0,
+          0,
+          -2
+        ],
+        "horizon": 3,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.4
+      }
+    },
+    {
+      "id": "thin",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          0,
+          -0.1,
+          3
+        ],
+        "obstacle_max": [
+          0.001,
+          0.1,
+          3.001
+        ],
+        "velocity": [
+          0,
+          0,
+          -2
+        ],
+        "horizon": 3,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.4
+      }
+    },
+    {
+      "id": "parallel",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          3
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          3.1
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ],
+        "horizon": 3,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "NO_INTERSECTION_UNDER_ASSUMPTIONS",
+        "time": null
+      }
+    },
+    {
+      "id": "overhead_clear",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -2,
+          3
+        ],
+        "obstacle_max": [
+          0.1,
+          -1,
+          3.1
+        ],
+        "velocity": [
+          0,
+          0,
+          -2
+        ],
+        "horizon": 3,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "NO_INTERSECTION_UNDER_ASSUMPTIONS",
+        "time": null
+      }
+    },
+    {
+      "id": "crossing",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          1,
+          -0.1,
+          1
+        ],
+        "obstacle_max": [
+          1.1,
+          0.1,
+          1.1
+        ],
+        "velocity": [
+          -1,
+          0,
+          -1
+        ],
+        "horizon": 3,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.8
+      }
+    },
+    {
+      "id": "horizon_boundary",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          3
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          3.1
+        ],
+        "velocity": [
+          0,
+          0,
+          -2
+        ],
+        "horizon": 1.4,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.4
+      }
+    },
+    {
+      "id": "missing_bounds",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          3
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          3.1
+        ],
+        "velocity": [
+          0,
+          0,
+          -2
+        ],
+        "horizon": 3,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": null,
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "UNAVAILABLE",
+        "time": null
+      }
+    },
+    {
+      "id": "missing_provenance",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          3
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          3.1
+        ],
+        "velocity": [
+          0,
+          0,
+          -2
+        ],
+        "horizon": 3,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": null
+      },
+      "expected": {
+        "status": "UNAVAILABLE",
+        "time": null
+      }
+    },
+    {
+      "id": "negative_bound",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          3
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          3.1
+        ],
+        "velocity": [
+          0,
+          0,
+          -2
+        ],
+        "horizon": 3,
+        "position_error": [
+          -1,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "UNAVAILABLE",
+        "time": null
+      }
+    },
+    {
+      "id": "uncertain_miss",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          0.31,
+          -0.1,
+          3
+        ],
+        "obstacle_max": [
+          0.4,
+          0.1,
+          3.1
+        ],
+        "velocity": [
+          0,
+          0,
+          -2
+        ],
+        "horizon": 3,
+        "position_error": [
+          0.02,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.4
+      }
+    },
+    {
+      "id": "analytic-approach-0",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          4.9767177954041975
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          5.076717795404197
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.350735446320832
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 2.0320099409230856
+      }
+    },
+    {
+      "id": "analytic-approach-1",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          4.411205197540547
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          4.511205197540547
+        ],
+        "velocity": [
+          0,
+          0,
+          -3.850170493590192
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.0937710952155002
+      }
+    },
+    {
+      "id": "analytic-approach-2",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          3.0066130034117498
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          3.10661300341175
+        ],
+        "velocity": [
+          0,
+          0,
+          -1.080171056531084
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 2.5983042097286413
+      }
+    },
+    {
+      "id": "analytic-approach-3",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          5.183185522642927
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          5.283185522642927
+        ],
+        "velocity": [
+          0,
+          0,
+          -5.855492446116393
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.8510275725738463
+      }
+    },
+    {
+      "id": "analytic-approach-4",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          1.622295001400839
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          1.7222950014008391
+        ],
+        "velocity": [
+          0,
+          0,
+          -5.3304779460485054
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.2668231659142665
+      }
+    },
+    {
+      "id": "analytic-approach-5",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          5.154307214375079
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          5.254307214375078
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.9187440055590974
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.6974106687462167
+      }
+    },
+    {
+      "id": "analytic-approach-6",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          0.5031679894209851
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          0.603167989420985
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.8464671204138825
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.10650675964137038
+      }
+    },
+    {
+      "id": "analytic-approach-7",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          0.8866267900452072
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          0.9866267900452071
+        ],
+        "velocity": [
+          0,
+          0,
+          -1.9112122624442294
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.35926244485638
+      }
+    },
+    {
+      "id": "analytic-approach-8",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          4.484646120051135
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          4.584646120051135
+        ],
+        "velocity": [
+          0,
+          0,
+          -5.549070098490999
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.7721376814497787
+      }
+    },
+    {
+      "id": "analytic-approach-9",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          1.8490499827509492
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          1.9490499827509493
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.28063110155161
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.7230673920166356
+      }
+    },
+    {
+      "id": "analytic-approach-10",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          2.5055405361350505
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          2.6055405361350505
+        ],
+        "velocity": [
+          0,
+          0,
+          -1.6175550392061038
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.425324319886271
+      }
+    },
+    {
+      "id": "analytic-approach-11",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          7.236495789236674
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          7.336495789236674
+        ],
+        "velocity": [
+          0,
+          0,
+          -4.9482809100003005
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.4220081513594276
+      }
+    },
+    {
+      "id": "analytic-approach-12",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          1.2656511185630364
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          1.3656511185630364
+        ],
+        "velocity": [
+          0,
+          0,
+          -1.4395914666341885
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.7402455094114744
+      }
+    },
+    {
+      "id": "analytic-approach-13",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          6.655890010192032
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          6.755890010192032
+        ],
+        "velocity": [
+          0,
+          0,
+          -3.803292823907629
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.6974475301007816
+      }
+    },
+    {
+      "id": "analytic-approach-14",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          0.8336084402211006
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          0.9336084402211006
+        ],
+        "velocity": [
+          0,
+          0,
+          -1.8636476862811355
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.3399829511153211
+      }
+    },
+    {
+      "id": "analytic-approach-15",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          1.4828811981804224
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          1.5828811981804225
+        ],
+        "velocity": [
+          0,
+          0,
+          -3.9977827426569923
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.32089817800549075
+      }
+    },
+    {
+      "id": "analytic-approach-16",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          5.927554180251603
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          6.027554180251602
+        ],
+        "velocity": [
+          0,
+          0,
+          -1.1345188374524051
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 5.048443438024345
+      }
+    },
+    {
+      "id": "analytic-approach-17",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          3.947122889899929
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          4.047122889899929
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.2682987981159646
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.651952949502185
+      }
+    },
+    {
+      "id": "analytic-approach-18",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          4.566383592696428
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          4.666383592696428
+        ],
+        "velocity": [
+          0,
+          0,
+          -0.25522724607039754
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 17.107827083210697
+      }
+    },
+    {
+      "id": "analytic-approach-19",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          2.6711927995179687
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          2.771192799517969
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.325091853090714
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.0628366342744888
+      }
+    },
+    {
+      "id": "analytic-approach-20",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          4.828675893831485
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          4.9286758938314845
+        ],
+        "velocity": [
+          0,
+          0,
+          -0.4860156646895504
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 9.523717505665418
+      }
+    },
+    {
+      "id": "analytic-approach-21",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          6.406114294963454
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          6.506114294963454
+        ],
+        "velocity": [
+          0,
+          0,
+          -5.375980174426064
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.1544153984209986
+      }
+    },
+    {
+      "id": "analytic-approach-22",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          1.493641827751735
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          1.593641827751735
+        ],
+        "velocity": [
+          0,
+          0,
+          -0.847761130080388
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.5259508626316316
+      }
+    },
+    {
+      "id": "analytic-approach-23",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          5.1412820945286235
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          5.241282094528623
+        ],
+        "velocity": [
+          0,
+          0,
+          -4.624325245847208
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.0685412101940823
+      }
+    },
+    {
+      "id": "analytic-approach-24",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          7.849039481828043
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          7.949039481828042
+        ],
+        "velocity": [
+          0,
+          0,
+          -5.75148621532122
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.3299239875515974
+      }
+    },
+    {
+      "id": "analytic-approach-25",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          2.283340626969298
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          2.3833406269692983
+        ],
+        "velocity": [
+          0,
+          0,
+          -1.3314224249737956
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.5647480378064844
+      }
+    },
+    {
+      "id": "analytic-approach-26",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          0.5624463710399616
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          0.6624463710399616
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.39505735473529
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.1513309776583703
+      }
+    },
+    {
+      "id": "analytic-approach-27",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          0.8528257113237525
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          0.9528257113237525
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.185493159527643
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.29870865002608826
+      }
+    },
+    {
+      "id": "analytic-approach-28",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          1.31283977701802
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          1.41283977701802
+        ],
+        "velocity": [
+          0,
+          0,
+          -1.172372851834594
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.9492200158649075
+      }
+    },
+    {
+      "id": "analytic-approach-29",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          1.7047328881543322
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          1.8047328881543323
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.247198506344409
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.6696039018832075
+      }
+    },
+    {
+      "id": "analytic-approach-30",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          5.753792112120799
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          5.853792112120798
+        ],
+        "velocity": [
+          0,
+          0,
+          -4.591118593057121
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.2096816929363299
+      }
+    },
+    {
+      "id": "analytic-approach-31",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          0.3704338898500962
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          0.47043388985009615
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.323346048202719
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.07335708341077278
+      }
+    },
+    {
+      "id": "analytic-approach-32",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          4.147173936071339
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          4.247173936071339
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.324841507861981
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.6978249582705192
+      }
+    },
+    {
+      "id": "analytic-approach-33",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          6.289142687576814
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          6.389142687576814
+        ],
+        "velocity": [
+          0,
+          0,
+          -4.2606152906035115
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.429169796439024
+      }
+    },
+    {
+      "id": "analytic-approach-34",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          6.136192558433079
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          6.236192558433078
+        ],
+        "velocity": [
+          0,
+          0,
+          -3.903942526427818
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.5205635119492418
+      }
+    },
+    {
+      "id": "analytic-approach-35",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          7.022519101997104
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          7.122519101997104
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.6042314898510126
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 2.619782123280991
+      }
+    },
+    {
+      "id": "analytic-approach-36",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          3.3898715617038886
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          3.4898715617038887
+        ],
+        "velocity": [
+          0,
+          0,
+          -0.7630506849022802
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 4.180418974543477
+      }
+    },
+    {
+      "id": "analytic-approach-37",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          6.211536014600365
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          6.311536014600365
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.683824341040462
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 2.239914111617983
+      }
+    },
+    {
+      "id": "analytic-approach-38",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          3.9478905137306493
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          4.047890513730649
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.943762724043633
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.2731632488988256
+      }
+    },
+    {
+      "id": "analytic-approach-39",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          1.6045907690592067
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          1.7045907690592068
+        ],
+        "velocity": [
+          0,
+          0,
+          -3.59338746772312
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.39088208039785877
+      }
+    },
+    {
+      "id": "analytic-approach-40",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          1.5072434975509135
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          1.6072434975509136
+        ],
+        "velocity": [
+          0,
+          0,
+          -4.710709507179353
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.27750458727259875
+      }
+    },
+    {
+      "id": "analytic-approach-41",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          3.2357574493001797
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          3.33575744930018
+        ],
+        "velocity": [
+          0,
+          0,
+          -3.1390346654940435
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.9670990520336896
+      }
+    },
+    {
+      "id": "analytic-approach-42",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          0.3838544107893069
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          0.4838544107893069
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.1147986374805545
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.0869370764340666
+      }
+    },
+    {
+      "id": "analytic-approach-43",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          1.2739858562585464
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          1.3739858562585465
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.8780522731672713
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.37316412431822665
+      }
+    },
+    {
+      "id": "analytic-approach-44",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          0.4540036493992339
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          0.5540036493992339
+        ],
+        "velocity": [
+          0,
+          0,
+          -0.22597319518835757
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.124043270652131
+      }
+    },
+    {
+      "id": "analytic-approach-45",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          6.885272110424002
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          6.985272110424002
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.6572175259552733
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 2.5158919227061163
+      }
+    },
+    {
+      "id": "analytic-approach-46",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          7.8084072503688695
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          7.908407250368869
+        ],
+        "velocity": [
+          0,
+          0,
+          -0.8533520022259946
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 8.915907187798362
+      }
+    },
+    {
+      "id": "analytic-approach-47",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          5.393319747906267
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          5.493319747906266
+        ],
+        "velocity": [
+          0,
+          0,
+          -5.642280156427069
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.9204292597896976
+      }
+    },
+    {
+      "id": "analytic-approach-48",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          4.396581294603477
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          4.496581294603477
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.8259259656619546
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.4850287465405894
+      }
+    },
+    {
+      "id": "analytic-approach-49",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          7.551421195880691
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          7.65142119588069
+        ],
+        "velocity": [
+          0,
+          0,
+          -5.500559726169588
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.336486023577819
+      }
+    },
+    {
+      "id": "analytic-approach-50",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          6.676901175899251
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          6.77690117589925
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.282276326953136
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 2.8379127888278037
+      }
+    },
+    {
+      "id": "analytic-approach-51",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          1.3815471713003857
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          1.4815471713003858
+        ],
+        "velocity": [
+          0,
+          0,
+          -1.3014932579163276
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.9078396404388803
+      }
+    },
+    {
+      "id": "analytic-approach-52",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          4.763264109119631
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          4.863264109119631
+        ],
+        "velocity": [
+          0,
+          0,
+          -3.3001896822965806
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.3827278273120607
+      }
+    },
+    {
+      "id": "analytic-approach-53",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          2.554592147808404
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          2.6545921478084042
+        ],
+        "velocity": [
+          0,
+          0,
+          -1.2330537007132647
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.909561721802044
+      }
+    },
+    {
+      "id": "analytic-approach-54",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          5.234317775066391
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          5.334317775066391
+        ],
+        "velocity": [
+          0,
+          0,
+          -0.811193165753046
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 6.206065321559925
+      }
+    },
+    {
+      "id": "analytic-approach-55",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          5.6384388315489975
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          5.738438831548997
+        ],
+        "velocity": [
+          0,
+          0,
+          -1.5818153747042079
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 3.438099615491448
+      }
+    },
+    {
+      "id": "analytic-approach-56",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          1.856475638044222
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          1.956475638044222
+        ],
+        "velocity": [
+          0,
+          0,
+          -1.036393334684044
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.5983078842833518
+      }
+    },
+    {
+      "id": "analytic-approach-57",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          3.2175890227926365
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          3.3175890227926366
+        ],
+        "velocity": [
+          0,
+          0,
+          -3.9041844466319784
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.7729114912580063
+      }
+    },
+    {
+      "id": "analytic-approach-58",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          2.36397905437824
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          2.4639790543782403
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.778115093212528
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.7789378703802657
+      }
+    },
+    {
+      "id": "analytic-approach-59",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          2.4670388984966642
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          2.5670388984966643
+        ],
+        "velocity": [
+          0,
+          0,
+          -5.720515160352018
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.3962997798186343
+      }
+    },
+    {
+      "id": "analytic-approach-60",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          6.994979149411125
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          7.094979149411125
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.5074429895068397
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 2.709923686339745
+      }
+    },
+    {
+      "id": "analytic-approach-61",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          1.9545763134249199
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          2.0545763134249198
+        ],
+        "velocity": [
+          0,
+          0,
+          -3.416288684922309
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.5135913487547734
+      }
+    },
+    {
+      "id": "analytic-approach-62",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          0.7026575851113119
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          0.8026575851113119
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.5991131152883797
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.19339580957619867
+      }
+    },
+    {
+      "id": "analytic-approach-63",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          2.6055906817710053
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          2.7055906817710054
+        ],
+        "velocity": [
+          0,
+          0,
+          -1.6151289674879206
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.489410895473272
+      }
+    },
+    {
+      "id": "analytic-approach-64",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          6.02076823750399
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          6.12076823750399
+        ],
+        "velocity": [
+          0,
+          0,
+          -4.632251154032023
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.2565744049602003
+      }
+    },
+    {
+      "id": "analytic-approach-65",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          5.593039096157354
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          5.693039096157354
+        ],
+        "velocity": [
+          0,
+          0,
+          -5.7632319255325175
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.9357664528933637
+      }
+    },
+    {
+      "id": "analytic-approach-66",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          3.738744182151677
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          3.838744182151677
+        ],
+        "velocity": [
+          0,
+          0,
+          -1.7245727332481013
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 2.0519541530073493
+      }
+    },
+    {
+      "id": "analytic-approach-67",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          6.328172356772106
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          6.428172356772106
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.2574885851889626
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 2.7145972728181698
+      }
+    },
+    {
+      "id": "analytic-approach-68",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          3.2647043055975935
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          3.3647043055975936
+        ],
+        "velocity": [
+          0,
+          0,
+          -3.3485979319012915
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.9152201512163908
+      }
+    },
+    {
+      "id": "analytic-approach-69",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          1.5355942917957546
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          1.6355942917957547
+        ],
+        "velocity": [
+          0,
+          0,
+          -5.7362000654118885
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.2328360720626037
+      }
+    },
+    {
+      "id": "analytic-approach-70",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          1.852556656795978
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          1.952556656795978
+        ],
+        "velocity": [
+          0,
+          0,
+          -1.039232858560071
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.5901697518357045
+      }
+    },
+    {
+      "id": "analytic-approach-71",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          6.971138536724686
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          7.0711385367246855
+        ],
+        "velocity": [
+          0,
+          0,
+          -3.9581419746561983
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.7106861199219168
+      }
+    },
+    {
+      "id": "analytic-approach-72",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          5.784645133368299
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          5.8846451333682985
+        ],
+        "velocity": [
+          0,
+          0,
+          -5.252691131041705
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.0631969392536433
+      }
+    },
+    {
+      "id": "analytic-approach-73",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          7.779748957788179
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          7.879748957788179
+        ],
+        "velocity": [
+          0,
+          0,
+          -0.503201919433065
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 15.063036655996743
+      }
+    },
+    {
+      "id": "analytic-approach-74",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          4.003750582462686
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          4.103750582462686
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.2941233551930353
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.6580410002157995
+      }
+    },
+    {
+      "id": "analytic-approach-75",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          4.856574092787647
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          4.956574092787647
+        ],
+        "velocity": [
+          0,
+          0,
+          -3.7586969279474016
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.2388799049383772
+      }
+    },
+    {
+      "id": "analytic-approach-76",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          5.699369280118404
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          5.799369280118404
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.235519750682166
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 2.4599958369592927
+      }
+    },
+    {
+      "id": "analytic-approach-77",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          4.609590444711378
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          4.709590444711377
+        ],
+        "velocity": [
+          0,
+          0,
+          -3.685816372159473
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.1963673714238385
+      }
+    },
+    {
+      "id": "analytic-approach-78",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          7.3531095465409635
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          7.453109546540963
+        ],
+        "velocity": [
+          0,
+          0,
+          -3.7518900169689293
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.90653497682211
+      }
+    },
+    {
+      "id": "analytic-approach-79",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          3.646016266331404
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          3.746016266331404
+        ],
+        "velocity": [
+          0,
+          0,
+          -0.7583049996898144
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 4.544367065680698
+      }
+    },
+    {
+      "id": "analytic-approach-80",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          6.287058889817704
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          6.387058889817704
+        ],
+        "velocity": [
+          0,
+          0,
+          -1.3972464589240843
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 4.356467573018504
+      }
+    },
+    {
+      "id": "analytic-approach-81",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          6.320935184741944
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          6.420935184741944
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.355329160588053
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 2.5987599895437694
+      }
+    },
+    {
+      "id": "analytic-approach-82",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          1.4958786356727947
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          1.5958786356727948
+        ],
+        "velocity": [
+          0,
+          0,
+          -3.5647504254905873
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.3635257678647878
+      }
+    },
+    {
+      "id": "analytic-approach-83",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          1.0279214477436245
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          1.1279214477436246
+        ],
+        "velocity": [
+          0,
+          0,
+          -0.5979280456130031
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.3846506345003928
+      }
+    },
+    {
+      "id": "analytic-approach-84",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          4.402177722662631
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          4.502177722662631
+        ],
+        "velocity": [
+          0,
+          0,
+          -0.9616459115745757
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 4.369776517618722
+      }
+    },
+    {
+      "id": "analytic-approach-85",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          3.4333959812547707
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          3.533395981254771
+        ],
+        "velocity": [
+          0,
+          0,
+          -1.439541920152414
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 2.2461283940327554
+      }
+    },
+    {
+      "id": "analytic-approach-86",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          3.5331340636360404
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          3.6331340636360405
+        ],
+        "velocity": [
+          0,
+          0,
+          -3.6643051479433795
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.9096224056303794
+      }
+    },
+    {
+      "id": "analytic-approach-87",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          7.558169050362684
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          7.658169050362684
+        ],
+        "velocity": [
+          0,
+          0,
+          -0.3953423442389372
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 18.61214503730354
+      }
+    },
+    {
+      "id": "analytic-approach-88",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          1.636064735343813
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          1.736064735343813
+        ],
+        "velocity": [
+          0,
+          0,
+          -5.9340600123505265
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.2420037431968904
+      }
+    },
+    {
+      "id": "analytic-approach-89",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          4.669170840759586
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          4.769170840759585
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.389580595864656
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.8702741596135375
+      }
+    },
+    {
+      "id": "analytic-approach-90",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          7.4831146146738625
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          7.583114614673862
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.827984218654045
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 2.575373146226466
+      }
+    },
+    {
+      "id": "analytic-approach-91",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          7.38024527185914
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          7.48024527185914
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.7833542183516236
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 2.57970948308242
+      }
+    },
+    {
+      "id": "analytic-approach-92",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          1.7593851894323036
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          1.8593851894323037
+        ],
+        "velocity": [
+          0,
+          0,
+          -4.975802148168533
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.31339372888977785
+      }
+    },
+    {
+      "id": "analytic-approach-93",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          4.809565528735514
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          4.909565528735514
+        ],
+        "velocity": [
+          0,
+          0,
+          -5.360322288194666
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.8599418618703981
+      }
+    },
+    {
+      "id": "analytic-approach-94",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          4.213659949551491
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          4.31365994955149
+        ],
+        "velocity": [
+          0,
+          0,
+          -0.9991115341878298
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 4.017229120284518
+      }
+    },
+    {
+      "id": "analytic-approach-95",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          7.995641069317927
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          8.095641069317928
+        ],
+        "velocity": [
+          0,
+          0,
+          -4.0839465488089255
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.9088499264495784
+      }
+    },
+    {
+      "id": "analytic-approach-96",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          6.004794664965977
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          6.104794664965977
+        ],
+        "velocity": [
+          0,
+          0,
+          -4.175151496465864
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.3903195296936064
+      }
+    },
+    {
+      "id": "analytic-approach-97",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          3.7375976746942716
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          3.8375976746942717
+        ],
+        "velocity": [
+          0,
+          0,
+          -5.912986949954705
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.5982759144633949
+      }
+    },
+    {
+      "id": "analytic-approach-98",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          7.1815833154638895
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          7.281583315463889
+        ],
+        "velocity": [
+          0,
+          0,
+          -0.7678162501612313
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 9.09277879179797
+      }
+    },
+    {
+      "id": "analytic-approach-99",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          7.051286908590143
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          7.1512869085901425
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.376741695745701
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 2.882638412434026
+      }
+    },
+    {
+      "id": "analytic-approach-100",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          5.874715260160942
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          5.9747152601609415
+        ],
+        "velocity": [
+          0,
+          0,
+          -4.992473541723516
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.1366540478854295
+      }
+    },
+    {
+      "id": "analytic-approach-101",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          7.478134441412039
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          7.578134441412039
+        ],
+        "velocity": [
+          0,
+          0,
+          -4.683785991944833
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.5538998694494073
+      }
+    },
+    {
+      "id": "analytic-approach-102",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          3.9736554271101707
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          4.073655427110171
+        ],
+        "velocity": [
+          0,
+          0,
+          -4.871267574407777
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.7746762766504264
+      }
+    },
+    {
+      "id": "analytic-approach-103",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          2.749603996363939
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          2.849603996363939
+        ],
+        "velocity": [
+          0,
+          0,
+          -5.368758767197138
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.47489636001935837
+      }
+    },
+    {
+      "id": "analytic-approach-104",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          3.3669848062826717
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          3.466984806282672
+        ],
+        "velocity": [
+          0,
+          0,
+          -4.043225091979071
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.7832818441311417
+      }
+    },
+    {
+      "id": "analytic-approach-105",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          1.976559560908709
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          2.076559560908709
+        ],
+        "velocity": [
+          0,
+          0,
+          -4.434734512832226
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.40060110831169377
+      }
+    },
+    {
+      "id": "analytic-approach-106",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          4.578230225480599
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          4.678230225480599
+        ],
+        "velocity": [
+          0,
+          0,
+          -3.839898686639521
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.140194203746609
+      }
+    },
+    {
+      "id": "analytic-approach-107",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          2.198562471104169
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          2.298562471104169
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.286694450420094
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.8739962922186689
+      }
+    },
+    {
+      "id": "analytic-approach-108",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          7.448008771685114
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          7.548008771685113
+        ],
+        "velocity": [
+          0,
+          0,
+          -1.3975472082517053
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 5.186235376443692
+      }
+    },
+    {
+      "id": "analytic-approach-109",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          5.934951376484191
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          6.034951376484191
+        ],
+        "velocity": [
+          0,
+          0,
+          -1.021568862676863
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 5.613866657463148
+      }
+    },
+    {
+      "id": "analytic-approach-110",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          2.584012427629041
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          2.684012427629041
+        ],
+        "velocity": [
+          0,
+          0,
+          -1.5782924792834039
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.5105010376222916
+      }
+    },
+    {
+      "id": "analytic-approach-111",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          6.663855428477932
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          6.763855428477932
+        ],
+        "velocity": [
+          0,
+          0,
+          -0.6570344557322626
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 9.837924589927308
+      }
+    },
+    {
+      "id": "analytic-approach-112",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          2.5251364842428385
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          2.6251364842428386
+        ],
+        "velocity": [
+          0,
+          0,
+          -1.0385529849641668
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 2.2388231682980164
+      }
+    },
+    {
+      "id": "analytic-approach-113",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          7.774035876388105
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          7.874035876388104
+        ],
+        "velocity": [
+          0,
+          0,
+          -3.130363517903149
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 2.4195387638115324
+      }
+    },
+    {
+      "id": "analytic-approach-114",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          5.288458296831564
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          5.388458296831564
+        ],
+        "velocity": [
+          0,
+          0,
+          -0.3849813674031216
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 13.217414471655037
+      }
+    },
+    {
+      "id": "analytic-approach-115",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          1.5112054929103746
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          1.6112054929103747
+        ],
+        "velocity": [
+          0,
+          0,
+          -0.5462095807854672
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 2.4005538149382484
+      }
+    },
+    {
+      "id": "analytic-approach-116",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          2.4835342882090625
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          2.5835342882090626
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.511598592839126
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.9091955596406596
+      }
+    },
+    {
+      "id": "analytic-approach-117",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          5.3174129059478625
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          5.417412905947862
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.9721147338328024
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.7218086662988645
+      }
+    },
+    {
+      "id": "analytic-approach-118",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          0.9315721208156542
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          1.0315721208156543
+        ],
+        "velocity": [
+          0,
+          0,
+          -1.2235616506835723
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.5979037675845298
+      }
+    },
+    {
+      "id": "analytic-approach-119",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          6.697574475954743
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          6.797574475954742
+        ],
+        "velocity": [
+          0,
+          0,
+          -3.4215657997021363
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.8990061440643309
+      }
+    },
+    {
+      "id": "analytic-approach-120",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          2.997397687341133
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          3.0973976873411333
+        ],
+        "velocity": [
+          0,
+          0,
+          -2.205446438516566
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.2684042733872636
+      }
+    },
+    {
+      "id": "analytic-approach-121",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          1.9454140389563266
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          2.0454140389563267
+        ],
+        "velocity": [
+          0,
+          0,
+          -1.0101376104566324
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.7278972893280478
+      }
+    },
+    {
+      "id": "analytic-approach-122",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          7.690700237372154
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          7.790700237372153
+        ],
+        "velocity": [
+          0,
+          0,
+          -1.8405839960951969
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 4.06974104592004
+      }
+    },
+    {
+      "id": "analytic-approach-123",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          0.39561231609275116
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          0.49561231609275114
+        ],
+        "velocity": [
+          0,
+          0,
+          -0.3939577655816711
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.49653118476782226
+      }
+    },
+    {
+      "id": "analytic-approach-124",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          5.1999948150643895
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          5.299994815064389
+        ],
+        "velocity": [
+          0,
+          0,
+          -3.4299051345043194
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.4577647541225582
+      }
+    },
+    {
+      "id": "analytic-approach-125",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          6.067796560092247
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          6.167796560092246
+        ],
+        "velocity": [
+          0,
+          0,
+          -3.448102361099615
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.7017466262866339
+      }
+    },
+    {
+      "id": "analytic-approach-126",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          5.249084972819337
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          5.349084972819337
+        ],
+        "velocity": [
+          0,
+          0,
+          -5.609688000861303
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 0.9000652036341606
+      }
+    },
+    {
+      "id": "analytic-approach-127",
+      "input": {
+        "body_min": [
+          -0.3,
+          -0.9,
+          -0.2
+        ],
+        "body_max": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "obstacle_min": [
+          -0.1,
+          -0.1,
+          6.1261201286796485
+        ],
+        "obstacle_max": [
+          0.1,
+          0.1,
+          6.226120128679648
+        ],
+        "velocity": [
+          0,
+          0,
+          -3.7332472789788924
+        ],
+        "horizon": 50,
+        "position_error": [
+          0,
+          0,
+          0
+        ],
+        "velocity_error": [
+          0,
+          0,
+          0
+        ],
+        "provenance": "SYNTHETIC experimental body envelope, exact boxes"
+      },
+      "expected": {
+        "status": "POSSIBLE_INTERSECTION",
+        "time": 1.5873901956745133
+      }
+    }
+  ]
+}

@@ -42,8 +42,10 @@ from system_health import SystemHealth, Phase
 
 
 def process_detection(obs_res, timestamp, kinematics_engine, budget_manager, audio_engine=None,
-                      *, frame_id=None, ae_settle_counter=0, muted=False):
-    kinematics = kinematics_engine.compute(obs_res, timestamp, frame_id, ae_settle_counter)
+                      *, frame_id=None, ae_settle_counter=0, muted=False, measurement_timestamp=None,
+                      measurement_timestamp_basis="CALLER_SUPPLIED_UNVERIFIED"):
+    kinematics = kinematics_engine.compute(obs_res, timestamp, frame_id, ae_settle_counter,
+        measurement_timestamp=measurement_timestamp,measurement_timestamp_basis=measurement_timestamp_basis)
     decision = budget_manager.coordinate(obs_res, kinematics)
     if audio_engine is not None:
         audio_engine.update_decision(replace(decision, is_active=False, cue_mode="MUTED") if muted else decision)
@@ -160,6 +162,8 @@ class DesktopInference:
                 kin, decision = process_detection(
                     obs, captured_at, kinematics, budget, frame_id=frame_id,
                     ae_settle_counter=lighting.get("ae_settle_counter", 0),
+                    measurement_timestamp=lighting.get("measurement_timestamp_s",float("nan")),
+                    measurement_timestamp_basis=lighting.get("measurement_timestamp_basis","UNAVAILABLE"),
                 )
                 if self.health.finish(ticket, decision):
                     self.result = (frame_id, frame, norm, obs, kin, lighting, captured_at)

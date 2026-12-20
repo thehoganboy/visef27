@@ -1,0 +1,103 @@
+{
+  "case_id": "camera_rotation-5",
+  "scenario": "camera_rotation",
+  "time_s": 1.0,
+  "center_m": [
+    0.8,
+    0.0,
+    3.0
+  ],
+  "extent_m": [
+    0.2,
+    1,
+    0.2
+  ],
+  "velocity_m_s": [
+    0,
+    0,
+    0
+  ],
+  "body_min_m": [
+    -0.3,
+    -0.6,
+    -0.2
+  ],
+  "body_max_m": [
+    0.3,
+    1.2,
+    0.2
+  ],
+  "prediction_horizon_s": 3.0,
+  "hazard_type": "OBSTACLE",
+  "gt_event_s": null,
+  "gt_kind": "BODY_CONTACT",
+  "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+  "data_kind": "SYNTHETIC_BLENDER",
+  "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+  "camera": {
+    "fx": 120.0,
+    "fy": 120.0,
+    "cx": 80.0,
+    "cy": 60.0,
+    "pixel_centers": "u+0.5,v+0.5",
+    "camera_to_world_cv": [
+      [
+        0.9210609793663025,
+        0.05776652693748474,
+        -0.3851100206375122,
+        0.0
+      ],
+      [
+        0.3894183933734894,
+        -0.13663062453269958,
+        0.9108706712722778,
+        0.0
+      ],
+      [
+        1.5558569543827616e-08,
+        -0.9889363646507263,
+        -0.14834047853946686,
+        1.2000000476837158
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "world_to_camera_cv": [
+      [
+        0.9210609591994215,
+        0.3894184081805069,
+        1.2535110419397116e-08,
+        -1.504213309692327e-08
+      ],
+      [
+        0.05776652353299713,
+        -0.13663061698892098,
+        -0.9889363330047746,
+        1.1867236467618885
+      ],
+      [
+        -0.3851099983855233,
+        0.9108706743712807,
+        -0.14834048119497836,
+        0.1780085845073994
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "object_ids": {
+      "1": "floor",
+      "2": "hazard"
+    }
+  },
+  "geometry_applicable": false,
+  "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+  "gt_contact_active": false
+}

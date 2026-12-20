@@ -1,0 +1,103 @@
+{
+  "case_id": "stair_dropoff-1",
+  "scenario": "stair_dropoff",
+  "time_s": 0.2,
+  "center_m": [
+    0.0,
+    1.25,
+    2.6
+  ],
+  "extent_m": [
+    0.8,
+    0.1,
+    0.5
+  ],
+  "velocity_m_s": [
+    0,
+    0,
+    -2
+  ],
+  "body_min_m": [
+    -0.3,
+    -0.6,
+    -0.2
+  ],
+  "body_max_m": [
+    0.3,
+    1.2,
+    0.2
+  ],
+  "prediction_horizon_s": 3.0,
+  "hazard_type": "DROP_OFF",
+  "gt_event_s": 1.2750000076293944,
+  "gt_kind": "LOSS_OF_SUPPORT",
+  "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+  "data_kind": "SYNTHETIC_BLENDER",
+  "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+  "camera": {
+    "fx": 120.0,
+    "fy": 120.0,
+    "cx": 80.0,
+    "cy": 60.0,
+    "pixel_centers": "u+0.5,v+0.5",
+    "camera_to_world_cv": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        -0.1483405977487564,
+        0.9889363050460815,
+        0.0
+      ],
+      [
+        0.0,
+        -0.9889363050460815,
+        -0.1483405977487564,
+        1.2000000476837158
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "world_to_camera_cv": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        -0.14834060540629798,
+        -0.9889363560963066,
+        1.186723674471728
+      ],
+      [
+        0.0,
+        0.9889363560963065,
+        -0.14834060540629798,
+        0.17800873356098884
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "object_ids": {
+      "1": "near-ground",
+      "2": "lower-ground"
+    }
+  },
+  "geometry_applicable": true,
+  "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+  "gt_contact_active": false
+}

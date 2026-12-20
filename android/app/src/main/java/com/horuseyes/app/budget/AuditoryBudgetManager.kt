@@ -1,6 +1,7 @@
 package com.horuseyes.app.budget
 
 import com.horuseyes.app.Config
+import com.horuseyes.app.kinematics.HazardPolicy
 import com.horuseyes.app.kinematics.COASTING_DURATION_SEC
 import com.horuseyes.app.kinematics.KinematicsResult
 import com.horuseyes.app.kinematics.isRealObstacle
@@ -27,7 +28,8 @@ data class BudgetDecision(
     val suppressedObstacles: List<Obstacle> = emptyList(),
     val evidenceState: String = "UNVERIFIED",
     val sensorFault: Boolean = false,
-    val evidenceAgeSeconds: Double = 0.0
+    val evidenceAgeSeconds: Double = 0.0,
+    val hazardEvidence: Map<String,Any?> = emptyMap()
 )
 
 /** Allocates one hazard stream by safety class, then by priority. */
@@ -55,14 +57,8 @@ class AuditoryBudgetManager {
         val dist = obstacle.distCm.takeIf { it.isFinite() && it > 0f } ?: Float.NaN
         val ttc = kinematics.obstacleTtcs[obstacle.id]?.takeIf { it >= 0f } ?: Float.NaN
         val prox = obstacle.proximity.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
-        val ordinaryThreat = kinematics.obstacleThreats[obstacle.id] ?:
-            if (dist < Config.DIST_WARNING_CM || ttc <= Config.TTC_WARNING) "WARNING" else "SAFE"
-        val threat = when {
-            dist <= Config.DIST_CRITICAL_CM || ttc <= Config.TTC_CRITICAL -> "CRITICAL"
-            dist < Config.DIST_SAFE_CM && ordinaryThreat == "WARNING" -> "WARNING"
-            dist.isNaN() || ttc.isNaN() -> "UNKNOWN"
-            else -> "SAFE"
-        }
+        var threat = kinematics.obstacleThreats[obstacle.id] ?: HazardPolicy.classify(dist,ttc,HazardPolicy.type(obstacle.modeText))
+        if(threat=="SAFE" && kinematics.hazardEvidence[obstacle.id]?.get("physical_level")!="NO_HAZARD_OBSERVED") threat="UNKNOWN"
         val kinetic = if (ttc.isFinite()) 1.0 / max(ttc.toDouble(), Config.TTC_EPSILON.toDouble()) else 0.0
         val static = if (dist.isFinite()) (80.0 / max(10.0, dist.toDouble())).pow(1.5) else 0.0
         return Candidate(obstacle, dist, ttc, prox, threat, kinetic + static + 0.25 * prox)
@@ -115,7 +111,7 @@ class AuditoryBudgetManager {
     }
 
     fun coordinate(depthRes: DepthResult, kinRes: KinematicsResult): BudgetDecision {
-        val sensorFault = !depthRes.distCm.isFinite() || depthRes.sectorDists.values.any { !it.isFinite() } ||
+        val sensorFault = (!depthRes.distCm.isFinite() && !HazardPolicy.nonmetric(depthRes)) || depthRes.sectorDists.values.any { !it.isFinite() } ||
             depthRes.allObstacles.any {
                 it.modeText.startsWith("SENSOR_") || it.modeText.startsWith("VISUAL_EVIDENCE_DEGRADED")
             }
@@ -141,7 +137,7 @@ class AuditoryBudgetManager {
         val stale = lastHazard
         val seen = lastSeen
         val missing = stale != null && (sensorFault || candidates.none {
-            it.obstacle.id == stale.activeObstacleId && it.threat != "UNKNOWN" && it.distCm.isFinite()
+            it.obstacle.id == stale.activeObstacleId && it.threat != "UNKNOWN" && (it.distCm.isFinite() || HazardPolicy.type(it.obstacle.modeText)!="OBSTACLE")
         })
         val decision = if (stale != null && missing && timestamp != null && seen != null &&
             timestamp <= seen + COASTING_DURATION_SEC &&
@@ -149,7 +145,7 @@ class AuditoryBudgetManager {
         ) {
             resetSwitch()
             stale.copy(
-                evidenceState = "STALE", evidenceAgeSeconds = timestamp - seen, sensorFault = sensorFault,
+                evidenceState = "STALE", hazardEvidence=stale.hazardEvidence.mapValues { if(it.key=="evidence_status") "STALE" else it.value }, evidenceAgeSeconds = timestamp - seen, sensorFault = sensorFault,
                 safeDirection = "NONE", guidanceState = "HAZARD_DETECTED",
                 suppressedObstacles = candidates.map { it.obstacle }, suppressedCount = candidates.size
             )
@@ -176,7 +172,8 @@ class AuditoryBudgetManager {
                 guidanceState = guidance, cueMode = cueMode, suppressedCount = suppressed.size,
                 threatLevel = winner.threat, activeObstacleId = obstacle.id,
                 velocityZ = kinRes.obstacleVzs[obstacle.id]?.takeIf { it.isFinite() } ?: Float.NaN,
-                suppressedObstacles = suppressed, evidenceState = "CURRENT", sensorFault = sensorFault
+                suppressedObstacles = suppressed, evidenceState = "CURRENT", sensorFault = sensorFault,
+                hazardEvidence=kinRes.hazardEvidence[obstacle.id] ?: HazardPolicy.evidence(obstacle,timestamp ?: 0.0,winner.ttc)
             ).also {
                 // Keep the exact audible winner and its last confirmed timestamp.
                 if (!sensorFault) {

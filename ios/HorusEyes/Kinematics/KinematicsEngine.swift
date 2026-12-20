@@ -20,6 +20,7 @@ struct KinematicsResult {
     var obstacleVzs: [Int: Float] = [:]
     var obstacleThreats: [Int: String] = [:]
     var frameTimestamp: Double? = nil
+    var hazardEvidence: [Int:[String:Any]] = [:]
     var trackedObstacles: [SingleObstacle] = []
 }
 
@@ -29,35 +30,44 @@ final class KinematicsEngine {
         var times: [Double] = []
         var distances: [Float] = []
         var velocity: Float = 0
+        var motion = HazardPolicy.MotionEstimate()
         var missing = 0
     }
     private var tracks: [Int: Track] = [:]
     private var nextID = 1
     private var lastFrameID: UInt64?
+    private var lastMeasurementBasis: String?
+    private var lastMeasurement: Double?
     private var cached: KinematicsResult?
 
     // Classify every candidate before any auditory score is applied.
     static func threat(distance: Float, ttc: Float) -> String {
-        if (distance.isFinite && distance > 0 && distance <= Config.distCriticalCM) ||
-            (ttc >= 0 && ttc <= Config.ttcCritical) { return "CRITICAL" }
-        if (distance.isFinite && distance > 0 && distance < Config.distWarningCM) ||
-            (ttc >= 0 && ttc <= Config.ttcWarning) { return "WARNING" }
-        return distance.isFinite && distance > 0 && !ttc.isNaN ? "SAFE" : "UNKNOWN"
+        HazardPolicy.classify(distance,ttc)
     }
 
     func compute(
         obstacleResult: ObstacleDetectionResult, frameId: UInt64, timestamp: Double,
         aeSettleRemaining: Int, userWalkSpeedCmS: Float = Config.userWalkSpeedCmS,
-        imuYawRateRadS: Float = 0
+        imuYawRateRadS: Float = 0, measurementTimestamp: Double? = nil,
+        measurementTimestampBasis: String = "CALLER_SUPPLIED_UNVERIFIED"
     ) -> KinematicsResult {
         guard timestamp.isFinite else { return cached ?? KinematicsResult() }
         if let previous = cached, let at = previous.frameTimestamp,
             timestamp <= at || lastFrameID.map({ frameId <= $0 }) == true { return previous }
         lastFrameID = frameId
+        let measurement=measurementTimestamp ?? Double.nan
+        let timebaseChanged=lastMeasurementBasis.map({$0 != measurementTimestampBasis}) ?? false
+        if timebaseChanged { lastMeasurement=nil }
+        lastMeasurementBasis=measurementTimestampBasis
+        let validMeasurement=measurement.isFinite && lastMeasurement.map({measurement>$0}) != false
+        let measurementGap=lastMeasurement.map({validMeasurement && measurement-$0>=Config.healthDeadline}) ?? false
+        if validMeasurement { lastMeasurement=measurement }
 
-        let observations = obstacleResult.allObstacles.filter {
-            isRealObstacle($0) && $0.distCM.isFinite && $0.distCM > 0
-        }
+        let motionObservable=aeSettleRemaining==0 && obstacleResult.qualityState=="OBSERVABLE" && obstacleResult.isValid
+        let rotating=cached?.trackedObstacles.first.map { abs($0.pan-obstacleResult.pan)>0.15 && abs($0.distCM-obstacleResult.distCM)<10 } ?? false
+        if timebaseChanged || !validMeasurement || measurementGap || !motionObservable || rotating || cached?.frameTimestamp.map({timestamp-$0>=Config.healthDeadline}) == true { tracks.removeAll() }
+        let observations = obstacleResult.allObstacles.filter { isRealObstacle($0) }
+
         // Global greedy centroid/IoU assignment, independent of detection rank IDs.
         var edges: [(cost: Double, id: Int, index: Int)] = []
         for (id, track) in tracks {
@@ -89,30 +99,54 @@ final class KinematicsEngine {
         }
         var result = KinematicsResult(frameTimestamp: timestamp)
         for (index, detection) in observations.enumerated() {
+            if !detection.distCM.isFinite || detection.distCM<=0 {
+                guard HazardPolicy.type(detection.modeText) != "OBSTACLE" else { continue }
+                var special=detection
+                special.id = -(["DROP_OFF":1,"OVERHEAD":2,"SATURATION":3][HazardPolicy.type(detection.modeText)] ?? 4)
+                result.trackedObstacles.append(special)
+                result.obstacleTTCs[special.id] = .nan
+                result.obstacleVzs[special.id] = .nan
+                result.obstacleThreats[special.id]=HazardPolicy.classify(.nan,.nan,HazardPolicy.type(special.modeText))
+                result.hazardEvidence[special.id]=HazardPolicy.evidence(special,timestamp,.nan,.nan,"UNKNOWN",nil,measurement,measurementTimestampBasis)
+                continue
+            }
             let id: Int
             if let matched = assigned[index] { id = matched } else { id = nextID; nextID += 1 }
             var obstacle = detection
             obstacle.id = id
             var track = tracks[id] ?? Track(obstacle: obstacle)
             track.obstacle = obstacle
+            if track.missing>0 { track.times.removeAll();track.distances.removeAll();track.velocity=0 }
             track.missing = 0
-            track.times.append(timestamp)
-            track.distances.append(obstacle.distCM)
+            if validMeasurement {
+                track.times.append(measurement)
+                track.distances.append(obstacle.distCM)
+            }
             if track.times.count > Config.motionHistoryLen {
                 track.times.removeFirst()
                 track.distances.removeFirst()
             }
-            if aeSettleRemaining == 0 { track.velocity = velocity(track) }
+            if motionObservable && !rotating && validMeasurement {
+                track.motion=HazardPolicy.motion(track.times,track.distances,track.velocity)
+                track.velocity=track.motion.filtered
+            }
             var ttc = Float.infinity
             let displacement = (track.distances.first ?? obstacle.distCM) - obstacle.distCM
             let spread = (track.distances.max() ?? 0) - (track.distances.min() ?? 0)
-            if displacement >= Config.minNetDisplacementCM && spread >= Config.motionDispThresholdCM &&
-                track.velocity >= Config.vzMinApproachCmS && obstacle.distCM < Config.distSafeCM {
-                ttc = max(0.05, min(10, obstacle.distCM / track.velocity))
+            let shifted=track.times.map { $0-track.times[0] }
+            let average=shifted.reduce(0,+)/Double(shifted.count)
+            let reliableTime=shifted.count>=3 && shifted.reduce(0) { $0+($1-average)*($1-average) }>1e-9
+            if validMeasurement && track.motion.status=="CLOSING" && reliableTime && displacement >= Config.minNetDisplacementCM && spread >= Config.motionDispThresholdCM &&
+                track.velocity >= Config.vzMinApproachCmS && aeSettleRemaining == 0 {
+                ttc = obstacle.distCM / track.velocity
             }
             result.obstacleTTCs[id] = ttc
             result.obstacleVzs[id] = track.velocity
-            result.obstacleThreats[id] = Self.threat(distance: obstacle.distCM, ttc: ttc)
+            let observed=validMeasurement && reliableTime && track.times.count>=3 && motionObservable && !rotating
+            let status=observed && ttc.isFinite ? "CLOSING":observed && track.motion.status=="NONCLOSING" ? "NONCLOSING":"UNKNOWN"
+
+            result.obstacleThreats[id]=HazardPolicy.classify(obstacle.distCM,ttc,HazardPolicy.type(obstacle.modeText),status)
+            result.hazardEvidence[id]=HazardPolicy.evidence(obstacle,timestamp,ttc,track.velocity,status,track.motion,measurement,measurementTimestampBasis)
             result.trackedObstacles.append(obstacle)
             tracks[id] = track
             used.insert(id)
@@ -156,22 +190,4 @@ final class KinematicsEngine {
         return result
     }
 
-    private func velocity(_ track: Track) -> Float {
-        guard track.times.count >= 3 else { return 0 }
-        let origin = track.times[0]
-        let ts = track.times.map { $0 - origin }
-        let meanT = ts.reduce(0,+) / Double(ts.count)
-        let meanD = track.distances.reduce(0,+) / Float(ts.count)
-        var numerator = 0.0
-        var denominator = 0.0
-        for i in ts.indices {
-            let dt = ts[i] - meanT
-            numerator += dt * Double(track.distances[i] - meanD)
-            denominator += dt * dt
-        }
-        guard denominator > 1e-9 else { return track.velocity }
-        let raw = Float(-numerator / denominator)
-        let filtered = abs(raw) < Config.vzDeadbandCmS ? 0 : raw
-        return Config.velocitySmoothing * filtered + (1-Config.velocitySmoothing) * track.velocity
-    }
 }

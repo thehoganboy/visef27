@@ -1,0 +1,19 @@
+{
+  "python": "3.12.6",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+  "logical_cpus": 8,
+  "packages": {
+    "numpy": "2.3.5",
+    "opencv-contrib-python": "4.11.0.86",
+    "onnx": "1.23.1",
+    "onnxruntime": "1.30.0",
+    "torch": "2.14.0",
+    "torchvision": "0.29.0",
+    "jsonschema": "4.23.0",
+    "matplotlib": "3.9.2",
+    "psutil": "6.0.0"
+  },
+  "benchmark_load": "No affinity or process isolation. Local regression jobs completed before the authoritative run; OS/background load uncontrolled.",
+  "native_devices": "NOT_RUN"
+}

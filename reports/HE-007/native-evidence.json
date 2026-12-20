@@ -1,0 +1,305 @@
+{
+  "Python": [
+    {
+      "track_id": -1,
+      "frame_timestamp_s": 1.0,
+      "distance_cm": null,
+      "measurement_basis": "NONMETRIC_CUE",
+      "relative_closing_velocity_cm_s": null,
+      "motion_status": "UNKNOWN",
+      "closing_time_s": null,
+      "closing_status": "UNKNOWN",
+      "geometric_collision_time_s": null,
+      "geometry_applicability": "UNVERIFIED",
+      "position_extent": {
+        "image_bbox_xywh": [
+          40,
+          102,
+          80,
+          18
+        ],
+        "pan": 0
+      },
+      "path_overlap": "UNKNOWN",
+      "hazard_type": "DROP_OFF",
+      "numerical_validity": "NONMETRIC",
+      "visual_observability": "OBSERVABLE",
+      "calibration_trust": "UNVERIFIED",
+      "motion_uncertainty": "UNKNOWN",
+      "uncertainty_provenance": "NOT_QUANTIFIED",
+      "physical_level": "WARNING",
+      "reason_codes": [
+        "SPECIAL_DROP_OFF"
+      ],
+      "evidence_status": "UNVERIFIED"
+    },
+    {
+      "track_id": 1,
+      "frame_timestamp_s": 1.0,
+      "distance_cm": 131.5,
+      "measurement_basis": "METRIC_ESTIMATED_UNVERIFIED",
+      "relative_closing_velocity_cm_s": null,
+      "motion_status": "UNKNOWN",
+      "closing_time_s": null,
+      "closing_status": "UNKNOWN",
+      "geometric_collision_time_s": null,
+      "geometry_applicability": "UNVERIFIED",
+      "position_extent": {
+        "image_bbox_xywh": [
+          40,
+          0,
+          80,
+          18
+        ],
+        "pan": 0
+      },
+      "path_overlap": "UNKNOWN",
+      "hazard_type": "OVERHEAD",
+      "numerical_validity": "VALID",
+      "visual_observability": "OBSERVABLE",
+      "calibration_trust": "UNVERIFIED",
+      "motion_uncertainty": "UNKNOWN",
+      "uncertainty_provenance": "NOT_QUANTIFIED",
+      "physical_level": "WARNING",
+      "reason_codes": [
+        "SPECIAL_OVERHEAD"
+      ],
+      "evidence_status": "UNVERIFIED"
+    },
+    {
+      "track_id": -3,
+      "frame_timestamp_s": 1.0,
+      "distance_cm": null,
+      "measurement_basis": "NONMETRIC_CUE",
+      "relative_closing_velocity_cm_s": null,
+      "motion_status": "UNKNOWN",
+      "closing_time_s": null,
+      "closing_status": "UNKNOWN",
+      "geometric_collision_time_s": null,
+      "geometry_applicability": "UNVERIFIED",
+      "position_extent": {
+        "image_bbox_xywh": [
+          40,
+          30,
+          80,
+          60
+        ],
+        "pan": 0.0
+      },
+      "path_overlap": "UNKNOWN",
+      "hazard_type": "SATURATION",
+      "numerical_validity": "NONMETRIC",
+      "visual_observability": "OBSERVABLE",
+      "calibration_trust": "UNVERIFIED",
+      "motion_uncertainty": "UNKNOWN",
+      "uncertainty_provenance": "NOT_QUANTIFIED",
+      "physical_level": "CRITICAL",
+      "reason_codes": [
+        "SPECIAL_SATURATION"
+      ],
+      "evidence_status": "UNVERIFIED"
+    }
+  ],
+  "Swift": [
+    {
+      "calibration_trust": "UNVERIFIED",
+      "closing_status": "UNKNOWN",
+      "closing_time_s": null,
+      "distance_cm": null,
+      "evidence_status": "UNVERIFIED",
+      "frame_timestamp_s": 1,
+      "geometric_collision_time_s": null,
+      "geometry_applicability": "UNVERIFIED",
+      "hazard_type": "DROP_OFF",
+      "measurement_basis": "NONMETRIC_CUE",
+      "motion_status": "UNKNOWN",
+      "motion_uncertainty": "UNKNOWN",
+      "numerical_validity": "NONMETRIC",
+      "path_overlap": "UNKNOWN",
+      "physical_level": "WARNING",
+      "position_extent": {
+        "image_bbox_xywh": [
+          20,
+          51,
+          40,
+          9
+        ],
+        "pan": 0
+      },
+      "reason_codes": [
+        "SPECIAL_DROP_OFF"
+      ],
+      "relative_closing_velocity_cm_s": null,
+      "track_id": -1,
+      "uncertainty_provenance": "NOT_QUANTIFIED",
+      "visual_observability": "OBSERVABLE"
+    },
+    {
+      "calibration_trust": "UNVERIFIED",
+      "closing_status": "UNKNOWN",
+      "closing_time_s": null,
+      "distance_cm": 131.54149,
+      "evidence_status": "UNVERIFIED",
+      "frame_timestamp_s": 1,
+      "geometric_collision_time_s": null,
+      "geometry_applicability": "UNVERIFIED",
+      "hazard_type": "OVERHEAD",
+      "measurement_basis": "METRIC_ESTIMATED_UNVERIFIED",
+      "motion_status": "UNKNOWN",
+      "motion_uncertainty": "UNKNOWN",
+      "numerical_validity": "VALID",
+      "path_overlap": "UNKNOWN",
+      "physical_level": "WARNING",
+      "position_extent": {
+        "image_bbox_xywh": [
+          20,
+          0,
+          40,
+          9
+        ],
+        "pan": 0
+      },
+      "reason_codes": [
+        "SPECIAL_OVERHEAD"
+      ],
+      "relative_closing_velocity_cm_s": null,
+      "track_id": -2,
+      "uncertainty_provenance": "NOT_QUANTIFIED",
+      "visual_observability": "OBSERVABLE"
+    },
+    {
+      "calibration_trust": "UNVERIFIED",
+      "closing_status": "UNKNOWN",
+      "closing_time_s": null,
+      "distance_cm": null,
+      "evidence_status": "UNVERIFIED",
+      "frame_timestamp_s": 1,
+      "geometric_collision_time_s": null,
+      "geometry_applicability": "UNVERIFIED",
+      "hazard_type": "SATURATION",
+      "measurement_basis": "NONMETRIC_CUE",
+      "motion_status": "UNKNOWN",
+      "motion_uncertainty": "UNKNOWN",
+      "numerical_validity": "NONMETRIC",
+      "path_overlap": "UNKNOWN",
+      "physical_level": "CRITICAL",
+      "position_extent": {
+        "image_bbox_xywh": [
+          20,
+          15,
+          40,
+          30
+        ],
+        "pan": 0
+      },
+      "reason_codes": [
+        "SPECIAL_SATURATION"
+      ],
+      "relative_closing_velocity_cm_s": null,
+      "track_id": 1,
+      "uncertainty_provenance": "NOT_QUANTIFIED",
+      "visual_observability": "OBSERVABLE"
+    }
+  ],
+  "Kotlin": [
+    {
+      "track_id": -1,
+      "frame_timestamp_s": 1.0,
+      "distance_cm": null,
+      "measurement_basis": "NONMETRIC_CUE",
+      "relative_closing_velocity_cm_s": null,
+      "motion_status": "UNKNOWN",
+      "closing_time_s": null,
+      "closing_status": "UNKNOWN",
+      "geometric_collision_time_s": null,
+      "geometry_applicability": "UNVERIFIED",
+      "position_extent": {
+        "image_bbox_xywh": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pan": 0.0
+      },
+      "path_overlap": "UNKNOWN",
+      "hazard_type": "DROP_OFF",
+      "numerical_validity": "NONMETRIC",
+      "visual_observability": "OBSERVABLE",
+      "calibration_trust": "UNVERIFIED",
+      "motion_uncertainty": "UNKNOWN",
+      "uncertainty_provenance": "NOT_QUANTIFIED",
+      "physical_level": "WARNING",
+      "reason_codes": [
+        "SPECIAL_DROP_OFF"
+      ],
+      "evidence_status": "UNVERIFIED"
+    },
+    {
+      "track_id": 1,
+      "frame_timestamp_s": 1.0,
+      "distance_cm": 131.54149,
+      "measurement_basis": "METRIC_ESTIMATED_UNVERIFIED",
+      "relative_closing_velocity_cm_s": null,
+      "motion_status": "UNKNOWN",
+      "closing_time_s": null,
+      "closing_status": "UNKNOWN",
+      "geometric_collision_time_s": null,
+      "geometry_applicability": "UNVERIFIED",
+      "position_extent": {
+        "image_bbox_xywh": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pan": 0.0
+      },
+      "path_overlap": "UNKNOWN",
+      "hazard_type": "OVERHEAD",
+      "numerical_validity": "VALID",
+      "visual_observability": "OBSERVABLE",
+      "calibration_trust": "UNVERIFIED",
+      "motion_uncertainty": "UNKNOWN",
+      "uncertainty_provenance": "NOT_QUANTIFIED",
+      "physical_level": "WARNING",
+      "reason_codes": [
+        "SPECIAL_OVERHEAD"
+      ],
+      "evidence_status": "UNVERIFIED"
+    },
+    {
+      "track_id": -3,
+      "frame_timestamp_s": 1.0,
+      "distance_cm": null,
+      "measurement_basis": "NONMETRIC_CUE",
+      "relative_closing_velocity_cm_s": null,
+      "motion_status": "UNKNOWN",
+      "closing_time_s": null,
+      "closing_status": "UNKNOWN",
+      "geometric_collision_time_s": null,
+      "geometry_applicability": "UNVERIFIED",
+      "position_extent": {
+        "image_bbox_xywh": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pan": 0.0
+      },
+      "path_overlap": "UNKNOWN",
+      "hazard_type": "SATURATION",
+      "numerical_validity": "NONMETRIC",
+      "visual_observability": "OBSERVABLE",
+      "calibration_trust": "UNVERIFIED",
+      "motion_uncertainty": "UNKNOWN",
+      "uncertainty_provenance": "NOT_QUANTIFIED",
+      "physical_level": "CRITICAL",
+      "reason_codes": [
+        "SPECIAL_SATURATION"
+      ],
+      "evidence_status": "UNVERIFIED"
+    }
+  ]
+}

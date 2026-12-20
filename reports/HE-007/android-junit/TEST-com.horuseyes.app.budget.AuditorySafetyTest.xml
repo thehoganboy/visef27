@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.horuseyes.app.budget.AuditorySafetyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-20T17:10:40" hostname="DESKTOP-ST3RSIN" time="8.299">
+  <properties/>
+  <testcase name="sharedGoldenFixtures" classname="com.horuseyes.app.budget.AuditorySafetyTest" time="0.484"/>
+  <testcase name="detectionThroughPcmWithBackpressure" classname="com.horuseyes.app.budget.AuditorySafetyTest" time="0.178"/>
+  <testcase name="decisionToPcmLatencyAtPacedHostSink" classname="com.horuseyes.app.budget.AuditorySafetyTest" time="7.498"/>
+  <testcase name="randomizedOrderTiesAndThresholds" classname="com.horuseyes.app.budget.AuditorySafetyTest" time="0.139"/>
+  <system-out><![CDATA[[HE-001 Kotlin] Shared decision fixtures: 6 sequences, 27 frames PASS
+[HE-001 Kotlin] Detection → production PCM writer: bounded writes, partial-write preemption, coast, expiry, fault, stale-hazard replacement PASS
+[HE-001 Kotlin/JVM] 60 trials, 44.1 kHz stereo, 10 ms paced sink, decision-to-PCM P50=7.773 ms P95=18.767 ms P99=21.903 ms
+[HE-001 Kotlin] Seeded ordering, thresholds, uncertainty, ties: 512 trials PASS
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

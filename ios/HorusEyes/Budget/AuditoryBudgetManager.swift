@@ -17,6 +17,7 @@ struct BudgetDecision {
     var velocityZ: Float = .nan
     var evidenceState = "UNVERIFIED"
     var sensorFault = false
+    var hazardEvidence: [String:Any] = [:]
     var evidenceAgeSeconds: Double = 0
     var suppressedObstacles: [SingleObstacle] = []
 }
@@ -52,14 +53,8 @@ final class AuditoryBudgetManager {
         let inputTTC = kin.obstacleTTCs[obstacle.id] ?? .nan
         let ttc: Float = inputTTC >= 0 ? inputTTC : .nan
         let proximity: Float = obstacle.proximity.isFinite ? max(0,min(1,obstacle.proximity)) : 0
-        let ordinary = kin.obstacleThreats[obstacle.id] ?? (
-            distance < Config.distWarningCM || ttc <= Config.ttcWarning ? "WARNING" : "SAFE"
-        )
-        let threat: String
-        if distance <= Config.distCriticalCM || ttc <= Config.ttcCritical { threat = "CRITICAL" }
-        else if distance < Config.distSafeCM && ordinary == "WARNING" { threat = "WARNING" }
-        else if distance.isNaN || ttc.isNaN { threat = "UNKNOWN" }
-        else { threat = "SAFE" }
+        var threat = kin.obstacleThreats[obstacle.id] ?? HazardPolicy.classify(distance,ttc,HazardPolicy.type(obstacle.modeText))
+        if threat=="SAFE" && kin.hazardEvidence[obstacle.id]?["physical_level"] as? String != "NO_HAZARD_OBSERVED" { threat="UNKNOWN" }
         let kinetic = ttc.isFinite ? 1 / max(Double(ttc),Double(Config.ttcEpsilon)) : 0
         let staticRisk = distance.isFinite ? pow(80 / max(10,Double(distance)),1.5) : 0
         return Candidate(obstacle: obstacle, distance: distance, ttc: ttc, proximity: proximity,
@@ -107,13 +102,13 @@ final class AuditoryBudgetManager {
         }
         let candidates = scene.allObstacles.filter(isRealObstacle).map { candidate($0, kin) }
         let eligible = candidates.filter { $0.threat == "CRITICAL" || $0.threat == "WARNING" }
-        let fault = scene.isZeroLuxBlind || !scene.isValid || !scene.distCM.isFinite ||
+        let fault = scene.isZeroLuxBlind || !scene.isValid || (!scene.distCM.isFinite && !HazardPolicy.nonmetric(scene)) ||
             scene.sectorDists.values.contains { !$0.isFinite } ||
             scene.modeText.hasPrefix("SENSOR_") || scene.modeText.hasPrefix("VISUAL_EVIDENCE_DEGRADED") ||
             scene.allObstacles.contains { $0.modeText.hasPrefix("SENSOR_") }
         let missing = lastHazard.map { stale in
             fault || !candidates.contains {
-                $0.obstacle.id == stale.activeObstacleID && $0.threat != "UNKNOWN" && $0.distance.isFinite
+                $0.obstacle.id == stale.activeObstacleID && $0.threat != "UNKNOWN" && ($0.distance.isFinite || HazardPolicy.type($0.obstacle.modeText) != "OBSTACLE")
             }
         } ?? false
         var decision = BudgetDecision()
@@ -122,6 +117,7 @@ final class AuditoryBudgetManager {
             (eligible.isEmpty || (stale.threatLevel == "CRITICAL" && !eligible.contains { $0.threat == "CRITICAL" })) {
             decision = stale
             decision.evidenceState = "STALE"
+            if !decision.hazardEvidence.isEmpty { decision.hazardEvidence["evidence_status"]="STALE" }
             decision.evidenceAgeSeconds = at - seen
             decision.sensorFault = fault
             decision.safeDirection = "NONE"
@@ -138,6 +134,7 @@ final class AuditoryBudgetManager {
                 cue = "SHARP_PING"
             }
             decision.isActive = true
+            decision.hazardEvidence=kin.hazardEvidence[obstacle.id] ?? HazardPolicy.evidence(obstacle,kin.frameTimestamp ?? 0,winner.ttc)
             decision.pan = obstacle.pan.isFinite ? max(-1,min(1,obstacle.pan)) : 0
             decision.proximity = winner.proximity
             decision.distCM = winner.distance

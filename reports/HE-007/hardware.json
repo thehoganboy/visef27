@@ -1,0 +1,10 @@
+{
+  "processor": {
+    "Name": "Intel(R) Core(TM) i7-10610U CPU @ 1.80GHz",
+    "NumberOfCores": 4,
+    "NumberOfLogicalProcessors": 8
+  },
+  "memory": {
+    "TotalPhysicalMemory": 34011570176
+  }
+}

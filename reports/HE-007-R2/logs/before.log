@@ -1,0 +1,8 @@
+missing_then_three_distinct_clocks 0 UNKNOWN expected UNKNOWN
+missing_then_three_distinct_clocks 1 UNKNOWN expected UNKNOWN
+missing_then_three_distinct_clocks 2 UNKNOWN expected UNKNOWN
+missing_then_three_distinct_clocks 3 UNKNOWN expected CLOSING
+missing_then_three_near_clocks 0 UNKNOWN expected UNKNOWN
+missing_then_three_near_clocks 1 UNKNOWN expected UNKNOWN
+missing_then_three_near_clocks 2 UNKNOWN expected UNKNOWN
+missing_then_three_near_clocks 3 UNKNOWN expected CLOSING

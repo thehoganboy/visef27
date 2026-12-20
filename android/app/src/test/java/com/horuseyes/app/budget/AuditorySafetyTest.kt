@@ -157,7 +157,7 @@ class AuditorySafetyTest {
         val budget = AuditoryBudgetManager()
         fun process(at: Double, vararg obstacles: Obstacle): BudgetDecision {
             val frame = detection(obstacles.toList())
-            return budget.coordinate(frame, kin.compute(frame, at)).also { pcm.decision = it }
+            return budget.coordinate(frame, kin.compute(frame, at,measurementTimestamp=at)).also { pcm.decision = it }
         }
 
         val start = 1_000_000_000.0

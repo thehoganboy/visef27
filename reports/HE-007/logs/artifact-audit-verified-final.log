@@ -1,0 +1,1 @@
+PASS: 66 rendered frames /11 scenes; 528 ablation rows; 66 real model calls; input hashes/shapes; miss/unavailable denominators; predicted geometry unavailable; 9 schema records; 21 JVM /55 Python /26 Swift; CI source identity; unchanged Config/model/calibration/PCHIP; SHA-256 manifest written.

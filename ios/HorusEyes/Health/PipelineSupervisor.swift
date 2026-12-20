@@ -35,7 +35,7 @@ final class PipelineSupervisor: ObservableObject {
         }
         lifecycleActive = true
         health.setPaused(userPaused)
-        camera.onFrameProcessed = { [weak self] pixelBuffer,key,settle,luma,at in
+        camera.onFrameProcessed = { [weak self] pixelBuffer,key,settle,luma,at,measurementPTS in
             guard let self = self,
                   self.health.cameraFrame(key,at,visible: luma >= 6 && luma <= 250),
                   let ticket = self.health.begin(key,at) else { return }
@@ -57,7 +57,8 @@ final class PipelineSupervisor: ObservableObject {
                         self.generation = ticket.generation
                     }
                     let motion = self.kinematics.compute(obstacleResult: observation,frameId: key,
-                        timestamp: at,aeSettleRemaining: settle)
+                        timestamp: at,aeSettleRemaining: settle,measurementTimestamp: measurementPTS,
+                        measurementTimestampBasis:"CMSAMPLEBUFFER_PRESENTATION_TIME")
                     observation.allObstacles = motion.trackedObstacles
                     let decision = self.budget.coordinate(obstacleResult: observation,kinematicsResult: motion)
                     let result = observation

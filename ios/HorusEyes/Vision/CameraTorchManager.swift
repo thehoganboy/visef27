@@ -48,7 +48,7 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
     private let hapticGenerator = UIImpactFeedbackGenerator(style: .heavy)
 
     // Callbacks
-    var onFrameProcessed: ((_ pixelBuffer: CVPixelBuffer, _ frameId: UInt64, _ aeSettle: Int, _ luma: Float, _ capturedAt: Double) -> Void)?
+    var onFrameProcessed: ((_ pixelBuffer: CVPixelBuffer, _ frameId: UInt64, _ aeSettle: Int, _ luma: Float, _ healthArrival: Double, _ measurementPTS: Double) -> Void)?
     var onTorchToggled: ((_ isOn: Bool) -> Void)?
     private var onInertialFrame: ((CVPixelBuffer,UInt64,Double,Double?,Double,Data?) -> Void)?
     private var inertialResearchEnabled=false
@@ -282,7 +282,7 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
             lastFpsTimestamp = now
         }
 
-        onFrameProcessed?(pixelBuffer, frameId, aeSettleFramesRemaining, luma, now)
+        onFrameProcessed?(pixelBuffer, frameId, aeSettleFramesRemaining, luma, now, source)
     }
 
     // ── Fast Plane 0 Luma Computation ─────────────────────────────────────────

@@ -1,3 +1,4 @@
+from hazard_assessment import intentional_nonmetric
 """
 HorusEyes 2.0 - Depth Engine & Spatial Obstacle Detector (Hardened)
 ================================================================================
@@ -250,7 +251,7 @@ def inference_health_error(result: ObstacleDetectionResult) -> Optional[str]:
     """Translate existing evidence diagnostics into the pipeline health interface."""
     if result.quality_state != "OBSERVABLE" or result.validity_state in ("DEGRADED", "UNOBSERVABLE", "UNKNOWN"):
         return "VISUAL_EVIDENCE"
-    if not result.is_valid or result.is_zero_lux_blind or not math.isfinite(result.dist_cm) or result.validity_state != "VALID" or result.mode_text.startswith("SENSOR_"):
+    if not result.is_valid or result.is_zero_lux_blind or (not math.isfinite(result.dist_cm) and not intentional_nonmetric(result)) or result.validity_state != "VALID" or result.mode_text.startswith("SENSOR_"):
         return "INFERENCE_ERROR"
     if any(not math.isfinite(result.sector_dists.get(name, math.nan)) for name in ("LEFT", "CENTER", "RIGHT")):
         return "INFERENCE_ERROR"
@@ -616,24 +617,20 @@ class DepthEstimator:
         is_saturated = (center_sat_ratio >= config.SATURATION_CENTER_RATIO) or (global_sat_ratio >= config.SATURATION_GLOBAL_RATIO)
         if is_saturated:
             # FIX-M03: Tách rời khoảng cách vật lý thực và cảnh báo bão hòa khẩn cấp
-            sat_raw_p90 = float(np.percentile(center_raw, 90)) if center_raw.size > 0 else config.SATURATION_RAW_THRESHOLD
-            sat_dist = compute_metric_distance_cm(sat_raw_p90, scale_factor)
-            if math.isnan(sat_dist):
-                sat_dist = 30.0
             sat_prox = 1.0
             sat_mode = "CRITICAL_SATURATED"
             sat_bbox = (s_cx1, s_cy1, s_cx2 - s_cx1, s_cy2 - s_cy1)
-            sat_uncert = 0.05
+            sat_uncert = math.nan
             single_sat = SingleObstacle(
                 id=1, x=w // 2, y=h // 2, bbox=sat_bbox, pan=0.0,
-                proximity=sat_prox, dist_cm=sat_dist, mode_text=sat_mode,
+                proximity=sat_prox, dist_cm=math.nan, mode_text=sat_mode,
                 uncertainty_score=sat_uncert, is_wall=False,
-                validity="VALID", measurement_basis="METRIC_ESTIMATED_UNVERIFIED"
+                validity="VALID", measurement_basis="NONMETRIC_CUE"
             )
             return ObstacleDetectionResult(
                 x=w // 2, y=h // 2, bbox=sat_bbox, pan=0.0, proximity=sat_prox,
-                dist_cm=sat_dist, mode_text=sat_mode, uncertainty_score=sat_uncert,
-                is_wall=False, sector_dists={"LEFT": sat_dist, "CENTER": sat_dist, "RIGHT": sat_dist},
+                dist_cm=math.nan, mode_text=sat_mode, uncertainty_score=sat_uncert,
+                is_wall=False, sector_dists=sector_dists,
                 all_obstacles=[single_sat],
                 is_valid=True,
                 is_scale_uncalibrated=True,
@@ -660,30 +657,10 @@ class DepthEstimator:
         smoothed = cv2.GaussianBlur(d_norm_masked, (11, 11), 0)
         noise_residual = float(np.std(d_norm_masked - smoothed))
 
-        # ── Phân tích Overhead ROI (15% đỉnh) ──
-        overhead_hazard = False
-        overhead_roi_raw = depth_raw[:top_cut, :]
-        if overhead_roi_raw.size > 0:
-            overhead_bg = float(np.percentile(overhead_roi_raw, 30))
-            overhead_fg = float(np.percentile(overhead_roi_raw, 85))
-            overhead_fg_cm = compute_metric_distance_cm(overhead_fg, scale_factor)
-            overhead_bg_cm = compute_metric_distance_cm(overhead_bg, scale_factor)
-            if overhead_fg_cm < overhead_bg_cm - config.OVERHEAD_DEPTH_DELTA_CM and overhead_fg_cm < config.DIST_WARNING_CM:
-                overhead_hazard = True
-
-        # ── Phân tích Ground/Curb ROI (15% đáy) ──
-        drop_off_hazard = False
-        ground_roi_raw = depth_raw[bot_cut:, :]
-        if ground_roi_raw.size > 0:
-            # So sánh gradient dọc: đáy frame so với vùng ngay trên đáy
-            above_bot = depth_raw[bot_cut - int(0.05 * h):bot_cut, :]
-            if above_bot.size > 0:
-                above_median = float(np.median(above_bot))
-                below_median = float(np.median(ground_roi_raw))
-                # Gradient bất thường: đáy xa hơn (depth nhỏ hơn) rất nhiều → bậc thềm xuống
-                gradient_ratio = abs(above_median - below_median) / max(above_median, 1.0)
-                if gradient_ratio > config.DROP_OFF_GRADIENT_THRESH and below_median < above_median * 0.6:
-                    drop_off_hazard = True
+        from hazard_signals import special_candidates
+        special = special_candidates(depth_raw, lambda raw: compute_metric_distance_cm(raw,scale_factor))
+        overhead_hazard=any(o.mode_text.startswith('OVERHEAD') for o in special)
+        drop_off_hazard=any(o.mode_text.startswith('DROP_OFF') for o in special)
 
         # ════════════════════════════════════════════════════════════════════════
         # BƯỚC 2: Phát hiện vật cản Sobel/Discontinuity (C) + Vách tường (D)
@@ -946,29 +923,10 @@ class DepthEstimator:
                 ))
 
         # Thêm Overhead/DropOff hazard
-        if overhead_hazard and not any(o.mode_text.startswith("OVERHEAD") for o in detected_list):
-            oh_dist = compute_metric_distance_cm(float(np.percentile(depth_raw[:top_cut, :], 85)), scale_factor)
-            detected_list.append(SingleObstacle(
-                id=len(detected_list) + 1,
-                x=w // 2, y=top_cut // 2,
-                bbox=(w // 4, 0, w // 2, top_cut),
-                pan=0.0, proximity=dist_to_proximity(oh_dist), dist_cm=oh_dist,
-                mode_text=f"OVERHEAD_HAZARD ({oh_dist:.0f}cm)",
-                uncertainty_score=0.35, is_wall=False
-            ))
-
-        if drop_off_hazard and not any(o.mode_text.startswith("DROP_OFF") for o in detected_list):
-            detected_list.append(SingleObstacle(
-                id=len(detected_list) + 1,
-                x=w // 2, y=(bot_cut + h) // 2,
-                bbox=(w // 4, bot_cut, w // 2, h - bot_cut),
-                pan=0.0, proximity=0.60, dist_cm=80.0,
-                mode_text="DROP_OFF_HAZARD (Bậc thềm/Hố)",
-                uncertainty_score=0.45, is_wall=False
-            ))
+        detected_list.extend(special)
 
         # Sắp xếp theo khoảng cách gần nhất
-        detected_list.sort(key=lambda o: o.dist_cm)
+        detected_list.sort(key=lambda o: o.dist_cm if math.isfinite(o.dist_cm) else float("inf"))
 
         # ════════════════════════════════════════════════════════════════════════
         # BƯỚC 3: Chỉ kết luận SAFE (B) khi Bước 1+2 KHÔNG phát hiện gì VÀ P95 < 375

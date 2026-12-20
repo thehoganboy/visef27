@@ -48,7 +48,7 @@ struct TrackingOverlayView: View {
         let bw = max(CGFloat(56), CGFloat(obs.bbox.w) * scale)
         let bh = max(CGFloat(56), CGFloat(obs.bbox.h) * scale)
 
-        let color = colorForThreat(distCM: obs.distCM)
+        let color = colorForThreat(obstacle: obs)
 
         return ZStack {
             // Semi-transparent colored tint
@@ -82,7 +82,7 @@ struct TrackingOverlayView: View {
                     Circle()
                         .fill(color)
                         .frame(width: 6, height: 6)
-                    Text("#\(obs.id) • \(Int(obs.distCM))cm • \(threatText(distCM: obs.distCM))")
+                    Text("#\(obs.id) • \(obs.distCM.isFinite ? String(Int(obs.distCM))+"cm" : "--") • \(HazardPolicy.classify(obs.distCM,.nan,HazardPolicy.type(obs.modeText)))")
                         .font(.system(size: 11, weight: .black, design: .rounded))
                         .foregroundColor(.white)
                 }
@@ -143,31 +143,15 @@ struct TrackingOverlayView: View {
     }
 
     // ── Threat Color & Labels ─────────────────────────────────────────────────
-    private func colorForThreat(distCM: Float) -> Color {
-        if distCM <= Config.distCriticalCM {
-            return Color.red
-        } else if distCM <= Config.distDangerCM {
-            return Color.orange
-        } else if distCM <= Config.distWarningCM {
-            return Color.yellow
-        } else if distCM <= Config.distAlertCM {
-            return Color.cyan
-        } else {
-            return Color.green
+    private func colorForThreat(obstacle: SingleObstacle) -> Color {
+        switch HazardPolicy.classify(obstacle.distCM,.nan,HazardPolicy.type(obstacle.modeText)) {
+        case "CRITICAL": return .red
+        case "WARNING": return .orange
+        default: return .yellow
         }
     }
 
-    private func threatText(distCM: Float) -> String {
-        if distCM <= Config.distCriticalCM {
-            return "NGUY HIỂM"
-        } else if distCM <= Config.distDangerCM {
-            return "CHÚ Ý"
-        } else if distCM <= Config.distWarningCM {
-            return "CẢNH BÁO"
-        } else {
-            return "THOÁNG"
-        }
-    }
+
 }
 
 // ── Corner Brackets Shape ─────────────────────────────────────────────────────

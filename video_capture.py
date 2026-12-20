@@ -320,7 +320,10 @@ class ThreadedCamera:
         return self
 
     def read(self, *, after_id=None):
-        """Return one consistent frame, ID, capture timestamp and lighting snapshot."""
+        """Return one atomic frame/ID/health-arrival-time/metadata snapshot.
+
+        The legacy captured_at value is host read completion, NOT exposure time.
+        A backend media-position timestamp is separate and explicitly unverified."""
         with self._lock:
             frame, frame_id, captured_at, lighting = self._snapshot
         return (None if frame is None or frame_id == after_id else frame.copy(), frame_id, captured_at, lighting.copy())
@@ -375,6 +378,9 @@ class ThreadedCamera:
                         )
                         if ret and frame is not None and advancing:
                             processed, lighting = self.torch_controller.process_frame(self._resize_frame(frame))
+                            lighting = dict(lighting,measurement_timestamp_s=stamp/1000 if stamp_valid else float("nan"),
+                                measurement_timestamp_basis="BACKEND_MEDIA_POSITION_UNVERIFIED" if stamp_valid else "UNAVAILABLE",
+                                health_timestamp_basis="HOST_READ_COMPLETION_MONOTONIC")
                             if not self._stop.is_set() and self._publish(processed, now, lighting):
                                 source_ts = stamp if stamp_valid else None
                                 last_frame = now

@@ -4,6 +4,7 @@ from dataclasses import dataclass, field, replace
 import math
 
 import config
+from hazard_assessment import classify, hazard_type, intentional_nonmetric, evidence_for
 from depth_engine import ObstacleDetectionResult, SingleObstacle
 from motion_ttc import COASTING_DURATION_SEC, KinematicsResult, is_real_obstacle
 
@@ -27,7 +28,13 @@ class BudgetDecision:
     suppressed_obstacles: list = field(default_factory=list)
     evidence_state: str = "UNVERIFIED"  # CURRENT, STALE, UNVERIFIED, FAULT
     sensor_fault: bool = False
+    hazard_evidence: dict = field(default_factory=dict)
     evidence_age_seconds: float = 0.0
+
+
+    def __post_init__(self):
+        if self.evidence_state=="STALE" and self.hazard_evidence:
+            object.__setattr__(self,'hazard_evidence',{**self.hazard_evidence,'evidence_status':'STALE'})
 
 
 @dataclass(frozen=True)
@@ -68,17 +75,9 @@ class AuditoryBudgetManager:
         if not ttc >= 0:
             ttc = math.nan
         prox = min(1.0, max(0.0, obstacle.proximity)) if math.isfinite(obstacle.proximity) else 0.0
-        ordinary_threat = kinematics.obstacle_threats.get(obstacle.id)
-        if ordinary_threat is None:
-            ordinary_threat = "WARNING" if dist < config.DIST_WARNING_CM or ttc <= config.TTC_WARNING else "SAFE"
-        if dist <= config.DIST_CRITICAL_CM or ttc <= config.TTC_CRITICAL:
-            threat = "CRITICAL"
-        elif dist < config.DIST_SAFE_CM and ordinary_threat == "WARNING":
-            threat = "WARNING"
-        elif math.isnan(dist) or math.isnan(ttc):
-            threat = "UNKNOWN"
-        else:
-            threat = "SAFE"
+        threat = kinematics.obstacle_threats.get(obstacle.id)
+        if threat=="SAFE" and kinematics.hazard_evidence.get(obstacle.id,{}).get("physical_level")!="NO_HAZARD_OBSERVED": threat="UNKNOWN"
+        if threat is None: threat = classify(dist, ttc, hazard_type(obstacle.mode_text))
         return _Candidate(obstacle, dist, ttc, prox, threat, self._compute_priority_score(ttc, prox, dist))
 
     def _reset_switch(self, active_id=None):
@@ -132,7 +131,7 @@ class AuditoryBudgetManager:
         eligible = [c for c in candidates if c.threat in ("WARNING", "CRITICAL")]
         sensor_fault = (
             not obs_res.is_valid or obs_res.is_zero_lux_blind
-            or not math.isfinite(obs_res.dist_cm)
+            or (not math.isfinite(obs_res.dist_cm) and not intentional_nonmetric(obs_res))
             or any(not math.isfinite(dist) for dist in obs_res.sector_dists.values())
             or obs_res.mode_text.startswith(("SENSOR_", "VISUAL_EVIDENCE_DEGRADED"))
             or any(o.mode_text.startswith(("SENSOR_", "VISUAL_EVIDENCE_DEGRADED")) for o in all_obs)
@@ -142,7 +141,7 @@ class AuditoryBudgetManager:
 
         stale = self._last_hazard
         missing = stale is not None and (sensor_fault or not any(
-            c.obstacle.id == stale.active_obstacle_id and c.threat != "UNKNOWN" and math.isfinite(c.dist_cm)
+            c.obstacle.id == stale.active_obstacle_id and c.threat != "UNKNOWN" and (math.isfinite(c.dist_cm) or hazard_type(c.obstacle.mode_text)!='OBSTACLE')
             for c in candidates
         ))
         if missing and timestamp is not None and self._last_seen is not None and (
@@ -183,6 +182,7 @@ class AuditoryBudgetManager:
                 suppressed_count=len(suppressed), threat_level=winner.threat,
                 velocity_z=velocity if math.isfinite(velocity) else math.nan, active_obstacle_id=obstacle.id,
                 suppressed_obstacles=suppressed, evidence_state="CURRENT", sensor_fault=sensor_fault,
+                hazard_evidence=kinematics_res.hazard_evidence.get(obstacle.id) or evidence_for(obstacle,timestamp or 0,winner.ttc,velocity).to_dict(),
             )
             # Retain the exact audible winner. A degraded frame must not refresh its age.
             if not sensor_fault:

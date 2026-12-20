@@ -23,6 +23,7 @@ import math
 import numpy as np
 
 import config
+from hazard_assessment import classify, hazard_type, evidence_for, estimate_motion
 from depth_engine import ObstacleDetectionResult, SingleObstacle
 
 
@@ -71,6 +72,7 @@ class KinematicsResult:
     coasting_time_remaining: float = 0.0 # Directive 01B-A+ Task A+2: Thời gian lưu vết còn lại (giây)
     frame_timestamp: Optional[float] = None
     obstacle_threats: Dict[int, str] = field(default_factory=dict)
+    hazard_evidence: dict = field(default_factory=dict)
 
 
 def compute_sector_safety_score(
@@ -132,12 +134,14 @@ class TrackedObstacle:
     history_d: deque = field(default_factory=lambda: deque(maxlen=getattr(config, "MOTION_HISTORY_LEN", 8)))
     missing_count: int = 0
     smoothed_vz: float = 0.0
-    raw_vz: float = 0.0
+    raw_vz: float = math.nan
     delta_d: float = 0.0
     delta_t: float = 0.0
     pan: float = 0.0
     dist_cm: float = 250.0
     approach_confirm_count: int = 0
+    motion_status: str = "UNKNOWN"
+    motion_reason: str = "INSUFFICIENT_HISTORY"
 
 
 class LightweightCentroidTracker:
@@ -182,71 +186,10 @@ class LightweightCentroidTracker:
         if freeze_vz:
             return float(track.smoothed_vz)
 
-        k = len(track.history_t)
-        if k < 2:
-            track.raw_vz = 0.0
-            track.smoothed_vz = 0.0
-            track.delta_d = 0.0
-            track.delta_t = 0.0
-            return 0.0
-
-        ts = np.array(track.history_t, dtype=np.float64)
-        ds = np.array(track.history_d, dtype=np.float64)
-
-        dt_last = ts[-1] - ts[-2]
-        # Kẹp cận an toàn cho delta_t: 0.01s <= dt <= 0.20s
-        dt_safe = max(0.010, min(0.20, dt_last)) if dt_last > 0.0 else 0.033
-        dd_last = ds[-1] - ds[-2]
-
-        track.delta_d = float(dd_last)
-        track.delta_t = float(dt_safe)
-
-        # ── KIỂM TRA MỐC DAO ĐỘNG (OSCILLATION THRESHOLD) ──
-        oscillation = float(np.max(ds) - np.min(ds))
-        net_disp = float(ds[0] - ds[-1])  # >0: đang tiến lại gần
-        disp_thresh = getattr(config, "MOTION_DISP_THRESHOLD_CM", 12.0)
-        min_net_disp = getattr(config, "MIN_NET_DISPLACEMENT_CM", 8.0)
-
-        # Nếu độ dao động chưa vượt mốc hoặc độ dịch tịnh tiến chưa đủ -> ÉP ĐỨNG YÊN HOÀN TOÀN
-        if oscillation < disp_thresh or abs(net_disp) < min_net_disp:
-            track.raw_vz = 0.0
-            track.smoothed_vz = 0.0
-            track.approach_confirm_count = 0
-            return 0.0
-
-        # ĐÃ VƯỢT MỐC DAO ĐỘNG -> Hồi quy tuyến tính có dịch gốc thời gian
-        # t_tilde = t_i - t_0 triệt tiêu số học dấu phẩy động
-        t_tilde = ts - ts[0]
-        if k >= 3:
-            t_bar = float(np.mean(t_tilde))
-            d_bar = float(np.mean(ds))
-            denom = float(np.sum((t_tilde - t_bar) ** 2))
-            if denom > 1e-9:
-                slope = float(np.sum((t_tilde - t_bar) * (ds - d_bar)) / denom)
-                vz_calculated = -slope  # v_z = -d(dist)/dt
-            else:
-                t_span = max(0.020, min(0.35, float(t_tilde[-1])))
-                vz_calculated = float(net_disp / t_span)
-        else:
-            t_span = max(0.020, min(0.35, float(t_tilde[-1])))
-            vz_calculated = float(net_disp / t_span)
-
-        # Kẹp cận hợp lý cho vận tốc thực tế
-        vz_calculated = float(np.clip(vz_calculated, -250.0, 350.0))
-        track.raw_vz = vz_calculated
-
-        # Khởi tạo hoặc làm mượt EMA
-        alpha = getattr(config, "VELOCITY_SMOOTHING", 0.40)
-        if track.smoothed_vz == 0.0:
-            track.smoothed_vz = vz_calculated
-        else:
-            track.smoothed_vz = alpha * vz_calculated + (1.0 - alpha) * track.smoothed_vz
-
-        # Vùng chết đồng bộ: |vz| < 20 cm/s coi là tĩnh tuyệt đối
-        deadband = getattr(config, "VZ_DEADBAND_CM_S", 20.0)
-        if abs(track.smoothed_vz) < deadband:
-            track.smoothed_vz = 0.0
-
+        track.raw_vz, track.smoothed_vz, track.motion_status, track.motion_reason = estimate_motion(
+            list(track.history_t), list(track.history_d), track.smoothed_vz)
+        track.delta_d = track.history_d[-1]-track.history_d[-2] if len(track.history_d)>1 else 0.0
+        track.delta_t = track.history_t[-1]-track.history_t[-2] if len(track.history_t)>1 else 0.0
         return float(track.smoothed_vz)
 
     def update(
@@ -322,6 +265,8 @@ class LightweightCentroidTracker:
             trk.bbox = obs.bbox
             trk.pan = obs.pan
             trk.dist_cm = obs.dist_cm
+            if trk.missing_count>0:
+                trk.history_t.clear(); trk.history_d.clear(); trk.smoothed_vz=0.0
             trk.missing_count = 0
             trk.history_t.append(timestamp)
             trk.history_d.append(obs.dist_cm)
@@ -406,10 +351,13 @@ class KinematicsEngine:
         timestamp: float,
         frame_id: Optional[int] = None,
         ae_settle_counter: int = 0,
+        *, measurement_timestamp: Optional[float] = None,
+        measurement_timestamp_basis: str = "CALLER_SUPPLIED_UNVERIFIED",
     ) -> KinematicsResult:
         """
         Tính toán TTC, vận tốc tiếp cận và hướng né an toàn từ kết quả depth.
-        Hỗ trợ frame_id deduplication và ae_settle_counter passthrough.
+        Health/retention uses timestamp. Motion uses measurement_timestamp, with
+        separately declared provenance; None/NaN mean unavailable source time and never enter motion history. Neither is called exposure time.
         """
         # Bỏ qua frame trùng lặp (Frame-ID Deduplication hoặc Timestamp không đổi)
         is_dup_frame = (frame_id is not None and frame_id == self.prev_frame_id)
@@ -419,7 +367,16 @@ class KinematicsEngine:
         if (is_dup_frame or is_dup_ts) and self.last_result is not None:
             return self.last_result
 
-        now = timestamp
+        now = timestamp  # Health/retention clock; never substituted for a camera exposure time.
+        measurement = math.nan if measurement_timestamp is None else measurement_timestamp
+        timebase_changed = getattr(self, '_measurement_basis', measurement_timestamp_basis) != measurement_timestamp_basis
+        previous_measurement = None if timebase_changed else getattr(self, '_measurement_last', None)
+        measurement_valid = math.isfinite(measurement) and (previous_measurement is None or measurement>previous_measurement)
+        measurement_gap = measurement_valid and previous_measurement is not None and measurement-previous_measurement>=config.HEALTH_DEADLINE_SEC
+        if measurement_valid: self._measurement_last = measurement
+        elif timebase_changed: self._measurement_last = None
+        self._measurement_time = measurement if math.isfinite(measurement) else None
+        self._measurement_basis = measurement_timestamp_basis
         if self.last_result is not None and now > self.prev_timestamp:
             dt = max(0.010, min(0.20, now - self.prev_timestamp))
         else:
@@ -428,10 +385,21 @@ class KinematicsEngine:
         freeze_vz = (ae_settle_counter > 0)
         sec_dists = obs_res.sector_dists
         all_obs = [o for o in (obs_res.all_obstacles or []) if is_real_obstacle(o)
-                   and math.isfinite(o.dist_cm) and o.dist_cm > 0.0]
+                   and ((math.isfinite(o.dist_cm) and o.dist_cm > 0.0) or hazard_type(o.mode_text)!='OBSTACLE')]
 
         # ── 1. Cập nhật theo dõi vật cản & tính v_z qua hồi quy dịch thời gian ──
-        obs_vzs = self.tracker.update(all_obs, now, freeze_vz=freeze_vz)
+        # The health freshness deadline is also the maximum reusable motion gap.
+        degraded = (not measurement_valid or not obs_res.is_valid or obs_res.quality_state!='OBSERVABLE' or ae_settle_counter>0)
+        rotation_suspected = self.prev_dist_cm is not None and abs(obs_res.pan-self.prev_pan)>.15 and abs(obs_res.dist_cm-self.prev_dist_cm)<10
+        if degraded or timebase_changed or measurement_gap or rotation_suspected or (self.last_result is not None and now-self.prev_timestamp>=config.HEALTH_DEADLINE_SEC):
+            self.tracker.tracks.clear()
+        metrics=[o for o in all_obs if math.isfinite(o.dist_cm) and o.dist_cm>0]
+        obs_vzs = self.tracker.update(metrics, measurement, freeze_vz=freeze_vz) if measurement_valid else {}
+        for o in all_obs:
+            if o not in metrics: o.id=-({'DROP_OFF':1,'OVERHEAD':2,'SATURATION':3}.get(hazard_type(o.mode_text),4))
+        self._frame_obstacles=all_obs
+        self._motion_status={}
+        self._frame_time=now
 
         curr_dist = obs_res.dist_cm
         curr_pan  = obs_res.pan
@@ -462,7 +430,7 @@ class KinematicsEngine:
             elif curr_dist < dist_warning:
                 init_threat = "WARNING"
             else:
-                init_threat = "SAFE"
+                init_threat = "UNKNOWN"
             init_ttc = float("inf")
 
             obs_ttcs = {o.id: init_ttc for o in all_obs}
@@ -554,12 +522,15 @@ class KinematicsEngine:
                 oscillation = 0.0
                 net_disp = 0.0
 
+            times=np.asarray(trk.history_t,dtype=float) if trk is not None else np.array([])
+            shifted=times-times[0] if len(times) else times
+            reliable_time=len(shifted)>=3 and float(np.sum((shifted-np.mean(shifted))**2))>1e-9
             has_approach_trend = (
-                trk is not None and
-                len(trk.history_d) >= 2 and
+                trk is not None and reliable_time and
+                len(trk.history_d) >= 3 and
                 oscillation >= disp_thresh and
                 net_disp >= min_net_disp and
-                ovz >= min_approach_vz
+                ovz >= min_approach_vz and trk.motion_status=="CLOSING"
             )
 
             if trk:
@@ -587,8 +558,8 @@ class KinematicsEngine:
                 o_motion_state = "STATIONARY"
 
             # Chỉ tính TTC hữu hạn khi vật cản ĐANG TIẾP CẬN với vận tốc vượt ngưỡng
-            if is_truly_approaching and ovz >= min_approach_vz and o.dist_cm < dist_safe:
-                ottc = max(0.05, min(10.0, o.dist_cm / ovz))
+            if is_truly_approaching and ovz >= min_approach_vz and math.isfinite(o.dist_cm) and o.dist_cm > 0 and not freeze_vz:
+                ottc = o.dist_cm / ovz
             else:
                 ottc = float("inf")
 
@@ -637,25 +608,10 @@ class KinematicsEngine:
             else:
                 o_path_risk = "COLLISION_GEOMETRY_UNKNOWN"
 
-            # 4. Hợp nhất Cấp độ Đe dọa (Unified Threat Level - Directive 01B-A+ Task A+4 & Task A+5):
-            # - Vật cản tĩnh cự ly nguy cấp (<= 40cm, ví dụ 30cm) LUÔN LUÔN là CRITICAL dù TTC = inf!
-            # - Vật cản đang lao tới nhanh (TTC <= 1.0s) trong hành lang hoặc hướng vào hành lang LUÔN LUÔN là CRITICAL!
-            # - Vật cản cự ly gần (DANGER <= 80cm) ở góc ngoại vi vẫn được giữ ở mức WARNING (không bị loại trừ)
-            if o_static_risk == "CRITICAL":
-                o_level = "CRITICAL"
-            elif o_dynamic_risk == "CRITICAL" and o_path_risk in ["CORRIDOR_CANDIDATE", "TRAJECTORY_INTERSECTION_POSSIBLE"]:
-                o_level = "CRITICAL"
-            elif o_path_risk in ["CORRIDOR_CANDIDATE", "TRAJECTORY_INTERSECTION_POSSIBLE"] and (o_static_risk in ["DANGER", "WARNING"] or o_dynamic_risk == "WARNING"):
-                o_level = "WARNING"
-            elif o_static_risk == "DANGER" and o_path_risk == "PERIPHERAL_UNVERIFIED":
-                o_level = "WARNING"
-            elif o_path_risk == "COLLISION_GEOMETRY_UNKNOWN" and o_motion_state != "APPROACHING" and o.dist_cm > 120.0:
-                o_level = "SAFE"
-            elif o_static_risk == "UNKNOWN":
-                o_level = "UNKNOWN"
-            else:
-                o_level = "SAFE"
-
+            observed=trk is not None and reliable_time and len(trk.history_d)>=3 and not degraded and not rotation_suspected
+            status='CLOSING' if observed and math.isfinite(ottc) else 'NONCLOSING' if observed and trk.motion_status=='NONCLOSING' else 'UNKNOWN'
+            self._motion_status[o.id]=status
+            o_level = classify(o.dist_cm, ottc, hazard_type(o.mode_text), status)
             obs_threats[o.id] = o_level
 
         # Xác định mối nguy chính (Ưu tiên CRITICAL > WARNING > SAFE, sau đó đến TTC nhỏ nhất)
@@ -868,7 +824,7 @@ class KinematicsEngine:
         ):
             threat_level = "WARNING"
         else:
-            threat_level = "SAFE"
+            threat_level = "UNKNOWN" if any(level=="UNKNOWN" for level in obs_threats.values()) else "SAFE"
 
         # ── TASK A+2: Thay thế Coasting đếm frame bằng Coasting theo thời gian thực (Monotonic Timestamp) ──
         # Đảm bảo độc lập với FPS (30 FPS hay 10 FPS đều giữ đúng 0.60 giây)
@@ -876,8 +832,8 @@ class KinematicsEngine:
         hazard_persistence_active = False
         coasting_time_remaining = 0.0
 
-        if threat_level == "SAFE" or len(all_obs) == 0:
-            if self.last_threat_level in ["CRITICAL", "WARNING"] and self.last_hazard_dist <= 80.0:
+        if threat_level in ("SAFE","UNKNOWN") or len(all_obs) == 0:
+            if (self.last_threat_level == "CRITICAL" or (self.last_threat_level == "WARNING" and self.last_hazard_dist <= 80.0)):
                 expiry = self.last_seen_timestamp + COASTING_DURATION_SEC
                 if now <= expiry:
                     hazard_persistence_active = True
@@ -957,7 +913,9 @@ class KinematicsEngine:
         p_path_risk = "CORRIDOR_CANDIDATE"
 
         if all_obs:
-            if primary_vz >= min_approach_vz:
+            if self._motion_status.get(primary_obs.id)=="UNKNOWN":
+                primary_motion_state="UNKNOWN"
+            elif primary_vz >= min_approach_vz:
                 primary_motion_state = "APPROACHING"
             elif primary_vz <= -min_approach_vz:
                 primary_motion_state = "RECEDING"
@@ -1064,4 +1022,16 @@ class KinematicsEngine:
             coasting_time_remaining=coasting_time_remaining,
             frame_timestamp=self.prev_timestamp,
             obstacle_threats=obstacle_threats or {},
+            hazard_evidence={o.id:self._evidence(o,obs_ttcs,obs_vzs) for o in getattr(self,'_frame_obstacles',[])},
         )
+
+    def _evidence(self, o, ttcs, velocities):
+        record=evidence_for(o,getattr(self,'_frame_time',0),(ttcs or {}).get(o.id,math.nan),
+            (velocities or {}).get(o.id,math.nan),getattr(self,'_motion_status',{}).get(o.id,'UNKNOWN')).to_dict()
+        track=self.tracker.tracks.get(o.id)
+        record.update(raw_estimated_closing_velocity_cm_s=track.raw_vz if track and math.isfinite(track.raw_vz) else None,
+            filtered_closing_velocity_cm_s=track.smoothed_vz if track else None,
+            motion_evidence_reason=track.motion_reason if track else 'INSUFFICIENT_HISTORY',
+            measurement_timestamp_s=getattr(self,'_measurement_time',None),
+            measurement_timestamp_basis=getattr(self,'_measurement_basis','CALLER_SUPPLIED_UNVERIFIED'))
+        return record

@@ -1,0 +1,827 @@
+{
+  "schema": 1,
+  "sequences": [
+    {
+      "id": "static_far",
+      "frames": [
+        {
+          "distance_cm": 260,
+          "time_s": 1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 1.1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 1.2,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "id": "fast_far",
+      "frames": [
+        {
+          "distance_cm": 500,
+          "time_s": 1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 400,
+          "time_s": 1.1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 300,
+          "time_s": 1.2,
+          "x": 80,
+          "observable": true,
+          "expected": "CRITICAL",
+          "motion": "CLOSING"
+        }
+      ]
+    },
+    {
+      "id": "receding",
+      "frames": [
+        {
+          "distance_cm": 260,
+          "time_s": 1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 300,
+          "time_s": 1.1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 350,
+          "time_s": 1.2,
+          "x": 80,
+          "observable": true,
+          "expected": "SAFE",
+          "motion": "NONCLOSING"
+        }
+      ]
+    },
+    {
+      "id": "gap",
+      "frames": [
+        {
+          "distance_cm": 260,
+          "time_s": 1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 1.1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 1.7,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "id": "near_static",
+      "frames": [
+        {
+          "distance_cm": 35,
+          "time_s": 1,
+          "x": 80,
+          "observable": true,
+          "expected": "CRITICAL",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 35,
+          "time_s": 1.1,
+          "x": 80,
+          "observable": true,
+          "expected": "CRITICAL",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 35,
+          "time_s": 1.2,
+          "x": 80,
+          "observable": true,
+          "expected": "CRITICAL",
+          "motion": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "id": "ae_settle",
+      "frames": [
+        {
+          "distance_cm": 260,
+          "time_s": 1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 1.1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 1.2,
+          "x": 80,
+          "observable": false,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "id": "identity_switch",
+      "frames": [
+        {
+          "distance_cm": 260,
+          "time_s": 1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 1.1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 1.2,
+          "x": 600,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "id": "underdetermined_time",
+      "frames": [
+        {
+          "distance_cm": 260,
+          "time_s": 1.0,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 1.000000001,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 1.000000002,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "id": "camera_rotation_hint",
+      "frames": [
+        {
+          "distance_cm": 260,
+          "time_s": 1.0,
+          "x": 80,
+          "pan": 0,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 1.1,
+          "x": 80,
+          "pan": 0,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 1.2,
+          "x": 80,
+          "pan": 0.8,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "id": "closing_16ms_below_displacement",
+      "frames": [
+        {
+          "distance_cm": 300,
+          "time_s": 0,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "raw_expected": null,
+          "filtered_expected": 0
+        },
+        {
+          "distance_cm": 295,
+          "time_s": 0.016,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "raw_expected": 312.5,
+          "filtered_expected": 0
+        },
+        {
+          "distance_cm": 290,
+          "time_s": 0.032,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "raw_expected": 312.5,
+          "filtered_expected": 0
+        }
+      ]
+    },
+    {
+      "id": "slow_closing",
+      "frames": [
+        {
+          "distance_cm": 300,
+          "time_s": 0,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 299,
+          "time_s": 0.1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 298,
+          "time_s": 0.2,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "id": "velocity_deadband",
+      "frames": [
+        {
+          "distance_cm": 300,
+          "time_s": 0,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "raw_expected": null,
+          "filtered_expected": 0
+        },
+        {
+          "distance_cm": 296,
+          "time_s": 0.25,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "raw_expected": 16,
+          "filtered_expected": 0
+        },
+        {
+          "distance_cm": 292,
+          "time_s": 0.5,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "raw_expected": 16,
+          "filtered_expected": 0
+        },
+        {
+          "distance_cm": 288,
+          "time_s": 0.75,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "raw_expected": 16,
+          "filtered_expected": 0
+        }
+      ]
+    },
+    {
+      "id": "reverse_after_confirmed_closing",
+      "frames": [
+        {
+          "distance_cm": 500,
+          "time_s": 0,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 400,
+          "time_s": 0.1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 300,
+          "time_s": 0.2,
+          "x": 80,
+          "observable": true,
+          "expected": "CRITICAL",
+          "motion": "CLOSING"
+        },
+        {
+          "distance_cm": 320,
+          "time_s": 0.3,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 340,
+          "time_s": 0.4,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "id": "noisy_stationary",
+      "frames": [
+        {
+          "distance_cm": 300,
+          "time_s": 0,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 301,
+          "time_s": 0.1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 299,
+          "time_s": 0.2,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 300,
+          "time_s": 0.3,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "id": "separate_source_and_health_clocks",
+      "frames": [
+        {
+          "distance_cm": 300,
+          "time_s": 100,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": 0,
+          "raw_expected": null,
+          "ttc_expected": null
+        },
+        {
+          "distance_cm": 280,
+          "time_s": 100.1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": 0.016,
+          "raw_expected": 1250,
+          "ttc_expected": null
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 100.49,
+          "x": 80,
+          "observable": true,
+          "expected": "CRITICAL",
+          "motion": "CLOSING",
+          "measurement_time_s": 0.032,
+          "raw_expected": 1250,
+          "ttc_expected": 0.208
+        }
+      ]
+    },
+    {
+      "id": "duplicate_source_new_arrival",
+      "frames": [
+        {
+          "distance_cm": 300,
+          "time_s": 100,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": 0
+        },
+        {
+          "distance_cm": 280,
+          "time_s": 100.1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": 0.016
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 100.2,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": 0.016
+        }
+      ]
+    },
+    {
+      "id": "source_time_unavailable",
+      "frames": [
+        {
+          "distance_cm": 300,
+          "time_s": 100.0,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": null
+        },
+        {
+          "distance_cm": 300,
+          "time_s": 100.1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": null
+        },
+        {
+          "distance_cm": 300,
+          "time_s": 100.2,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": null
+        }
+      ]
+    },
+    {
+      "id": "missing_then_three_distinct_clocks",
+      "frames": [
+        {
+          "distance_cm": 320,
+          "time_s": 100,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": null
+        },
+        {
+          "distance_cm": 300,
+          "time_s": 100.1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": 10
+        },
+        {
+          "distance_cm": 280,
+          "time_s": 100.2,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": 10.016
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 100.3,
+          "x": 80,
+          "observable": true,
+          "expected": "CRITICAL",
+          "motion": "CLOSING",
+          "measurement_time_s": 10.032
+        }
+      ]
+    },
+    {
+      "id": "missing_then_three_near_clocks",
+      "frames": [
+        {
+          "distance_cm": 320,
+          "time_s": 10,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": null
+        },
+        {
+          "distance_cm": 300,
+          "time_s": 10.001,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": 10
+        },
+        {
+          "distance_cm": 280,
+          "time_s": 10.017,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": 10.016
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 10.033,
+          "x": 80,
+          "observable": true,
+          "expected": "CRITICAL",
+          "motion": "CLOSING",
+          "measurement_time_s": 10.032
+        }
+      ]
+    },
+    {
+      "id": "timebase_change_three_new_samples",
+      "frames": [
+        {
+          "distance_cm": 500,
+          "time_s": 100.0,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": 10.0,
+          "measurement_basis": "A"
+        },
+        {
+          "distance_cm": 480,
+          "time_s": 100.05,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": 10.016,
+          "measurement_basis": "A"
+        },
+        {
+          "distance_cm": 460,
+          "time_s": 100.1,
+          "x": 80,
+          "observable": true,
+          "expected": "CRITICAL",
+          "motion": "CLOSING",
+          "measurement_time_s": 10.032,
+          "measurement_basis": "A"
+        },
+        {
+          "distance_cm": 440,
+          "time_s": 100.15,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": 10.048,
+          "measurement_basis": "B"
+        },
+        {
+          "distance_cm": 420,
+          "time_s": 100.2,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": 10.064,
+          "measurement_basis": "B"
+        },
+        {
+          "distance_cm": 400,
+          "time_s": 100.25,
+          "x": 80,
+          "observable": true,
+          "expected": "CRITICAL",
+          "motion": "CLOSING",
+          "measurement_time_s": 10.08,
+          "measurement_basis": "B"
+        }
+      ]
+    },
+    {
+      "id": "invalid_then_three_10.016",
+      "frames": [
+        {
+          "distance_cm": 400,
+          "time_s": 100.0,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": 10
+        },
+        {
+          "distance_cm": 380,
+          "time_s": 100.05,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": 10.016
+        },
+        {
+          "distance_cm": 360,
+          "time_s": 100.1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": 10.016
+        },
+        {
+          "distance_cm": 340,
+          "time_s": 100.15,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": 10.032
+        },
+        {
+          "distance_cm": 320,
+          "time_s": 100.2,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": 10.048
+        },
+        {
+          "distance_cm": 300,
+          "time_s": 100.25,
+          "x": 80,
+          "observable": true,
+          "expected": "CRITICAL",
+          "motion": "CLOSING",
+          "measurement_time_s": 10.064
+        }
+      ]
+    },
+    {
+      "id": "invalid_then_three_10.0",
+      "frames": [
+        {
+          "distance_cm": 400,
+          "time_s": 100.0,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": 10
+        },
+        {
+          "distance_cm": 380,
+          "time_s": 100.05,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": 10.016
+        },
+        {
+          "distance_cm": 360,
+          "time_s": 100.1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": 10.0
+        },
+        {
+          "distance_cm": 340,
+          "time_s": 100.15,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": 10.032
+        },
+        {
+          "distance_cm": 320,
+          "time_s": 100.2,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN",
+          "measurement_time_s": 10.048
+        },
+        {
+          "distance_cm": 300,
+          "time_s": 100.25,
+          "x": 80,
+          "observable": true,
+          "expected": "CRITICAL",
+          "motion": "CLOSING",
+          "measurement_time_s": 10.064
+        }
+      ]
+    }
+  ]
+}

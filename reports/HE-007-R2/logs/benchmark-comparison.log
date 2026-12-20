@@ -1,0 +1,1 @@
+PASS: same 66 images/GT/hashes; 792 semantic rows and all evidence payloads exactly match R1; protected model/Config/Blender/benchmark unchanged. Runtime measurements excluded from equality.

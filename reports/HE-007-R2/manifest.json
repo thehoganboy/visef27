@@ -1,0 +1,25 @@
+{
+  "base": "23978a9537a0cae9cf0a610de7e6428555ee2b6d",
+  "source": "9cbf46ebe9454afa4a2a3c28c984fa004c55fc4d",
+  "ci": {
+    "android": 50663542904,
+    "macos": 50663542925
+  },
+  "artifacts": {
+    "reports/HE-007-R2/logs/before.log": "a094e32a648d62d8c88baac0027f7a8dd7766857865a0c92a2bcf06ec9d96b6e",
+    "reports/HE-007-R2/logs/after.log": "43c45387d107b9436532e66ada3d7589b08684d4d223cc963cdb8f2836666b9c",
+    "reports/HE-007-R2/logs/python-final.log": "547e85a1265624f28ef125cd24ab698d99917871ee58197240452ff886ca474b",
+    "reports/HE-007-R2/logs/swift-final.log": "0e1c1741a5e18f1eeac9e54ab9e77f1b8d0c48639939b2db9b98870ae540dc9a",
+    "reports/HE-007-R2/logs/android-final.log": "df4f720419a8e4ba6cb18b8226d3b08781776d374c583279629cc82d0731521e",
+    "reports/HE-007-R2/logs/pipeline-final.log": "a014517b422c06465953562636b2b8a4e7de9f37622326940fd7cca412d73164",
+    "reports/HE-007-R2/logs/diagnostic-final.log": "f36b563ddee76ab93e62e42f0d8fbb24ce3bcf3775ec29c61ada10235ea44464",
+    "reports/HE-007-R2/logs/benchmark-final.log": "0a24e67e61b131061651f99ac68d98cec1be0643da2522f3f413fa25f5c742ad",
+    "reports/HE-007-R2/logs/benchmark-comparison.log": "6401964fc4225feafa4dad5137ef55ac4e435c0456549a76b6f352c6743d0329",
+    "reports/HE-007-R2/logs/android-ci-final.log": "5e5a3cea1c31be817d326458771133149aa83cac5ef991bfe0c68d51e48127a1",
+    "reports/HE-007-R2/logs/macos-ci-final.log": "93866a42ad48132ca37e13341db32cd7a9ef9c27862abeac41a6c3ce62b7be45",
+    "reports/HE-007-R2/evaluation/results.json": "c3493419676f1f07944784bedf518e24818fc2058407611e74eca4f38f88772b",
+    "reports/HE-007-R2/verify.py": "166dbbc6f89ab2518674da336b1800fa9eede2d59e5761309842e562bde19cde",
+    "reports/HE-007-R2/diff.patch": "480717537cf6326c6c4580b46591969a1d5f39a5da75bdf371e0f0e0d71cfdbe",
+    "reports/HE-007-R2/diff.txt": "141002cc1579643da47e3a52a116f14f647248f8b724798e1e1765d39c644b73"
+  }
+}

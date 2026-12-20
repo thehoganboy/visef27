@@ -1,0 +1,1 @@
+PASS: same 66 images/GT and original results; 792 retained rows; 66 real model calls; integrated B1 fallback exact; no CRITICAL downgrade; old geometry-only predictions preserved; all miss/false-alarm/coverage denominators; 9 schema outputs; 56 Python/21 JVM/26 Swift; native source identity; unchanged Config/model manifests/research IMU; artifact hashes recorded.
