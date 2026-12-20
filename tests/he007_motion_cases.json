@@ -1,0 +1,208 @@
+{
+  "schema": 1,
+  "sequences": [
+    {
+      "id": "static_far",
+      "frames": [
+        {
+          "distance_cm": 260,
+          "time_s": 1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 1.1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 1.2,
+          "x": 80,
+          "observable": true,
+          "expected": "SAFE",
+          "motion": "NONCLOSING"
+        }
+      ]
+    },
+    {
+      "id": "fast_far",
+      "frames": [
+        {
+          "distance_cm": 500,
+          "time_s": 1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 400,
+          "time_s": 1.1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 300,
+          "time_s": 1.2,
+          "x": 80,
+          "observable": true,
+          "expected": "CRITICAL",
+          "motion": "CLOSING"
+        }
+      ]
+    },
+    {
+      "id": "receding",
+      "frames": [
+        {
+          "distance_cm": 260,
+          "time_s": 1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 300,
+          "time_s": 1.1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 350,
+          "time_s": 1.2,
+          "x": 80,
+          "observable": true,
+          "expected": "SAFE",
+          "motion": "NONCLOSING"
+        }
+      ]
+    },
+    {
+      "id": "gap",
+      "frames": [
+        {
+          "distance_cm": 260,
+          "time_s": 1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 1.1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 1.7,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "id": "near_static",
+      "frames": [
+        {
+          "distance_cm": 35,
+          "time_s": 1,
+          "x": 80,
+          "observable": true,
+          "expected": "CRITICAL",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 35,
+          "time_s": 1.1,
+          "x": 80,
+          "observable": true,
+          "expected": "CRITICAL",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 35,
+          "time_s": 1.2,
+          "x": 80,
+          "observable": true,
+          "expected": "CRITICAL",
+          "motion": "NONCLOSING"
+        }
+      ]
+    },
+    {
+      "id": "ae_settle",
+      "frames": [
+        {
+          "distance_cm": 260,
+          "time_s": 1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 1.1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 1.2,
+          "x": 80,
+          "observable": false,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "id": "identity_switch",
+      "frames": [
+        {
+          "distance_cm": 260,
+          "time_s": 1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 1.1,
+          "x": 80,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        },
+        {
+          "distance_cm": 260,
+          "time_s": 1.2,
+          "x": 600,
+          "observable": true,
+          "expected": "UNKNOWN",
+          "motion": "UNKNOWN"
+        }
+      ]
+    }
+  ]
+}

@@ -6,6 +6,98 @@ from hazard_assessment import classify,swept_aabb
 
 
 class HazardTests(unittest.TestCase):
+    def test_detector_health_to_pcm_and_expiry(self):
+        import numpy as np
+        import config
+        from depth_engine import DepthEstimator,inference_health_error
+        from motion_ttc import KinematicsEngine
+        from auditory_budget import AuditoryBudgetManager
+        from system_health import SystemHealth,Phase
+        from audio_synth import SpatialAudioEngine
+        image=np.random.default_rng(7007).integers(30,220,(120,160,3),dtype=np.uint8)
+        for kind in ('DROP_OFF','OVERHEAD','SATURATION'):
+            raw=np.full((120,160),135.,np.float32)
+            if kind=='DROP_OFF': raw[102:]=50
+            elif kind=='OVERHEAD': raw[:18,:40]=420
+            else: raw[:]=1200
+            # Real detector, no ORT needed to isolate downstream behavior.
+            scene=DepthEstimator.__new__(DepthEstimator).detect_obstacle(np.zeros_like(raw),raw,frame_bgr=image)
+            self.assertIsNone(inference_health_error(scene))
+            self.assertTrue(any(__import__('hazard_assessment').hazard_type(o.mode_text)==kind for o in scene.all_obstacles))
+            now=[1.]; health=SystemHealth(audio_enabled=False,clock=lambda:now[0])
+            self.assertTrue(health.camera_frame(1,now[0])); ticket=health.begin(1,now[0])
+            kin=KinematicsEngine().compute(scene,now[0],1)
+            decision=AuditoryBudgetManager().coordinate(scene,kin)
+            self.assertTrue(health.finish(ticket,decision)); self.assertEqual(health.snapshot().phase,Phase.OPERATIONAL)
+            selected=health.output(); self.assertTrue(selected.is_active)
+            self.assertFalse(selected.sensor_fault)
+            self.assertEqual(selected.hazard_evidence['hazard_type'],kind)
+            self.assertEqual(selected.hazard_evidence['calibration_trust'],'UNVERIFIED')
+            print('[HE007_EVIDENCE] '+json.dumps(selected.hazard_evidence,allow_nan=False))
+            if kind=='DROP_OFF': self.assertTrue(math.isnan(selected.dist_cm))
+            audio=SpatialAudioEngine(open_stream=False); audio.update_state(selected)
+            pcm=np.zeros((config.AUDIO_BLOCKSIZE,2),np.float32)
+            audio._audio_callback(pcm,config.AUDIO_BLOCKSIZE,None,None)
+            self.assertGreater(float(np.max(np.abs(pcm))),.01)
+            now[0]+=0.61
+            self.assertTrue(health.output().sensor_fault)
+            self.assertFalse(health.output().is_active)
+
+    def test_config_and_unknown_conformance(self):
+        from unittest.mock import patch
+        import config
+        from hazard_assessment import hazard_type
+        with patch.object(config,'DIST_CRITICAL_CM',45):
+            self.assertEqual(classify(44,math.inf),'CRITICAL')
+        for t in (-1,math.inf,math.nan): self.assertEqual(classify(260,t),'UNKNOWN')
+        self.assertEqual(classify(260,math.inf,motion_status='NONCLOSING'),'SAFE')
+        self.assertEqual(hazard_type('CRITICAL_SATURATED (Lens)'), 'SATURATION')
+        self.assertEqual(classify(math.nan,math.nan,'SATURATION'),'CRITICAL')
+
+    def test_shared_motion_quality_gaps_and_identity(self):
+        from test_pipeline import _he001_obstacle,_he001_detection
+        from motion_ttc import KinematicsEngine
+        for sequence in json.loads(Path('tests/he007_motion_cases.json').read_text())['sequences']:
+            engine=KinematicsEngine()
+            for i,f in enumerate(sequence['frames']):
+                o=_he001_obstacle(1,f['distance_cm'],None)[0]
+                o.x=f['x'];o.bbox=(o.x-25,75,50,50)
+                scene=_he001_detection([o],scene_range=f['distance_cm'])
+                kin=engine.compute(scene,f['time_s'],i+1,0 if f['observable'] else 1)
+                record=kin.hazard_evidence[o.id]
+                self.assertEqual(record['motion_status'],f['motion'],sequence['id'])
+                self.assertEqual(record['physical_level'],'NO_HAZARD_OBSERVED' if f['expected']=='SAFE' else f['expected'],sequence['id'])
+                self.assertIs(kin,engine.compute(scene,f['time_s'],i+1))
+
+    def test_actual_evidence_contract(self):
+        import jsonschema
+        from hazard_assessment import evidence_for
+        from test_pipeline import _he001_obstacle
+        schema=json.loads(Path('models/hazard-evidence.schema.json').read_text())
+        obstacle=_he001_obstacle(1,260,None)[0]
+        record=evidence_for(obstacle,1).to_dict()
+        jsonschema.validate(record,schema)
+        record['physical_level']='NO_HAZARD_OBSERVED'
+        with self.assertRaises(jsonschema.ValidationError): jsonschema.validate(record,schema)
+
+    def test_shared_geometry_and_bounded_randomized(self):
+        import numpy as np
+        for c in json.loads(Path('tests/he007_geometry_cases.json').read_text())['cases']:
+            r=swept_aabb(**c['input']); self.assertEqual(r['status'],c['expected']['status'],c['id'])
+            if c['expected']['time'] is not None: self.assertAlmostEqual(r['earliest_possible_s'],c['expected']['time'])
+        rng=np.random.default_rng(7007)
+        for _ in range(512):
+            position=rng.uniform(-.1,.1,3); velocity=rng.uniform(-.03,.03,3)
+            a=np.array([-.1,-.1,3]); b=np.array([.1,.1,3.1]); v=np.array([0,0,-2])
+            args=dict(body_min=[-.3,-.9,-.2],body_max=[.3,.9,.2],obstacle_min=a,obstacle_max=b,
+                velocity=v,horizon=3,position_error=[.1]*3,velocity_error=[.03]*3,provenance='SIMULATED boxes')
+            bounded=swept_aabb(**args)
+            args.update(obstacle_min=a+position,obstacle_max=b+position,velocity=v+velocity,position_error=[0]*3,velocity_error=[0]*3)
+            realized=swept_aabb(**args)
+            if realized['earliest_possible_s'] is not None:
+                self.assertIsNotNone(bounded['earliest_possible_s'])
+                self.assertLessEqual(bounded['earliest_possible_s'],realized['earliest_possible_s']+1e-12)
+
     def test_closing_beyond_legacy_range_and_nonmetric_cue(self):
         from test_pipeline import _he001_obstacle,_he001_detection,_he001_kinematics
         from motion_ttc import KinematicsEngine
@@ -26,7 +118,7 @@ class HazardTests(unittest.TestCase):
         for c in json.loads(Path('tests/he007_hazard_cases.json').read_text())['cases']:
             d=c['distance_cm'] if c['distance_cm'] is not None else math.nan
             t=math.inf if c['closing_time_s']=='INF' else c['closing_time_s'] if c['closing_time_s'] is not None else math.nan
-            self.assertEqual(classify(d,t,c['type']),c['expected'],c)
+            self.assertEqual(classify(d,t,c['type'],c['motion_status']),c['expected'],c)
 
     def test_swept_research_only(self):
         args=dict(body_min=[-.3,-.9,-.2],body_max=[.3,.9,.2],obstacle_min=[-.1,-.1,3],

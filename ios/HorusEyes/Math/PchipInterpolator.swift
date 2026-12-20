@@ -5,7 +5,9 @@
 // ════════════════════════════════════════════════════════════════════════════════
 
 import Foundation
+#if canImport(Accelerate)
 import Accelerate
+#endif
 
 /// Monotone Piecewise Cubic Hermite Interpolating Polynomial.
 /// Converts MiDaS raw disparity → metric distance (cm) with zero overshoot.

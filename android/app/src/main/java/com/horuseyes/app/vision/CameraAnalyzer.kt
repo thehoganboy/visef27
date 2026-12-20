@@ -36,6 +36,7 @@ internal class CameraAnalyzer(
     var onInertialFrame: ((ImageProxy,Long,Double,Long) -> Unit)? = null
 
     private var lastTimestamp: Long? = null
+    private var stableAeFrames=0
     private var fps = 30f
     private var generation: Long? = null
     private var kinematics = KinematicsEngine()
@@ -77,7 +78,12 @@ internal class CameraAnalyzer(
                 if (dt > 0.001) fps = 0.20f * (1.0 / dt).toFloat() + 0.80f * fps
             }
             val frameFps = fps
-            inferenceExecutor.execute { runInference(accepted, engine, input, frameFps) }
+            // Actual capture metadata, not a fabricated walking velocity or IMU cue.
+            // Missing AE metadata keeps motion UNKNOWN; static/special hazards remain eligible.
+            val ae = androidx.camera.core.impl.CameraCaptureResults.retrieveCameraCaptureResult(image.imageInfo)?.aeState?.name
+            stableAeFrames=if(ae=="CONVERGED" || ae=="LOCKED") stableAeFrames+1 else 0
+            val exposureSettled=stableAeFrames>=Config.FLASH_AE_SETTLE_FRAMES
+            inferenceExecutor.execute { runInference(accepted, engine, input, frameFps, exposureSettled) }
         } catch (failure: Exception) {
             ticket?.let { health.finish(it, error = "INFERENCE_ERROR") }
             android.util.Log.e("CameraAnalyzer", "Frame preparation failed", failure)
@@ -86,7 +92,7 @@ internal class CameraAnalyzer(
         }
     }
 
-    private fun runInference(ticket: Ticket, engine: DepthEngine, input: Bitmap, fps: Float) {
+    private fun runInference(ticket: Ticket, engine: DepthEngine, input: Bitmap, fps: Float, motionObservable: Boolean) {
         try {
             if (!health.canComplete(ticket)) return
             if (research) {
@@ -112,7 +118,7 @@ internal class CameraAnalyzer(
                 budget = AuditoryBudgetManager()
                 generation = ticket.generation
             }
-            val motion = kinematics.compute(depth, ticket.capturedAt)
+            val motion = kinematics.compute(depth, ticket.capturedAt,motionObservable)
             val decision = budget.coordinate(depth, motion)
             if (health.finish(ticket, decision)) {
                 onTelemetry(Telemetry(ticket.key, depth, motion, decision, fps,

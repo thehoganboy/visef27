@@ -17,10 +17,30 @@
       ],
       "exclusiveMinimum": 0
     },
-    "measurement_basis": {},
-    "relative_closing_velocity_cm_s": {},
-    "motion_status": {},
-    "closing_time_s": {},
+    "measurement_basis": {
+      "type": "string",
+      "minLength": 1
+    },
+    "relative_closing_velocity_cm_s": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "motion_status": {
+      "enum": [
+        "UNKNOWN",
+        "NONCLOSING",
+        "CLOSING"
+      ]
+    },
+    "closing_time_s": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
     "closing_status": {
       "enum": [
         "UNKNOWN",
@@ -28,21 +48,84 @@
         "NONCLOSING"
       ]
     },
-    "geometric_collision_time_s": {},
-    "geometry_applicability": {},
-    "position_extent": {},
-    "path_overlap": {},
-    "hazard_type": {},
-    "numerical_validity": {},
-    "visual_observability": {},
+    "geometric_collision_time_s": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "geometry_applicability": {
+      "type": "string",
+      "minLength": 1
+    },
+    "position_extent": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "image_bbox_xywh": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "integer"
+          }
+        },
+        "pan": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -1,
+          "maximum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "path_overlap": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hazard_type": {
+      "enum": [
+        "OBSTACLE",
+        "DROP_OFF",
+        "OVERHEAD",
+        "SATURATION"
+      ]
+    },
+    "numerical_validity": {
+      "enum": [
+        "VALID",
+        "NONMETRIC",
+        "INVALID",
+        "UNKNOWN"
+      ]
+    },
+    "visual_observability": {
+      "enum": [
+        "OBSERVABLE",
+        "DEGRADED",
+        "UNOBSERVABLE",
+        "UNKNOWN"
+      ]
+    },
     "calibration_trust": {
       "enum": [
         "VERIFIED",
         "UNVERIFIED"
       ]
     },
-    "motion_uncertainty": {},
-    "uncertainty_provenance": {},
+    "motion_uncertainty": {
+      "type": "string",
+      "minLength": 1
+    },
+    "uncertainty_provenance": {
+      "type": "string",
+      "minLength": 1
+    },
     "physical_level": {
       "enum": [
         "CRITICAL",
@@ -51,7 +134,13 @@
         "NO_HAZARD_OBSERVED"
       ]
     },
-    "reason_codes": {},
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
     "evidence_status": {
       "enum": [
         "CURRENT",
@@ -85,5 +174,53 @@
     "evidence_status"
   ],
   "additionalProperties": false,
-  "$comment": "Null is missing, not zero or infinity. closing_time_s is longitudinal closing, never geometric collision certainty. Schema does not approve metric calibration."
+  "$comment": "Null is missing, not zero or infinity. closing_time_s is longitudinal closing, never geometric collision certainty. Schema does not approve metric calibration.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "physical_level": {
+            "const": "NO_HAZARD_OBSERVED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "motion_status": {
+            "enum": [
+              "CLOSING",
+              "NONCLOSING"
+            ]
+          },
+          "distance_cm": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "closing_status": {
+            "enum": [
+              "CLOSING",
+              "NONCLOSING"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "closing_status": {
+            "const": "CLOSING"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "closing_time_s": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  ]
 }

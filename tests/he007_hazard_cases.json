@@ -1,833 +1,999 @@
 {
-  "schema": 1,
+  "schema": 2,
   "cases": [
     {
       "distance_cm": null,
       "closing_time_s": null,
       "type": "OBSTACLE",
-      "expected": "UNKNOWN"
+      "expected": "UNKNOWN",
+      "motion_status": "UNKNOWN"
     },
     {
       "distance_cm": null,
       "closing_time_s": "INF",
       "type": "OBSTACLE",
-      "expected": "UNKNOWN"
+      "expected": "UNKNOWN",
+      "motion_status": "NONCLOSING"
     },
     {
       "distance_cm": null,
       "closing_time_s": 0,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": null,
       "closing_time_s": 0.999,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": null,
       "closing_time_s": 1,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": null,
       "closing_time_s": 1.001,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": null,
       "closing_time_s": 2.499,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": null,
       "closing_time_s": 2.5,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": null,
       "closing_time_s": 2.501,
       "type": "OBSTACLE",
-      "expected": "UNKNOWN"
+      "expected": "UNKNOWN",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 0,
       "closing_time_s": null,
       "type": "OBSTACLE",
-      "expected": "UNKNOWN"
+      "expected": "UNKNOWN",
+      "motion_status": "UNKNOWN"
     },
     {
       "distance_cm": 0,
       "closing_time_s": "INF",
       "type": "OBSTACLE",
-      "expected": "UNKNOWN"
+      "expected": "UNKNOWN",
+      "motion_status": "NONCLOSING"
     },
     {
       "distance_cm": 0,
       "closing_time_s": 0,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 0,
       "closing_time_s": 0.999,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 0,
       "closing_time_s": 1,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 0,
       "closing_time_s": 1.001,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 0,
       "closing_time_s": 2.499,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 0,
       "closing_time_s": 2.5,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 0,
       "closing_time_s": 2.501,
       "type": "OBSTACLE",
-      "expected": "UNKNOWN"
+      "expected": "UNKNOWN",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": -1,
       "closing_time_s": null,
       "type": "OBSTACLE",
-      "expected": "UNKNOWN"
+      "expected": "UNKNOWN",
+      "motion_status": "UNKNOWN"
     },
     {
       "distance_cm": -1,
       "closing_time_s": "INF",
       "type": "OBSTACLE",
-      "expected": "UNKNOWN"
+      "expected": "UNKNOWN",
+      "motion_status": "NONCLOSING"
     },
     {
       "distance_cm": -1,
       "closing_time_s": 0,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": -1,
       "closing_time_s": 0.999,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": -1,
       "closing_time_s": 1,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": -1,
       "closing_time_s": 1.001,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": -1,
       "closing_time_s": 2.499,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": -1,
       "closing_time_s": 2.5,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": -1,
       "closing_time_s": 2.501,
       "type": "OBSTACLE",
-      "expected": "UNKNOWN"
+      "expected": "UNKNOWN",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 39.999,
       "closing_time_s": null,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "UNKNOWN"
     },
     {
       "distance_cm": 39.999,
       "closing_time_s": "INF",
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "NONCLOSING"
     },
     {
       "distance_cm": 39.999,
       "closing_time_s": 0,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 39.999,
       "closing_time_s": 0.999,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 39.999,
       "closing_time_s": 1,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 39.999,
       "closing_time_s": 1.001,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 39.999,
       "closing_time_s": 2.499,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 39.999,
       "closing_time_s": 2.5,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 39.999,
       "closing_time_s": 2.501,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 40,
       "closing_time_s": null,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "UNKNOWN"
     },
     {
       "distance_cm": 40,
       "closing_time_s": "INF",
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "NONCLOSING"
     },
     {
       "distance_cm": 40,
       "closing_time_s": 0,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 40,
       "closing_time_s": 0.999,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 40,
       "closing_time_s": 1,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 40,
       "closing_time_s": 1.001,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 40,
       "closing_time_s": 2.499,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 40,
       "closing_time_s": 2.5,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 40,
       "closing_time_s": 2.501,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 40.001,
       "closing_time_s": null,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "UNKNOWN"
     },
     {
       "distance_cm": 40.001,
       "closing_time_s": "INF",
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "NONCLOSING"
     },
     {
       "distance_cm": 40.001,
       "closing_time_s": 0,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 40.001,
       "closing_time_s": 0.999,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 40.001,
       "closing_time_s": 1,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 40.001,
       "closing_time_s": 1.001,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 40.001,
       "closing_time_s": 2.499,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 40.001,
       "closing_time_s": 2.5,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 40.001,
       "closing_time_s": 2.501,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 79.999,
       "closing_time_s": null,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "UNKNOWN"
     },
     {
       "distance_cm": 79.999,
       "closing_time_s": "INF",
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "NONCLOSING"
     },
     {
       "distance_cm": 79.999,
       "closing_time_s": 0,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 79.999,
       "closing_time_s": 0.999,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 79.999,
       "closing_time_s": 1,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 79.999,
       "closing_time_s": 1.001,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 79.999,
       "closing_time_s": 2.499,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 79.999,
       "closing_time_s": 2.5,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 79.999,
       "closing_time_s": 2.501,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 80,
       "closing_time_s": null,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "UNKNOWN"
     },
     {
       "distance_cm": 80,
       "closing_time_s": "INF",
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "NONCLOSING"
     },
     {
       "distance_cm": 80,
       "closing_time_s": 0,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 80,
       "closing_time_s": 0.999,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 80,
       "closing_time_s": 1,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 80,
       "closing_time_s": 1.001,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 80,
       "closing_time_s": 2.499,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 80,
       "closing_time_s": 2.5,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 80,
       "closing_time_s": 2.501,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 80.001,
       "closing_time_s": null,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "UNKNOWN"
     },
     {
       "distance_cm": 80.001,
       "closing_time_s": "INF",
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "NONCLOSING"
     },
     {
       "distance_cm": 80.001,
       "closing_time_s": 0,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 80.001,
       "closing_time_s": 0.999,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 80.001,
       "closing_time_s": 1,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 80.001,
       "closing_time_s": 1.001,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 80.001,
       "closing_time_s": 2.499,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 80.001,
       "closing_time_s": 2.5,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 80.001,
       "closing_time_s": 2.501,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 139.999,
       "closing_time_s": null,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "UNKNOWN"
     },
     {
       "distance_cm": 139.999,
       "closing_time_s": "INF",
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "NONCLOSING"
     },
     {
       "distance_cm": 139.999,
       "closing_time_s": 0,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 139.999,
       "closing_time_s": 0.999,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 139.999,
       "closing_time_s": 1,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 139.999,
       "closing_time_s": 1.001,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 139.999,
       "closing_time_s": 2.499,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 139.999,
       "closing_time_s": 2.5,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 139.999,
       "closing_time_s": 2.501,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 140,
       "closing_time_s": null,
       "type": "OBSTACLE",
-      "expected": "UNKNOWN"
+      "expected": "UNKNOWN",
+      "motion_status": "UNKNOWN"
     },
     {
       "distance_cm": 140,
       "closing_time_s": "INF",
       "type": "OBSTACLE",
-      "expected": "SAFE"
+      "expected": "SAFE",
+      "motion_status": "NONCLOSING"
     },
     {
       "distance_cm": 140,
       "closing_time_s": 0,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 140,
       "closing_time_s": 0.999,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 140,
       "closing_time_s": 1,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 140,
       "closing_time_s": 1.001,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 140,
       "closing_time_s": 2.499,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 140,
       "closing_time_s": 2.5,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 140,
       "closing_time_s": 2.501,
       "type": "OBSTACLE",
-      "expected": "SAFE"
+      "expected": "SAFE",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 140.001,
       "closing_time_s": null,
       "type": "OBSTACLE",
-      "expected": "UNKNOWN"
+      "expected": "UNKNOWN",
+      "motion_status": "UNKNOWN"
     },
     {
       "distance_cm": 140.001,
       "closing_time_s": "INF",
       "type": "OBSTACLE",
-      "expected": "SAFE"
+      "expected": "SAFE",
+      "motion_status": "NONCLOSING"
     },
     {
       "distance_cm": 140.001,
       "closing_time_s": 0,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 140.001,
       "closing_time_s": 0.999,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 140.001,
       "closing_time_s": 1,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 140.001,
       "closing_time_s": 1.001,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 140.001,
       "closing_time_s": 2.499,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 140.001,
       "closing_time_s": 2.5,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 140.001,
       "closing_time_s": 2.501,
       "type": "OBSTACLE",
-      "expected": "SAFE"
+      "expected": "SAFE",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 250,
       "closing_time_s": null,
       "type": "OBSTACLE",
-      "expected": "UNKNOWN"
+      "expected": "UNKNOWN",
+      "motion_status": "UNKNOWN"
     },
     {
       "distance_cm": 250,
       "closing_time_s": "INF",
       "type": "OBSTACLE",
-      "expected": "SAFE"
+      "expected": "SAFE",
+      "motion_status": "NONCLOSING"
     },
     {
       "distance_cm": 250,
       "closing_time_s": 0,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 250,
       "closing_time_s": 0.999,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 250,
       "closing_time_s": 1,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 250,
       "closing_time_s": 1.001,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 250,
       "closing_time_s": 2.499,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 250,
       "closing_time_s": 2.5,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 250,
       "closing_time_s": 2.501,
       "type": "OBSTACLE",
-      "expected": "SAFE"
+      "expected": "SAFE",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 260,
       "closing_time_s": null,
       "type": "OBSTACLE",
-      "expected": "UNKNOWN"
+      "expected": "UNKNOWN",
+      "motion_status": "UNKNOWN"
     },
     {
       "distance_cm": 260,
       "closing_time_s": "INF",
       "type": "OBSTACLE",
-      "expected": "SAFE"
+      "expected": "SAFE",
+      "motion_status": "NONCLOSING"
     },
     {
       "distance_cm": 260,
       "closing_time_s": 0,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 260,
       "closing_time_s": 0.999,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 260,
       "closing_time_s": 1,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 260,
       "closing_time_s": 1.001,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 260,
       "closing_time_s": 2.499,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 260,
       "closing_time_s": 2.5,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 260,
       "closing_time_s": 2.501,
       "type": "OBSTACLE",
-      "expected": "SAFE"
+      "expected": "SAFE",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 500,
       "closing_time_s": null,
       "type": "OBSTACLE",
-      "expected": "UNKNOWN"
+      "expected": "UNKNOWN",
+      "motion_status": "UNKNOWN"
     },
     {
       "distance_cm": 500,
       "closing_time_s": "INF",
       "type": "OBSTACLE",
-      "expected": "SAFE"
+      "expected": "SAFE",
+      "motion_status": "NONCLOSING"
     },
     {
       "distance_cm": 500,
       "closing_time_s": 0,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 500,
       "closing_time_s": 0.999,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 500,
       "closing_time_s": 1,
       "type": "OBSTACLE",
-      "expected": "CRITICAL"
+      "expected": "CRITICAL",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 500,
       "closing_time_s": 1.001,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 500,
       "closing_time_s": 2.499,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 500,
       "closing_time_s": 2.5,
       "type": "OBSTACLE",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": 500,
       "closing_time_s": 2.501,
       "type": "OBSTACLE",
-      "expected": "SAFE"
+      "expected": "SAFE",
+      "motion_status": "CLOSING"
     },
     {
       "distance_cm": null,
       "closing_time_s": null,
       "type": "OVERHEAD",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "UNKNOWN"
     },
     {
       "distance_cm": null,
       "closing_time_s": null,
       "type": "DROP_OFF",
-      "expected": "WARNING"
+      "expected": "WARNING",
+      "motion_status": "UNKNOWN"
     },
     {
       "distance_cm": null,
       "closing_time_s": null,
       "type": "SATURATION",
-      "expected": "WARNING"
+      "expected": "CRITICAL",
+      "motion_status": "UNKNOWN"
+    },
+    {
+      "distance_cm": 260,
+      "closing_time_s": -1,
+      "type": "OBSTACLE",
+      "motion_status": "UNKNOWN",
+      "expected": "UNKNOWN"
+    },
+    {
+      "distance_cm": 260,
+      "closing_time_s": "INF",
+      "type": "OBSTACLE",
+      "motion_status": "UNKNOWN",
+      "expected": "UNKNOWN"
+    },
+    {
+      "distance_cm": 260,
+      "closing_time_s": null,
+      "type": "OBSTACLE",
+      "motion_status": "UNKNOWN",
+      "expected": "UNKNOWN"
+    },
+    {
+      "distance_cm": null,
+      "closing_time_s": null,
+      "type": "SATURATION",
+      "motion_status": "UNKNOWN",
+      "expected": "CRITICAL"
     }
   ]
 }

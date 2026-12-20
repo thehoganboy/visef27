@@ -48,7 +48,8 @@ data class KinematicsResult(
     val sectorScores: Map<String, Float> = mapOf("LEFT" to 0.5f, "RIGHT" to 0.5f),
     val guidanceState: String = "PATH_UNVERIFIED",
     val frameTimestamp: Double? = null,
-    val obstacleThreats: Map<Int, String> = emptyMap()
+    val obstacleThreats: Map<Int, String> = emptyMap(),
+    val hazardEvidence: Map<Int, Map<String,Any?>> = emptyMap()
 )
 
 /**
@@ -216,6 +217,7 @@ internal class LightweightCentroidTracker(
             trk.bbox = obs.bbox
             trk.pan = obs.pan
             trk.distCm = obs.distCm
+            if(trk.missingCount>0) { trk.historyT.clear(); trk.historyD.clear(); trk.smoothedVz=0f }
             trk.missingCount = 0
 
             // Làm mượt hình học per-track
@@ -231,8 +233,6 @@ internal class LightweightCentroidTracker(
 
             obs.id = tid
             // Cập nhật vị trí mượt vào Obstacle
-            obs.distCm = trk.smDist
-            obs.bbox.set(trk.smLeft.toInt(), trk.smTop.toInt(), trk.smRight.toInt(), trk.smBottom.toInt())
 
             trk.historyT.addLast(timestamp)
             trk.historyD.addLast(obs.distCm)
@@ -315,8 +315,16 @@ internal class LightweightCentroidTracker(
             return 0f
         }
 
-        val tSpan = (tList.last() - tList.first()).coerceIn(0.050f, 3.500f)
-        val vzCalculated = (netDisp / tSpan).coerceIn(-250f, 350f)
+        val tSpan = tList.last() - tList.first()
+        if(tSpan<=0 || !tSpan.isFinite()) return 0f
+        val tMean=tList.map { it-tList.first() }.average()
+        val dMean=dList.average()
+        var numerator=0.0;var denominator=0.0
+        for(i in tList.indices) {
+            val dt=tList[i]-tList.first()-tMean
+            numerator+=dt*(dList[i]-dMean);denominator+=dt*dt
+        }
+        val vzCalculated=if(denominator>1e-9) (-numerator/denominator).toFloat() else 0f
         trk.rawVz = vzCalculated
 
         val alpha = Config.VELOCITY_SMOOTHING
@@ -356,7 +364,7 @@ class KinematicsEngine {
     private var lastEvasionDir = "NONE"
     private var dirHysteresisFrames = 0
 
-    fun compute(depthRes: DepthResult, timestamp: Double): KinematicsResult {
+    fun compute(depthRes: DepthResult, timestamp: Double, motionObservable: Boolean = true): KinematicsResult {
         val previous = lastResult
         if (!timestamp.isFinite()) return previous ?: KinematicsResult(
             Float.NaN, Float.NaN, emptyMap(), "NONE", false, "UNKNOWN", emptyMap(), emptyMap(), emptyMap()
@@ -371,10 +379,14 @@ class KinematicsEngine {
         }
 
         val secDists = depthRes.sectorDists
-        val allObs = depthRes.allObstacles.filter { isRealObstacle(it) && it.distCm.isFinite() && it.distCm > 0f }
+        val allObs = depthRes.allObstacles.filter { isRealObstacle(it) && ((it.distCm.isFinite() && it.distCm>0) || HazardPolicy.type(it.modeText)!="OBSTACLE") }
+        val rotating=prevDistCm?.let { abs(depthRes.pan-prevPan)>0.15f && abs(depthRes.distCm-it)<10 } ?: false
+        if (!motionObservable || rotating || previous?.frameTimestamp?.let { timestamp-it>=Config.HEALTH_DEADLINE_SEC } == true) tracker.tracks.clear()
+        val metrics=allObs.filter { it.distCm.isFinite() && it.distCm>0 }
+        for(o in allObs.filter { it !in metrics }) o.id=-(mapOf("DROP_OFF" to 1,"OVERHEAD" to 2,"SATURATION" to 3)[HazardPolicy.type(o.modeText)] ?: 4)
 
         // Cập nhật Centroid Tracker
-        val obsVzs = tracker.update(allObs, now)
+        val obsVzs = tracker.update(metrics, now)
 
         val currDist = depthRes.distCm
         val currPan = depthRes.pan
@@ -410,13 +422,14 @@ class KinematicsEngine {
         // Tính TTC & Mức độ đe dọa cho từng vật thể (Chuẩn Python motion_ttc.py)
         val obsTtcs = mutableMapOf<Int, Float>()
         val obsThreats = mutableMapOf<Int, String>()
+        val evidence = mutableMapOf<Int, Map<String,Any?>>()
 
         for (o in allObs) {
             val ovz = obsVzs[o.id] ?: 0f
             var ottc = Float.POSITIVE_INFINITY
 
             val trk = tracker.tracks[o.id]
-            val hasApproachTrend = if (trk != null && trk.historyD.size >= 2) {
+            val hasApproachTrend = if (trk != null && trk.historyD.size >= 3) {
                 val dList = trk.historyD.toList()
                 val osc = (dList.maxOrNull() ?: dList.last()) - (dList.minOrNull() ?: dList.last())
                 val netDisp = dList.first() - dList.last()
@@ -434,7 +447,11 @@ class KinematicsEngine {
             obsTtcs[o.id] = ottc
 
             // Phân loại mức độ đe dọa vật thể tĩnh vs động (Bản chất chuẩn xác từ Python)
-            val oLevel = HazardPolicy.classify(o.distCm,ottc)
+            val observed=trk!=null && trk.historyD.size>=3 && motionObservable && !rotating
+            val status=if(observed && ottc.isFinite()) "CLOSING" else if(observed && ovz<=0) "NONCLOSING" else "UNKNOWN"
+
+            val oLevel = HazardPolicy.classify(o.distCm,ottc,HazardPolicy.type(o.modeText),status)
+            evidence[o.id]=HazardPolicy.evidence(o,timestamp,ottc,ovz,status)
             obsThreats[o.id] = oLevel
         }
 
@@ -604,7 +621,7 @@ class KinematicsEngine {
             sectorScores = sectorScores,
             guidanceState = guidanceState,
             frameTimestamp = timestamp,
-            obstacleThreats = obsThreats
+            obstacleThreats = obsThreats, hazardEvidence=evidence
         ).also { lastResult = it }
     }
 }

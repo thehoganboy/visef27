@@ -23,7 +23,7 @@ import math
 import numpy as np
 
 import config
-from hazard_assessment import classify
+from hazard_assessment import classify, hazard_type, evidence_for
 from depth_engine import ObstacleDetectionResult, SingleObstacle
 
 
@@ -72,6 +72,7 @@ class KinematicsResult:
     coasting_time_remaining: float = 0.0 # Directive 01B-A+ Task A+2: Thời gian lưu vết còn lại (giây)
     frame_timestamp: Optional[float] = None
     obstacle_threats: Dict[int, str] = field(default_factory=dict)
+    hazard_evidence: dict = field(default_factory=dict)
 
 
 def compute_sector_safety_score(
@@ -233,7 +234,7 @@ class LightweightCentroidTracker:
             vz_calculated = float(net_disp / t_span)
 
         # Kẹp cận hợp lý cho vận tốc thực tế
-        vz_calculated = float(np.clip(vz_calculated, -250.0, 350.0))
+        vz_calculated = float(vz_calculated) if math.isfinite(vz_calculated) else 0.0
         track.raw_vz = vz_calculated
 
         # Khởi tạo hoặc làm mượt EMA
@@ -323,6 +324,8 @@ class LightweightCentroidTracker:
             trk.bbox = obs.bbox
             trk.pan = obs.pan
             trk.dist_cm = obs.dist_cm
+            if trk.missing_count>0:
+                trk.history_t.clear(); trk.history_d.clear(); trk.smoothed_vz=0.0
             trk.missing_count = 0
             trk.history_t.append(timestamp)
             trk.history_d.append(obs.dist_cm)
@@ -429,10 +432,21 @@ class KinematicsEngine:
         freeze_vz = (ae_settle_counter > 0)
         sec_dists = obs_res.sector_dists
         all_obs = [o for o in (obs_res.all_obstacles or []) if is_real_obstacle(o)
-                   and math.isfinite(o.dist_cm) and o.dist_cm > 0.0]
+                   and ((math.isfinite(o.dist_cm) and o.dist_cm > 0.0) or hazard_type(o.mode_text)!='OBSTACLE')]
 
         # ── 1. Cập nhật theo dõi vật cản & tính v_z qua hồi quy dịch thời gian ──
-        obs_vzs = self.tracker.update(all_obs, now, freeze_vz=freeze_vz)
+        # The health freshness deadline is also the maximum reusable motion gap.
+        degraded = (not obs_res.is_valid or obs_res.quality_state!='OBSERVABLE' or ae_settle_counter>0)
+        rotation_suspected = self.prev_dist_cm is not None and abs(obs_res.pan-self.prev_pan)>.15 and abs(obs_res.dist_cm-self.prev_dist_cm)<10
+        if degraded or rotation_suspected or (self.last_result is not None and now-self.prev_timestamp>=config.HEALTH_DEADLINE_SEC):
+            self.tracker.tracks.clear()
+        metrics=[o for o in all_obs if math.isfinite(o.dist_cm) and o.dist_cm>0]
+        obs_vzs = self.tracker.update(metrics, now, freeze_vz=freeze_vz)
+        for o in all_obs:
+            if o not in metrics: o.id=-({'DROP_OFF':1,'OVERHEAD':2,'SATURATION':3}.get(hazard_type(o.mode_text),4))
+        self._frame_obstacles=all_obs
+        self._motion_status={}
+        self._frame_time=now
 
         curr_dist = obs_res.dist_cm
         curr_pan  = obs_res.pan
@@ -463,7 +477,7 @@ class KinematicsEngine:
             elif curr_dist < dist_warning:
                 init_threat = "WARNING"
             else:
-                init_threat = "SAFE"
+                init_threat = "UNKNOWN"
             init_ttc = float("inf")
 
             obs_ttcs = {o.id: init_ttc for o in all_obs}
@@ -557,7 +571,7 @@ class KinematicsEngine:
 
             has_approach_trend = (
                 trk is not None and
-                len(trk.history_d) >= 2 and
+                len(trk.history_d) >= 3 and
                 oscillation >= disp_thresh and
                 net_disp >= min_net_disp and
                 ovz >= min_approach_vz
@@ -638,7 +652,10 @@ class KinematicsEngine:
             else:
                 o_path_risk = "COLLISION_GEOMETRY_UNKNOWN"
 
-            o_level = classify(o.dist_cm, ottc)
+            observed=trk is not None and len(trk.history_d)>=3 and not degraded and not rotation_suspected
+            status='CLOSING' if observed and math.isfinite(ottc) else 'NONCLOSING' if observed and ovz<=0 else 'UNKNOWN'
+            self._motion_status[o.id]=status
+            o_level = classify(o.dist_cm, ottc, hazard_type(o.mode_text), status)
             obs_threats[o.id] = o_level
 
         # Xác định mối nguy chính (Ưu tiên CRITICAL > WARNING > SAFE, sau đó đến TTC nhỏ nhất)
@@ -851,7 +868,7 @@ class KinematicsEngine:
         ):
             threat_level = "WARNING"
         else:
-            threat_level = "SAFE"
+            threat_level = "UNKNOWN" if any(level=="UNKNOWN" for level in obs_threats.values()) else "SAFE"
 
         # ── TASK A+2: Thay thế Coasting đếm frame bằng Coasting theo thời gian thực (Monotonic Timestamp) ──
         # Đảm bảo độc lập với FPS (30 FPS hay 10 FPS đều giữ đúng 0.60 giây)
@@ -859,8 +876,8 @@ class KinematicsEngine:
         hazard_persistence_active = False
         coasting_time_remaining = 0.0
 
-        if threat_level == "SAFE" or len(all_obs) == 0:
-            if self.last_threat_level in ["CRITICAL", "WARNING"] and self.last_hazard_dist <= 80.0:
+        if threat_level in ("SAFE","UNKNOWN") or len(all_obs) == 0:
+            if (self.last_threat_level == "CRITICAL" or (self.last_threat_level == "WARNING" and self.last_hazard_dist <= 80.0)):
                 expiry = self.last_seen_timestamp + COASTING_DURATION_SEC
                 if now <= expiry:
                     hazard_persistence_active = True
@@ -1047,4 +1064,7 @@ class KinematicsEngine:
             coasting_time_remaining=coasting_time_remaining,
             frame_timestamp=self.prev_timestamp,
             obstacle_threats=obstacle_threats or {},
+            hazard_evidence={o.id:evidence_for(o,getattr(self,'_frame_time',0),
+                (obs_ttcs or {}).get(o.id,math.nan),(obs_vzs or {}).get(o.id,math.nan),
+                getattr(self,'_motion_status',{}).get(o.id,'UNKNOWN')).to_dict() for o in getattr(self,'_frame_obstacles',[])},
         )
