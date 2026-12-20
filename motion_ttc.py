@@ -957,7 +957,9 @@ class KinematicsEngine:
         p_path_risk = "CORRIDOR_CANDIDATE"
 
         if all_obs:
-            if primary_vz >= min_approach_vz:
+            if self._motion_status.get(primary_obs.id)=="UNKNOWN":
+                primary_motion_state="UNKNOWN"
+            elif primary_vz >= min_approach_vz:
                 primary_motion_state = "APPROACHING"
             elif primary_vz <= -min_approach_vz:
                 primary_motion_state = "RECEDING"

@@ -84,12 +84,12 @@ final class DepthPostprocessor {
             let satObs = SingleObstacle(
                 id: 1, x: w / 2, y: h / 2, bbox: satBbox, pan: 0.0,
                 proximity: 1.0, distCM: satDist, modeText: "CRITICAL_SATURATED",
-                uncertaintyScore: 0.05, isWall: false
+                uncertaintyScore: .nan, isWall: false
             )
             return ObstacleDetectionResult(
                 x: w / 2, y: h / 2, bbox: satBbox, pan: 0.0, proximity: 1.0,
                 distCM: satDist, modeText: "CRITICAL_SATURATED",
-                uncertaintyScore: 0.05, isWall: false,
+                uncertaintyScore: .nan, isWall: false,
                 sectorDists: sectorDists,
                 allObstacles: [satObs],
                 isZeroLuxBlind: false,

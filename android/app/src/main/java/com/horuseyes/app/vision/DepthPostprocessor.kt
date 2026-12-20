@@ -182,7 +182,7 @@ internal class DepthPostprocessor(private val inW: Int,private val inH: Int) {
                 pan = 0.0f,
                 distCm = Float.NaN,
                 proximity = 1.0f,
-                uncertaintyScore = 0.05f,
+                uncertaintyScore = Float.NaN,
                 modeText = "CRITICAL_SATURATED"
             )
             return DepthResult(
@@ -192,7 +192,7 @@ internal class DepthPostprocessor(private val inW: Int,private val inH: Int) {
                 distCm = Float.NaN,
                 pan = 0.0f,
                 proximity = 1.0f,
-                uncertaintyScore = 0.05f,
+                uncertaintyScore = Float.NaN,
                 isSaturated = true,
                 sectorDists = sectorDists,
                 allObstacles = listOf(satObstacle)

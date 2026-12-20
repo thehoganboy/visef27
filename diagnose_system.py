@@ -93,7 +93,7 @@ def test_scenario_02_lens_saturation(depth_est, kin_engine, budget_mgr, audio_en
 
     assert obs_res_800.mode_text == "CRITICAL_SATURATED", f"Lỗi 2A: nhận '{obs_res_800.mode_text}'"
     assert decision_800.is_active is True, "Lỗi 2A: không kích hoạt cảnh báo"
-    assert abs(obs_res_800.dist_cm - 30.0) < 1.0, f"Lỗi 2A: raw 800 phải đo được 30cm, nhận {obs_res_800.dist_cm}cm"
+    assert math.isnan(obs_res_800.dist_cm) and decision_800.threat_level == "CRITICAL", "Saturation must remain CRITICAL without claiming a measured range"
     assert decision_800.proximity >= 0.99, "Lỗi 2A: proximity phải đạt cực đại"
 
     # Thử nghiệm 2B: Bão hòa tối đa tại raw = 1200 (PCHIP = 13.0cm)
@@ -105,7 +105,7 @@ def test_scenario_02_lens_saturation(depth_est, kin_engine, budget_mgr, audio_en
     beep_interval = audio_engine.get_current_beep_interval()
 
     print(f"  [Output] Raw 800: dist={obs_res_800.dist_cm:.1f}cm | Raw 1200: dist={obs_res_1200.dist_cm:.1f}cm | beep={beep_interval:.3f}s")
-    assert obs_res_1200.dist_cm <= 15.0, f"Lỗi 2B: raw 1200 phải <= 15cm, nhận {obs_res_1200.dist_cm}"
+    assert math.isnan(obs_res_1200.dist_cm) and decision_1200.threat_level == "CRITICAL", "Saturation requires a nonmetric critical cue"
     assert beep_interval <= config.BEEP_INTERVAL_MIN + 0.005, f"Lỗi 2B: Nhịp bíp phải <= 0.08s, nhận {beep_interval}s"
     return True
 

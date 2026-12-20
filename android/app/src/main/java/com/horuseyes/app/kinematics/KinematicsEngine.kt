@@ -32,7 +32,7 @@ data class TrackDetail(
     val ttc: Float,
     val distCm: Float,
     val bbox: Rect,
-    val motionStatus: String = "STATIC"
+    val motionStatus: String = "UNKNOWN"
 )
 
 data class KinematicsResult(
@@ -591,11 +591,7 @@ class KinematicsEngine {
             val trk = tracker.tracks[o.id]
             val ovz = trk?.smoothedVz ?: 0f
             val ottc = obsTtcs[o.id] ?: Float.POSITIVE_INFINITY
-            val motionStatus = when {
-                ovz >= Config.VZ_MIN_APPROACH_CM_S -> "APPROACHING"
-                ovz <= -Config.VZ_MIN_APPROACH_CM_S -> "RECEDING"
-                else -> "STATIC"
-            }
+            val motionStatus = evidence[o.id]?.get("motion_status") as? String ?: "UNKNOWN"
             trackDetails[o.id] = TrackDetail(
                 vzRaw = trk?.rawVz ?: 0f,
                 vzSmooth = ovz,
