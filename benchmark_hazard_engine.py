@@ -60,8 +60,15 @@ def main():
   # Oracle evidence is explicitly not detector reach/performance. No projected 3D
   # extent from a 2D box is used in the predicted geometry branch.
   d=math.nan if kind=='DROP_OFF' else float((center[2]-size[2]/2)*100)
-  obs=depth_engine.SingleObstacle(1,80,60,(55,30,50,60),float(np.clip(center[0]/max(center[2],.01),-1,1)),.6,d,kind if kind!='OBSTACLE' else 'OBJECT',math.nan,False)
-  oracle=depth_engine.ObstacleDetectionResult(80,60,obs.bbox,obs.pan,.6,d,obs.mode_text,math.nan,False,{'LEFT':350.,'CENTER':350.,'RIGHT':350.},[obs])
+  camera=metadata['camera']; transform=np.array(camera['world_to_camera_cv'])
+  corners=np.array([[center[0]+sx*size[0]/2,center[2]+sz*size[2]/2,1.2-center[1]-sy*size[1]/2,1] for sx in (-1,1) for sy in (-1,1) for sz in (-1,1)])
+  camera_points=(transform@corners.T).T
+  projected=np.c_[camera['fx']*camera_points[:,0]/camera_points[:,2]+camera['cx'],camera['fy']*camera_points[:,1]/camera_points[:,2]+camera['cy']]
+  lo=np.floor(projected.min(axis=0)).astype(int); hi=np.ceil(projected.max(axis=0)).astype(int)
+  bbox=(int(lo[0]),int(lo[1]),int(hi[0]-lo[0]),int(hi[1]-lo[1])); x,y=int((lo[0]+hi[0])/2),int((lo[1]+hi[1])/2)
+  pan=float(np.clip(2*x/image.shape[1]-1,-1,1))
+  obs=depth_engine.SingleObstacle(1,x,y,bbox,pan,.6,d,kind if kind!='OBSTACLE' else 'OBJECT',math.nan,False,measurement_basis='BODY_FORWARD_Z_GT_SYNTHETIC' if kind!='DROP_OFF' else 'NONMETRIC_CUE')
+  oracle=depth_engine.ObstacleDetectionResult(x,y,obs.bbox,obs.pan,.6,d,obs.mode_text,math.nan,False,{'LEFT':350.,'CENTER':350.,'RIGHT':350.},[obs])
   prediction=adapter.infer(image)
   raw=cv2.resize(prediction.raw,(image.shape[1],image.shape[0]),interpolation=cv2.INTER_LINEAR)
   norm=((raw-raw.min())/max(float(np.ptp(raw)),1e-6)*255).astype(np.uint8)
