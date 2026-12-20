@@ -1,0 +1,103 @@
+{
+  "case_id": "camera_rotation-1",
+  "scenario": "camera_rotation",
+  "time_s": 0.2,
+  "center_m": [
+    0.8,
+    0.0,
+    3.0
+  ],
+  "extent_m": [
+    0.2,
+    1,
+    0.2
+  ],
+  "velocity_m_s": [
+    0,
+    0,
+    0
+  ],
+  "body_min_m": [
+    -0.3,
+    -0.6,
+    -0.2
+  ],
+  "body_max_m": [
+    0.3,
+    1.2,
+    0.2
+  ],
+  "prediction_horizon_s": 3.0,
+  "hazard_type": "OBSTACLE",
+  "gt_event_s": null,
+  "gt_kind": "BODY_CONTACT",
+  "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+  "data_kind": "SYNTHETIC_BLENDER",
+  "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+  "camera": {
+    "fx": 120.0,
+    "fy": 120.0,
+    "cx": 80.0,
+    "cy": 60.0,
+    "pixel_centers": "u+0.5,v+0.5",
+    "camera_to_world_cv": [
+      [
+        0.9968017339706421,
+        0.011854574084281921,
+        -0.07903046160936356,
+        0.0
+      ],
+      [
+        0.07991460710763931,
+        -0.14786604046821594,
+        0.9857734441757202,
+        0.0
+      ],
+      [
+        2.4378661311885708e-09,
+        -0.9889363646507263,
+        -0.14834047853946686,
+        1.2000000476837158
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "world_to_camera_cv": [
+      [
+        0.9968016924945711,
+        0.07991460795069322,
+        2.889746788128827e-09,
+        -3.467696283585512e-09
+      ],
+      [
+        0.01185457307183706,
+        -0.14786604114412108,
+        -0.9889363340451135,
+        1.1867236480102954
+      ],
+      [
+        -0.07903045806179441,
+        0.9857734505034481,
+        -0.1483404742593882,
+        0.17800857618469088
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "object_ids": {
+      "1": "floor",
+      "2": "hazard"
+    }
+  },
+  "geometry_applicable": false,
+  "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+  "gt_contact_active": false
+}

@@ -22,7 +22,14 @@
 
 # HE-007 portable inputs and unmodified runner evidence
 /android/gradlew text eol=lf
-/reports/HE-007/blender-cases/** -text
+/reports/HE-007/blender-cases/** -text whitespace=cr-at-eol
 /reports/HE-007/logs/*final*.log -text -whitespace
 /reports/HE-007/logs/*accepted*.log -text -whitespace
 /reports/HE-007/logs/*ci*.log -text -whitespace
+/reports/HE-007/logs/blender-contact-validation.log -text -whitespace
+
+/reports/HE-007/evaluation/** -text whitespace=cr-at-eol
+/reports/HE-007/*.json -text whitespace=cr-at-eol
+/reports/HE-007/android-junit/** -text whitespace=cr-at-eol
+/reports/HE-007/changes.txt -text whitespace=cr-at-eol
+/reports/HE-007/audit_evidence.py text eol=lf

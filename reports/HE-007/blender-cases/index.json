@@ -1,0 +1,6806 @@
+[
+  {
+    "case_id": "approach-0",
+    "scenario": "approach",
+    "time_s": 0.0,
+    "center_m": [
+      0.0,
+      0.0,
+      3.0
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 1.35,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "approach-1",
+    "scenario": "approach",
+    "time_s": 0.2,
+    "center_m": [
+      0.0,
+      0.0,
+      2.6
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 1.35,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "approach-2",
+    "scenario": "approach",
+    "time_s": 0.4,
+    "center_m": [
+      0.0,
+      0.0,
+      2.2
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 1.35,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "approach-3",
+    "scenario": "approach",
+    "time_s": 0.6,
+    "center_m": [
+      0.0,
+      0.0,
+      1.8
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 1.35,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "approach-4",
+    "scenario": "approach",
+    "time_s": 0.8,
+    "center_m": [
+      0.0,
+      0.0,
+      1.4
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 1.35,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "approach-5",
+    "scenario": "approach",
+    "time_s": 1.0,
+    "center_m": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 1.35,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "near_miss-0",
+    "scenario": "near_miss",
+    "time_s": 0.0,
+    "center_m": [
+      0.6,
+      0.0,
+      3.0
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": null,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "near_miss-1",
+    "scenario": "near_miss",
+    "time_s": 0.2,
+    "center_m": [
+      0.6,
+      0.0,
+      2.6
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": null,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "near_miss-2",
+    "scenario": "near_miss",
+    "time_s": 0.4,
+    "center_m": [
+      0.6,
+      0.0,
+      2.2
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": null,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "near_miss-3",
+    "scenario": "near_miss",
+    "time_s": 0.6,
+    "center_m": [
+      0.6,
+      0.0,
+      1.8
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": null,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "near_miss-4",
+    "scenario": "near_miss",
+    "time_s": 0.8,
+    "center_m": [
+      0.6,
+      0.0,
+      1.4
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": null,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "near_miss-5",
+    "scenario": "near_miss",
+    "time_s": 1.0,
+    "center_m": [
+      0.6,
+      0.0,
+      1.0
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": null,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "crossing-0",
+    "scenario": "crossing",
+    "time_s": 0.0,
+    "center_m": [
+      1.0,
+      0.0,
+      1.0
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      -1,
+      0,
+      -0.8
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 0.8749999923706054,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "crossing-1",
+    "scenario": "crossing",
+    "time_s": 0.2,
+    "center_m": [
+      0.8,
+      0.0,
+      0.84
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      -1,
+      0,
+      -0.8
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 0.8749999923706054,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "crossing-2",
+    "scenario": "crossing",
+    "time_s": 0.4,
+    "center_m": [
+      0.6,
+      0.0,
+      0.6799999999999999
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      -1,
+      0,
+      -0.8
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 0.8749999923706054,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "crossing-3",
+    "scenario": "crossing",
+    "time_s": 0.6,
+    "center_m": [
+      0.4,
+      0.0,
+      0.52
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      -1,
+      0,
+      -0.8
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 0.8749999923706054,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "crossing-4",
+    "scenario": "crossing",
+    "time_s": 0.8,
+    "center_m": [
+      0.19999999999999996,
+      0.0,
+      0.3599999999999999
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      -1,
+      0,
+      -0.8
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 0.8749999923706054,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "crossing-5",
+    "scenario": "crossing",
+    "time_s": 1.0,
+    "center_m": [
+      0.0,
+      0.0,
+      0.19999999999999996
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      -1,
+      0,
+      -0.8
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 0.8749999923706054,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": true
+  },
+  {
+    "case_id": "parallel-0",
+    "scenario": "parallel",
+    "time_s": 0.0,
+    "center_m": [
+      0.7,
+      0.0,
+      2.0
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -1
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": null,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "parallel-1",
+    "scenario": "parallel",
+    "time_s": 0.2,
+    "center_m": [
+      0.7,
+      0.0,
+      1.8
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -1
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": null,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "parallel-2",
+    "scenario": "parallel",
+    "time_s": 0.4,
+    "center_m": [
+      0.7,
+      0.0,
+      1.6
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -1
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": null,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "parallel-3",
+    "scenario": "parallel",
+    "time_s": 0.6,
+    "center_m": [
+      0.7,
+      0.0,
+      1.4
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -1
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": null,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "parallel-4",
+    "scenario": "parallel",
+    "time_s": 0.8,
+    "center_m": [
+      0.7,
+      0.0,
+      1.2
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -1
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": null,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "parallel-5",
+    "scenario": "parallel",
+    "time_s": 1.0,
+    "center_m": [
+      0.7,
+      0.0,
+      1.0
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -1
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": null,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "camera_rotation-0",
+    "scenario": "camera_rotation",
+    "time_s": 0.0,
+    "center_m": [
+      0.8,
+      0.0,
+      3.0
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      0
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": null,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": false,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "camera_rotation-1",
+    "scenario": "camera_rotation",
+    "time_s": 0.2,
+    "center_m": [
+      0.8,
+      0.0,
+      3.0
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      0
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": null,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          0.9968017339706421,
+          0.011854574084281921,
+          -0.07903046160936356,
+          0.0
+        ],
+        [
+          0.07991460710763931,
+          -0.14786604046821594,
+          0.9857734441757202,
+          0.0
+        ],
+        [
+          2.4378661311885708e-09,
+          -0.9889363646507263,
+          -0.14834047853946686,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          0.9968016924945711,
+          0.07991460795069322,
+          2.889746788128827e-09,
+          -3.467696283585512e-09
+        ],
+        [
+          0.01185457307183706,
+          -0.14786604114412108,
+          -0.9889363340451135,
+          1.1867236480102954
+        ],
+        [
+          -0.07903045806179441,
+          0.9857734505034481,
+          -0.1483404742593882,
+          0.17800857618469088
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": false,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "camera_rotation-2",
+    "scenario": "camera_rotation",
+    "time_s": 0.4,
+    "center_m": [
+      0.8,
+      0.0,
+      3.0
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      0
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": null,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          0.9872272610664368,
+          0.02363334409892559,
+          -0.15755566954612732,
+          0.0
+        ],
+        [
+          0.15931831300258636,
+          -0.14644576609134674,
+          0.9763049483299255,
+          0.0
+        ],
+        [
+          -1.0411299378176864e-08,
+          -0.9889363646507263,
+          -0.14834047853946686,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          0.9872272721665599,
+          0.15931830792424473,
+          -9.93935249454274e-09,
+          1.1927223465777864e-08
+        ],
+        [
+          0.023633343926143854,
+          -0.14644576163558537,
+          -0.98893633428339,
+          1.1867236482962271
+        ],
+        [
+          -0.15755567014003855,
+          0.9763049094732447,
+          -0.1483404726708781,
+          0.17800857427847866
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": false,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "camera_rotation-3",
+    "scenario": "camera_rotation",
+    "time_s": 0.6,
+    "center_m": [
+      0.8,
+      0.0,
+      3.0
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      0
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": null,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          0.9713379740715027,
+          0.03526090830564499,
+          -0.2350728064775467,
+          0.0
+        ],
+        [
+          0.23770266771316528,
+          -0.1440887451171875,
+          0.9605914354324341,
+          0.0
+        ],
+        [
+          -1.9004554374646432e-08,
+          -0.9889363646507263,
+          -0.14834047853946686,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          0.9713379579276402,
+          0.23770265748971947,
+          -1.9172553468338984e-08,
+          2.300706508067956e-08
+        ],
+        [
+          0.03526090786008166,
+          -0.14408873879513054,
+          -0.9889363337832893,
+          1.1867236476961063
+        ],
+        [
+          -0.2350728057278097,
+          0.9605914071243868,
+          -0.14834047600488093,
+          0.17800857827928224
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": false,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "camera_rotation-4",
+    "scenario": "camera_rotation",
+    "time_s": 0.8,
+    "center_m": [
+      0.8,
+      0.0,
+      3.0
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      0
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": null,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          0.9492354393005371,
+          0.04666294902563095,
+          -0.3110862970352173,
+          0.0
+        ],
+        [
+          0.31456655263900757,
+          -0.1408100426197052,
+          0.9387333989143372,
+          0.0
+        ],
+        [
+          -4.916443252511726e-09,
+          -0.9889363646507263,
+          -0.14834047853946686,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          0.9492354033486367,
+          0.31456654902624187,
+          -6.001738078478347e-09,
+          7.202085977801315e-09
+        ],
+        [
+          0.04666294732036873,
+          -0.14081003777788398,
+          -0.9889363328169526,
+          1.186723646536502
+        ],
+        [
+          -0.31108629693059936,
+          0.938733423883317,
+          -0.14834048244712686,
+          0.17800858600997763
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": false,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "camera_rotation-5",
+    "scenario": "camera_rotation",
+    "time_s": 1.0,
+    "center_m": [
+      0.8,
+      0.0,
+      3.0
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      0
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": null,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          0.9210609793663025,
+          0.05776652693748474,
+          -0.3851100206375122,
+          0.0
+        ],
+        [
+          0.3894183933734894,
+          -0.13663062453269958,
+          0.9108706712722778,
+          0.0
+        ],
+        [
+          1.5558569543827616e-08,
+          -0.9889363646507263,
+          -0.14834047853946686,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          0.9210609591994215,
+          0.3894184081805069,
+          1.2535110419397116e-08,
+          -1.504213309692327e-08
+        ],
+        [
+          0.05776652353299713,
+          -0.13663061698892098,
+          -0.9889363330047746,
+          1.1867236467618885
+        ],
+        [
+          -0.3851099983855233,
+          0.9108706743712807,
+          -0.14834048119497836,
+          0.1780085845073994
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": false,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "thin-0",
+    "scenario": "thin",
+    "time_s": 0.0,
+    "center_m": [
+      0.0,
+      0.0,
+      3.0
+    ],
+    "extent_m": [
+      0.015,
+      1,
+      0.05
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 1.3875000000000002,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "thin-1",
+    "scenario": "thin",
+    "time_s": 0.2,
+    "center_m": [
+      0.0,
+      0.0,
+      2.6
+    ],
+    "extent_m": [
+      0.015,
+      1,
+      0.05
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 1.3875000000000002,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "thin-2",
+    "scenario": "thin",
+    "time_s": 0.4,
+    "center_m": [
+      0.0,
+      0.0,
+      2.2
+    ],
+    "extent_m": [
+      0.015,
+      1,
+      0.05
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 1.3875000000000002,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "thin-3",
+    "scenario": "thin",
+    "time_s": 0.6,
+    "center_m": [
+      0.0,
+      0.0,
+      1.8
+    ],
+    "extent_m": [
+      0.015,
+      1,
+      0.05
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 1.3875000000000002,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "thin-4",
+    "scenario": "thin",
+    "time_s": 0.8,
+    "center_m": [
+      0.0,
+      0.0,
+      1.4
+    ],
+    "extent_m": [
+      0.015,
+      1,
+      0.05
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 1.3875000000000002,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "thin-5",
+    "scenario": "thin",
+    "time_s": 1.0,
+    "center_m": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "extent_m": [
+      0.015,
+      1,
+      0.05
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 1.3875000000000002,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "wide-0",
+    "scenario": "wide",
+    "time_s": 0.0,
+    "center_m": [
+      0.8,
+      0.0,
+      3.0
+    ],
+    "extent_m": [
+      1.5,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 1.35,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "wide-1",
+    "scenario": "wide",
+    "time_s": 0.2,
+    "center_m": [
+      0.8,
+      0.0,
+      2.6
+    ],
+    "extent_m": [
+      1.5,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 1.35,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "wide-2",
+    "scenario": "wide",
+    "time_s": 0.4,
+    "center_m": [
+      0.8,
+      0.0,
+      2.2
+    ],
+    "extent_m": [
+      1.5,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 1.35,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "wide-3",
+    "scenario": "wide",
+    "time_s": 0.6,
+    "center_m": [
+      0.8,
+      0.0,
+      1.8
+    ],
+    "extent_m": [
+      1.5,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 1.35,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "wide-4",
+    "scenario": "wide",
+    "time_s": 0.8,
+    "center_m": [
+      0.8,
+      0.0,
+      1.4
+    ],
+    "extent_m": [
+      1.5,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 1.35,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "wide-5",
+    "scenario": "wide",
+    "time_s": 1.0,
+    "center_m": [
+      0.8,
+      0.0,
+      1.0
+    ],
+    "extent_m": [
+      1.5,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 1.35,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "overhead_clear-0",
+    "scenario": "overhead_clear",
+    "time_s": 0.0,
+    "center_m": [
+      0.0,
+      -1.0,
+      3.0
+    ],
+    "extent_m": [
+      0.5,
+      0.2,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OVERHEAD",
+    "gt_event_s": null,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "overhead_clear-1",
+    "scenario": "overhead_clear",
+    "time_s": 0.2,
+    "center_m": [
+      0.0,
+      -1.0,
+      2.6
+    ],
+    "extent_m": [
+      0.5,
+      0.2,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OVERHEAD",
+    "gt_event_s": null,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "overhead_clear-2",
+    "scenario": "overhead_clear",
+    "time_s": 0.4,
+    "center_m": [
+      0.0,
+      -1.0,
+      2.2
+    ],
+    "extent_m": [
+      0.5,
+      0.2,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OVERHEAD",
+    "gt_event_s": null,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "overhead_clear-3",
+    "scenario": "overhead_clear",
+    "time_s": 0.6,
+    "center_m": [
+      0.0,
+      -1.0,
+      1.8
+    ],
+    "extent_m": [
+      0.5,
+      0.2,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OVERHEAD",
+    "gt_event_s": null,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "overhead_clear-4",
+    "scenario": "overhead_clear",
+    "time_s": 0.8,
+    "center_m": [
+      0.0,
+      -1.0,
+      1.4
+    ],
+    "extent_m": [
+      0.5,
+      0.2,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OVERHEAD",
+    "gt_event_s": null,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "overhead_clear-5",
+    "scenario": "overhead_clear",
+    "time_s": 1.0,
+    "center_m": [
+      0.0,
+      -1.0,
+      1.0
+    ],
+    "extent_m": [
+      0.5,
+      0.2,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OVERHEAD",
+    "gt_event_s": null,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "overhead_intersect-0",
+    "scenario": "overhead_intersect",
+    "time_s": 0.0,
+    "center_m": [
+      0.0,
+      -0.55,
+      3.0
+    ],
+    "extent_m": [
+      0.5,
+      0.2,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OVERHEAD",
+    "gt_event_s": 1.35,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "overhead_intersect-1",
+    "scenario": "overhead_intersect",
+    "time_s": 0.2,
+    "center_m": [
+      0.0,
+      -0.55,
+      2.6
+    ],
+    "extent_m": [
+      0.5,
+      0.2,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OVERHEAD",
+    "gt_event_s": 1.35,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "overhead_intersect-2",
+    "scenario": "overhead_intersect",
+    "time_s": 0.4,
+    "center_m": [
+      0.0,
+      -0.55,
+      2.2
+    ],
+    "extent_m": [
+      0.5,
+      0.2,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OVERHEAD",
+    "gt_event_s": 1.35,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "overhead_intersect-3",
+    "scenario": "overhead_intersect",
+    "time_s": 0.6,
+    "center_m": [
+      0.0,
+      -0.55,
+      1.8
+    ],
+    "extent_m": [
+      0.5,
+      0.2,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OVERHEAD",
+    "gt_event_s": 1.35,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "overhead_intersect-4",
+    "scenario": "overhead_intersect",
+    "time_s": 0.8,
+    "center_m": [
+      0.0,
+      -0.55,
+      1.4
+    ],
+    "extent_m": [
+      0.5,
+      0.2,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OVERHEAD",
+    "gt_event_s": 1.35,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "overhead_intersect-5",
+    "scenario": "overhead_intersect",
+    "time_s": 1.0,
+    "center_m": [
+      0.0,
+      -0.55,
+      1.0
+    ],
+    "extent_m": [
+      0.5,
+      0.2,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OVERHEAD",
+    "gt_event_s": 1.35,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "stair_dropoff-0",
+    "scenario": "stair_dropoff",
+    "time_s": 0.0,
+    "center_m": [
+      0.0,
+      1.25,
+      3.0
+    ],
+    "extent_m": [
+      0.8,
+      0.1,
+      0.5
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "DROP_OFF",
+    "gt_event_s": 1.2750000076293944,
+    "gt_kind": "LOSS_OF_SUPPORT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "near-ground",
+        "2": "lower-ground"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "stair_dropoff-1",
+    "scenario": "stair_dropoff",
+    "time_s": 0.2,
+    "center_m": [
+      0.0,
+      1.25,
+      2.6
+    ],
+    "extent_m": [
+      0.8,
+      0.1,
+      0.5
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "DROP_OFF",
+    "gt_event_s": 1.2750000076293944,
+    "gt_kind": "LOSS_OF_SUPPORT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "near-ground",
+        "2": "lower-ground"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "stair_dropoff-2",
+    "scenario": "stair_dropoff",
+    "time_s": 0.4,
+    "center_m": [
+      0.0,
+      1.25,
+      2.2
+    ],
+    "extent_m": [
+      0.8,
+      0.1,
+      0.5
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "DROP_OFF",
+    "gt_event_s": 1.2750000076293944,
+    "gt_kind": "LOSS_OF_SUPPORT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "near-ground",
+        "2": "lower-ground"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "stair_dropoff-3",
+    "scenario": "stair_dropoff",
+    "time_s": 0.6,
+    "center_m": [
+      0.0,
+      1.25,
+      1.8
+    ],
+    "extent_m": [
+      0.8,
+      0.1,
+      0.5
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "DROP_OFF",
+    "gt_event_s": 1.2750000076293944,
+    "gt_kind": "LOSS_OF_SUPPORT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "near-ground",
+        "2": "lower-ground"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "stair_dropoff-4",
+    "scenario": "stair_dropoff",
+    "time_s": 0.8,
+    "center_m": [
+      0.0,
+      1.25,
+      1.4
+    ],
+    "extent_m": [
+      0.8,
+      0.1,
+      0.5
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "DROP_OFF",
+    "gt_event_s": 1.2750000076293944,
+    "gt_kind": "LOSS_OF_SUPPORT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "near-ground",
+        "2": "lower-ground"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "stair_dropoff-5",
+    "scenario": "stair_dropoff",
+    "time_s": 1.0,
+    "center_m": [
+      0.0,
+      1.25,
+      1.0
+    ],
+    "extent_m": [
+      0.8,
+      0.1,
+      0.5
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "DROP_OFF",
+    "gt_event_s": 1.2750000076293944,
+    "gt_kind": "LOSS_OF_SUPPORT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "near-ground",
+        "2": "lower-ground"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "occlusion-0",
+    "scenario": "occlusion",
+    "time_s": 0.0,
+    "center_m": [
+      0.0,
+      0.0,
+      3.0
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 1.35,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard",
+        "3": "occluder"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "occlusion-1",
+    "scenario": "occlusion",
+    "time_s": 0.2,
+    "center_m": [
+      0.0,
+      0.0,
+      2.6
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 1.35,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard",
+        "3": "occluder"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "occlusion-2",
+    "scenario": "occlusion",
+    "time_s": 0.4,
+    "center_m": [
+      0.0,
+      0.0,
+      2.2
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 1.35,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard",
+        "3": "occluder"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "occlusion-3",
+    "scenario": "occlusion",
+    "time_s": 0.6,
+    "center_m": [
+      0.0,
+      0.0,
+      1.8
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 1.35,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard",
+        "3": "occluder"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "occlusion-4",
+    "scenario": "occlusion",
+    "time_s": 0.8,
+    "center_m": [
+      0.0,
+      0.0,
+      1.4
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 1.35,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard",
+        "3": "occluder"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  },
+  {
+    "case_id": "occlusion-5",
+    "scenario": "occlusion",
+    "time_s": 1.0,
+    "center_m": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "extent_m": [
+      0.2,
+      1,
+      0.2
+    ],
+    "velocity_m_s": [
+      0,
+      0,
+      -2
+    ],
+    "body_min_m": [
+      -0.3,
+      -0.6,
+      -0.2
+    ],
+    "body_max_m": [
+      0.3,
+      1.2,
+      0.2
+    ],
+    "prediction_horizon_s": 3.0,
+    "hazard_type": "OBSTACLE",
+    "gt_event_s": 1.35,
+    "gt_kind": "BODY_CONTACT",
+    "gt_method": "independent Blender BVH surface overlap, 2ms scan then 18 bisections; boxes and linear trajectories",
+    "data_kind": "SYNTHETIC_BLENDER",
+    "coordinate_frame": "BODY_RH_X_RIGHT_Y_DOWN_Z_FORWARD",
+    "camera": {
+      "fx": 120.0,
+      "fy": 120.0,
+      "cx": 80.0,
+      "cy": 60.0,
+      "pixel_centers": "u+0.5,v+0.5",
+      "camera_to_world_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.1483405977487564,
+          0.9889363050460815,
+          0.0
+        ],
+        [
+          0.0,
+          -0.9889363050460815,
+          -0.1483405977487564,
+          1.2000000476837158
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_to_camera_cv": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.14834060540629798,
+          -0.9889363560963066,
+          1.186723674471728
+        ],
+        [
+          0.0,
+          0.9889363560963065,
+          -0.14834060540629798,
+          0.17800873356098884
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "object_ids": {
+        "1": "floor",
+        "2": "hazard",
+        "3": "occluder"
+      }
+    },
+    "geometry_applicable": true,
+    "parameter_provenance": "HE007 frozen experimental body/camera envelope, no native anthropometric validation",
+    "gt_contact_active": false
+  }
+]
