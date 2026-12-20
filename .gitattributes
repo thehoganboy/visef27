@@ -19,3 +19,10 @@
 /replay_imu_geometry.py text eol=lf
 /blender_imu_geometry.py text eol=lf
 /benchmark_geometry_fusion.py text eol=lf
+
+# HE-007 portable inputs and unmodified runner evidence
+/android/gradlew text eol=lf
+/reports/HE-007/blender-cases/** -text
+/reports/HE-007/logs/*final*.log -text -whitespace
+/reports/HE-007/logs/*accepted*.log -text -whitespace
+/reports/HE-007/logs/*ci*.log -text -whitespace
