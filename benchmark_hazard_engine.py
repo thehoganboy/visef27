@@ -61,7 +61,8 @@ def main():
   # extent from a 2D box is used in the predicted geometry branch.
   d=math.nan if kind=='DROP_OFF' else float((center[2]-size[2]/2)*100)
   camera=metadata['camera']; transform=np.array(camera['world_to_camera_cv'])
-  corners=np.array([[center[0]+sx*size[0]/2,center[2]+sz*size[2]/2,1.2-center[1]-sy*size[1]/2,1] for sx in (-1,1) for sy in (-1,1) for sz in (-1,1)])
+  body_origin_height=float(camera['camera_to_world_cv'][2][3])  # Generator's co-located body/camera origin.
+  corners=np.array([[center[0]+sx*size[0]/2,center[2]+sz*size[2]/2,body_origin_height-center[1]-sy*size[1]/2,1] for sx in (-1,1) for sy in (-1,1) for sz in (-1,1)])
   camera_points=(transform@corners.T).T
   projected=np.c_[camera['fx']*camera_points[:,0]/camera_points[:,2]+camera['cx'],camera['fy']*camera_points[:,1]/camera_points[:,2]+camera['cy']]
   lo=np.floor(projected.min(axis=0)).astype(int); hi=np.ceil(projected.max(axis=0)).astype(int)
