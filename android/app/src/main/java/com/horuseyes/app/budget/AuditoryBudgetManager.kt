@@ -1,6 +1,7 @@
 package com.horuseyes.app.budget
 
 import com.horuseyes.app.Config
+import com.horuseyes.app.kinematics.HazardPolicy
 import com.horuseyes.app.kinematics.COASTING_DURATION_SEC
 import com.horuseyes.app.kinematics.KinematicsResult
 import com.horuseyes.app.kinematics.isRealObstacle
@@ -55,14 +56,7 @@ class AuditoryBudgetManager {
         val dist = obstacle.distCm.takeIf { it.isFinite() && it > 0f } ?: Float.NaN
         val ttc = kinematics.obstacleTtcs[obstacle.id]?.takeIf { it >= 0f } ?: Float.NaN
         val prox = obstacle.proximity.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
-        val ordinaryThreat = kinematics.obstacleThreats[obstacle.id] ?:
-            if (dist < Config.DIST_WARNING_CM || ttc <= Config.TTC_WARNING) "WARNING" else "SAFE"
-        val threat = when {
-            dist <= Config.DIST_CRITICAL_CM || ttc <= Config.TTC_CRITICAL -> "CRITICAL"
-            dist < Config.DIST_SAFE_CM && ordinaryThreat == "WARNING" -> "WARNING"
-            dist.isNaN() || ttc.isNaN() -> "UNKNOWN"
-            else -> "SAFE"
-        }
+        val threat = kinematics.obstacleThreats[obstacle.id] ?: HazardPolicy.classify(dist,ttc,HazardPolicy.type(obstacle.modeText))
         val kinetic = if (ttc.isFinite()) 1.0 / max(ttc.toDouble(), Config.TTC_EPSILON.toDouble()) else 0.0
         val static = if (dist.isFinite()) (80.0 / max(10.0, dist.toDouble())).pow(1.5) else 0.0
         return Candidate(obstacle, dist, ttc, prox, threat, kinetic + static + 0.25 * prox)

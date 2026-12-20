@@ -38,11 +38,7 @@ final class KinematicsEngine {
 
     // Classify every candidate before any auditory score is applied.
     static func threat(distance: Float, ttc: Float) -> String {
-        if (distance.isFinite && distance > 0 && distance <= Config.distCriticalCM) ||
-            (ttc >= 0 && ttc <= Config.ttcCritical) { return "CRITICAL" }
-        if (distance.isFinite && distance > 0 && distance < Config.distWarningCM) ||
-            (ttc >= 0 && ttc <= Config.ttcWarning) { return "WARNING" }
-        return distance.isFinite && distance > 0 && !ttc.isNaN ? "SAFE" : "UNKNOWN"
+        HazardPolicy.classify(distance,ttc)
     }
 
     func compute(
@@ -107,8 +103,8 @@ final class KinematicsEngine {
             let displacement = (track.distances.first ?? obstacle.distCM) - obstacle.distCM
             let spread = (track.distances.max() ?? 0) - (track.distances.min() ?? 0)
             if displacement >= Config.minNetDisplacementCM && spread >= Config.motionDispThresholdCM &&
-                track.velocity >= Config.vzMinApproachCmS && obstacle.distCM < Config.distSafeCM {
-                ttc = max(0.05, min(10, obstacle.distCM / track.velocity))
+                track.velocity >= Config.vzMinApproachCmS && aeSettleRemaining == 0 {
+                ttc = obstacle.distCM / track.velocity
             }
             result.obstacleTTCs[id] = ttc
             result.obstacleVzs[id] = track.velocity

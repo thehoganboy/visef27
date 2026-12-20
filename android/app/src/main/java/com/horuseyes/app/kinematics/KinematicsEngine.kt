@@ -428,17 +428,13 @@ class KinematicsEngine {
                 trk.approachConfirmCount >= Config.MOTION_CONFIRM_FRAMES
             } else false
 
-            if (isTrulyApproaching && o.distCm < Config.DIST_SAFE_CM) {
-                ottc = (o.distCm / max(ovz, 1.0f)).coerceIn(0.05f, 10.0f)
+            if (isTrulyApproaching && o.distCm.isFinite() && o.distCm>0) {
+                ottc = o.distCm / ovz
             }
             obsTtcs[o.id] = ottc
 
             // Phân loại mức độ đe dọa vật thể tĩnh vs động (Bản chất chuẩn xác từ Python)
-            val oLevel = when {
-                (ottc <= Config.TTC_CRITICAL && ovz >= 25.0f) || (o.distCm <= Config.DIST_CRITICAL_CM) -> "CRITICAL"
-                (ottc <= Config.TTC_WARNING && isTrulyApproaching) || (o.distCm <= Config.DIST_DANGER_CM) -> "WARNING"
-                else -> "SAFE" // Vật tĩnh ngoài 30cm -> SAFE (Không kêu giả)
-            }
+            val oLevel = HazardPolicy.classify(o.distCm,ottc)
             obsThreats[o.id] = oLevel
         }
 

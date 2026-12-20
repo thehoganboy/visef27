@@ -52,14 +52,7 @@ final class AuditoryBudgetManager {
         let inputTTC = kin.obstacleTTCs[obstacle.id] ?? .nan
         let ttc: Float = inputTTC >= 0 ? inputTTC : .nan
         let proximity: Float = obstacle.proximity.isFinite ? max(0,min(1,obstacle.proximity)) : 0
-        let ordinary = kin.obstacleThreats[obstacle.id] ?? (
-            distance < Config.distWarningCM || ttc <= Config.ttcWarning ? "WARNING" : "SAFE"
-        )
-        let threat: String
-        if distance <= Config.distCriticalCM || ttc <= Config.ttcCritical { threat = "CRITICAL" }
-        else if distance < Config.distSafeCM && ordinary == "WARNING" { threat = "WARNING" }
-        else if distance.isNaN || ttc.isNaN { threat = "UNKNOWN" }
-        else { threat = "SAFE" }
+        let threat = kin.obstacleThreats[obstacle.id] ?? HazardPolicy.classify(distance,ttc,HazardPolicy.type(obstacle.modeText))
         let kinetic = ttc.isFinite ? 1 / max(Double(ttc),Double(Config.ttcEpsilon)) : 0
         let staticRisk = distance.isFinite ? pow(80 / max(10,Double(distance)),1.5) : 0
         return Candidate(obstacle: obstacle, distance: distance, ttc: ttc, proximity: proximity,

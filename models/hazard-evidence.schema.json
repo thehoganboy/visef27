@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HE-007 hazard evidence; SI time, explicit centimeter legacy adapter",
+  "type": "object",
+  "properties": {
+    "track_id": {
+      "type": "integer"
+    },
+    "frame_timestamp_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "distance_cm": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "measurement_basis": {},
+    "relative_closing_velocity_cm_s": {},
+    "motion_status": {},
+    "closing_time_s": {},
+    "closing_status": {
+      "enum": [
+        "UNKNOWN",
+        "CLOSING",
+        "NONCLOSING"
+      ]
+    },
+    "geometric_collision_time_s": {},
+    "geometry_applicability": {},
+    "position_extent": {},
+    "path_overlap": {},
+    "hazard_type": {},
+    "numerical_validity": {},
+    "visual_observability": {},
+    "calibration_trust": {
+      "enum": [
+        "VERIFIED",
+        "UNVERIFIED"
+      ]
+    },
+    "motion_uncertainty": {},
+    "uncertainty_provenance": {},
+    "physical_level": {
+      "enum": [
+        "CRITICAL",
+        "WARNING",
+        "UNKNOWN",
+        "NO_HAZARD_OBSERVED"
+      ]
+    },
+    "reason_codes": {},
+    "evidence_status": {
+      "enum": [
+        "CURRENT",
+        "STALE",
+        "UNVERIFIED",
+        "FAULT"
+      ]
+    }
+  },
+  "required": [
+    "track_id",
+    "frame_timestamp_s",
+    "distance_cm",
+    "measurement_basis",
+    "relative_closing_velocity_cm_s",
+    "motion_status",
+    "closing_time_s",
+    "closing_status",
+    "geometric_collision_time_s",
+    "geometry_applicability",
+    "position_extent",
+    "path_overlap",
+    "hazard_type",
+    "numerical_validity",
+    "visual_observability",
+    "calibration_trust",
+    "motion_uncertainty",
+    "uncertainty_provenance",
+    "physical_level",
+    "reason_codes",
+    "evidence_status"
+  ],
+  "additionalProperties": false,
+  "$comment": "Null is missing, not zero or infinity. closing_time_s is longitudinal closing, never geometric collision certainty. Schema does not approve metric calibration."
+}

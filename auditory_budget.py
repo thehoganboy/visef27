@@ -4,6 +4,7 @@ from dataclasses import dataclass, field, replace
 import math
 
 import config
+from hazard_assessment import classify, hazard_type
 from depth_engine import ObstacleDetectionResult, SingleObstacle
 from motion_ttc import COASTING_DURATION_SEC, KinematicsResult, is_real_obstacle
 
@@ -68,17 +69,8 @@ class AuditoryBudgetManager:
         if not ttc >= 0:
             ttc = math.nan
         prox = min(1.0, max(0.0, obstacle.proximity)) if math.isfinite(obstacle.proximity) else 0.0
-        ordinary_threat = kinematics.obstacle_threats.get(obstacle.id)
-        if ordinary_threat is None:
-            ordinary_threat = "WARNING" if dist < config.DIST_WARNING_CM or ttc <= config.TTC_WARNING else "SAFE"
-        if dist <= config.DIST_CRITICAL_CM or ttc <= config.TTC_CRITICAL:
-            threat = "CRITICAL"
-        elif dist < config.DIST_SAFE_CM and ordinary_threat == "WARNING":
-            threat = "WARNING"
-        elif math.isnan(dist) or math.isnan(ttc):
-            threat = "UNKNOWN"
-        else:
-            threat = "SAFE"
+        threat = kinematics.obstacle_threats.get(obstacle.id)
+        if threat is None: threat = classify(dist, ttc, hazard_type(obstacle.mode_text))
         return _Candidate(obstacle, dist, ttc, prox, threat, self._compute_priority_score(ttc, prox, dist))
 
     def _reset_switch(self, active_id=None):

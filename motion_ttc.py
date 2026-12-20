@@ -23,6 +23,7 @@ import math
 import numpy as np
 
 import config
+from hazard_assessment import classify
 from depth_engine import ObstacleDetectionResult, SingleObstacle
 
 
@@ -587,8 +588,8 @@ class KinematicsEngine:
                 o_motion_state = "STATIONARY"
 
             # Chỉ tính TTC hữu hạn khi vật cản ĐANG TIẾP CẬN với vận tốc vượt ngưỡng
-            if is_truly_approaching and ovz >= min_approach_vz and o.dist_cm < dist_safe:
-                ottc = max(0.05, min(10.0, o.dist_cm / ovz))
+            if is_truly_approaching and ovz >= min_approach_vz and math.isfinite(o.dist_cm) and o.dist_cm > 0 and not freeze_vz:
+                ottc = o.dist_cm / ovz
             else:
                 ottc = float("inf")
 
@@ -637,25 +638,7 @@ class KinematicsEngine:
             else:
                 o_path_risk = "COLLISION_GEOMETRY_UNKNOWN"
 
-            # 4. Hợp nhất Cấp độ Đe dọa (Unified Threat Level - Directive 01B-A+ Task A+4 & Task A+5):
-            # - Vật cản tĩnh cự ly nguy cấp (<= 40cm, ví dụ 30cm) LUÔN LUÔN là CRITICAL dù TTC = inf!
-            # - Vật cản đang lao tới nhanh (TTC <= 1.0s) trong hành lang hoặc hướng vào hành lang LUÔN LUÔN là CRITICAL!
-            # - Vật cản cự ly gần (DANGER <= 80cm) ở góc ngoại vi vẫn được giữ ở mức WARNING (không bị loại trừ)
-            if o_static_risk == "CRITICAL":
-                o_level = "CRITICAL"
-            elif o_dynamic_risk == "CRITICAL" and o_path_risk in ["CORRIDOR_CANDIDATE", "TRAJECTORY_INTERSECTION_POSSIBLE"]:
-                o_level = "CRITICAL"
-            elif o_path_risk in ["CORRIDOR_CANDIDATE", "TRAJECTORY_INTERSECTION_POSSIBLE"] and (o_static_risk in ["DANGER", "WARNING"] or o_dynamic_risk == "WARNING"):
-                o_level = "WARNING"
-            elif o_static_risk == "DANGER" and o_path_risk == "PERIPHERAL_UNVERIFIED":
-                o_level = "WARNING"
-            elif o_path_risk == "COLLISION_GEOMETRY_UNKNOWN" and o_motion_state != "APPROACHING" and o.dist_cm > 120.0:
-                o_level = "SAFE"
-            elif o_static_risk == "UNKNOWN":
-                o_level = "UNKNOWN"
-            else:
-                o_level = "SAFE"
-
+            o_level = classify(o.dist_cm, ottc)
             obs_threats[o.id] = o_level
 
         # Xác định mối nguy chính (Ưu tiên CRITICAL > WARNING > SAFE, sau đó đến TTC nhỏ nhất)

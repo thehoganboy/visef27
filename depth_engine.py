@@ -962,13 +962,13 @@ class DepthEstimator:
                 id=len(detected_list) + 1,
                 x=w // 2, y=(bot_cut + h) // 2,
                 bbox=(w // 4, bot_cut, w // 2, h - bot_cut),
-                pan=0.0, proximity=0.60, dist_cm=80.0,
+                pan=0.0, proximity=0.60, dist_cm=math.nan,
                 mode_text="DROP_OFF_HAZARD (Bậc thềm/Hố)",
                 uncertainty_score=0.45, is_wall=False
             ))
 
         # Sắp xếp theo khoảng cách gần nhất
-        detected_list.sort(key=lambda o: o.dist_cm)
+        detected_list.sort(key=lambda o: o.dist_cm if math.isfinite(o.dist_cm) else float("inf"))
 
         # ════════════════════════════════════════════════════════════════════════
         # BƯỚC 3: Chỉ kết luận SAFE (B) khi Bước 1+2 KHÔNG phát hiện gì VÀ P95 < 375
