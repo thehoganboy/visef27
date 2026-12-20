@@ -240,7 +240,7 @@ class SystemHealth(
         val decision = when {
             live -> latestDecision
             failed && stale -> seen!!.second.copy(
-                evidenceState = "STALE", evidenceAgeSeconds = now - seen.first, sensorFault = true,
+                evidenceState = "STALE", hazardEvidence=seen.second.hazardEvidence.mapValues { if(it.key=="evidence_status") "STALE" else it.value }, evidenceAgeSeconds = now - seen.first, sensorFault = true,
                 safeDirection = "NONE", guidanceState = "HAZARD_DETECTED",
                 suppressedObstacles = emptyList(), suppressedCount = 0
             )

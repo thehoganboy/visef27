@@ -228,6 +228,7 @@ final class SystemHealth {
         else if failed && stale, let seen = lastCritical {
             decision = seen.decision
             decision.evidenceState = "STALE"
+            if !decision.hazardEvidence.isEmpty { decision.hazardEvidence["evidence_status"]="STALE" }
             decision.evidenceAgeSeconds = now-seen.at
             decision.sensorFault = true
             decision.safeDirection = "NONE"

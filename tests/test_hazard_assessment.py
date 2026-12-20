@@ -40,7 +40,12 @@ class HazardTests(unittest.TestCase):
             pcm=np.zeros((config.AUDIO_BLOCKSIZE,2),np.float32)
             audio._audio_callback(pcm,config.AUDIO_BLOCKSIZE,None,None)
             self.assertGreater(float(np.max(np.abs(pcm))),.01)
-            now[0]+=0.61
+            if kind=='SATURATION':
+                now[0]+=.5
+                self.assertEqual(health.output().hazard_evidence['evidence_status'],'STALE')
+                self.assertEqual(health.output().threat_level,'CRITICAL')
+                now[0]+=.11
+            else: now[0]+=.61
             self.assertTrue(health.output().sensor_fault)
             self.assertFalse(health.output().is_active)
 

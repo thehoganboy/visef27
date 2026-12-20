@@ -32,6 +32,11 @@ class BudgetDecision:
     evidence_age_seconds: float = 0.0
 
 
+    def __post_init__(self):
+        if self.evidence_state=="STALE" and self.hazard_evidence:
+            object.__setattr__(self,'hazard_evidence',{**self.hazard_evidence,'evidence_status':'STALE'})
+
+
 @dataclass(frozen=True)
 class _Candidate:
     obstacle: SingleObstacle

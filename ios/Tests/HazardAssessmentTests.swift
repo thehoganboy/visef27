@@ -49,7 +49,11 @@ final class HazardAssessmentTests: XCTestCase {
    XCTAssertGreaterThan(left.map(abs).max()!,0.01)
    XCTAssertTrue(JSONSerialization.isValidJSONObject(decision.hazardEvidence))
    print("[HE007_EVIDENCE] "+String(data:try JSONSerialization.data(withJSONObject:decision.hazardEvidence,options:[.sortedKeys]),encoding:.utf8)!)
-   now+=0.61; _=health.snapshot(); XCTAssertFalse(health.output().isActive)
+   if kind=="SATURATION" {
+    now+=0.5; XCTAssertEqual(health.output().hazardEvidence["evidence_status"] as? String,"STALE")
+    XCTAssertEqual(health.output().threatLevel,"CRITICAL"); now+=0.11
+   } else { now+=0.61 }
+   _=health.snapshot(); XCTAssertFalse(health.output().isActive)
   }
   XCTAssertEqual(HazardPolicy.type("CRITICAL_SATURATED"),"SATURATION")
   XCTAssertEqual(HazardPolicy.classify(Config.distCriticalCM,.infinity),"CRITICAL")

@@ -52,7 +52,11 @@ class HazardAssessmentTest {
    }
    val pcm=com.horuseyes.app.audio.PcmScheduler(sink); pcm.decision=health.output(); pcm.writeNextBlock()
    org.junit.Assert.assertTrue(peak>300)
-   now+=.61; org.junit.Assert.assertFalse(health.output().isActive)
+   if(kind=="SATURATION") {
+    now+=.5; assertEquals("STALE",health.output().hazardEvidence["evidence_status"])
+    assertEquals("CRITICAL",health.output().threatLevel); now+=.11
+   } else now+=.61
+   org.junit.Assert.assertFalse(health.output().isActive)
    org.junit.Assert.assertNotNull(decision.hazardEvidence["hazard_type"])
    println("[HE007_EVIDENCE] "+com.google.gson.GsonBuilder().serializeNulls().create().toJson(decision.hazardEvidence))
   }

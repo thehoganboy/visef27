@@ -117,6 +117,7 @@ final class AuditoryBudgetManager {
             (eligible.isEmpty || (stale.threatLevel == "CRITICAL" && !eligible.contains { $0.threat == "CRITICAL" })) {
             decision = stale
             decision.evidenceState = "STALE"
+            if !decision.hazardEvidence.isEmpty { decision.hazardEvidence["evidence_status"]="STALE" }
             decision.evidenceAgeSeconds = at - seen
             decision.sensorFault = fault
             decision.safeDirection = "NONE"

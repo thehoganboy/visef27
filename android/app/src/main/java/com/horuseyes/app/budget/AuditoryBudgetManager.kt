@@ -145,7 +145,7 @@ class AuditoryBudgetManager {
         ) {
             resetSwitch()
             stale.copy(
-                evidenceState = "STALE", evidenceAgeSeconds = timestamp - seen, sensorFault = sensorFault,
+                evidenceState = "STALE", hazardEvidence=stale.hazardEvidence.mapValues { if(it.key=="evidence_status") "STALE" else it.value }, evidenceAgeSeconds = timestamp - seen, sensorFault = sensorFault,
                 safeDirection = "NONE", guidanceState = "HAZARD_DETECTED",
                 suppressedObstacles = candidates.map { it.obstacle }, suppressedCount = candidates.size
             )
