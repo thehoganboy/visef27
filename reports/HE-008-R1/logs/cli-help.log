@@ -1,0 +1,36 @@
+usage: main.py [-h] [--source SOURCE] [--device DEVICE] [--mirror-display]
+               [--no-audio] [--research-adaptive-audio]
+               [--research-time-hysteresis] [--audio-scheduling-log]
+
+HorusEyes 2.0 — Auditory Budget Collision Avoidance (ViSEF)
+
+options:
+  -h, --help            show this help message and exit
+  --source SOURCE, -s SOURCE
+                        Nguồn video: camera index (0, 1, 2) hoặc URL
+                        (http/rtsp). Mặc định: tự động dò tìm.
+  --device DEVICE, -d DEVICE
+                        Thiết bị tính toán: 'cuda' hoặc 'cpu' (mặc định: tự
+                        động phát hiện).
+  --mirror-display      Lật gương màn hình hiển thị GUI (phù hợp khi người
+                        nghiên cứu tự kiểm thử bằng webcam mặt trước laptop).
+  --no-audio            Vô hiệu hóa âm thanh (chỉ kiểm thử thuật toán thị giác
+                        và HUD).
+  --research-adaptive-audio
+                        Research cadence; requires VERIFIED/current/nonclosing
+                        evidence; default OFF.
+  --research-time-hysteresis
+                        Research monotonic target hysteresis; independent of
+                        adaptive cadence; default OFF.
+  --audio-scheduling-log
+                        Structured telemetry on the UI owner, outside the
+                        audio callback.
+
+Ví dụ sử dụng:
+  python main.py                                       # Webcam mặc định (tự dò index 0, 1, 2)
+  python main.py --source 0                            # Webcam index 0
+  python main.py --source 1                            # Camera USB index 1 (DroidCam USB)
+  python main.py --source http://192.168.1.5:8080/video  # IP Camera (điện thoại Wi-Fi)
+  python main.py --mirror-display                      # Lật gương GUI (khi test bằng webcam trước laptop)
+  python main.py --no-audio                            # Chế độ kiểm thử hình ảnh không âm thanh
+        

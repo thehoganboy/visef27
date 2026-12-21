@@ -1,0 +1,29 @@
+{
+  "recorded_at_utc": "2026-12-20T19:00:52.553400+00:00",
+  "base": "4a6d8d8ab7458b47aa9c1d8e044c24a03ce06b01",
+  "parameters": {
+    "AUDIO_HOLD_SEC": 0.16666666666666666,
+    "AUDIO_CONFIRM_SEC": 0.06666666666666667,
+    "AUDIO_FAST_CONFIRM_SEC": 0.03333333333333333,
+    "AUDIO_ADAPTIVE_RESEARCH": false,
+    "AUDIO_OCCUPANCY_WINDOW_SEC": 5.0,
+    "AUDIO_WARNING_TARGET": 0.05,
+    "AUDIO_WARNING_MAX_INTERVAL_SEC": 2.0,
+    "AUDIO_STABLE_WARNING_SEC": 2.0,
+    "AUDIO_OCCUPANCY_THRESHOLD": 0.0001
+  },
+  "derivation": "Legacy 30 FPS: count3 pending takes 2 frame intervals; count2 takes 1 interval; prior hold>=5 starts at 5/30 from activation. Target warning occupancy5% references 50ms beeps/1s; soft only. Doubling cadence is an exploratory discrete step capped2s, not empirically optimized.",
+  "development": [
+    "sustained_verified_warning",
+    "warning_to_critical",
+    "alternating_priority",
+    "earcon_controls"
+  ],
+  "held_out": "All remaining named traces and seed18008 timing perturbations; never adjust parameters based on held-out results.",
+  "data_trust": "VERIFIED/CURRENT labels in scheduler research fixtures are synthetic stipulated evidence only; no model is upgraded.",
+  "prohibited_claims": [
+    "cognitive load reduction",
+    "physical phone realtime",
+    "detector accuracy"
+  ]
+}

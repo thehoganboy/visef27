@@ -1,0 +1,27 @@
+Traceback (most recent call last):
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\summarize_audio_budget.py", line 22, in markers
+    value = json.loads(payload)
+            ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python312\Lib\json\__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python312\Lib\json\decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python312\Lib\json\decoder.py", line 353, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\summarize_audio_budget.py", line 127, in <module>
+    main()
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\summarize_audio_budget.py", line 59, in main
+    for record in markers(path, 'HE008_SCHEDULE'):
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\summarize_audio_budget.py", line 37, in markers
+    assert len(candidates) == 1, (path, i, 'ambiguous/missing continuation')
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError: (WindowsPath('reports/HE-008-R1/logs/macos-ci-final.log'), 6194, 'ambiguous/missing continuation')

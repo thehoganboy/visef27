@@ -1,0 +1,1248 @@
+{
+  "data_kind": "SYNTHETIC_UPSTREAM_SCHEDULER_REPLAY",
+  "baseline": "4a6d8d8ab7458b47aa9c1d8e044c24a03ce06b01",
+  "source_commit": "4a6d8d8ab7458b47aa9c1d8e044c24a03ce06b01",
+  "traces_sha256": "efc1bedbdb0f5dde10b5ad342cd6ccde1f4a3c2201e0e189e5128e5fb809421f",
+  "split": "development",
+  "summaries": [
+    {
+      "case": "sustained_verified_warning",
+      "split": "development",
+      "variant": "A0",
+      "duration_s": 6,
+      "occupancy_percent": {
+        "warning": 7.486016628873772,
+        "critical": 0.0,
+        "fault": 0.0,
+        "total": 7.486016628873772
+      },
+      "sensitivity_occupancy_percent": {
+        "1e-05": 7.49546485260771,
+        "0.0001": 7.486016628873772,
+        "0.001": 7.4448223733938015
+      },
+      "hazard_alerts_per_minute": 90.0,
+      "warning_alerts": 9,
+      "critical_alerts": 0,
+      "target_switches": 0,
+      "time_to_first_alert_ms": 0.11337868480725624,
+      "critical_preemption_pcm_timeline_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "missed_critical_scheduler": 0,
+      "critical_episodes": 0,
+      "critical_acceptance_to_rendered_block_host_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "longest_warning_silence_s": 0.6280045351473923,
+      "clipped_samples": 0,
+      "invalid_samples": 0,
+      "coordinator_overhead_ms": {
+        "count": 180,
+        "p50": 0.03655,
+        "p95": 0.06472999999999998,
+        "p99": 0.09929800000000011,
+        "max": 0.1111
+      },
+      "renderer_with_measurement_overhead_ms": {
+        "count": 600,
+        "p50": 0.36355,
+        "p95": 0.6097699999999999,
+        "p99": 1.0090229999999991,
+        "max": 2.875
+      },
+      "first_pcm_onset_s": 0.00011337868480725624,
+      "warning_pcm_onsets_s": [
+        0.00011337868480725624,
+        0.677891156462585,
+        1.35578231292517,
+        2.033673469387755,
+        2.71156462585034,
+        3.389455782312925,
+        4.06734693877551,
+        4.745238095238095,
+        5.42312925170068
+      ],
+      "critical_pcm_onsets_s": [],
+      "critical_requested_onsets_s": [],
+      "pcm_sha256": "582e48316908d83dd16ae12623761742ef41325c3127a64b20cb64098f145768",
+      "bus_sha256": "1fbed6f4932214e6bc408b2ea1fd81c45b6cf34ab24d5d4cedf0fe37eb04bb25",
+      "interpretation": "Synthetic upstream accepted-decision replay; health real, PCM production. Timeline latency is virtual; host latency synchronous, not device/wake/DAC latency."
+    },
+    {
+      "case": "sustained_verified_warning",
+      "split": "development",
+      "variant": "A1",
+      "duration_s": 6,
+      "occupancy_percent": {
+        "warning": 7.486016628873772,
+        "critical": 0.0,
+        "fault": 0.0,
+        "total": 7.486016628873772
+      },
+      "sensitivity_occupancy_percent": {
+        "1e-05": 7.49546485260771,
+        "0.0001": 7.486016628873772,
+        "0.001": 7.4448223733938015
+      },
+      "hazard_alerts_per_minute": 90.0,
+      "warning_alerts": 9,
+      "critical_alerts": 0,
+      "target_switches": 0,
+      "time_to_first_alert_ms": 0.11337868480725624,
+      "critical_preemption_pcm_timeline_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "missed_critical_scheduler": 0,
+      "critical_episodes": 0,
+      "critical_acceptance_to_rendered_block_host_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "longest_warning_silence_s": 0.6280045351473923,
+      "clipped_samples": 0,
+      "invalid_samples": 0,
+      "coordinator_overhead_ms": {
+        "count": 180,
+        "p50": 0.042550000000000004,
+        "p95": 0.06523499999999999,
+        "p99": 0.07670300000000019,
+        "max": 0.2138
+      },
+      "renderer_with_measurement_overhead_ms": {
+        "count": 600,
+        "p50": 0.4973,
+        "p95": 0.8539099999999998,
+        "p99": 2.609669999999999,
+        "max": 3.7567
+      },
+      "first_pcm_onset_s": 0.00011337868480725624,
+      "warning_pcm_onsets_s": [
+        0.00011337868480725624,
+        0.677891156462585,
+        1.35578231292517,
+        2.033673469387755,
+        2.71156462585034,
+        3.389455782312925,
+        4.06734693877551,
+        4.745238095238095,
+        5.42312925170068
+      ],
+      "critical_pcm_onsets_s": [],
+      "critical_requested_onsets_s": [],
+      "pcm_sha256": "582e48316908d83dd16ae12623761742ef41325c3127a64b20cb64098f145768",
+      "bus_sha256": "1fbed6f4932214e6bc408b2ea1fd81c45b6cf34ab24d5d4cedf0fe37eb04bb25",
+      "interpretation": "Synthetic upstream accepted-decision replay; health real, PCM production. Timeline latency is virtual; host latency synchronous, not device/wake/DAC latency."
+    },
+    {
+      "case": "sustained_verified_warning",
+      "split": "development",
+      "variant": "A2",
+      "duration_s": 6,
+      "occupancy_percent": {
+        "warning": 6.654572940287226,
+        "critical": 0.0,
+        "fault": 0.0,
+        "total": 6.654572940287226
+      },
+      "sensitivity_occupancy_percent": {
+        "1e-05": 6.662509448223735,
+        "0.0001": 6.654572940287226,
+        "0.001": 6.613756613756613
+      },
+      "hazard_alerts_per_minute": 80.0,
+      "warning_alerts": 8,
+      "critical_alerts": 0,
+      "target_switches": 0,
+      "time_to_first_alert_ms": 0.11337868480725624,
+      "critical_preemption_pcm_timeline_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "missed_critical_scheduler": 0,
+      "critical_episodes": 0,
+      "critical_acceptance_to_rendered_block_host_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "longest_warning_silence_s": 1.3057596371882085,
+      "clipped_samples": 0,
+      "invalid_samples": 0,
+      "coordinator_overhead_ms": {
+        "count": 180,
+        "p50": 0.055150000000000005,
+        "p95": 0.084315,
+        "p99": 0.16665100000000027,
+        "max": 1.8416
+      },
+      "renderer_with_measurement_overhead_ms": {
+        "count": 600,
+        "p50": 0.71175,
+        "p95": 1.0606799999999996,
+        "p99": 2.7674359999999987,
+        "max": 7.9311
+      },
+      "first_pcm_onset_s": 0.00011337868480725624,
+      "warning_pcm_onsets_s": [
+        0.00011337868480725624,
+        0.677891156462585,
+        1.35578231292517,
+        2.033673469387755,
+        2.71156462585034,
+        3.389455782312925,
+        4.745192743764172,
+        5.7300226757369614
+      ],
+      "critical_pcm_onsets_s": [],
+      "critical_requested_onsets_s": [],
+      "pcm_sha256": "31b0f8f4ae3f3a6dea1135affd6f3f673bd757069e7385f00de2fbd4364fd330",
+      "bus_sha256": "bd0784adacbdfa9024cdff8483d5ac12f1bdb6ea4161c15adcaf189585170b00",
+      "interpretation": "Synthetic upstream accepted-decision replay; health real, PCM production. Timeline latency is virtual; host latency synchronous, not device/wake/DAC latency."
+    },
+    {
+      "case": "sustained_verified_warning",
+      "split": "development",
+      "variant": "A3",
+      "duration_s": 6,
+      "occupancy_percent": {
+        "warning": 6.654572940287226,
+        "critical": 0.0,
+        "fault": 0.0,
+        "total": 6.654572940287226
+      },
+      "sensitivity_occupancy_percent": {
+        "1e-05": 6.662509448223735,
+        "0.0001": 6.654572940287226,
+        "0.001": 6.613756613756613
+      },
+      "hazard_alerts_per_minute": 80.0,
+      "warning_alerts": 8,
+      "critical_alerts": 0,
+      "target_switches": 0,
+      "time_to_first_alert_ms": 0.11337868480725624,
+      "critical_preemption_pcm_timeline_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "missed_critical_scheduler": 0,
+      "critical_episodes": 0,
+      "critical_acceptance_to_rendered_block_host_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "longest_warning_silence_s": 1.3057596371882085,
+      "clipped_samples": 0,
+      "invalid_samples": 0,
+      "coordinator_overhead_ms": {
+        "count": 180,
+        "p50": 0.042300000000000004,
+        "p95": 0.07435499999999995,
+        "p99": 0.08902500000000002,
+        "max": 0.1426
+      },
+      "renderer_with_measurement_overhead_ms": {
+        "count": 600,
+        "p50": 0.48229999999999995,
+        "p95": 0.8719399999999999,
+        "p99": 2.1945269999999977,
+        "max": 4.4185
+      },
+      "first_pcm_onset_s": 0.00011337868480725624,
+      "warning_pcm_onsets_s": [
+        0.00011337868480725624,
+        0.677891156462585,
+        1.35578231292517,
+        2.033673469387755,
+        2.71156462585034,
+        3.389455782312925,
+        4.745192743764172,
+        5.7300226757369614
+      ],
+      "critical_pcm_onsets_s": [],
+      "critical_requested_onsets_s": [],
+      "pcm_sha256": "31b0f8f4ae3f3a6dea1135affd6f3f673bd757069e7385f00de2fbd4364fd330",
+      "bus_sha256": "bd0784adacbdfa9024cdff8483d5ac12f1bdb6ea4161c15adcaf189585170b00",
+      "interpretation": "Synthetic upstream accepted-decision replay; health real, PCM production. Timeline latency is virtual; host latency synchronous, not device/wake/DAC latency."
+    },
+    {
+      "case": "warning_to_critical",
+      "split": "development",
+      "variant": "A0",
+      "duration_s": 6,
+      "occupancy_percent": {
+        "warning": 4.156840513983371,
+        "critical": 9.082010582010582,
+        "fault": 0.0,
+        "total": 13.238851095993953
+      },
+      "sensitivity_occupancy_percent": {
+        "1e-05": 13.269085411942555,
+        "0.0001": 13.238851095993953,
+        "0.001": 13.155328798185941
+      },
+      "hazard_alerts_per_minute": 160.0,
+      "warning_alerts": 5,
+      "critical_alerts": 11,
+      "target_switches": 0,
+      "time_to_first_alert_ms": 0.11337868480725624,
+      "critical_preemption_pcm_timeline_ms": {
+        "count": 1,
+        "p50": 0.09070294784580499,
+        "p95": 0.09070294784580499,
+        "p99": 0.09070294784580499,
+        "max": 0.09070294784580499
+      },
+      "missed_critical_scheduler": 0,
+      "critical_episodes": 1,
+      "critical_acceptance_to_rendered_block_host_ms": {
+        "count": 90,
+        "p50": 0.93615,
+        "p95": 1.5580949999999996,
+        "p99": 4.112316999999998,
+        "max": 7.2493
+      },
+      "longest_warning_silence_s": 0.6280045351473923,
+      "clipped_samples": 0,
+      "invalid_samples": 0,
+      "coordinator_overhead_ms": {
+        "count": 180,
+        "p50": 0.04735,
+        "p95": 0.066525,
+        "p99": 0.08911700000000006,
+        "max": 0.1115
+      },
+      "renderer_with_measurement_overhead_ms": {
+        "count": 600,
+        "p50": 0.55755,
+        "p95": 1.22803,
+        "p99": 3.4928889999999995,
+        "max": 7.1445
+      },
+      "first_pcm_onset_s": 0.00011337868480725624,
+      "warning_pcm_onsets_s": [
+        0.00011337868480725624,
+        0.677891156462585,
+        1.35578231292517,
+        2.033673469387755,
+        2.71156462585034
+      ],
+      "critical_pcm_onsets_s": [
+        3.000090702947846,
+        3.296031746031746,
+        3.592063492063492,
+        3.888095238095238,
+        4.184126984126984,
+        4.48015873015873,
+        4.776190476190476,
+        5.072222222222222,
+        5.36827664399093,
+        5.664285714285715,
+        5.9603174603174605
+      ],
+      "critical_requested_onsets_s": [
+        3.0
+      ],
+      "pcm_sha256": "dc377daf1c8529ad5bad56e6c95ee27aff0981d4a5ebc4bb79e01047b775ffaf",
+      "bus_sha256": "61bee2fd0479c6400c3d5b4c5250b28f7cbb0a4384eb34ee77e252fd7ddc8295",
+      "interpretation": "Synthetic upstream accepted-decision replay; health real, PCM production. Timeline latency is virtual; host latency synchronous, not device/wake/DAC latency."
+    },
+    {
+      "case": "warning_to_critical",
+      "split": "development",
+      "variant": "A1",
+      "duration_s": 6,
+      "occupancy_percent": {
+        "warning": 4.156840513983371,
+        "critical": 9.082010582010582,
+        "fault": 0.0,
+        "total": 13.238851095993953
+      },
+      "sensitivity_occupancy_percent": {
+        "1e-05": 13.269085411942555,
+        "0.0001": 13.238851095993953,
+        "0.001": 13.155328798185941
+      },
+      "hazard_alerts_per_minute": 160.0,
+      "warning_alerts": 5,
+      "critical_alerts": 11,
+      "target_switches": 0,
+      "time_to_first_alert_ms": 0.11337868480725624,
+      "critical_preemption_pcm_timeline_ms": {
+        "count": 1,
+        "p50": 0.09070294784580499,
+        "p95": 0.09070294784580499,
+        "p99": 0.09070294784580499,
+        "max": 0.09070294784580499
+      },
+      "missed_critical_scheduler": 0,
+      "critical_episodes": 1,
+      "critical_acceptance_to_rendered_block_host_ms": {
+        "count": 90,
+        "p50": 0.7495499999999999,
+        "p95": 1.3113549999999998,
+        "p99": 2.5556829999999993,
+        "max": 3.4504
+      },
+      "longest_warning_silence_s": 0.6280045351473923,
+      "clipped_samples": 0,
+      "invalid_samples": 0,
+      "coordinator_overhead_ms": {
+        "count": 180,
+        "p50": 0.039599999999999996,
+        "p95": 0.06179499999999997,
+        "p99": 0.09215000000000004,
+        "max": 0.1046
+      },
+      "renderer_with_measurement_overhead_ms": {
+        "count": 600,
+        "p50": 0.62395,
+        "p95": 1.172635,
+        "p99": 2.51856,
+        "max": 4.4976
+      },
+      "first_pcm_onset_s": 0.00011337868480725624,
+      "warning_pcm_onsets_s": [
+        0.00011337868480725624,
+        0.677891156462585,
+        1.35578231292517,
+        2.033673469387755,
+        2.71156462585034
+      ],
+      "critical_pcm_onsets_s": [
+        3.000090702947846,
+        3.296031746031746,
+        3.592063492063492,
+        3.888095238095238,
+        4.184126984126984,
+        4.48015873015873,
+        4.776190476190476,
+        5.072222222222222,
+        5.36827664399093,
+        5.664285714285715,
+        5.9603174603174605
+      ],
+      "critical_requested_onsets_s": [
+        3.0
+      ],
+      "pcm_sha256": "dc377daf1c8529ad5bad56e6c95ee27aff0981d4a5ebc4bb79e01047b775ffaf",
+      "bus_sha256": "61bee2fd0479c6400c3d5b4c5250b28f7cbb0a4384eb34ee77e252fd7ddc8295",
+      "interpretation": "Synthetic upstream accepted-decision replay; health real, PCM production. Timeline latency is virtual; host latency synchronous, not device/wake/DAC latency."
+    },
+    {
+      "case": "warning_to_critical",
+      "split": "development",
+      "variant": "A2",
+      "duration_s": 6,
+      "occupancy_percent": {
+        "warning": 4.156840513983371,
+        "critical": 9.082010582010582,
+        "fault": 0.0,
+        "total": 13.238851095993953
+      },
+      "sensitivity_occupancy_percent": {
+        "1e-05": 13.269085411942555,
+        "0.0001": 13.238851095993953,
+        "0.001": 13.155328798185941
+      },
+      "hazard_alerts_per_minute": 160.0,
+      "warning_alerts": 5,
+      "critical_alerts": 11,
+      "target_switches": 0,
+      "time_to_first_alert_ms": 0.11337868480725624,
+      "critical_preemption_pcm_timeline_ms": {
+        "count": 1,
+        "p50": 0.09070294784580499,
+        "p95": 0.09070294784580499,
+        "p99": 0.09070294784580499,
+        "max": 0.09070294784580499
+      },
+      "missed_critical_scheduler": 0,
+      "critical_episodes": 1,
+      "critical_acceptance_to_rendered_block_host_ms": {
+        "count": 90,
+        "p50": 1.00905,
+        "p95": 1.430275,
+        "p99": 2.7282109999999995,
+        "max": 3.6272
+      },
+      "longest_warning_silence_s": 0.6280045351473923,
+      "clipped_samples": 0,
+      "invalid_samples": 0,
+      "coordinator_overhead_ms": {
+        "count": 180,
+        "p50": 0.04765,
+        "p95": 0.06859499999999998,
+        "p99": 0.15320000000000047,
+        "max": 0.3967
+      },
+      "renderer_with_measurement_overhead_ms": {
+        "count": 600,
+        "p50": 0.7113,
+        "p95": 1.285755,
+        "p99": 2.859222999999999,
+        "max": 7.8528
+      },
+      "first_pcm_onset_s": 0.00011337868480725624,
+      "warning_pcm_onsets_s": [
+        0.00011337868480725624,
+        0.677891156462585,
+        1.35578231292517,
+        2.033673469387755,
+        2.71156462585034
+      ],
+      "critical_pcm_onsets_s": [
+        3.000090702947846,
+        3.296031746031746,
+        3.592063492063492,
+        3.888095238095238,
+        4.184126984126984,
+        4.48015873015873,
+        4.776190476190476,
+        5.072222222222222,
+        5.36827664399093,
+        5.664285714285715,
+        5.9603174603174605
+      ],
+      "critical_requested_onsets_s": [
+        3.0
+      ],
+      "pcm_sha256": "dc377daf1c8529ad5bad56e6c95ee27aff0981d4a5ebc4bb79e01047b775ffaf",
+      "bus_sha256": "61bee2fd0479c6400c3d5b4c5250b28f7cbb0a4384eb34ee77e252fd7ddc8295",
+      "interpretation": "Synthetic upstream accepted-decision replay; health real, PCM production. Timeline latency is virtual; host latency synchronous, not device/wake/DAC latency."
+    },
+    {
+      "case": "warning_to_critical",
+      "split": "development",
+      "variant": "A3",
+      "duration_s": 6,
+      "occupancy_percent": {
+        "warning": 4.156840513983371,
+        "critical": 9.082010582010582,
+        "fault": 0.0,
+        "total": 13.238851095993953
+      },
+      "sensitivity_occupancy_percent": {
+        "1e-05": 13.269085411942555,
+        "0.0001": 13.238851095993953,
+        "0.001": 13.155328798185941
+      },
+      "hazard_alerts_per_minute": 160.0,
+      "warning_alerts": 5,
+      "critical_alerts": 11,
+      "target_switches": 0,
+      "time_to_first_alert_ms": 0.11337868480725624,
+      "critical_preemption_pcm_timeline_ms": {
+        "count": 1,
+        "p50": 0.09070294784580499,
+        "p95": 0.09070294784580499,
+        "p99": 0.09070294784580499,
+        "max": 0.09070294784580499
+      },
+      "missed_critical_scheduler": 0,
+      "critical_episodes": 1,
+      "critical_acceptance_to_rendered_block_host_ms": {
+        "count": 90,
+        "p50": 0.80705,
+        "p95": 1.33479,
+        "p99": 1.367149,
+        "max": 1.408
+      },
+      "longest_warning_silence_s": 0.6280045351473923,
+      "clipped_samples": 0,
+      "invalid_samples": 0,
+      "coordinator_overhead_ms": {
+        "count": 180,
+        "p50": 0.04035,
+        "p95": 0.06461,
+        "p99": 0.15225400000000205,
+        "max": 2.0342
+      },
+      "renderer_with_measurement_overhead_ms": {
+        "count": 600,
+        "p50": 0.6789499999999999,
+        "p95": 1.2450899999999996,
+        "p99": 2.5777419999999998,
+        "max": 3.9199
+      },
+      "first_pcm_onset_s": 0.00011337868480725624,
+      "warning_pcm_onsets_s": [
+        0.00011337868480725624,
+        0.677891156462585,
+        1.35578231292517,
+        2.033673469387755,
+        2.71156462585034
+      ],
+      "critical_pcm_onsets_s": [
+        3.000090702947846,
+        3.296031746031746,
+        3.592063492063492,
+        3.888095238095238,
+        4.184126984126984,
+        4.48015873015873,
+        4.776190476190476,
+        5.072222222222222,
+        5.36827664399093,
+        5.664285714285715,
+        5.9603174603174605
+      ],
+      "critical_requested_onsets_s": [
+        3.0
+      ],
+      "pcm_sha256": "dc377daf1c8529ad5bad56e6c95ee27aff0981d4a5ebc4bb79e01047b775ffaf",
+      "bus_sha256": "61bee2fd0479c6400c3d5b4c5250b28f7cbb0a4384eb34ee77e252fd7ddc8295",
+      "interpretation": "Synthetic upstream accepted-decision replay; health real, PCM production. Timeline latency is virtual; host latency synchronous, not device/wake/DAC latency."
+    },
+    {
+      "case": "alternating_priority",
+      "split": "development",
+      "variant": "A0",
+      "duration_s": 6,
+      "occupancy_percent": {
+        "warning": 13.854875283446713,
+        "critical": 0.0,
+        "fault": 0.0,
+        "total": 13.854875283446713
+      },
+      "sensitivity_occupancy_percent": {
+        "1e-05": 13.894557823129253,
+        "0.0001": 13.854875283446713,
+        "0.001": 13.740362811791385
+      },
+      "hazard_alerts_per_minute": 170.0,
+      "warning_alerts": 17,
+      "critical_alerts": 0,
+      "target_switches": 16,
+      "time_to_first_alert_ms": 0.11337868480725624,
+      "critical_preemption_pcm_timeline_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "missed_critical_scheduler": 0,
+      "critical_episodes": 0,
+      "critical_acceptance_to_rendered_block_host_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "longest_warning_silence_s": 0.3501360544217687,
+      "clipped_samples": 0,
+      "invalid_samples": 0,
+      "coordinator_overhead_ms": {
+        "count": 180,
+        "p50": 0.0576,
+        "p95": 0.082535,
+        "p99": 0.09457900000000008,
+        "max": 0.1086
+      },
+      "renderer_with_measurement_overhead_ms": {
+        "count": 600,
+        "p50": 0.7448999999999999,
+        "p95": 1.2477749999999999,
+        "p99": 3.080026999999997,
+        "max": 6.4433
+      },
+      "first_pcm_onset_s": 0.00011337868480725624,
+      "warning_pcm_onsets_s": [
+        0.00011337868480725624,
+        0.14015873015873015,
+        0.5001360544217687,
+        0.8701587301587301,
+        1.2703174603174603,
+        1.6703174603174604,
+        2.070294784580499,
+        2.440090702947846,
+        2.8400907029478457,
+        3.2400907029478456,
+        3.640090702947846,
+        4.040090702947846,
+        4.400090702947846,
+        4.800090702947846,
+        5.200090702947846,
+        5.6000907029478455,
+        5.9701133786848075
+      ],
+      "critical_pcm_onsets_s": [],
+      "critical_requested_onsets_s": [],
+      "pcm_sha256": "00af0c723866e827a2c5d36d78fbc950bf946ae5c8d2206546f4f0c5ac433a1b",
+      "bus_sha256": "9180e031f9124c3577c6e9e2448d0e3d5c558977ba115688efc0a0c1e72827de",
+      "interpretation": "Synthetic upstream accepted-decision replay; health real, PCM production. Timeline latency is virtual; host latency synchronous, not device/wake/DAC latency."
+    },
+    {
+      "case": "alternating_priority",
+      "split": "development",
+      "variant": "A1",
+      "duration_s": 6,
+      "occupancy_percent": {
+        "warning": 13.854875283446713,
+        "critical": 0.0,
+        "fault": 0.0,
+        "total": 13.854875283446713
+      },
+      "sensitivity_occupancy_percent": {
+        "1e-05": 13.894557823129253,
+        "0.0001": 13.854875283446713,
+        "0.001": 13.740362811791385
+      },
+      "hazard_alerts_per_minute": 170.0,
+      "warning_alerts": 17,
+      "critical_alerts": 0,
+      "target_switches": 16,
+      "time_to_first_alert_ms": 0.11337868480725624,
+      "critical_preemption_pcm_timeline_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "missed_critical_scheduler": 0,
+      "critical_episodes": 0,
+      "critical_acceptance_to_rendered_block_host_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "longest_warning_silence_s": 0.3501360544217687,
+      "clipped_samples": 0,
+      "invalid_samples": 0,
+      "coordinator_overhead_ms": {
+        "count": 180,
+        "p50": 0.0467,
+        "p95": 0.07150999999999999,
+        "p99": 0.0976730000000001,
+        "max": 0.1078
+      },
+      "renderer_with_measurement_overhead_ms": {
+        "count": 600,
+        "p50": 0.7280500000000001,
+        "p95": 1.3169449999999996,
+        "p99": 3.3283469999999995,
+        "max": 9.6112
+      },
+      "first_pcm_onset_s": 0.00011337868480725624,
+      "warning_pcm_onsets_s": [
+        0.00011337868480725624,
+        0.14015873015873015,
+        0.5001360544217687,
+        0.8701587301587301,
+        1.2703174603174603,
+        1.6703174603174604,
+        2.070294784580499,
+        2.440090702947846,
+        2.8400907029478457,
+        3.2400907029478456,
+        3.640090702947846,
+        4.040090702947846,
+        4.400090702947846,
+        4.800090702947846,
+        5.200090702947846,
+        5.6000907029478455,
+        5.9701133786848075
+      ],
+      "critical_pcm_onsets_s": [],
+      "critical_requested_onsets_s": [],
+      "pcm_sha256": "00af0c723866e827a2c5d36d78fbc950bf946ae5c8d2206546f4f0c5ac433a1b",
+      "bus_sha256": "9180e031f9124c3577c6e9e2448d0e3d5c558977ba115688efc0a0c1e72827de",
+      "interpretation": "Synthetic upstream accepted-decision replay; health real, PCM production. Timeline latency is virtual; host latency synchronous, not device/wake/DAC latency."
+    },
+    {
+      "case": "alternating_priority",
+      "split": "development",
+      "variant": "A2",
+      "duration_s": 6,
+      "occupancy_percent": {
+        "warning": 13.854875283446713,
+        "critical": 0.0,
+        "fault": 0.0,
+        "total": 13.854875283446713
+      },
+      "sensitivity_occupancy_percent": {
+        "1e-05": 13.894557823129253,
+        "0.0001": 13.854875283446713,
+        "0.001": 13.740362811791385
+      },
+      "hazard_alerts_per_minute": 170.0,
+      "warning_alerts": 17,
+      "critical_alerts": 0,
+      "target_switches": 16,
+      "time_to_first_alert_ms": 0.11337868480725624,
+      "critical_preemption_pcm_timeline_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "missed_critical_scheduler": 0,
+      "critical_episodes": 0,
+      "critical_acceptance_to_rendered_block_host_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "longest_warning_silence_s": 0.3501360544217687,
+      "clipped_samples": 0,
+      "invalid_samples": 0,
+      "coordinator_overhead_ms": {
+        "count": 180,
+        "p50": 0.0464,
+        "p95": 0.08536999999999997,
+        "p99": 0.12320400000000017,
+        "max": 0.2188
+      },
+      "renderer_with_measurement_overhead_ms": {
+        "count": 600,
+        "p50": 0.74465,
+        "p95": 1.3703549999999998,
+        "p99": 3.1624689999999993,
+        "max": 5.0803
+      },
+      "first_pcm_onset_s": 0.00011337868480725624,
+      "warning_pcm_onsets_s": [
+        0.00011337868480725624,
+        0.14015873015873015,
+        0.5001360544217687,
+        0.8701587301587301,
+        1.2703174603174603,
+        1.6703174603174604,
+        2.070294784580499,
+        2.440090702947846,
+        2.8400907029478457,
+        3.2400907029478456,
+        3.640090702947846,
+        4.040090702947846,
+        4.400090702947846,
+        4.800090702947846,
+        5.200090702947846,
+        5.6000907029478455,
+        5.9701133786848075
+      ],
+      "critical_pcm_onsets_s": [],
+      "critical_requested_onsets_s": [],
+      "pcm_sha256": "00af0c723866e827a2c5d36d78fbc950bf946ae5c8d2206546f4f0c5ac433a1b",
+      "bus_sha256": "9180e031f9124c3577c6e9e2448d0e3d5c558977ba115688efc0a0c1e72827de",
+      "interpretation": "Synthetic upstream accepted-decision replay; health real, PCM production. Timeline latency is virtual; host latency synchronous, not device/wake/DAC latency."
+    },
+    {
+      "case": "alternating_priority",
+      "split": "development",
+      "variant": "A3",
+      "duration_s": 6,
+      "occupancy_percent": {
+        "warning": 13.854875283446713,
+        "critical": 0.0,
+        "fault": 0.0,
+        "total": 13.854875283446713
+      },
+      "sensitivity_occupancy_percent": {
+        "1e-05": 13.894557823129253,
+        "0.0001": 13.854875283446713,
+        "0.001": 13.740362811791385
+      },
+      "hazard_alerts_per_minute": 170.0,
+      "warning_alerts": 17,
+      "critical_alerts": 0,
+      "target_switches": 16,
+      "time_to_first_alert_ms": 0.11337868480725624,
+      "critical_preemption_pcm_timeline_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "missed_critical_scheduler": 0,
+      "critical_episodes": 0,
+      "critical_acceptance_to_rendered_block_host_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "longest_warning_silence_s": 0.3501360544217687,
+      "clipped_samples": 0,
+      "invalid_samples": 0,
+      "coordinator_overhead_ms": {
+        "count": 180,
+        "p50": 0.04335,
+        "p95": 0.07141,
+        "p99": 0.09114300000000014,
+        "max": 0.1248
+      },
+      "renderer_with_measurement_overhead_ms": {
+        "count": 600,
+        "p50": 0.7035,
+        "p95": 1.2287899999999996,
+        "p99": 2.8367999999999998,
+        "max": 6.0571
+      },
+      "first_pcm_onset_s": 0.00011337868480725624,
+      "warning_pcm_onsets_s": [
+        0.00011337868480725624,
+        0.14015873015873015,
+        0.5001360544217687,
+        0.8701587301587301,
+        1.2703174603174603,
+        1.6703174603174604,
+        2.070294784580499,
+        2.440090702947846,
+        2.8400907029478457,
+        3.2400907029478456,
+        3.640090702947846,
+        4.040090702947846,
+        4.400090702947846,
+        4.800090702947846,
+        5.200090702947846,
+        5.6000907029478455,
+        5.9701133786848075
+      ],
+      "critical_pcm_onsets_s": [],
+      "critical_requested_onsets_s": [],
+      "pcm_sha256": "00af0c723866e827a2c5d36d78fbc950bf946ae5c8d2206546f4f0c5ac433a1b",
+      "bus_sha256": "9180e031f9124c3577c6e9e2448d0e3d5c558977ba115688efc0a0c1e72827de",
+      "interpretation": "Synthetic upstream accepted-decision replay; health real, PCM production. Timeline latency is virtual; host latency synchronous, not device/wake/DAC latency."
+    },
+    {
+      "case": "earcon_controls",
+      "split": "development",
+      "variant": "A0",
+      "duration_s": 6,
+      "occupancy_percent": {
+        "warning": 7.486016628873772,
+        "critical": 0.0,
+        "fault": 0.0,
+        "total": 9.312169312169312
+      },
+      "sensitivity_occupancy_percent": {
+        "1e-05": 9.324263038548752,
+        "0.0001": 9.312169312169312,
+        "0.001": 9.235827664399093
+      },
+      "hazard_alerts_per_minute": 90.0,
+      "warning_alerts": 9,
+      "critical_alerts": 0,
+      "target_switches": 0,
+      "time_to_first_alert_ms": 0.11337868480725624,
+      "critical_preemption_pcm_timeline_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "missed_critical_scheduler": 0,
+      "critical_episodes": 0,
+      "critical_acceptance_to_rendered_block_host_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "longest_warning_silence_s": 0.6280045351473923,
+      "clipped_samples": 0,
+      "invalid_samples": 0,
+      "coordinator_overhead_ms": {
+        "count": 180,
+        "p50": 0.0363,
+        "p95": 0.055904999999999996,
+        "p99": 0.06949500000000008,
+        "max": 0.1212
+      },
+      "renderer_with_measurement_overhead_ms": {
+        "count": 600,
+        "p50": 0.36365000000000003,
+        "p95": 0.6723999999999999,
+        "p99": 2.2219539999999958,
+        "max": 4.4403
+      },
+      "first_pcm_onset_s": 0.00011337868480725624,
+      "warning_pcm_onsets_s": [
+        0.00011337868480725624,
+        0.677891156462585,
+        1.35578231292517,
+        2.033673469387755,
+        2.71156462585034,
+        3.389455782312925,
+        4.06734693877551,
+        4.745238095238095,
+        5.42312925170068
+      ],
+      "critical_pcm_onsets_s": [],
+      "critical_requested_onsets_s": [],
+      "pcm_sha256": "5decc36f5b9e3fd07bfa356461470a7311fb7287042b7d2a999b26d44dfe9bf5",
+      "bus_sha256": "1fbed6f4932214e6bc408b2ea1fd81c45b6cf34ab24d5d4cedf0fe37eb04bb25",
+      "interpretation": "Synthetic upstream accepted-decision replay; health real, PCM production. Timeline latency is virtual; host latency synchronous, not device/wake/DAC latency."
+    },
+    {
+      "case": "earcon_controls",
+      "split": "development",
+      "variant": "A1",
+      "duration_s": 6,
+      "occupancy_percent": {
+        "warning": 7.486016628873772,
+        "critical": 0.0,
+        "fault": 0.0,
+        "total": 9.312169312169312
+      },
+      "sensitivity_occupancy_percent": {
+        "1e-05": 9.324263038548752,
+        "0.0001": 9.312169312169312,
+        "0.001": 9.235827664399093
+      },
+      "hazard_alerts_per_minute": 90.0,
+      "warning_alerts": 9,
+      "critical_alerts": 0,
+      "target_switches": 0,
+      "time_to_first_alert_ms": 0.11337868480725624,
+      "critical_preemption_pcm_timeline_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "missed_critical_scheduler": 0,
+      "critical_episodes": 0,
+      "critical_acceptance_to_rendered_block_host_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "longest_warning_silence_s": 0.6280045351473923,
+      "clipped_samples": 0,
+      "invalid_samples": 0,
+      "coordinator_overhead_ms": {
+        "count": 180,
+        "p50": 0.0406,
+        "p95": 0.069335,
+        "p99": 0.08922300000000005,
+        "max": 1.9621
+      },
+      "renderer_with_measurement_overhead_ms": {
+        "count": 600,
+        "p50": 0.49675,
+        "p95": 0.9950399999999998,
+        "p99": 3.115516,
+        "max": 4.6485
+      },
+      "first_pcm_onset_s": 0.00011337868480725624,
+      "warning_pcm_onsets_s": [
+        0.00011337868480725624,
+        0.677891156462585,
+        1.35578231292517,
+        2.033673469387755,
+        2.71156462585034,
+        3.389455782312925,
+        4.06734693877551,
+        4.745238095238095,
+        5.42312925170068
+      ],
+      "critical_pcm_onsets_s": [],
+      "critical_requested_onsets_s": [],
+      "pcm_sha256": "5decc36f5b9e3fd07bfa356461470a7311fb7287042b7d2a999b26d44dfe9bf5",
+      "bus_sha256": "1fbed6f4932214e6bc408b2ea1fd81c45b6cf34ab24d5d4cedf0fe37eb04bb25",
+      "interpretation": "Synthetic upstream accepted-decision replay; health real, PCM production. Timeline latency is virtual; host latency synchronous, not device/wake/DAC latency."
+    },
+    {
+      "case": "earcon_controls",
+      "split": "development",
+      "variant": "A2",
+      "duration_s": 6,
+      "occupancy_percent": {
+        "warning": 6.654572940287226,
+        "critical": 0.0,
+        "fault": 0.0,
+        "total": 8.480725623582765
+      },
+      "sensitivity_occupancy_percent": {
+        "1e-05": 8.491307634164777,
+        "0.0001": 8.480725623582765,
+        "0.001": 8.404761904761905
+      },
+      "hazard_alerts_per_minute": 80.0,
+      "warning_alerts": 8,
+      "critical_alerts": 0,
+      "target_switches": 0,
+      "time_to_first_alert_ms": 0.11337868480725624,
+      "critical_preemption_pcm_timeline_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "missed_critical_scheduler": 0,
+      "critical_episodes": 0,
+      "critical_acceptance_to_rendered_block_host_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "longest_warning_silence_s": 1.3057596371882085,
+      "clipped_samples": 0,
+      "invalid_samples": 0,
+      "coordinator_overhead_ms": {
+        "count": 180,
+        "p50": 0.0366,
+        "p95": 0.05011499999999999,
+        "p99": 0.06136600000000004,
+        "max": 1.7117
+      },
+      "renderer_with_measurement_overhead_ms": {
+        "count": 600,
+        "p50": 0.4618,
+        "p95": 0.7113949999999994,
+        "p99": 1.0712919999999995,
+        "max": 2.7047
+      },
+      "first_pcm_onset_s": 0.00011337868480725624,
+      "warning_pcm_onsets_s": [
+        0.00011337868480725624,
+        0.677891156462585,
+        1.35578231292517,
+        2.033673469387755,
+        2.71156462585034,
+        3.389455782312925,
+        4.745192743764172,
+        5.7300226757369614
+      ],
+      "critical_pcm_onsets_s": [],
+      "critical_requested_onsets_s": [],
+      "pcm_sha256": "c9bac6405f7bd61fce3e91c1f18178a6343d22bea20f0ea0fd8326586ce45f53",
+      "bus_sha256": "bd0784adacbdfa9024cdff8483d5ac12f1bdb6ea4161c15adcaf189585170b00",
+      "interpretation": "Synthetic upstream accepted-decision replay; health real, PCM production. Timeline latency is virtual; host latency synchronous, not device/wake/DAC latency."
+    },
+    {
+      "case": "earcon_controls",
+      "split": "development",
+      "variant": "A3",
+      "duration_s": 6,
+      "occupancy_percent": {
+        "warning": 6.654572940287226,
+        "critical": 0.0,
+        "fault": 0.0,
+        "total": 8.480725623582765
+      },
+      "sensitivity_occupancy_percent": {
+        "1e-05": 8.491307634164777,
+        "0.0001": 8.480725623582765,
+        "0.001": 8.404761904761905
+      },
+      "hazard_alerts_per_minute": 80.0,
+      "warning_alerts": 8,
+      "critical_alerts": 0,
+      "target_switches": 0,
+      "time_to_first_alert_ms": 0.11337868480725624,
+      "critical_preemption_pcm_timeline_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "missed_critical_scheduler": 0,
+      "critical_episodes": 0,
+      "critical_acceptance_to_rendered_block_host_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "longest_warning_silence_s": 1.3057596371882085,
+      "clipped_samples": 0,
+      "invalid_samples": 0,
+      "coordinator_overhead_ms": {
+        "count": 180,
+        "p50": 0.03725,
+        "p95": 0.06452999999999999,
+        "p99": 0.08063600000000001,
+        "max": 0.1236
+      },
+      "renderer_with_measurement_overhead_ms": {
+        "count": 600,
+        "p50": 0.47215,
+        "p95": 0.8088049999999999,
+        "p99": 1.6160429999999986,
+        "max": 3.1849
+      },
+      "first_pcm_onset_s": 0.00011337868480725624,
+      "warning_pcm_onsets_s": [
+        0.00011337868480725624,
+        0.677891156462585,
+        1.35578231292517,
+        2.033673469387755,
+        2.71156462585034,
+        3.389455782312925,
+        4.745192743764172,
+        5.7300226757369614
+      ],
+      "critical_pcm_onsets_s": [],
+      "critical_requested_onsets_s": [],
+      "pcm_sha256": "c9bac6405f7bd61fce3e91c1f18178a6343d22bea20f0ea0fd8326586ce45f53",
+      "bus_sha256": "bd0784adacbdfa9024cdff8483d5ac12f1bdb6ea4161c15adcaf189585170b00",
+      "interpretation": "Synthetic upstream accepted-decision replay; health real, PCM production. Timeline latency is virtual; host latency synchronous, not device/wake/DAC latency."
+    }
+  ],
+  "variants": {
+    "A0": "exact base budget+renderer (bus-copy taps only)",
+    "A1": "time hysteresis, baseline cadence",
+    "A2": "legacy hysteresis, research adaptive cadence",
+    "A3": "time hysteresis + research adaptive cadence"
+  },
+  "measurement": "Normalized stereo either-channel |sample|>1e-4; isolated limited hazard/fault bus, and actual postmix PCM including earcon. Pulse onset requires >10ms absence to ignore zero crossings. Total full-trace occupancy W=duration; configured render window W=5s is separately logged, zero padded at startup.",
+  "conditions": "Windows host, synchronous virtual-time replay; backpressure trace suspends output80ms, native partial writes separately tested; no device/cognitive claims. Baseline taps allocate bus copies only in benchmark.",
+  "parameter_record": "reports/HE-008/development-plan.json",
+  "workspace_source_sha256": {
+    "auditory_budget.py": "48f6e33bb57fedcb50821185f266b757afb82431289b61dce7cc0c9b954e356e",
+    "audio_synth.py": "cb7ed091adb9f8a4c966bf8516e66db0b14defa072a5a67ac90e42b0716c824a",
+    "auditory_schedule.py": "b2582460d6b1f01b89454cce3339166bcf4e3b01c446244d5c99d044738d798a",
+    "config.py": "b2a1f5093619e087a5eadb1d2a25ce5711d2d9a8a839a209ef9063fb52a55271",
+    "system_health.py": "d2a29d9a45dae91e51a4122c9826a65cb9eb8e2130591d0349d1c686441020d1",
+    "hazard_assessment.py": "150b79b0205a73150868610340bc063903cb678899d708a1c292dbcc6168fc1b",
+    "benchmark_audio_budget.py": "39133b2c42d2103e7a532bfc74dd1cc34ed89b0124155d25e2610690952f26f9"
+  },
+  "code_diff_sha256": "a3a37ca23fbab5d86d919c304dd8ac9a851a20195b58420f94d746a98ac74029"
+}

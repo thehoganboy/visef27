@@ -1,0 +1,5 @@
+REASSEMBLED exact XCTest log fragments: reports\HE-008\logs\macos-ci-final.log:6119+6124
+PASS: 288 case/variant/platform rows, zero missed critical/clipping/invalid, bounded observed warning gaps.
+Python/Windows critical episodes 40 max virtual PCM latency ms 0.15873015873015872 max warning gap s 1.3057596371882085
+Kotlin/JVM Ubuntu CI critical episodes 40 max virtual PCM latency ms 0.022675736961451247 max warning gap s 1.3057142857142856
+Swift/macOS CI Release critical episodes 40 max virtual PCM latency ms 0.022675736961451247 max warning gap s 1.3066666666666666

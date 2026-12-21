@@ -48,7 +48,9 @@ class _Candidate:
 
 
 class AuditoryBudgetManager:
-    def __init__(self):
+    def __init__(self, *, time_based=None):
+        self.time_based = config.AUDIO_TIME_HYSTERESIS_RESEARCH if time_based is None else time_based
+        self._selection_time = self._active_since = self._pending_since = None
         self.current_active_id = None
         self.active_hold_counter = 0
         self.pending_switch_id = None
@@ -81,6 +83,8 @@ class AuditoryBudgetManager:
         return _Candidate(obstacle, dist, ttc, prox, threat, self._compute_priority_score(ttc, prox, dist))
 
     def _reset_switch(self, active_id=None):
+        self._active_since = self._selection_time
+        self._pending_since = None
         self.current_active_id = active_id
         self.active_hold_counter = int(active_id is not None)
         self.pending_switch_id = None
@@ -110,10 +114,14 @@ class AuditoryBudgetManager:
         if self.pending_switch_id != top.obstacle.id:
             self.pending_switch_id = top.obstacle.id
             self.pending_switch_counter = 0
+            self._pending_since = self._selection_time
         self.pending_switch_counter += 1
-        if self.pending_switch_counter >= self.SWITCH_CONFIRM_FRAMES or (
-            self.active_hold_counter >= self.MIN_HOLD_FRAMES and self.pending_switch_counter >= 2
-        ):
+        legacy = self.pending_switch_counter >= self.SWITCH_CONFIRM_FRAMES or (
+            self.active_hold_counter >= self.MIN_HOLD_FRAMES and self.pending_switch_counter >= 2)
+        elapsed = self._selection_time-self._pending_since if self._selection_time is not None and self._pending_since is not None else -1.0
+        held = self._selection_time-self._active_since if self._selection_time is not None and self._active_since is not None else -1.0
+        timed = elapsed+1e-9>=config.AUDIO_CONFIRM_SEC or (held+1e-9>=config.AUDIO_HOLD_SEC and elapsed+1e-9>=config.AUDIO_FAST_CONFIRM_SEC)
+        if timed if self.time_based else legacy:
             self._reset_switch(top.obstacle.id)
             return top
         self.active_hold_counter += 1
@@ -121,11 +129,16 @@ class AuditoryBudgetManager:
 
     def coordinate(self, obs_res: ObstacleDetectionResult, kinematics_res: KinematicsResult) -> BudgetDecision:
         timestamp = kinematics_res.frame_timestamp
-        if timestamp is not None and not math.isfinite(timestamp):
-            return self._last_decision or BudgetDecision()
-        if timestamp is not None and self._last_timestamp is not None and timestamp <= self._last_timestamp:
-            return self._last_decision
+        if (timestamp is None or not math.isfinite(timestamp) or
+            (self._last_timestamp is not None and timestamp <= self._last_timestamp)):
+            # Reject without touching any timer, counter, retention or watermark.
+            # A cached CURRENT must not become fresh proof at the health gate.
+            previous = self._last_decision or BudgetDecision()
+            state = "STALE" if previous.evidence_state == "STALE" else "FAULT"
+            return replace(previous, evidence_state=state, sensor_fault=True,
+                hazard_evidence={**previous.hazard_evidence, "evidence_status":state} if previous.hazard_evidence else {})
 
+        self._selection_time = timestamp
         all_obs = obs_res.all_obstacles or []
         candidates = [self._candidate(o, kinematics_res) for o in all_obs if is_real_obstacle(o)]
         eligible = [c for c in candidates if c.threat in ("WARNING", "CRITICAL")]

@@ -86,3 +86,9 @@ dependencies {
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
 }
+
+// The offline replay is explicit and is an input to the test cache key.
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    inputs.property("he008RunReplay", System.getenv("HE008_RUN_REPLAY") ?: "0")
+    if (System.getenv("HE008_RUN_REPLAY") == "1") testLogging.showStandardStreams = true
+}

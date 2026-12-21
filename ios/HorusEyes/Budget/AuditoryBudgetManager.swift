@@ -23,6 +23,11 @@ struct BudgetDecision {
 }
 
 final class AuditoryBudgetManager {
+    private let timeBased: Bool
+    private var selectionTime: Double?
+    private var activeSince: Double?
+    private var pendingSince: Double?
+    init(timeBased: Bool=Config.audioTimeHysteresisResearch) { self.timeBased=timeBased }
     private struct Candidate {
         let obstacle: SingleObstacle
         let distance: Float
@@ -42,6 +47,7 @@ final class AuditoryBudgetManager {
     private var lastSeen: Double?
 
     private func reset(_ id: Int? = nil) {
+        activeSince=selectionTime;pendingSince=nil
         activeID = id
         hold = id == nil ? 0 : 1
         pendingID = nil
@@ -84,9 +90,13 @@ final class AuditoryBudgetManager {
             pendingCount = 0
             return current
         }
-        if pendingID != top.obstacle.id { pendingID = top.obstacle.id; pendingCount = 0 }
+        if pendingID != top.obstacle.id { pendingID = top.obstacle.id; pendingCount = 0;pendingSince=selectionTime }
         pendingCount += 1
-        if pendingCount >= 3 || (hold >= 5 && pendingCount >= 2) {
+        let legacy=pendingCount>=3 || (hold>=5 && pendingCount>=2)
+        let elapsed=selectionTime.flatMap { now in pendingSince.map { now-$0 } } ?? -1
+        let held=selectionTime.flatMap { now in activeSince.map { now-$0 } } ?? -1
+        let timed=elapsed+1e-9>=Config.audioConfirmSec || (held+1e-9>=Config.audioHoldSec && elapsed+1e-9>=Config.audioFastConfirmSec)
+        if timeBased ? timed:legacy {
             reset(top.obstacle.id)
             return top
         }
@@ -96,10 +106,15 @@ final class AuditoryBudgetManager {
 
     func coordinate(obstacleResult scene: ObstacleDetectionResult, kinematicsResult kin: KinematicsResult) -> BudgetDecision {
         let at = kin.frameTimestamp
-        if let at = at {
-            if !at.isFinite { return lastDecision }
-            if let previous = lastTimestamp, at <= previous { return lastDecision }
+        guard let at=at,at.isFinite,lastTimestamp.map({at > $0}) ?? true else {
+            // Preserve all state, but never republish cached CURRENT as fresh proof.
+            var rejected=lastDecision
+            rejected.evidenceState=lastDecision.evidenceState=="STALE" ? "STALE":"FAULT"
+            rejected.sensorFault=true
+            if !rejected.hazardEvidence.isEmpty {rejected.hazardEvidence["evidence_status"]=rejected.evidenceState}
+            return rejected
         }
+        selectionTime=at
         let candidates = scene.allObstacles.filter(isRealObstacle).map { candidate($0, kin) }
         let eligible = candidates.filter { $0.threat == "CRITICAL" || $0.threat == "WARNING" }
         let fault = scene.isZeroLuxBlind || !scene.isValid || (!scene.distCM.isFinite && !HazardPolicy.nonmetric(scene)) ||
@@ -112,7 +127,7 @@ final class AuditoryBudgetManager {
             }
         } ?? false
         var decision = BudgetDecision()
-        if let stale = lastHazard, missing, let at = at, let seen = lastSeen,
+        if let stale = lastHazard, missing, let seen = lastSeen,
             at <= seen + Config.coastingDuration &&
             (eligible.isEmpty || (stale.threatLevel == "CRITICAL" && !eligible.contains { $0.threat == "CRITICAL" })) {
             decision = stale

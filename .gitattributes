@@ -42,3 +42,18 @@
 /reports/HE-007-R2/logs/*.log -text -whitespace
 /reports/HE-007-R2/verify.py text eol=lf
 /reports/HE-007-R2/diff.patch -text -whitespace
+
+# Exact A0 source fixtures and raw scheduling research evidence.
+/tests/fixtures/he008/** -text whitespace=cr-at-eol
+/tests/he008_replay_traces.json -text whitespace=cr-at-eol
+/tests/he008_scheduling_cases.json -text whitespace=cr-at-eol
+/reports/HE-008/** -text whitespace=cr-at-eol
+/reports/HE-008/logs/*.log -text -whitespace
+/reports/HE-008.md text eol=lf
+/summarize_audio_budget.py text eol=lf
+/reproduce_he008_r1.py text eol=lf
+/reports/HE-008-R1.md text eol=lf
+/reports/HE-008-R1/** -text whitespace=cr-at-eol
+/reports/HE-008-R1/logs/*.log -text -whitespace
+# The test-only A0 class slice retains its original separator at EOF.
+/android/app/src/test/java/com/horuseyes/app/budget/LegacyHE008Pcm.kt whitespace=-blank-at-eof

@@ -1,0 +1,36 @@
+test_a0_bus_taps_and_disabled_cadence_preserve_exact_pcm (test_auditory_scheduling.SchedulingTests.test_a0_bus_taps_and_disabled_cadence_preserve_exact_pcm) ... ok
+test_actual_renderer_occupancy_first_onset_and_critical_override (test_auditory_scheduling.SchedulingTests.test_actual_renderer_occupancy_first_onset_and_critical_override) ... ok
+test_eligibility_rejects_deadband_unknown_special_and_fault (test_auditory_scheduling.SchedulingTests.test_eligibility_rejects_deadband_unknown_special_and_fault) ... ok
+test_production_default_selection_matches_a0 (test_auditory_scheduling.SchedulingTests.test_production_default_selection_matches_a0) ... ok
+test_randomized_order_churn_and_bad_health_timestamps_through_pcm (test_auditory_scheduling.SchedulingTests.test_randomized_order_churn_and_bad_health_timestamps_through_pcm) ... ok
+test_rejected_timestamp_cannot_refresh_health_retention_or_adaptive (test_auditory_scheduling.SchedulingTests.test_rejected_timestamp_cannot_refresh_health_retention_or_adaptive) ... ok
+test_shared_cadence_and_exact_pcm_window (test_auditory_scheduling.SchedulingTests.test_shared_cadence_and_exact_pcm_window) ... ok
+test_shared_hysteresis_fps_and_timestamp_rejection (test_auditory_scheduling.SchedulingTests.test_shared_hysteresis_fps_and_timestamp_rejection) ... ok
+test_shared_monotonic_freshness_and_frozen_current_proof (test_auditory_scheduling.SchedulingTests.test_shared_monotonic_freshness_and_frozen_current_proof) ... ok
+test_shared_timestamp_integrity (test_auditory_scheduling.SchedulingTests.test_shared_timestamp_integrity) ... 
+  test_shared_timestamp_integrity (test_auditory_scheduling.SchedulingTests.test_shared_timestamp_integrity) (case='invalid-critical-does-not-refresh-retention', timed=False, frame={'at': 10.61, 'kind': 'missing', 'expected_time': 0, 'expected_legacy': 0, 'evidence': 'UNVERIFIED', 'proof_at': None}) ... FAIL
+  test_shared_timestamp_integrity (test_auditory_scheduling.SchedulingTests.test_shared_timestamp_integrity) (case='invalid-critical-does-not-refresh-retention', timed=True, frame={'at': 10.61, 'kind': 'missing', 'expected_time': 0, 'expected_legacy': 0, 'evidence': 'UNVERIFIED', 'proof_at': None}) ... FAIL
+test_unverified_production_evidence_cannot_adapt (test_auditory_scheduling.SchedulingTests.test_unverified_production_evidence_cannot_adapt) ... ok
+
+======================================================================
+FAIL: test_shared_timestamp_integrity (test_auditory_scheduling.SchedulingTests.test_shared_timestamp_integrity) (case='invalid-critical-does-not-refresh-retention', timed=False, frame={'at': 10.61, 'kind': 'missing', 'expected_time': 0, 'expected_legacy': 0, 'evidence': 'UNVERIFIED', 'proof_at': None})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\tests\test_auditory_scheduling.py", line 25, in test_shared_timestamp_integrity
+    self.assertIsNone(b._active_since);self.assertIsNone(b._pending_since)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 10.61 is not None
+
+======================================================================
+FAIL: test_shared_timestamp_integrity (test_auditory_scheduling.SchedulingTests.test_shared_timestamp_integrity) (case='invalid-critical-does-not-refresh-retention', timed=True, frame={'at': 10.61, 'kind': 'missing', 'expected_time': 0, 'expected_legacy': 0, 'evidence': 'UNVERIFIED', 'proof_at': None})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\tests\test_auditory_scheduling.py", line 25, in test_shared_timestamp_integrity
+    self.assertIsNone(b._active_since);self.assertIsNone(b._pending_since)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 10.61 is not None
+
+----------------------------------------------------------------------
+Ran 11 tests in 6.915s
+
+FAILED (failures=2)

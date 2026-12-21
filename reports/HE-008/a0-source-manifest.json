@@ -1,0 +1,12 @@
+{
+  "base": "4a6d8d8ab7458b47aa9c1d8e044c24a03ce06b01",
+  "sha256": {
+    "android/app/src/main/java/com/horuseyes/app/budget/AuditoryBudgetManager.kt": "8778b6e2a2686ba802cbee283e5d547bc464f85da8b922e16e22f72fb2b6be51",
+    "android/app/src/main/java/com/horuseyes/app/audio/SpatialAudioEngine.kt": "4361601c357e6d547a7737de05bbcad613a9895241bbfe0909f0584cb20f1938",
+    "ios/HorusEyes/Budget/AuditoryBudgetManager.swift": "4f4c1b3e165340f9323f5fd1b1d790f1f77b5ffe483f1398e4d60b0b4ad335bb",
+    "ios/HorusEyes/Audio/HazardPCMRenderer.swift": "a7ce91b363539c4945aad82a008791e0801bb11b7b81498fa64d8a3ede297f95",
+    "ios/AudioMailbox/AudioMailbox.c": "4a00608d770a4f0abc864c3e203f04382881df65635761bbcd14891237bf0b00",
+    "ios/AudioMailbox/include/AudioMailbox.h": "d532bba1767acdb70e5249976e80c3cef933453f0a103e3c2b06ccaa5b8e1191"
+  },
+  "transformations": "Test-only identifiers/imports namespaced; unchanged transport BudgetDecision reused. A0 Swift includes its exact old C mailbox protocol in a separate test-only module. Renderer adds read-only measurement taps/scalars, no waveform expressions changed."
+}

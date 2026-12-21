@@ -1,0 +1,14 @@
+================================================================================
+  HORUSEYES 2.0 — COMPREHENSIVE SAFETY & RED-TEAM UNIT TEST SUITE
+================================================================================
+[HE-001 Python] Shared decision fixtures: 6 sequences, 27 frames PASS
+[HE-001 Python] Seeded ordering, thresholds, uncertainty, ties: 512 trials PASS
+Traceback (most recent call last):
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\test_pipeline.py", line 547, in <module>
+    main()
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\test_pipeline.py", line 534, in main
+    test_he001_detection_to_pcm()
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\test_pipeline.py", line 498, in test_he001_detection_to_pcm
+    assert duplicate is k2 and repeated is d2, "Duplicate frame ID advanced the scheduler decision"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Duplicate frame ID advanced the scheduler decision

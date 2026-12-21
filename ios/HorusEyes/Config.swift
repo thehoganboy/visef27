@@ -141,4 +141,14 @@ enum Config {
     // ── Sector Partitions ────────────────────────────────────────────────────
     static let sectorLeftSplit:  Float = 0.33
     static let sectorRightSplit: Float = 0.66
+    static let audioHoldSec = 5.0/30.0
+    static let audioConfirmSec = 2.0/30.0
+    static let audioFastConfirmSec = 1.0/30.0
+    static let audioAdaptiveResearch = false
+    static let audioTimeHysteresisResearch = false
+    static let audioOccupancyWindowSec = 5.0
+    static let audioWarningTarget = 0.05
+    static let audioWarningMaxIntervalSec = 2.0
+    static let audioStableWarningSec = 2.0
+    static let audioOccupancyThreshold = 1e-4
 }
