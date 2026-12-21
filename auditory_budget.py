@@ -48,8 +48,8 @@ class _Candidate:
 
 
 class AuditoryBudgetManager:
-    def __init__(self, *, time_based=True):
-        self.time_based = time_based
+    def __init__(self, *, time_based=None):
+        self.time_based = config.AUDIO_TIME_HYSTERESIS_RESEARCH if time_based is None else time_based
         self._selection_time = self._active_since = self._pending_since = None
         self.current_active_id = None
         self.active_hold_counter = 0
@@ -129,10 +129,14 @@ class AuditoryBudgetManager:
 
     def coordinate(self, obs_res: ObstacleDetectionResult, kinematics_res: KinematicsResult) -> BudgetDecision:
         timestamp = kinematics_res.frame_timestamp
-        if timestamp is not None and not math.isfinite(timestamp):
-            return self._last_decision or BudgetDecision()
-        if timestamp is not None and self._last_timestamp is not None and timestamp <= self._last_timestamp:
-            return self._last_decision
+        if (timestamp is None or not math.isfinite(timestamp) or
+            (self._last_timestamp is not None and timestamp <= self._last_timestamp)):
+            # Reject without touching any timer, counter, retention or watermark.
+            # A cached CURRENT must not become fresh proof at the health gate.
+            previous = self._last_decision or BudgetDecision()
+            state = "STALE" if previous.evidence_state == "STALE" else "FAULT"
+            return replace(previous, evidence_state=state, sensor_fault=True,
+                hazard_evidence={**previous.hazard_evidence, "evidence_status":state} if previous.hazard_evidence else {})
 
         self._selection_time = timestamp
         all_obs = obs_res.all_obstacles or []

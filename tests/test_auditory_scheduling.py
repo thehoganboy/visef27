@@ -9,10 +9,70 @@ from audio_synth import SpatialAudioEngine
 
 
 class SchedulingTests(unittest.TestCase):
+    def test_shared_timestamp_integrity(self):
+        from reproduce_he008_r1 import frames
+        doc=json.loads(Path('tests/he008_scheduling_cases.json').read_text())
+        for case in doc['timestamp_integrity']:
+            for timed in (False,True):
+                for f,d,b in frames(case,timed):
+                    with self.subTest(case=case['id'],timed=timed,frame=f):
+                        self.assertEqual(d.active_obstacle_id,f['expected_time' if timed else 'expected_legacy'])
+                        self.assertEqual(d.evidence_state,f['evidence'])
+                        self.assertEqual(d.sensor_fault,f['rejected'])
+                        self.assertEqual(d.hazard_evidence.get('frame_timestamp_s'),f['proof_at'])
+                        self.assertEqual(b._last_seen,f['proof_at'])
+                        if b._last_timestamp is None:
+                            self.assertIsNone(b._active_since);self.assertIsNone(b._pending_since)
+
+    def test_rejected_timestamp_cannot_refresh_health_retention_or_adaptive(self):
+        from reproduce_he008_r1 import frames
+        from system_health import SystemHealth
+        from auditory_schedule import adaptive_eligible
+        case=next(c for c in json.loads(Path('tests/he008_scheduling_cases.json').read_text())['timestamp_integrity'] if c['id']=='invalid-critical-does-not-refresh-retention')
+        clock=[10.0];health=SystemHealth(audio_enabled=False,clock=lambda:clock[0])
+        for i,(f,d,b) in enumerate(frames(case,True)):
+            clock[0]=10+i*.08
+            health.camera_frame(i+1,clock[0]);ticket=health.begin(i+1,clock[0])
+            if f['rejected']:
+                self.assertFalse(adaptive_eligible(d))
+                self.assertFalse(health.finish(ticket,d))
+                self.assertEqual(health.last_critical[0],10)
+            elif i==0:
+                self.assertTrue(health.finish(ticket,d))
+        clock[0]=10.61
+        self.assertFalse(health.output().is_active)
+
+    def test_production_default_selection_matches_a0(self):
+        from benchmark_audio_budget import load_base
+        from test_pipeline import _he001_obstacle,_he001_detection,_he001_kinematics
+        old=load_base('he008_r1_selection_a0','auditory_budget.py').AuditoryBudgetManager()
+        modern=AuditoryBudgetManager()
+        self.assertFalse(modern.time_based)
+        self.assertFalse(SpatialAudioEngine(open_stream=False).cadence.enabled)
+        for i in range(512):
+            pairs=[_he001_obstacle(1,35 if i%31==0 else 45 if i%7<3 else 75,None,pan=-.5,proximity=.8),
+                   _he001_obstacle(2,65,None,pan=.5,proximity=.8)]
+            scene=_he001_detection([o for o,_ in pairs]);kin=_he001_kinematics(pairs,10+i/30)
+            a=old.coordinate(scene,kin);b=modern.coordinate(scene,kin)
+            for field in ('active_obstacle_id','threat_level','evidence_state','pan','proximity','dist_cm','cue_mode','volume_factor'):
+                self.assertEqual(getattr(a,field),getattr(b,field),(i,field))
+
+    def test_invalid_timestamp_revokes_previously_eligible_warning_proof(self):
+        from test_pipeline import _he001_obstacle,_he001_detection,_he001_kinematics
+        from auditory_schedule import adaptive_eligible
+        b=AuditoryBudgetManager(time_based=True);o=_he001_obstacle(1,100,None)[0]
+        kin=_he001_kinematics([(o,math.inf)],10)
+        kin.hazard_evidence={1:{**self.warning().hazard_evidence,'frame_timestamp_s':10}}
+        self.assertTrue(adaptive_eligible(b.coordinate(_he001_detection([o]),kin)))
+        for at in (None,math.nan,math.inf,10,9):
+            kin.frame_timestamp=at
+            self.assertFalse(adaptive_eligible(b.coordinate(_he001_detection([o]),kin)))
+            self.assertEqual(b._last_seen,10)
+
     def test_shared_hysteresis_fps_and_timestamp_rejection(self):
         from test_pipeline import _he001_obstacle,_he001_detection,_he001_kinematics
         for case in json.loads(Path('tests/he008_scheduling_cases.json').read_text())['hysteresis']:
-            budget=AuditoryBudgetManager()
+            budget=AuditoryBudgetManager(time_based=True)
             for f in case['frames']:
                 b=_he001_obstacle(2,65,None)[0]
                 a=_he001_obstacle(1,45 if f['challenger'] else 75,1.01 if f['challenger'] else None)[0]
@@ -107,7 +167,7 @@ class SchedulingTests(unittest.TestCase):
         from dataclasses import replace
         plain=load_base('he008_plain_test','audio_synth.py').SpatialAudioEngine(open_stream=False)
         tapped=load_base('he008_tapped_test','audio_synth.py',True).SpatialAudioEngine(open_stream=False)
-        modern=SpatialAudioEngine(open_stream=False,research_adaptive=False)
+        modern=SpatialAudioEngine(open_stream=False)
         tapped._he008_bus_l=np.zeros(441,np.float32);tapped._he008_bus_r=np.zeros(441,np.float32)
         a=np.zeros((441,2),np.float32);b=a.copy();c=a.copy()
         for i in range(80):

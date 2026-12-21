@@ -126,6 +126,7 @@ object Config {
     const val AUDIO_CONFIRM_SEC = 2.0/30.0
     const val AUDIO_FAST_CONFIRM_SEC = 1.0/30.0
     const val AUDIO_ADAPTIVE_RESEARCH = false
+    const val AUDIO_TIME_HYSTERESIS_RESEARCH = false
     const val AUDIO_OCCUPANCY_WINDOW_SEC = 5.0
     const val AUDIO_WARNING_TARGET = 0.05
     const val AUDIO_WARNING_MAX_INTERVAL_SEC = 2.0

@@ -145,6 +145,7 @@ enum Config {
     static let audioConfirmSec = 2.0/30.0
     static let audioFastConfirmSec = 1.0/30.0
     static let audioAdaptiveResearch = false
+    static let audioTimeHysteresisResearch = false
     static let audioOccupancyWindowSec = 5.0
     static let audioWarningTarget = 0.05
     static let audioWarningMaxIntervalSec = 2.0

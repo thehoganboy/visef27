@@ -33,7 +33,7 @@ data class BudgetDecision(
 )
 
 /** Allocates one hazard stream by safety class, then by priority. */
-class AuditoryBudgetManager(private val timeBased: Boolean = true) {
+class AuditoryBudgetManager(private val timeBased: Boolean = Config.AUDIO_TIME_HYSTERESIS_RESEARCH) {
     private var selectionTime: Double?=null
     private var activeSince: Double?=null
     private var pendingSince: Double?=null
@@ -134,9 +134,13 @@ class AuditoryBudgetManager(private val timeBased: Boolean = true) {
 
     private fun coordinate(obstacles: List<Obstacle>, kinRes: KinematicsResult, sensorFault: Boolean): BudgetDecision {
         val timestamp = kinRes.frameTimestamp
-        if (timestamp != null && !timestamp.isFinite()) return lastDecision
         val previous = lastTimestamp
-        if (timestamp != null && previous != null && timestamp <= previous) return lastDecision
+        if (timestamp == null || !timestamp.isFinite() || (previous != null && timestamp <= previous)) {
+            // No state mutation, and no cached CURRENT proof for the health gate.
+            val state=if(lastDecision.evidenceState=="STALE") "STALE" else "FAULT"
+            return lastDecision.copy(evidenceState=state,sensorFault=true,
+                hazardEvidence=lastDecision.hazardEvidence.mapValues { if(it.key=="evidence_status") state else it.value })
+        }
 
         selectionTime=timestamp
         val candidates = obstacles.filter(::isRealObstacle).map { candidate(it, kinRes) }

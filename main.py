@@ -89,6 +89,7 @@ Ví dụ sử dụng:
         help="Vô hiệu hóa âm thanh (chỉ kiểm thử thuật toán thị giác và HUD).",
     )
     parser.add_argument('--research-adaptive-audio',action='store_true',help='Research cadence; requires VERIFIED/current/nonclosing evidence; default OFF.')
+    parser.add_argument('--research-time-hysteresis',action='store_true',help='Research monotonic target hysteresis; independent of adaptive cadence; default OFF.')
     parser.add_argument('--audio-scheduling-log',action='store_true',help='Structured telemetry on the UI owner, outside the audio callback.')
     return parser.parse_args()
 
@@ -99,11 +100,12 @@ from model_integrity import DepthConfigurationError
 class DesktopInference:
     """One owner for the model and HE-001 tracking state."""
 
-    def __init__(self, camera, health, model_factory, scale):
+    def __init__(self, camera, health, model_factory, scale, *, time_based=None):
         self.camera = camera
         self.health = health
         self.model_factory = model_factory
         self.scale = scale
+        self.time_based = time_based
         self.result = None
         self.stop_event = threading.Event()
         self.thread = threading.Thread(target=self._run, name="DepthInference", daemon=True)
@@ -159,7 +161,7 @@ class DesktopInference:
                     continue
                 if generation != ticket.generation:
                     kinematics = KinematicsEngine()
-                    budget = AuditoryBudgetManager()
+                    budget = AuditoryBudgetManager(time_based=self.time_based)
                     generation = ticket.generation
                 kin, decision = process_detection(
                     obs, captured_at, kinematics, budget, frame_id=frame_id,
@@ -198,7 +200,8 @@ def main():
     health = SystemHealth(audio_enabled=not args.no_audio)
     cam = ThreadedCamera(source=args.source, health=health)
     audio = None if args.no_audio else SpatialAudioEngine(open_stream=False, health=health,research_adaptive=args.research_adaptive_audio)
-    inference = DesktopInference(cam, health, lambda: DepthEstimator(device=args.device), lambda: scale_factor)
+    inference = DesktopInference(cam, health, lambda: DepthEstimator(device=args.device), lambda: scale_factor,
+        time_based=args.research_time_hysteresis)
     stopped = threading.Event()
     watchdog = threading.Thread(target=_watch_health, args=(health, stopped), name="HealthWatchdog", daemon=True)
     window = "HorusEyes 2.0 — Auditory Budget Collision Avoidance (ViSEF)"

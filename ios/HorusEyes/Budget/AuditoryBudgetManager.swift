@@ -27,7 +27,7 @@ final class AuditoryBudgetManager {
     private var selectionTime: Double?
     private var activeSince: Double?
     private var pendingSince: Double?
-    init(timeBased: Bool=true) { self.timeBased=timeBased }
+    init(timeBased: Bool=Config.audioTimeHysteresisResearch) { self.timeBased=timeBased }
     private struct Candidate {
         let obstacle: SingleObstacle
         let distance: Float
@@ -106,9 +106,13 @@ final class AuditoryBudgetManager {
 
     func coordinate(obstacleResult scene: ObstacleDetectionResult, kinematicsResult kin: KinematicsResult) -> BudgetDecision {
         let at = kin.frameTimestamp
-        if let at = at {
-            if !at.isFinite { return lastDecision }
-            if let previous = lastTimestamp, at <= previous { return lastDecision }
+        guard let at=at,at.isFinite,lastTimestamp.map({at > $0}) ?? true else {
+            // Preserve all state, but never republish cached CURRENT as fresh proof.
+            var rejected=lastDecision
+            rejected.evidenceState=lastDecision.evidenceState=="STALE" ? "STALE":"FAULT"
+            rejected.sensorFault=true
+            if !rejected.hazardEvidence.isEmpty {rejected.hazardEvidence["evidence_status"]=rejected.evidenceState}
+            return rejected
         }
         selectionTime=at
         let candidates = scene.allObstacles.filter(isRealObstacle).map { candidate($0, kin) }
@@ -123,7 +127,7 @@ final class AuditoryBudgetManager {
             }
         } ?? false
         var decision = BudgetDecision()
-        if let stale = lastHazard, missing, let at = at, let seen = lastSeen,
+        if let stale = lastHazard, missing, let seen = lastSeen,
             at <= seen + Config.coastingDuration &&
             (eligible.isEmpty || (stale.threatLevel == "CRITICAL" && !eligible.contains { $0.threat == "CRITICAL" })) {
             decision = stale

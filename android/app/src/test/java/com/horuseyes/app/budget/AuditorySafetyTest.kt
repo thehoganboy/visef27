@@ -180,8 +180,12 @@ class AuditorySafetyTest {
         assertEquals(1f, preempts.pan, 0f)
         assertEquals(0f, preempts.proximity, 0f)
         assertEquals(Float.POSITIVE_INFINITY, preempts.ttc, 0f)
-        assertSame(preempts, process(start + 0.1))
-        assertSame(preempts, process(start + 0.05))
+        for(rejected in listOf(process(start + 0.1),process(start + 0.05))) {
+            assertEquals(preempts.activeObstacleId,rejected.activeObstacleId)
+            assertEquals(preempts.threatLevel,rejected.threatLevel)
+            assertEquals(preempts.pan,rejected.pan,0f)
+            assertTrue(rejected.sensorFault);assertEquals("FAULT",rejected.evidenceState)
+        }
         sink.acceptSamples = PcmScheduler.BLOCK_FRAMES * 2
         pcm.writeNextBlock()
         assertEquals(before + 1, sink.discards)
@@ -275,10 +279,44 @@ class AuditorySafetyTest {
             "P50=%.3f ms P95=%.3f ms P99=%.3f ms".format(java.util.Locale.US, percentile(0.50), percentile(0.95), percentile(0.99)))
     }
 
+    @Test fun he008R1TimestampIntegrity() {
+        val doc=javaClass.getResourceAsStream("/he008_scheduling_cases.json")!!.bufferedReader().use { JsonParser.parseReader(it).asJsonObject }
+        for(c in doc.getAsJsonArray("timestamp_integrity")) for(timed in listOf(false,true)) {
+            val budget=AuditoryBudgetManager(timed)
+            for(row in c.asJsonObject.getAsJsonArray("frames")) {
+                val f=row.asJsonObject;val kind=f["kind"].asString
+                val at=if(f["at"].isJsonNull) null else f["at"].asDouble
+                val a=obstacle(1,if(kind=="critical") 35f else if(kind=="challenger") 45f else 75f,prox=.8f)
+                val b=obstacle(2,65f,prox=.8f)
+                val kin=kinematics(mapOf(1 to if(kind=="challenger") 1.01f else Float.POSITIVE_INFINITY,2 to Float.POSITIVE_INFINITY),0.0).copy(frameTimestamp=at)
+                val d=budget.coordinate(detection(if(kind=="missing") emptyList() else listOf(a,b)),kin)
+                val proof=(d.hazardEvidence["frame_timestamp_s"] as? Number)?.toDouble()
+                println("[HE008_R1_TIMESTAMP] ${c.asJsonObject["id"]} timed=$timed input=$f id=${d.activeObstacleId} evidence=${d.evidenceState} proof=$proof")
+                assertEquals(f[if(timed) "expected_time" else "expected_legacy"].asInt,d.activeObstacleId)
+                assertEquals(f["evidence"].asString,d.evidenceState)
+                assertEquals(f["rejected"].asBoolean,d.sensorFault)
+                if(d.sensorFault) assertFalse(com.horuseyes.app.audio.WarningCadence.eligible(d))
+                assertEquals(if(f["proof_at"].isJsonNull) null else f["proof_at"].asDouble,proof)
+            }
+        }
+    }
+
+    @Test fun he008R1ProductionSelectionMatchesA0() {
+        val old=LegacyHE008Budget();val modern=AuditoryBudgetManager()
+        assertFalse(com.horuseyes.app.Config.AUDIO_TIME_HYSTERESIS_RESEARCH)
+        assertFalse(com.horuseyes.app.Config.AUDIO_ADAPTIVE_RESEARCH)
+        repeat(512) { i ->
+            val a=obstacle(1,if(i%31==0) 35f else if(i%7<3) 45f else 75f,pan=-.5f,prox=.8f)
+            val b=obstacle(2,65f,pan=.5f,prox=.8f)
+            val scene=detection(listOf(a,b));val kin=kinematics(mapOf(1 to Float.POSITIVE_INFINITY,2 to Float.POSITIVE_INFINITY),10+i/30.0)
+            assertEquals(old.coordinate(scene,kin),modern.coordinate(scene,kin))
+        }
+    }
+
     @Test fun he008SharedSchedulingAndOccupancy() {
         val doc=javaClass.getResourceAsStream("/he008_scheduling_cases.json")!!.bufferedReader().use { JsonParser.parseReader(it).asJsonObject }
         for(case in doc.getAsJsonArray("hysteresis")) {
-            val budget=AuditoryBudgetManager()
+            val budget=AuditoryBudgetManager(true)
             for(frame in case.asJsonObject.getAsJsonArray("frames")) {
                 val f=frame.asJsonObject;val challenger=f["challenger"].asBoolean
                 val a=obstacle(1,if(challenger) 45f else 75f,prox=.8f);val b=obstacle(2,65f,prox=.8f)
@@ -338,7 +376,7 @@ class AuditorySafetyTest {
             override fun write(pcm: ShortArray,offset: Int,samples: Int): Int {System.arraycopy(pcm,offset,target,0,samples);return samples}
             override fun discardQueuedPcm() {}
         }
-        val old=LegacyHE008Pcm(sink(a),java.util.Random(8008));val modern=PcmScheduler(sink(b),java.util.Random(8008),false)
+        val old=LegacyHE008Pcm(sink(a),java.util.Random(8008));val modern=PcmScheduler(sink(b),java.util.Random(8008))
         repeat(80) { i ->
             val d=BudgetDecision(isActive=true,activeObstacleId=1,threatLevel=if(i in 30..49) "CRITICAL" else "WARNING",
                 distCm=100f,proximity=.1f+(i%7)/10f,pan=if(i%2==0) -.5f else .5f,volumeFactor=1f,

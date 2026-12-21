@@ -876,5 +876,306 @@
       "now": "NaN",
       "expected": false
     }
+  ],
+  "timestamp_integrity": [
+    {
+      "id": "watermark-survives-missing-and-reversal",
+      "frames": [
+        {
+          "at": 10,
+          "kind": "normal",
+          "expected_time": 2,
+          "expected_legacy": 2,
+          "evidence": "CURRENT",
+          "proof_at": 10,
+          "rejected": false
+        },
+        {
+          "at": null,
+          "kind": "challenger",
+          "expected_time": 2,
+          "expected_legacy": 2,
+          "evidence": "FAULT",
+          "proof_at": 10,
+          "rejected": true
+        },
+        {
+          "at": 9,
+          "kind": "challenger",
+          "expected_time": 2,
+          "expected_legacy": 2,
+          "evidence": "FAULT",
+          "proof_at": 10,
+          "rejected": true
+        },
+        {
+          "at": 9.5,
+          "kind": "challenger",
+          "expected_time": 2,
+          "expected_legacy": 2,
+          "evidence": "FAULT",
+          "proof_at": 10,
+          "rejected": true
+        },
+        {
+          "at": 10.01,
+          "kind": "challenger",
+          "expected_time": 2,
+          "expected_legacy": 2,
+          "evidence": "CURRENT",
+          "proof_at": 10.01,
+          "rejected": false
+        },
+        {
+          "at": 10.08,
+          "kind": "challenger",
+          "expected_time": 1,
+          "expected_legacy": 2,
+          "evidence": "CURRENT",
+          "proof_at": 10.08,
+          "rejected": false
+        },
+        {
+          "at": 10.09,
+          "kind": "challenger",
+          "expected_time": 1,
+          "expected_legacy": 1,
+          "evidence": "CURRENT",
+          "proof_at": 10.09,
+          "rejected": false
+        }
+      ]
+    },
+    {
+      "id": "missing-challenger-starts-confirmation-on-next-valid",
+      "frames": [
+        {
+          "at": 10,
+          "kind": "normal",
+          "expected_time": 2,
+          "expected_legacy": 2,
+          "evidence": "CURRENT",
+          "proof_at": 10,
+          "rejected": false
+        },
+        {
+          "at": null,
+          "kind": "challenger",
+          "expected_time": 2,
+          "expected_legacy": 2,
+          "evidence": "FAULT",
+          "proof_at": 10,
+          "rejected": true
+        },
+        {
+          "at": 10.1,
+          "kind": "challenger",
+          "expected_time": 2,
+          "expected_legacy": 2,
+          "evidence": "CURRENT",
+          "proof_at": 10.1,
+          "rejected": false
+        },
+        {
+          "at": 10.14,
+          "kind": "challenger",
+          "expected_time": 2,
+          "expected_legacy": 2,
+          "evidence": "CURRENT",
+          "proof_at": 10.14,
+          "rejected": false
+        },
+        {
+          "at": 10.18,
+          "kind": "challenger",
+          "expected_time": 1,
+          "expected_legacy": 1,
+          "evidence": "CURRENT",
+          "proof_at": 10.18,
+          "rejected": false
+        }
+      ]
+    },
+    {
+      "id": "invalid-initial-frame-does-not-initialize-timers",
+      "frames": [
+        {
+          "at": null,
+          "kind": "challenger",
+          "expected_time": 0,
+          "expected_legacy": 0,
+          "evidence": "FAULT",
+          "proof_at": null,
+          "rejected": true
+        },
+        {
+          "at": "NaN",
+          "kind": "challenger",
+          "expected_time": 0,
+          "expected_legacy": 0,
+          "evidence": "FAULT",
+          "proof_at": null,
+          "rejected": true
+        },
+        {
+          "at": "Infinity",
+          "kind": "challenger",
+          "expected_time": 0,
+          "expected_legacy": 0,
+          "evidence": "FAULT",
+          "proof_at": null,
+          "rejected": true
+        },
+        {
+          "at": "-Infinity",
+          "kind": "challenger",
+          "expected_time": 0,
+          "expected_legacy": 0,
+          "evidence": "FAULT",
+          "proof_at": null,
+          "rejected": true
+        },
+        {
+          "at": 10,
+          "kind": "normal",
+          "expected_time": 2,
+          "expected_legacy": 2,
+          "evidence": "CURRENT",
+          "proof_at": 10,
+          "rejected": false
+        },
+        {
+          "at": 10,
+          "kind": "challenger",
+          "expected_time": 2,
+          "expected_legacy": 2,
+          "evidence": "FAULT",
+          "proof_at": 10,
+          "rejected": true
+        },
+        {
+          "at": 9.99,
+          "kind": "challenger",
+          "expected_time": 2,
+          "expected_legacy": 2,
+          "evidence": "FAULT",
+          "proof_at": 10,
+          "rejected": true
+        },
+        {
+          "at": null,
+          "kind": "challenger",
+          "expected_time": 2,
+          "expected_legacy": 2,
+          "evidence": "FAULT",
+          "proof_at": 10,
+          "rejected": true
+        },
+        {
+          "at": 10.1,
+          "kind": "challenger",
+          "expected_time": 2,
+          "expected_legacy": 2,
+          "evidence": "CURRENT",
+          "proof_at": 10.1,
+          "rejected": false
+        },
+        {
+          "at": 10.2,
+          "kind": "challenger",
+          "expected_time": 1,
+          "expected_legacy": 2,
+          "evidence": "CURRENT",
+          "proof_at": 10.2,
+          "rejected": false
+        },
+        {
+          "at": 10.3,
+          "kind": "challenger",
+          "expected_time": 1,
+          "expected_legacy": 1,
+          "evidence": "CURRENT",
+          "proof_at": 10.3,
+          "rejected": false
+        }
+      ]
+    },
+    {
+      "id": "invalid-critical-does-not-refresh-retention",
+      "frames": [
+        {
+          "at": 10,
+          "kind": "critical",
+          "expected_time": 1,
+          "expected_legacy": 1,
+          "evidence": "CURRENT",
+          "proof_at": 10,
+          "rejected": false
+        },
+        {
+          "at": null,
+          "kind": "critical",
+          "expected_time": 1,
+          "expected_legacy": 1,
+          "evidence": "FAULT",
+          "proof_at": 10,
+          "rejected": true
+        },
+        {
+          "at": "NaN",
+          "kind": "critical",
+          "expected_time": 1,
+          "expected_legacy": 1,
+          "evidence": "FAULT",
+          "proof_at": 10,
+          "rejected": true
+        },
+        {
+          "at": 10,
+          "kind": "critical",
+          "expected_time": 1,
+          "expected_legacy": 1,
+          "evidence": "FAULT",
+          "proof_at": 10,
+          "rejected": true
+        },
+        {
+          "at": 9,
+          "kind": "critical",
+          "expected_time": 1,
+          "expected_legacy": 1,
+          "evidence": "FAULT",
+          "proof_at": 10,
+          "rejected": true
+        },
+        {
+          "at": 10.5,
+          "kind": "missing",
+          "expected_time": 1,
+          "expected_legacy": 1,
+          "evidence": "STALE",
+          "proof_at": 10,
+          "rejected": false
+        },
+        {
+          "at": null,
+          "kind": "critical",
+          "expected_time": 1,
+          "expected_legacy": 1,
+          "evidence": "STALE",
+          "proof_at": 10,
+          "rejected": true
+        },
+        {
+          "at": 10.61,
+          "kind": "missing",
+          "expected_time": 0,
+          "expected_legacy": 0,
+          "evidence": "UNVERIFIED",
+          "proof_at": null,
+          "rejected": false
+        }
+      ]
+    }
   ]
 }

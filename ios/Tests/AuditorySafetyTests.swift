@@ -266,11 +266,50 @@ final class AuditorySafetyTests: XCTestCase {
             samples[29],samples[56],samples[59]))
     }
 
+    func testHE008R1TimestampIntegrity() throws {
+        let path=URL(fileURLWithPath:#filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("tests/he008_scheduling_cases.json")
+        let doc=try JSONSerialization.jsonObject(with:Data(contentsOf:path)) as! [String:Any]
+        for c in doc["timestamp_integrity"] as! [[String:Any]] { for timed in [false,true] {
+            let budget=AuditoryBudgetManager(timeBased:timed)
+            for f in c["frames"] as! [[String:Any]] {
+                let kind=f["kind"] as! String
+                let at=(f["at"] as? NSNumber)?.doubleValue ?? (f["at"] as? String).flatMap(Double.init)
+                let a=obstacle(1,kind=="critical" ? 35:kind=="challenger" ? 45:75,proximity:0.8),b=obstacle(2,65,proximity:0.8)
+                var kin=KinematicsResult(frameTimestamp:at)
+                kin.obstacleTTCs=[1:kind=="challenger" ? 1.01:Float.infinity,2:Float.infinity]
+                let d=budget.coordinate(obstacleResult:scene(kind=="missing" ? []:[a,b]),kinematicsResult:kin)
+                let proof=(d.hazardEvidence["frame_timestamp_s"] as? NSNumber)?.doubleValue
+                print("[HE008_R1_TIMESTAMP] \(c["id"]!) timed=\(timed) input=\(f) id=\(d.activeObstacleID) evidence=\(d.evidenceState) proof=\(String(describing:proof))")
+                XCTAssertEqual(d.activeObstacleID,f[timed ? "expected_time":"expected_legacy"] as! Int)
+                XCTAssertEqual(d.evidenceState,f["evidence"] as! String)
+                XCTAssertEqual(d.sensorFault,f["rejected"] as! Bool)
+                if d.sensorFault {XCTAssertFalse(WarningCadence.eligible(d))}
+                XCTAssertEqual(proof,(f["proof_at"] as? NSNumber)?.doubleValue)
+            }
+        }}
+    }
+
+    func testHE008R1ProductionSelectionMatchesA0() {
+        let old=LegacyHE008Budget(),modern=AuditoryBudgetManager()
+        XCTAssertFalse(Config.audioTimeHysteresisResearch);XCTAssertFalse(Config.audioAdaptiveResearch)
+        for i in 0..<512 {
+            let a=obstacle(1,i%31==0 ? 35:i%7<3 ? 45:75,pan:-0.5,proximity:0.8),b=obstacle(2,65,pan:0.5,proximity:0.8)
+            var kin=KinematicsResult(frameTimestamp:10+Double(i)/30)
+            kin.obstacleTTCs=[1:Float.infinity,2:Float.infinity]
+            let x=old.coordinate(obstacleResult:scene([a,b]),kinematicsResult:kin)
+            let y=modern.coordinate(obstacleResult:scene([a,b]),kinematicsResult:kin)
+            XCTAssertEqual(x.activeObstacleID,y.activeObstacleID);XCTAssertEqual(x.threatLevel,y.threatLevel)
+            XCTAssertEqual(x.evidenceState,y.evidenceState);XCTAssertEqual(x.pan,y.pan)
+            XCTAssertEqual(x.proximity,y.proximity);XCTAssertEqual(x.distCM,y.distCM)
+            XCTAssertEqual(x.cueMode,y.cueMode)
+        }
+    }
+
     func testHE008SharedSchedulingAndOccupancy() throws {
         let path=URL(fileURLWithPath:#filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("tests/he008_scheduling_cases.json")
         let doc=try JSONSerialization.jsonObject(with:Data(contentsOf:path)) as! [String:Any]
         for c in doc["hysteresis"] as! [[String:Any]] {
-            let budget=AuditoryBudgetManager()
+            let budget=AuditoryBudgetManager(timeBased:true)
             for f in c["frames"] as! [[String:Any]] {
                 let challenger=f["challenger"] as! Bool
                 let a=obstacle(1,challenger ? 45:75,proximity:0.8),b=obstacle(2,65,proximity:0.8)
@@ -324,7 +363,7 @@ final class AuditorySafetyTests: XCTestCase {
     func testHE008DisabledCadenceMatchesA0Pcm() {
         let mailbox=AudioDecisionMailbox()
         // Each owner has its own phase registers but consumes identical coherent publications.
-        let modern=HazardPCMRenderer(mailbox:mailbox,sampleRate:44100,researchAdaptive:false)
+        let modern=HazardPCMRenderer(mailbox:mailbox,sampleRate:44100)
         let oldMailbox=LegacyHE008Mailbox(),baseline=LegacyHE008Pcm(mailbox:oldMailbox,sampleRate:44100)
         let a=UnsafeMutablePointer<Float>.allocate(capacity:882),b=UnsafeMutablePointer<Float>.allocate(capacity:882)
         defer {a.deallocate();b.deallocate()}
