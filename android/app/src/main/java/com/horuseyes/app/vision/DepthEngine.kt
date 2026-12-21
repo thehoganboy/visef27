@@ -64,7 +64,8 @@ internal data class DepthModelState(
 
 internal data class ResearchDepthFrame(
     val modelId: String, val calibration: CalibrationTrust, val width: Int, val height: Int,
-    val rawDisparity: FloatArray, val heatmap: IntArray, val projectedCm: FloatArray, val latencyMs: Double
+    val rawDisparity: FloatArray, val heatmap: IntArray, val projectedCm: FloatArray, val latencyMs: Double,
+    val timingsMs: Map<String,Double> = emptyMap()
 )
 internal class ModelConfigurationError(message: String, cause: Throwable? = null) : Exception(message, cause)
 
@@ -105,6 +106,8 @@ class DepthEngine(context: Context, modelAssetName: String = "midas_small.onnx",
 
     // Tên input từ đồ thị mô hình ONNX
     private val inputName: String
+    private var captureIdentity: Map<String,Any?> = emptyMap()
+    internal fun researchIdentity()=captureIdentity
     private val mean: FloatArray
     private val std: FloatArray
     private val inputScale: Float
@@ -118,6 +121,8 @@ class DepthEngine(context: Context, modelAssetName: String = "midas_small.onnx",
             throw ModelConfigurationError("Missing or invalid model manifest", failure)
         }
         val spec = manifest.getJSONObject("models").getJSONObject(modelId)
+        captureIdentity=mapOf("model_id" to modelId,"sha256" to spec.getString("sha256"),"input_shape" to spec.getJSONArray("input_shape").toString(),
+            "preprocessing" to spec.getJSONObject("preprocessing").toString(),"calibration_status" to spec.getString("calibration_compatibility"),"integrity" to "VALID_AFTER_INITIALIZATION")
         val preprocessing = spec.getJSONObject("preprocessing")
         check(preprocessing.getString("color") == "RGB" &&
             preprocessing.getString("layout") == "NCHW" &&
@@ -190,8 +195,10 @@ class DepthEngine(context: Context, modelAssetName: String = "midas_small.onnx",
     internal fun inferResearch(bitmap: Bitmap): ResearchDepthFrame {
         check(research && state.canRun(true)) { "Research inference requires explicit debug opt-in" }
         val start = System.nanoTime()
-        val raw = rawInference(bitmap)
+        var timings=emptyMap<String,Double>()
+        val raw = rawInference(bitmap) {timings=it}
         val latency = (System.nanoTime() - start) / 1e6
+        val postStart=System.nanoTime()
         val valid = raw.filter { it.isFinite() && it > 0 }
         val minimum = valid.minOrNull() ?: 0f
         val span = max(1e-6f, (valid.maxOrNull() ?: minimum) - minimum)
@@ -201,10 +208,12 @@ class DepthEngine(context: Context, modelAssetName: String = "midas_small.onnx",
         val projected = FloatArray(raw.size) { i ->
             if (raw[i].isFinite() && raw[i] > 0) interpolator.interpolate(raw[i]) else Float.NaN
         }
-        return ResearchDepthFrame(modelId, checkNotNull(state.calibration), inW, inH, raw, heatmap, projected, latency)
+        return ResearchDepthFrame(modelId, checkNotNull(state.calibration), inW, inH, raw, heatmap, projected, latency,
+            timings+mapOf("postprocessing" to (System.nanoTime()-postStart)/1e6))
     }
 
-    private fun rawInference(bitmap: Bitmap): FloatArray {
+    private fun rawInference(bitmap: Bitmap,profile: ((Map<String,Double>)->Unit)?=null): FloatArray {
+        val start=if(profile!=null) System.nanoTime() else 0L
         val scaledBitmap = if (bitmap.width != inW || bitmap.height != inH) {
             Bitmap.createScaledBitmap(bitmap, inW, inH, true)
         } else {
@@ -229,13 +238,16 @@ class DepthEngine(context: Context, modelAssetName: String = "midas_small.onnx",
         val rawDisparity = FloatArray(totalPixels)
 
         tensor.use { onnxTensor ->
+            val before=if(profile!=null) System.nanoTime() else 0L
             val results = session.run(mapOf(inputName to onnxTensor))
+            val after=if(profile!=null) System.nanoTime() else 0L
             results.use { outputMap ->
                 val outputTensor = outputMap[0] as? OnnxTensor ?: error("Expected tensor disparity")
                 val output = outputTensor.floatBuffer
                 check(output.remaining() == totalPixels) { "Unexpected disparity dimensions" }
                 output.get(rawDisparity)
             }
+            profile?.invoke(mapOf("preprocessing" to (before-start)/1e6,"model_inference_only" to (after-before)/1e6))
         }
         return rawDisparity
     }

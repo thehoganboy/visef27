@@ -41,6 +41,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 
 class MainActivity : AppCompatActivity() {
+    private var physical: com.horuseyes.app.research.PhysicalCaptureController? = null
     private var inertial: com.horuseyes.app.research.ResearchImuManager? = null
     private lateinit var binding: ActivityMainBinding
     private val cameraExecutor = Executors.newSingleThreadExecutor()
@@ -88,11 +89,14 @@ class MainActivity : AppCompatActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        if ((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 && intent.getBooleanExtra("imu_geometry_research",false)) {
+        val physicalRequested=(applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0 && intent.getBooleanExtra("physical_benchmark",false)
+        if ((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 && (intent.getBooleanExtra("imu_geometry_research",false) || physicalRequested)) {
             inertial=com.horuseyes.app.research.ResearchImuManager(this,intent.getBooleanExtra("capture_inertial",false))
         }
         research = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 &&
-            intent.getBooleanExtra("depth_research", false)
+            (intent.getBooleanExtra("depth_research", false) || physicalRequested)
+        if(physicalRequested) try {physical=com.horuseyes.app.research.PhysicalCaptureController(this) {inertial}}
+            catch(e: Exception) {android.widget.Toast.makeText(this,"HE009 storage unavailable: $e",android.widget.Toast.LENGTH_LONG).show()}
         captureResearch = research && intent.getBooleanExtra("capture_depth", false)
         health.configureDepth(research)
         if (research) {
@@ -110,6 +114,7 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         foreground = true
+        if(!paused) physical?.resume()
         if (!paused) inertial?.start()
         health.setPaused(paused)
         if (hasCameraPermission() && boundCamera == null) bindCamera()
@@ -117,6 +122,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         foreground = false
+        physical?.pause()
         inertial?.stop()
         health.setPaused(true)
         super.onStop()
@@ -125,6 +131,7 @@ class MainActivity : AppCompatActivity() {
     private fun controls() {
         binding.btnStartStop.setOnClickListener {
             paused = !paused
+            if(paused) physical?.pause() else physical?.resume()
             if (paused || !foreground) inertial?.stop() else inertial?.start()
             health.setPaused(paused || !foreground)
             binding.btnStartStop.text = if (paused) "START" else "STOP"
@@ -217,6 +224,7 @@ class MainActivity : AppCompatActivity() {
                     val next = CameraAnalyzer(health, sequence, sourceTimestamp, inferenceExecutor, { if (modelReady) depthEngine else null },
                         { currentScale }, research, ::recordResearch, ::retireModel) { telemetry = it }
                     next.onInertialFrame = { image,key,arrival,elapsed -> inertial?.frame(image,key,arrival,elapsed) }
+                    next.physicalCapture=physical
                     analyzer?.enabled = false
                     boundCamera?.cameraInfo?.cameraState?.removeObservers(this)
                     if (useCases.isNotEmpty()) cameraProvider?.unbind(*useCases)
@@ -340,6 +348,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         destroyed = true
+        physical?.close()
         inertial?.close()
         health.setPaused(true)
         watchdog.shutdownNow()

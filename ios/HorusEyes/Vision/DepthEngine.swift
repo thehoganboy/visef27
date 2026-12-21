@@ -21,6 +21,7 @@ final class DepthEngine: ObservableObject {
     private var fixedModelBlock: String?
     private var mlModel: MLModel?
     private var vnModel: VNCoreMLModel?
+    private var physicalInputSize: [Int]?
 
     // Grid Dimensions for Processing (4:3 Landscape aspect ratio)
     private let gridW = 64
@@ -28,6 +29,24 @@ final class DepthEngine: ObservableObject {
 
     init() {
         // Model loading belongs to the inference owner, after the watchdog starts.
+    }
+    // Research owner only. No fallback, projection or production safety publication.
+    func physicalInference(_ pixelBuffer: CVPixelBuffer) -> ([String:Any],[Float]?) {
+        if vnModel==nil && fixedModelBlock==nil {setupCoreMLModel()}
+        var identity: [String:Any] = ["calibration_status":"UNVERIFIED","backend":"IOS_VISION_COREML",
+            "status":"UNAVAILABLE","reason":fixedModelBlock ?? "COREML_NOT_READY"]
+        identity["model_input_size"]=physicalInputSize as Any? ?? NSNull()
+        if let url=Bundle.main.url(forResource:"DepthModel.metadata",withExtension:"json"),let data=try? Data(contentsOf:url) {
+            identity["artifact_metadata_sha256"]=digest(data)
+            identity["artifact_metadata"]=(try? JSONSerialization.jsonObject(with:data)) ?? NSNull()
+        }
+        let start=DispatchTime.now().uptimeNanoseconds
+        guard vnModel != nil,let raw=inferDisparity(pixelBuffer:pixelBuffer) else {return (identity,nil)}
+        identity["status"]="AVAILABLE";identity["reason"]="VERIFIED_ARTIFACT_RESEARCH_ONLY"
+        identity["latency_ms"]=Double(DispatchTime.now().uptimeNanoseconds-start)/1e6
+        identity["output_width"]=gridW;identity["output_height"]=gridH
+        identity["output_semantics"]="Existing 64x48 extracted disparity grid; not full network tensor"
+        return (identity,raw)
     }
 
     // ── Setup Core ML (computeUnits = .all for 16-core Apple Neural Engine) ────
@@ -100,6 +119,7 @@ final class DepthEngine: ObservableObject {
                 return
             }
             self.mlModel = model
+            self.physicalInputSize=[width,height]
             self.vnModel = try VNCoreMLModel(for: model)
             print("[HorusEyes] Core ML DepthModel loaded successfully on Apple Neural Engine.")
         } catch {

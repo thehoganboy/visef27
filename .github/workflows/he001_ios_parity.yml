@@ -1,8 +1,8 @@
 name: HE-001 iOS parity
 on:
   push:
-    branches: [fix/he-001-ios-parity, fix/he-002-cross-platform, research/he-003-reproducible-baseline, research/he-006-imu-geometry, feature/he-007-hazard-assessment, feature/he-008-adaptive-audio-budget]
-    paths: ['ios/**', 'tests/golden_test_cases.json', 'tests/he002_health_cases.json', 'tests/he006_geometry_cases.json', 'tests/he007_hazard_cases.json', 'tests/he007_geometry_cases.json', 'tests/he007_motion_cases.json', 'tests/he008_scheduling_cases.json', 'tests/he008_replay_traces.json', '.github/workflows/he001_ios_parity.yml']
+    branches: [fix/he-001-ios-parity, fix/he-002-cross-platform, research/he-003-reproducible-baseline, research/he-006-imu-geometry, feature/he-007-hazard-assessment, feature/he-008-adaptive-audio-budget, feature/he-009-physical-benchmark]
+    paths: ['ios/**', 'tests/golden_test_cases.json', 'tests/he002_health_cases.json', 'tests/he006_geometry_cases.json', 'tests/he007_hazard_cases.json', 'tests/he007_geometry_cases.json', 'tests/he007_motion_cases.json', 'tests/he008_scheduling_cases.json', 'tests/he008_replay_traces.json', 'tests/he009_capture_cases.json', 'tests/fixtures/he009/**', 'models/physical-session.schema.json', '.github/workflows/he001_ios_parity.yml']
   workflow_dispatch:
 concurrency:
   group: he001-ios-parity-${{ github.ref }}
@@ -23,7 +23,7 @@ jobs:
       - name: Production Swift core tests and PCM benchmark
         run: |
           set -o pipefail
-          HE008_RUN_REPLAY=1 swift test --package-path ios -c release 2>&1 | tee swift-tests.log
+          HE008_RUN_REPLAY=1 HE009_EVIDENCE_DIR="$GITHUB_WORKSPACE/reports/HE-009/native-swift-ci" swift test --package-path ios -c release 2>&1 | tee swift-tests.log
       - name: Thread sanitizer mailbox and pipeline tests
         run: |
           set -o pipefail
@@ -47,6 +47,11 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -project ios/HorusEyes.xcodeproj -scheme HorusEyes -configuration Release             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath ios/build             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee ios-build.log
+      - name: Build HE-009 Debug capture app without signing
+        if: github.ref == 'refs/heads/feature/he-009-physical-benchmark'
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/HorusEyes.xcodeproj -scheme HorusEyes -configuration Debug -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath ios/build-debug CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee ios-debug-build.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -55,3 +60,10 @@ jobs:
             swift-tests.log
             swift-tsan.log
             ios-build.log
+            ios-debug-build.log
+            reports/HE-009/native-swift-ci/**
+      - uses: actions/upload-artifact@v4
+        if: success() && github.ref == 'refs/heads/feature/he-009-physical-benchmark'
+        with:
+          name: he009-ios-debug-unsigned
+          path: ios/build-debug/Build/Products/Debug-iphoneos/HorusEyes.app

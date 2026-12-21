@@ -13,6 +13,11 @@ def validate(index,root):
     jsonschema.validate(index,schema)
     root=Path(root).resolve()
     groups={}
+    if index.get('session_manifest'):
+        from physical_capture import validate_session, safe_path
+        manifest_path=safe_path(root,index['session_manifest'])
+        session=validate_session(manifest_path.parent)
+        samples={s['sample_id']:s for s in session['samples']}
     for row in index['records']:
         path=(root/row['image']).resolve()
         if not path.is_relative_to(root) or sha256(path)!=row['sha256']: raise ValueError('Invalid image identity')
@@ -21,9 +26,16 @@ def validate(index,root):
         x0,y0,x1,y1=row['roi']; h,w=image.shape[:2]; x,y=row['measured_pixel']
         if not (0<=x0<x1<=w and 0<=y0<y1<=h and x0<=x<x1 and y0<=y<y1): raise ValueError('ROI/reference point out of bounds')
         if not all(math.isfinite(row[k]) for k in ('reference_cm','uncertainty_cm')): raise ValueError('Nonfinite measurement')
+        if row['uncertainty_cm']>=row['reference_cm']:raise ValueError('Measurement uncertainty includes nonpositive Z')
+        if index.get('session_manifest'):
+            s=samples[row['sample_id']]
+            if s['status']!='COMPLETE' or row['session_id']!=session['session_id'] or row['session_manifest_sha256']!=sha256(manifest_path):raise ValueError('Annotation/session mismatch')
+            rgb=next(x for x in s['artifacts'] if x['role']=='rgb')
+            if (row['frame_id'],row['generation_id'],row['image'],row['sha256'])!=(s['frame_id'],s['generation_id'],rgb['path'],rgb['sha256']):raise ValueError('Annotation frame mismatch')
+            if index['data_kind']=='REAL_PHYSICAL_ROI' and (session['data_kind']=='SYNTHETIC_CAPTURE' or session['device']['kind']!='PHYSICAL_PHONE'):raise ValueError('Nonphysical capture relabelled as physical')
         group=groups.setdefault(row['sha256'],row['geometry_id'])
         if group!=row['geometry_id']: raise ValueError('Duplicate image assigned to different geometry')
-    return dict(status='METADATA_VALID',records=len(index['records']),data_kind='REAL_PHYSICAL_ROI',
+    return dict(status='METADATA_VALID',records=len(index['records']),data_kind=index['data_kind'],
                 note='Measurement accuracy not certified; no dense GT created')
 
 

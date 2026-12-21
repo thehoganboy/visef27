@@ -21,7 +21,7 @@ final class IMUManager: ObservableObject {
     private let sessionID=UUID().uuidString
     init() {
         #if DEBUG
-        researchEnabled=ProcessInfo.processInfo.arguments.contains("--imu-geometry-research")
+        researchEnabled=ProcessInfo.processInfo.arguments.contains("--imu-geometry-research") || ProcessInfo.processInfo.arguments.contains("--physical-benchmark")
         capturePending=researchEnabled && ProcessInfo.processInfo.arguments.contains("--capture-inertial-once")
         #else
         researchEnabled=false
@@ -106,5 +106,15 @@ final class IMUManager: ObservableObject {
                 try JSONSerialization.data(withJSONObject:packet,options:[.prettyPrinted,.sortedKeys]).write(to:directory.appendingPathComponent("capture.json"),options:.atomic)
             } catch { print("[HE006] Explicit capture failed: \(error)") }
         }
+    }
+    func physicalSnapshot(host: Double?) -> [String:Any] {
+        lock.lock();defer {lock.unlock()}
+        let frozen=buffer.capture(host ?? .nan,timebase:"APPLE_HOST_TIME",verified:host != nil,cameraUncertainty:nil)
+        return ["capture_consistency":"ATOMIC_IMU_EPOCH","generation":frozen.generation,
+            "imu_generation":frozen.generation,"sample_generation":frozen.generation,"imu_alignment":frozen.alignment.status,
+            "imu_status":state,"world_reference":"X_ARBITRARY_Z_UP","timestamp_uncertainty_s":NSNull(),
+            "imu_samples":frozen.samples.map {s -> [String:Any] in ["timestamp_s":s.time,"quaternion_wxyz":s.q,
+                "gravity_down_m_s2":s.gravity,"angular_velocity_rad_s":s.angular ?? [],"timebase":s.timebase,
+                "generation":frozen.generation,"quality":s.quality]}]
     }
 }

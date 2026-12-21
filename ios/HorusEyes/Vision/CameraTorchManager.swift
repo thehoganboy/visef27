@@ -18,6 +18,13 @@ final class CameraTorchManager: NSObject, ObservableObject, AVCaptureVideoDataOu
 
     // Public access to capture session for SwiftUI preview layer
     var session: AVCaptureSession { captureSession }
+    func physicalMetadata() -> [String:Any] {
+        let connection=(captureSession.outputs.first as? AVCaptureVideoDataOutput)?.connection(with:.video)
+        return ["camera_id":videoDevice?.uniqueID ?? "UNAVAILABLE","lens":"back wide angle",
+            "connection_orientation":connection.map {$0.videoOrientation.rawValue} as Any? ?? NSNull(),
+            "mirrored":connection?.isVideoMirrored ?? false,"intrinsics":NSNull(),
+            "focus_position":videoDevice?.lensPosition as Any? ?? NSNull(),"iso":videoDevice?.iso as Any? ?? NSNull()]
+    }
 
     // ── Internal Hardware State ────────────────────────────────────────────────
     private let captureSession = AVCaptureSession()
