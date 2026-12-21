@@ -1,0 +1,17 @@
+case,split,variant,hazard_alerts_per_minute,target_switches,time_to_first_alert_ms,longest_warning_silence_s,missed_critical_scheduler,clipped_samples,invalid_samples
+sustained_verified_warning,development,A0,90.0,0,0.11337868480725624,0.6280045351473923,0,0,0
+sustained_verified_warning,development,A1,90.0,0,0.11337868480725624,0.6280045351473923,0,0,0
+sustained_verified_warning,development,A2,80.0,0,0.11337868480725624,1.3057596371882085,0,0,0
+sustained_verified_warning,development,A3,80.0,0,0.11337868480725624,1.3057596371882085,0,0,0
+warning_to_critical,development,A0,160.0,0,0.11337868480725624,0.6280045351473923,0,0,0
+warning_to_critical,development,A1,160.0,0,0.11337868480725624,0.6280045351473923,0,0,0
+warning_to_critical,development,A2,160.0,0,0.11337868480725624,0.6280045351473923,0,0,0
+warning_to_critical,development,A3,160.0,0,0.11337868480725624,0.6280045351473923,0,0,0
+alternating_priority,development,A0,170.0,16,0.11337868480725624,0.3501360544217687,0,0,0
+alternating_priority,development,A1,170.0,16,0.11337868480725624,0.3501360544217687,0,0,0
+alternating_priority,development,A2,170.0,16,0.11337868480725624,0.3501360544217687,0,0,0
+alternating_priority,development,A3,170.0,16,0.11337868480725624,0.3501360544217687,0,0,0
+earcon_controls,development,A0,90.0,0,0.11337868480725624,0.6280045351473923,0,0,0
+earcon_controls,development,A1,90.0,0,0.11337868480725624,0.6280045351473923,0,0,0
+earcon_controls,development,A2,80.0,0,0.11337868480725624,1.3057596371882085,0,0,0
+earcon_controls,development,A3,80.0,0,0.11337868480725624,1.3057596371882085,0,0,0

@@ -1,0 +1,195 @@
+Building for debugging...
+[Computing dependencies]
+[Using on-disk description]
+Build complete! (3.07 secs)
+warning: unable to create symbolic link at C:\Users\DELL\.codex\worktrees\33d7\visef27 project\ios\.build\debug: encountered an I/O error (code: 512) while reading C:\Users\DELL\.codex\worktrees\33d7\visef27 project\ios\.build\debug
+Test Suite 'All tests' started at 2026-12-21 01:45:07.031
+
+Test Suite 'Debug-windows-x86_64.xctest' started at 2026-12-21 01:45:07.036
+
+Test Suite 'AudioDeliveryTests' started at 2026-12-21 01:45:07.036
+
+Test Case 'AudioDeliveryTests.testAcceptanceToPCMWithoutWatchdogBenchmark' started at 2026-12-21 01:45:07.036
+
+[HE-002-R2 Swift HOST] 60 finish-acceptance-call-to-first-PCM-block trials (gate + publication + render), no watchdog; P50=0.293 ms P95=0.547 ms P99=1.212 ms
+
+Test Case 'AudioDeliveryTests.testAcceptanceToPCMWithoutWatchdogBenchmark' passed (0.276 seconds)
+
+Test Case 'AudioDeliveryTests.testAcceptanceToPacedPCMOnSeparateOwnerBenchmark' started at 2026-12-21 01:45:07.313
+
+[HE-002-R2 Swift HOST] 60 accepted-gate-to-PCM trials on separate render owner, 10 ms paced mock callback, 44.1 kHz/441 frames; P50=12.559 ms P95=28.204 ms P99=28.599 ms
+
+Test Case 'AudioDeliveryTests.testAcceptanceToPacedPCMOnSeparateOwnerBenchmark' passed (1.165 seconds)
+
+Test Case 'AudioDeliveryTests.testConcurrentAcceptanceWatchPauseAndPCM' started at 2026-12-21 01:45:08.478
+
+[HE-002-R2 Swift] concurrent acceptance/watchdog/pause/mute and 2000 render blocks recovered without stale coordinates PASS
+
+Test Case 'AudioDeliveryTests.testConcurrentAcceptanceWatchPauseAndPCM' passed (1.039 seconds)
+
+Test Case 'AudioDeliveryTests.testCriticalReachesFirstCallbackBeforeAudioReadinessHeartbeat' started at 2026-12-21 01:45:09.517
+
+Test Case 'AudioDeliveryTests.testCriticalReachesFirstCallbackBeforeAudioReadinessHeartbeat' passed (0.001 seconds)
+
+Test Case 'AudioDeliveryTests.testDelayedWatchdogAndLateCompletionCannotOverwritePause' started at 2026-12-21 01:45:09.518
+
+Test Case 'AudioDeliveryTests.testDelayedWatchdogAndLateCompletionCannotOverwritePause' passed (0.001 seconds)
+
+Test Case 'AudioDeliveryTests.testFailedReadCannotRestoreExpiredOrPausedCoordinates' started at 2026-12-21 01:45:09.519
+
+[HE-002-R2 Swift] injected one-shot read misses: expiry, pause, mute, resume reject cached coordinates PASS
+
+Test Case 'AudioDeliveryTests.testFailedReadCannotRestoreExpiredOrPausedCoordinates' passed (0.006 seconds)
+
+Test Case 'AudioDeliveryTests.testOriginalCoastDeadlineExpiresInsidePCMWithoutPublisher' started at 2026-12-21 01:45:09.526
+
+[HE-002-R2 Swift] original 600 ms retention deadline enforced inside PCM block with watchdog/publication stalled PASS
+
+Test Case 'AudioDeliveryTests.testOriginalCoastDeadlineExpiresInsidePCMWithoutPublisher' passed (0.002 seconds)
+
+Test Case 'AudioDeliveryTests.testWarningAndInvalidDeadlinesFailClosed' started at 2026-12-21 01:45:09.528
+
+Test Case 'AudioDeliveryTests.testWarningAndInvalidDeadlinesFailClosed' passed (0.002 seconds)
+
+Test Suite 'AudioDeliveryTests' passed at 2026-12-21 01:45:09.530
+
+	 Executed 8 tests, with 0 failures (0 unexpected) in 2.494 (2.494) seconds
+
+Test Suite 'AuditorySafetyTests' started at 2026-12-21 01:45:09.531
+
+Test Case 'AuditorySafetyTests.test512RandomizedOrderBoundaryAndTies' started at 2026-12-21 01:45:09.531
+
+[HE-001 iOS] 512 seeded ordering, boundary, uncertainty, tie trials PASS
+
+Test Case 'AuditorySafetyTests.test512RandomizedOrderBoundaryAndTies' passed (0.174 seconds)
+
+Test Case 'AuditorySafetyTests.testConcurrentMailboxCoherence' started at 2026-12-21 01:45:09.704
+
+[HE-001 iOS] 20,000 concurrent publications/read attempts yielded coherent snapshots PASS
+
+Test Case 'AuditorySafetyTests.testConcurrentMailboxCoherence' passed (0.03 seconds)
+
+Test Case 'AuditorySafetyTests.testDecisionToPCMHostBenchmark' started at 2026-12-21 01:45:09.734
+
+[HE-001 iOS HOST] 60 synchronous publication-to-first-PCM-block trials, 44.1 kHz, 441 frames P50=0.572 ms P95=0.909 ms P99=1.374 ms
+
+Test Case 'AuditorySafetyTests.testDecisionToPCMHostBenchmark' passed (0.2 seconds)
+
+Test Case 'AuditorySafetyTests.testSharedFixtures' started at 2026-12-21 01:45:09.934
+
+[HE-001 iOS] Shared fixtures 6 sequences, 27 frames PASS
+
+Test Case 'AuditorySafetyTests.testSharedFixtures' passed (0.006 seconds)
+
+Test Case 'AuditorySafetyTests.testTrackIDsSurviveReorderingAndTTCAreIndependent' started at 2026-12-21 01:45:09.940
+
+[HE-001 iOS] Stable tracks, independent TTC, repeated timestamps PASS
+
+Test Case 'AuditorySafetyTests.testTrackIDsSurviveReorderingAndTTCAreIndependent' passed (0.004 seconds)
+
+Test Case 'AuditorySafetyTests.testTrackingAndDetectionToPCM' started at 2026-12-21 01:45:09.944
+
+[HE-001 iOS] Production detection → tracking → coordinator → PCM preemption/coast/expiry/fault PASS
+
+Test Case 'AuditorySafetyTests.testTrackingAndDetectionToPCM' passed (0.124 seconds)
+
+Test Suite 'AuditorySafetyTests' passed at 2026-12-21 01:45:10.068
+
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.537 (0.537) seconds
+
+Test Suite 'HazardAssessmentTests' started at 2026-12-21 01:45:10.068
+
+Test Case 'HazardAssessmentTests.testGeometryAndDetectorThroughHealthToPCM' started at 2026-12-21 01:45:10.068
+
+[HE007_EVIDENCE] {"calibration_trust":"UNVERIFIED","closing_status":"UNKNOWN","closing_time_s":null,"distance_cm":null,"evidence_status":"UNVERIFIED","filtered_closing_velocity_cm_s":null,"frame_timestamp_basis":"HEALTH_MONOTONIC","frame_timestamp_s":1,"geometric_collision_time_s":null,"geometry_applicability":"UNVERIFIED","hazard_type":"DROP_OFF","measurement_basis":"NONMETRIC_CUE","measurement_timestamp_basis":"CALLER_SUPPLIED_UNVERIFIED","measurement_timestamp_s":null,"motion_evidence_reason":"INSUFFICIENT_HISTORY","motion_status":"UNKNOWN","motion_uncertainty":"UNKNOWN","numerical_validity":"NONMETRIC","path_overlap":"UNKNOWN","physical_level":"WARNING","position_extent":{"image_bbox_xywh":[20,51,40,9],"pan":0},"raw_estimated_closing_velocity_cm_s":null,"reason_codes":["SPECIAL_DROP_OFF"],"relative_closing_velocity_cm_s":null,"track_id":-1,"uncertainty_provenance":"NOT_QUANTIFIED","visual_observability":"OBSERVABLE"}
+
+[HE007_EVIDENCE] {"calibration_trust":"UNVERIFIED","closing_status":"UNKNOWN","closing_time_s":null,"distance_cm":131.54149,"evidence_status":"UNVERIFIED","filtered_closing_velocity_cm_s":null,"frame_timestamp_basis":"HEALTH_MONOTONIC","frame_timestamp_s":1,"geometric_collision_time_s":null,"geometry_applicability":"UNVERIFIED","hazard_type":"OVERHEAD","measurement_basis":"METRIC_ESTIMATED_UNVERIFIED","measurement_timestamp_basis":"CALLER_SUPPLIED_UNVERIFIED","measurement_timestamp_s":null,"motion_evidence_reason":"INSUFFICIENT_HISTORY","motion_status":"UNKNOWN","motion_uncertainty":"UNKNOWN","numerical_validity":"VALID","path_overlap":"UNKNOWN","physical_level":"WARNING","position_extent":{"image_bbox_xywh":[20,0,40,9],"pan":0},"raw_estimated_closing_velocity_cm_s":null,"reason_codes":["SPECIAL_OVERHEAD"],"relative_closing_velocity_cm_s":null,"track_id":-2,"uncertainty_provenance":"NOT_QUANTIFIED","visual_observability":"OBSERVABLE"}
+
+[HE007_EVIDENCE] {"calibration_trust":"UNVERIFIED","closing_status":"UNKNOWN","closing_time_s":null,"distance_cm":null,"evidence_status":"UNVERIFIED","filtered_closing_velocity_cm_s":null,"frame_timestamp_basis":"HEALTH_MONOTONIC","frame_timestamp_s":1,"geometric_collision_time_s":null,"geometry_applicability":"UNVERIFIED","hazard_type":"SATURATION","measurement_basis":"NONMETRIC_CUE","measurement_timestamp_basis":"CALLER_SUPPLIED_UNVERIFIED","measurement_timestamp_s":null,"motion_evidence_reason":"INSUFFICIENT_HISTORY","motion_status":"UNKNOWN","motion_uncertainty":"UNKNOWN","numerical_validity":"NONMETRIC","path_overlap":"UNKNOWN","physical_level":"CRITICAL","position_extent":{"image_bbox_xywh":[20,15,40,30],"pan":0},"raw_estimated_closing_velocity_cm_s":null,"reason_codes":["SPECIAL_SATURATION"],"relative_closing_velocity_cm_s":null,"track_id":1,"uncertainty_provenance":"NOT_QUANTIFIED","visual_observability":"OBSERVABLE"}
+
+Test Case 'HazardAssessmentTests.testGeometryAndDetectorThroughHealthToPCM' passed (0.08 seconds)
+
+Test Case 'HazardAssessmentTests.testSharedMotionAndConfig' started at 2026-12-21 01:45:10.149
+
+Test Case 'HazardAssessmentTests.testSharedMotionAndConfig' passed (0.021 seconds)
+
+Test Case 'HazardAssessmentTests.testSharedPolicy' started at 2026-12-21 01:45:10.170
+
+Test Case 'HazardAssessmentTests.testSharedPolicy' passed (0.004 seconds)
+
+Test Suite 'HazardAssessmentTests' passed at 2026-12-21 01:45:10.175
+
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.106 (0.106) seconds
+
+Test Suite 'InertialGeometryTests' started at 2026-12-21 01:45:10.175
+
+Test Case 'InertialGeometryTests.testAtomicCaptureAndMotionBudgets' started at 2026-12-21 01:45:10.175
+
+Test Case 'InertialGeometryTests.testAtomicCaptureAndMotionBudgets' passed (0.025 seconds)
+
+Test Case 'InertialGeometryTests.testConcurrentSnapshotsAndOneHundredEpochs' started at 2026-12-21 01:45:10.199
+
+Test Case 'InertialGeometryTests.testConcurrentSnapshotsAndOneHundredEpochs' passed (0.006 seconds)
+
+Test Case 'InertialGeometryTests.testLifecycleFaultsAndBoundedBuffer' started at 2026-12-21 01:45:10.205
+
+Test Case 'InertialGeometryTests.testLifecycleFaultsAndBoundedBuffer' passed (0.001 seconds)
+
+Test Case 'InertialGeometryTests.testSharedMathAndAlignment' started at 2026-12-21 01:45:10.206
+
+Test Case 'InertialGeometryTests.testSharedMathAndAlignment' passed (0.046 seconds)
+
+Test Suite 'InertialGeometryTests' passed at 2026-12-21 01:45:10.251
+
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.077 (0.077) seconds
+
+Test Suite 'SystemHealthTests' started at 2026-12-21 01:45:10.251
+
+Test Case 'SystemHealthTests.testAudioRecovery100CyclesAndNoDuplicateSession' started at 2026-12-21 01:45:10.251
+
+[HE-002-R1 Swift] 100 mock audio recovery cycles, peak one native session PASS
+
+Test Case 'SystemHealthTests.testAudioRecovery100CyclesAndNoDuplicateSession' passed (0.003 seconds)
+
+Test Case 'SystemHealthTests.testCriticalRetentionRecoveryThroughPCM' started at 2026-12-21 01:45:10.255
+
+[HE-002-R1 Swift] UNKNOWN recovery retained critical PCM, expiry emitted fault PASS
+
+Test Case 'SystemHealthTests.testCriticalRetentionRecoveryThroughPCM' passed (0.001 seconds)
+
+Test Case 'SystemHealthTests.testHE002SharedTraces' started at 2026-12-21 01:45:10.256
+
+[HE-002-R1 Swift] 11 shared HE-002 traces, 67 transitions PASS
+
+Test Case 'SystemHealthTests.testHE002SharedTraces' passed (0.008 seconds)
+
+Test Case 'SystemHealthTests.testHealthGateHostBenchmark' started at 2026-12-21 01:45:10.265
+
+[HE-002-R1 Swift HOST] health gate 1000 trials P50=10.700 us P95=27.200 us P99=105.500 us
+
+Test Case 'SystemHealthTests.testHealthGateHostBenchmark' passed (0.026 seconds)
+
+Test Case 'SystemHealthTests.testQualityAndUntrustedFallback' started at 2026-12-21 01:45:10.290
+
+Test Case 'SystemHealthTests.testQualityAndUntrustedFallback' passed (0.015 seconds)
+
+Test Suite 'SystemHealthTests' passed at 2026-12-21 01:45:10.306
+
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.054 (0.054) seconds
+
+Test Suite 'Debug-windows-x86_64.xctest' passed at 2026-12-21 01:45:10.306
+
+	 Executed 26 tests, with 0 failures (0 unexpected) in 3.267 (3.267) seconds
+
+Test Suite 'All tests' passed at 2026-12-21 01:45:10.306
+
+	 Executed 26 tests, with 0 failures (0 unexpected) in 3.267 (3.267) seconds
+
+◊ Test run started.
+
+→ Testing Library Version: 6.4.3 (ba0861fb203553c)
+
+→ Target Platform: x86_64-unknown-windows-msvc
+
+√ Test run with 0 tests in 0 suites passed after 0.001 seconds.
+

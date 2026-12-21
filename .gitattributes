@@ -49,5 +49,7 @@
 /tests/he008_scheduling_cases.json -text whitespace=cr-at-eol
 /reports/HE-008/** -text whitespace=cr-at-eol
 /reports/HE-008/logs/*.log -text -whitespace
+/reports/HE-008.md text eol=lf
+/summarize_audio_budget.py text eol=lf
 # The test-only A0 class slice retains its original separator at EOF.
 /android/app/src/test/java/com/horuseyes/app/budget/LegacyHE008Pcm.kt whitespace=-blank-at-eof

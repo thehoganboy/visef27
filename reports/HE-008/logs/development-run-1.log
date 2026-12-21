@@ -1,0 +1,16 @@
+sustained_verified_warning A0 critical_missed 0 warning_occupancy 7.486
+sustained_verified_warning A1 critical_missed 0 warning_occupancy 7.486
+sustained_verified_warning A2 critical_missed 0 warning_occupancy 6.655
+sustained_verified_warning A3 critical_missed 0 warning_occupancy 6.655
+warning_to_critical A0 critical_missed 0 warning_occupancy 4.157
+warning_to_critical A1 critical_missed 0 warning_occupancy 4.157
+warning_to_critical A2 critical_missed 0 warning_occupancy 4.157
+warning_to_critical A3 critical_missed 0 warning_occupancy 4.157
+alternating_priority A0 critical_missed 0 warning_occupancy 13.855
+alternating_priority A1 critical_missed 0 warning_occupancy 13.855
+alternating_priority A2 critical_missed 0 warning_occupancy 13.855
+alternating_priority A3 critical_missed 0 warning_occupancy 13.855
+earcon_controls A0 critical_missed 0 warning_occupancy 7.486
+earcon_controls A1 critical_missed 0 warning_occupancy 7.486
+earcon_controls A2 critical_missed 0 warning_occupancy 6.655
+earcon_controls A3 critical_missed 0 warning_occupancy 6.655
