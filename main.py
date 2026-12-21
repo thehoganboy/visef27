@@ -88,6 +88,8 @@ Ví dụ sử dụng:
         action="store_true",
         help="Vô hiệu hóa âm thanh (chỉ kiểm thử thuật toán thị giác và HUD).",
     )
+    parser.add_argument('--research-adaptive-audio',action='store_true',help='Research cadence; requires VERIFIED/current/nonclosing evidence; default OFF.')
+    parser.add_argument('--audio-scheduling-log',action='store_true',help='Structured telemetry on the UI owner, outside the audio callback.')
     return parser.parse_args()
 
 
@@ -195,12 +197,13 @@ def main():
     muted = False
     health = SystemHealth(audio_enabled=not args.no_audio)
     cam = ThreadedCamera(source=args.source, health=health)
-    audio = None if args.no_audio else SpatialAudioEngine(open_stream=False, health=health)
+    audio = None if args.no_audio else SpatialAudioEngine(open_stream=False, health=health,research_adaptive=args.research_adaptive_audio)
     inference = DesktopInference(cam, health, lambda: DepthEstimator(device=args.device), lambda: scale_factor)
     stopped = threading.Event()
     watchdog = threading.Thread(target=_watch_health, args=(health, stopped), name="HealthWatchdog", daemon=True)
     window = "HorusEyes 2.0 — Auditory Budget Collision Avoidance (ViSEF)"
     hud = TelemetryHUD()
+    last_schedule_frame = None
     previous_frame = None
     previous_torch = False
     fps = 0.0
@@ -215,6 +218,17 @@ def main():
         while True:
             snapshot = health.snapshot()
             result = inference.result
+            telemetry = audio.schedule_snapshot if audio is not None else None
+            if args.audio_scheduling_log and telemetry is not None and telemetry[0]!=last_schedule_frame:
+                import json
+                frames,counts,baseline,scheduled,reason,override,render_state=telemetry
+                last_schedule_frame=frames
+                print(json.dumps(dict(monotonic_timestamp_s=time.monotonic(),track_id=render_state.active_obstacle_id,
+                    selected_hazard=render_state.active_obstacle_id,physical_threat=render_state.physical_threat,
+                    evidence_status=render_state.evidence_state,baseline_interval_s=baseline,scheduled_interval_s=scheduled,
+                    occupancy=dict(zip(('warning','critical','fault','total'),(v/audio.cadence.window for v in counts))),
+                    scheduling_reason=reason,safety_override_reason=override,pcm_time_s=frames/config.AUDIO_SAMPLE_RATE,
+                    alert_onset_s=None,pcm_onset_s=None,onset_measurement='OFFLINE_PCM_ANALYSIS_ONLY'),allow_nan=False))
             if result is not None and snapshot.frame_key == result[0]:
                 _, frame, norm, obs, kin, lighting, captured_at = result
                 if previous_frame is not None and captured_at > previous_frame:

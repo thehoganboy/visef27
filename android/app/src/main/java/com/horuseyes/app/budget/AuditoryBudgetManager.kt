@@ -33,7 +33,10 @@ data class BudgetDecision(
 )
 
 /** Allocates one hazard stream by safety class, then by priority. */
-class AuditoryBudgetManager {
+class AuditoryBudgetManager(private val timeBased: Boolean = true) {
+    private var selectionTime: Double?=null
+    private var activeSince: Double?=null
+    private var pendingSince: Double?=null
     private data class Candidate(
         val obstacle: Obstacle,
         val distCm: Float,
@@ -65,6 +68,7 @@ class AuditoryBudgetManager {
     }
 
     private fun resetSwitch(activeId: Int? = null) {
+        activeSince=selectionTime;pendingSince=null
         currentActiveId = activeId
         activeHoldCounter = if (activeId == null) 0 else 1
         pendingSwitchId = null
@@ -98,11 +102,14 @@ class AuditoryBudgetManager {
         if (pendingSwitchId != top.obstacle.id) {
             pendingSwitchId = top.obstacle.id
             pendingSwitchCounter = 0
+            pendingSince=selectionTime
         }
         pendingSwitchCounter++
-        if (pendingSwitchCounter >= Config.SWITCH_CONFIRM_FRAMES ||
-            (activeHoldCounter >= Config.MIN_HOLD_FRAMES && pendingSwitchCounter >= 2)
-        ) {
+        val legacy=pendingSwitchCounter>=Config.SWITCH_CONFIRM_FRAMES || (activeHoldCounter>=Config.MIN_HOLD_FRAMES && pendingSwitchCounter>=2)
+        val elapsed=selectionTime?.let { now -> pendingSince?.let { now-it } } ?: -1.0
+        val held=selectionTime?.let { now -> activeSince?.let { now-it } } ?: -1.0
+        val timed=elapsed+1e-9>=Config.AUDIO_CONFIRM_SEC || (held+1e-9>=Config.AUDIO_HOLD_SEC && elapsed+1e-9>=Config.AUDIO_FAST_CONFIRM_SEC)
+        if (if(timeBased) timed else legacy) {
             resetSwitch(top.obstacle.id)
             return top
         }
@@ -131,6 +138,7 @@ class AuditoryBudgetManager {
         val previous = lastTimestamp
         if (timestamp != null && previous != null && timestamp <= previous) return lastDecision
 
+        selectionTime=timestamp
         val candidates = obstacles.filter(::isRealObstacle).map { candidate(it, kinRes) }
         val eligible = candidates.filter { it.threat == "WARNING" || it.threat == "CRITICAL" }
 

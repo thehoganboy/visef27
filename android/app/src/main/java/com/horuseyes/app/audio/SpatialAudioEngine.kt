@@ -28,7 +28,7 @@ internal interface PcmSink {
 }
 
 /** A single PCM writer. Check for replacement before every write, including partial writes. */
-internal class PcmScheduler(private val sink: PcmSink, private val random: Random = Random()) {
+internal class PcmScheduler(private val sink: PcmSink, private val random: Random = Random(), researchAdaptive: Boolean=Config.AUDIO_ADAPTIVE_RESEARCH) {
     private data class PlaybackKey(val id: Int = 0, val critical: Boolean = false, val fault: Boolean = false)
 
     companion object {
@@ -41,6 +41,7 @@ internal class PcmScheduler(private val sink: PcmSink, private val random: Rando
         private const val FAULT_GAP_FRAMES = Config.SAMPLE_RATE * 50 / 1000
     }
 
+    val cadence=WarningCadence(Config.SAMPLE_RATE,researchAdaptive)
     @Volatile var decision = BudgetDecision()
     @Volatile var muted = false
 
@@ -67,6 +68,7 @@ internal class PcmScheduler(private val sink: PcmSink, private val random: Rando
             position = 0
         }
         if (samplesWritten == pcm.size) {
+            if(key.id==0) cadence.interval(if(key.fault) (2*FAULT_FRAMES+FAULT_GAP_FRAMES).toDouble()/Config.SAMPLE_RATE else 0.0,0,false,false,key.fault,Float.NaN,Float.NaN)
             when {
                 key.fault -> renderFault()
                 key.id != 0 -> renderHazard(current, key.critical)
@@ -76,7 +78,13 @@ internal class PcmScheduler(private val sink: PcmSink, private val random: Rando
         }
 
         val written = sink.write(pcm, samplesWritten, pcm.size - samplesWritten)
-        if (written > 0) samplesWritten += written
+        if (written > 0) {
+            check(written<=pcm.size-samplesWritten)
+            for(i in samplesWritten until samplesWritten+written) if(i%2==1) {
+                cadence.observe(pcm[i-1]/32767.0,pcm[i]/32767.0,if(key.fault) 4 else if(key.critical) 2 else if(key.id!=0) 1 else 0)
+            }
+            samplesWritten += written
+        }
         return written
     }
 
@@ -91,7 +99,8 @@ internal class PcmScheduler(private val sink: PcmSink, private val random: Rando
         } else {
             Config.BEEP_MAX - (Config.BEEP_MAX - 0.35f) * (proximity / 0.70f)
         }
-        val intervalFrames = (Config.SAMPLE_RATE * interval).toInt()
+        val scheduled=cadence.interval(interval.toDouble(),decision.activeObstacleId,WarningCadence.eligible(decision),critical,false,decision.distCm,decision.ttc)
+        val intervalFrames = (Config.SAMPLE_RATE * scheduled.toFloat()).toInt()
         val freq = Config.BASE_FREQ + (Config.CRITICAL_FREQ - Config.BASE_FREQ) * proximity
         val pan = (decision.pan.takeIf(Float::isFinite) ?: 0f).coerceIn(-1f, 1f)
         val shadow = 1.0 - abs(pan) * (1.0 - minShadow)

@@ -1,0 +1,143 @@
+import json
+import math
+from pathlib import Path
+import unittest
+import numpy as np
+from auditory_schedule import WarningCadence
+from auditory_budget import AuditoryBudgetManager,BudgetDecision
+from audio_synth import SpatialAudioEngine
+
+
+class SchedulingTests(unittest.TestCase):
+    def test_shared_hysteresis_fps_and_timestamp_rejection(self):
+        from test_pipeline import _he001_obstacle,_he001_detection,_he001_kinematics
+        for case in json.loads(Path('tests/he008_scheduling_cases.json').read_text())['hysteresis']:
+            budget=AuditoryBudgetManager()
+            for f in case['frames']:
+                b=_he001_obstacle(2,65,None)[0]
+                a=_he001_obstacle(1,45 if f['challenger'] else 75,1.01 if f['challenger'] else None)[0]
+                kin=_he001_kinematics([(b,math.inf),(a,1.01 if f['challenger'] else math.inf)],float(f['at']))
+                d=budget.coordinate(_he001_detection([a,b]),kin)
+                self.assertEqual(d.active_obstacle_id,f['expected'],(case['id'],f))
+                self.assertEqual(d.threat_level,'WARNING')
+
+    def test_shared_cadence_and_exact_pcm_window(self):
+        for c in json.loads(Path('tests/he008_scheduling_cases.json').read_text())['cadence']:
+            p=WarningCadence(1000,c['enabled'])
+            for s in c['steps']:
+                n=s['frames'];x=np.ones(n,dtype=np.float32)
+                p.record(x,x,x,x,s['category'])
+                interval=p.interval(s['base'],s['id'],s['eligible'],s['critical'],s['fault'],
+                    s['z'] if s['z'] is not None else math.nan,math.inf if s['ttc']=='INF' else s['ttc'])
+                self.assertAlmostEqual(interval,s['expected'])
+        p=WarningCadence(1000)
+        x=np.ones(1000,np.float32);z=np.zeros(5000,np.float32)
+        p.record(x,x,x,x,1);self.assertAlmostEqual(p.sums[0]/p.window,.2)
+        p.record(z,z,z,z,0);self.assertEqual(p.sums,[0,0,0,0])
+
+    @staticmethod
+    def warning(verified=True):
+        return BudgetDecision(is_active=True,threat_level='WARNING',active_obstacle_id=1,dist_cm=100,
+            proximity=.6,ttc=math.inf,volume_factor=1,cue_mode='SHARP_PING',evidence_state='CURRENT',
+            hazard_evidence=dict(hazard_type='OBSTACLE',calibration_trust='VERIFIED' if verified else 'UNVERIFIED',evidence_status='CURRENT',
+                motion_status='NONCLOSING',motion_uncertainty='VERIFIED_BOUNDED',uncertainty_provenance='STIPULATED_SYNTHETIC_REFERENCE_ONLY',numerical_validity='VALID',visual_observability='OBSERVABLE'))
+
+    def test_actual_renderer_occupancy_first_onset_and_critical_override(self):
+        from dataclasses import replace
+        normal=SpatialAudioEngine(open_stream=False,research_adaptive=False)
+        adaptive=SpatialAudioEngine(open_stream=False,research_adaptive=True)
+        d=self.warning();normal.update_state(d);adaptive.update_state(d)
+        a=np.zeros((441,2),np.float32);b=a.copy();counts=[0,0]
+        for block in range(700):
+            normal._audio_callback(a,441,None,None);adaptive._audio_callback(b,441,None,None)
+            if block==0: np.testing.assert_array_equal(a,b)
+            self.assertTrue(np.isfinite(b).all());self.assertLessEqual(float(np.max(np.abs(b))),1)
+            counts[0]+=np.count_nonzero(np.max(np.abs(a),axis=1)>1e-4)
+            counts[1]+=np.count_nonzero(np.max(np.abs(b),axis=1)>1e-4)
+        self.assertLess(counts[1],counts[0])
+        from depth_engine import DepthEstimator,inference_health_error
+        from motion_ttc import KinematicsEngine
+        from system_health import SystemHealth
+        image=np.random.default_rng(8008).integers(30,220,(120,160,3),dtype=np.uint8)
+        raw=np.full((120,160),1200,np.float32)
+        scene=DepthEstimator.__new__(DepthEstimator).detect_obstacle(np.zeros_like(raw),raw,frame_bgr=image)
+        self.assertIsNone(inference_health_error(scene))
+        kin=KinematicsEngine().compute(scene,7.0,1)
+        decision=AuditoryBudgetManager().coordinate(scene,kin)
+        health=SystemHealth(audio_enabled=False,clock=lambda:7.0)
+        health.camera_frame(1,7.0);self.assertTrue(health.finish(health.begin(1,7.0),decision))
+        adaptive.set_fault_mode("SYSTEM_FAULT")
+        adaptive.update_state(health.output())
+        adaptive._audio_callback(b,441,None,None)
+        self.assertGreater(float(np.max(np.abs(b))),.01)
+        # A fault pulse is also nonzero: inspect PCM spectrum to distinguish the
+        # selected saturated critical cue from the 440/330 Hz fault side channel.
+        spectrum=np.abs(np.fft.rfft(b[:,0]))**2
+        frequencies=np.fft.rfftfreq(len(b),1/44100)
+        self.assertGreater(float(spectrum[frequencies>800].sum()),2*float(spectrum[frequencies<700].sum()))
+        self.assertGreater(adaptive.cadence.cumulative[1],0)
+        self.assertEqual(adaptive.cadence.override,'CRITICAL')
+        self.assertEqual(adaptive.cadence.scheduled_interval,adaptive.cadence.baseline_interval)
+
+    def test_unverified_production_evidence_cannot_adapt(self):
+        engine=SpatialAudioEngine(open_stream=False,research_adaptive=True)
+        engine.update_state(self.warning(False));out=np.zeros((441,2),np.float32)
+        for _ in range(600): engine._audio_callback(out,441,None,None)
+        self.assertEqual(engine.cadence.reason,'BASELINE_UNVERIFIED_OR_DEGRADED')
+        self.assertEqual(engine.cadence.scheduled_interval,engine.cadence.baseline_interval)
+
+    def test_a0_bus_taps_and_disabled_cadence_preserve_exact_pcm(self):
+        from benchmark_audio_budget import load_base
+        from dataclasses import replace
+        plain=load_base('he008_plain_test','audio_synth.py').SpatialAudioEngine(open_stream=False)
+        tapped=load_base('he008_tapped_test','audio_synth.py',True).SpatialAudioEngine(open_stream=False)
+        modern=SpatialAudioEngine(open_stream=False,research_adaptive=False)
+        tapped._he008_bus_l=np.zeros(441,np.float32);tapped._he008_bus_r=np.zeros(441,np.float32)
+        a=np.zeros((441,2),np.float32);b=a.copy();c=a.copy()
+        for i in range(80):
+            d=replace(self.warning(),pan=.5 if i%2 else -.5,proximity=.1+(i%7)/10,
+                threat_level='CRITICAL' if 30<=i<50 else 'WARNING',sensor_fault=i>=60,
+                cue_mode='ACOUSTIC_BLUR' if i%3 else 'SHARP_PING')
+            for e in (plain,tapped,modern):
+                e.update_state(d)
+                if i==15: e.play_earcon('FLASH_ON')
+            plain._audio_callback(a,441,None,None);tapped._audio_callback(b,441,None,None);modern._audio_callback(c,441,None,None)
+            np.testing.assert_array_equal(a,b);np.testing.assert_array_equal(a,c)
+
+    def test_eligibility_rejects_deadband_unknown_special_and_fault(self):
+        from auditory_schedule import adaptive_eligible
+        from dataclasses import replace
+        d=self.warning();self.assertTrue(adaptive_eligible(d))
+        for field,value in [('calibration_trust','UNVERIFIED'),('motion_uncertainty','UNKNOWN'),('uncertainty_provenance','NOT_QUANTIFIED'),('motion_status','UNKNOWN'),
+                ('numerical_validity','NONMETRIC'),('visual_observability','DEGRADED'),
+                ('evidence_status','STALE'),('hazard_type','DROP_OFF'),('hazard_type','OVERHEAD'),('hazard_type','SATURATION')]:
+            e={**d.hazard_evidence,field:value,'filtered_closing_velocity_cm_s':0}
+            self.assertFalse(adaptive_eligible(replace(d,hazard_evidence=e)))
+        for invalid in (replace(d,is_active=False),replace(d,cue_mode='MUTED'),replace(d,cue_mode='ACOUSTIC_BLUR'),replace(d,evidence_state='STALE'),replace(d,sensor_fault=True)):
+            self.assertFalse(adaptive_eligible(invalid))
+
+    def test_randomized_order_churn_and_bad_health_timestamps_through_pcm(self):
+        from test_pipeline import _he001_obstacle,_he001_detection,_he001_kinematics
+        from system_health import SystemHealth
+        rng=np.random.default_rng(8008);clock=[0.0]
+        h=SystemHealth(audio_enabled=False,clock=lambda:clock[0]);budget=AuditoryBudgetManager()
+        audio=SpatialAudioEngine(open_stream=False,research_adaptive=True);out=np.zeros((441,2),np.float32)
+        previous=None;accepted=0;critical_onsets=0
+        for i in range(512):
+            clock[0]=1+i*.02
+            timestamp=clock[0] if i%7 else math.nan if i%14 else clock[0]-.1
+            pairs=[(_he001_obstacle(int(i*10+j+1),float(rng.choice([35,45,100])),float(rng.choice([.8,1.01,math.inf])),float(rng.uniform(-1,1)))[0],.8 if j==0 else math.inf) for j in range(3)]
+            rng.shuffle(pairs)
+            if h.camera_frame(i+1,timestamp):
+                ticket=h.begin(i+1,timestamp)
+                if ticket is not None:
+                    d=budget.coordinate(_he001_detection([o for o,_ in pairs]),_he001_kinematics(pairs,timestamp))
+                    if h.finish(ticket,d): accepted+=1
+            d=h.output();audio.update_state(d);audio._audio_callback(out,441,None,None)
+            key=(d.active_obstacle_id,d.threat_level,d.is_active)
+            if d.is_active and d.threat_level=='CRITICAL' and key!=previous:
+                self.assertGreater(float(np.max(np.abs(out))),.01)
+                self.assertEqual(audio.cadence.scheduled_interval,audio.cadence.baseline_interval)
+                critical_onsets+=1
+            self.assertTrue(np.isfinite(out).all());previous=key
+        self.assertGreater(accepted,400);self.assertGreater(critical_onsets,200)

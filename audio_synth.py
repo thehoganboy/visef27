@@ -43,6 +43,10 @@ class _AudioState:
     critical: bool = False
     active_obstacle_id: int = 0
     sensor_fault: bool = False
+    adaptive_eligible: bool = False
+    distance_cm: float = math.nan
+    physical_threat: str = "UNKNOWN"
+    evidence_state: str = "UNVERIFIED"
 
 
 def _safe_float(val, default=0.0):
@@ -60,7 +64,14 @@ class SpatialAudioEngine:
 
     BLOCK_FRAMES = min(config.AUDIO_BLOCKSIZE, config.AUDIO_SAMPLE_RATE // 100)
 
-    def __init__(self, *, open_stream=True, health=None, clock=time.monotonic):
+    def __init__(self, *, open_stream=True, health=None, clock=time.monotonic, research_adaptive=None):
+        from auditory_schedule import WarningCadence
+        self.cadence=WarningCadence(config.AUDIO_SAMPLE_RATE,config.AUDIO_ADAPTIVE_RESEARCH if research_adaptive is None else research_adaptive)
+        self._bus_l=np.zeros(4096,np.float32);self._bus_r=np.zeros(4096,np.float32)
+        self._render_category=0
+        self._render_state = None
+        self.schedule_snapshot = None
+        self._schedule_snapshot_at = config.AUDIO_SAMPLE_RATE
         self.has_hardware = False
         self.stream = None
         self.health = health
@@ -231,6 +242,8 @@ class SpatialAudioEngine:
             critical=decision.threat_level == "CRITICAL",
             active_obstacle_id=decision.active_obstacle_id,
             sensor_fault=decision.sensor_fault,
+            adaptive_eligible=__import__('auditory_schedule').adaptive_eligible(decision),
+            distance_cm=decision.dist_cm,physical_threat=decision.threat_level,evidence_state=decision.evidence_state,
         )
 
     def set_fault_mode(self, mode: str):
@@ -273,6 +286,18 @@ class SpatialAudioEngine:
         return self._state.active
 
     def _audio_callback(self, outdata: np.ndarray, frames: int, time_info, status):
+        for offset in range(0,frames,len(self._bus_l)):
+            n=min(len(self._bus_l),frames-offset)
+            self._bus_l[:n].fill(0);self._bus_r[:n].fill(0)
+            output=outdata[offset:offset+n]
+            self._render_pcm(output,n,time_info,status)
+            self.cadence.record(output[:,0],output[:,1],self._bus_l[:n],self._bus_r[:n],self._render_category)
+            if self.cadence.frames>=self._schedule_snapshot_at:
+                self.schedule_snapshot=(self.cadence.frames,tuple(self.cadence.sums),self.cadence.baseline_interval,
+                    self.cadence.scheduled_interval,self.cadence.reason,self.cadence.override,self._render_state)
+                self._schedule_snapshot_at=self.cadence.frames+config.AUDIO_SAMPLE_RATE
+
+    def _render_pcm(self, outdata: np.ndarray, frames: int, time_info, status):
         """
         Callback thời gian thực — PortAudio C thread.
         KHÔNG dùng threading.Lock (chống priority inversion).
@@ -292,9 +317,13 @@ class SpatialAudioEngine:
 
         # Atomic state read (GIL-safe, no lock needed)
         state = self._state
+        self._render_state=state
         critical = state.active and state.critical
-        fault = state.fault_mode == "SYSTEM_FAULT" or (state.sensor_fault and not critical)
+        fault = (state.fault_mode == "SYSTEM_FAULT" or state.sensor_fault) and not critical
         hazard = state.active and not fault
+        self._render_category=4 if fault else 2 if critical else 1 if hazard else 0
+        scheduled_interval=self.cadence.interval((2*config.FAULT_TONE_DURATION+config.FAULT_TONE_GAP) if fault else self._beep_interval(state.proximity,state.ttc,critical) if hazard else 0.0,
+            state.active_obstacle_id if hazard else 0,state.adaptive_eligible,critical,fault,state.distance_cm,state.ttc)
         playback_key = (hazard, state.active_obstacle_id if hazard else 0, critical and hazard, fault)
         if playback_key != self._playback_key:
             self._playback_key = playback_key
@@ -345,6 +374,7 @@ class SpatialAudioEngine:
                     fault_signal[i] = 0.35 * env * math.sin(2.0 * math.pi * config.FAULT_TONE_FREQ_LO * pos2)
 
             # Phát fault tone ra cả 2 tai, cộng earcon
+            np.tanh(fault_signal*0.891,out=self._bus_l[:frames]);self._bus_r[:frames]=self._bus_l[:frames]
             combined = fault_signal + earcon_signal
             # Peak limiter
             combined = np.tanh(combined * 0.891)  # -1.0 dBFS ≈ 0.891 linear
@@ -371,7 +401,7 @@ class SpatialAudioEngine:
         ttc = _safe_float(state.ttc, float("inf"))
 
         # ── 1. Tính chu kỳ nhịp beep ──
-        beep_interval = self._beep_interval(t_prox, ttc, critical)
+        beep_interval = scheduled_interval
 
         # ── 2. Constant-Power Panning + ILD ──
         # Tại trung tâm (p=0): cả 2 tai = 1.0 (0dB) — vật ngay trước mặt nghe rõ nhất
@@ -508,6 +538,9 @@ class SpatialAudioEngine:
             self._lp_state_l = _safe_float(s, 0.0)
             ch_l = lp_l
 
+        bus_gain=10.0 ** (config.PEAK_LIMITER_THRESHOLD_DBFS/20.0)
+        np.divide(ch_l,bus_gain,out=self._bus_l[:frames]);np.tanh(self._bus_l[:frames],out=self._bus_l[:frames]);self._bus_l[:frames]*=bus_gain
+        np.divide(ch_r,bus_gain,out=self._bus_r[:frames]);np.tanh(self._bus_r[:frames],out=self._bus_r[:frames]);self._bus_r[:frames]*=bus_gain
         # ── 9. Cộng earcon overlay ──
         ch_l = ch_l + earcon_signal
         ch_r = ch_r + earcon_signal

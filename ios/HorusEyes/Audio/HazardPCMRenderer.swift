@@ -20,6 +20,8 @@ final class AudioDecisionMailbox: AudioSnapshotSource {
         value.proximity = decision.proximity.isFinite ? max(0,min(1,decision.proximity)) : 0
         value.ttc = decision.ttc >= 0 ? decision.ttc : .infinity
         value.volume = decision.volumeFactor.isFinite ? max(0,min(1,decision.volumeFactor)) : 1
+        value.distance_cm=decision.distCM
+        value.adaptive_eligible=WarningCadence.eligible(decision) ? 1:0
         value.obstacle_id = Int64(decision.activeObstacleID)
         value.active = decision.isActive && decision.cueMode != "MUTED" ? 1 : 0
         value.critical = decision.threatLevel == "CRITICAL" ? 1 : 0
@@ -42,6 +44,7 @@ final class AudioDecisionMailbox: AudioSnapshotSource {
 final class HazardPCMRenderer {
     let mailbox: AudioSnapshotSource
     let sampleRate: Float
+    let cadence: WarningCadence
     private let clock: () -> Double
     private var state = HEAudioSnapshot()
     private var priorID: Int64 = -1
@@ -54,7 +57,8 @@ final class HazardPCMRenderer {
     private var earconSequence: UInt64 = 0
 
     init(mailbox: AudioSnapshotSource, sampleRate: Float,
-         clock: @escaping () -> Double = { Double(DispatchTime.now().uptimeNanoseconds)/1e9 }) {
+         clock: @escaping () -> Double = { Double(DispatchTime.now().uptimeNanoseconds)/1e9 },researchAdaptive: Bool=Config.audioAdaptiveResearch) {
+        self.cadence=WarningCadence(rate:Double(sampleRate),enabled:researchAdaptive)
         self.mailbox = mailbox
         self.sampleRate = sampleRate
         self.clock = clock
@@ -111,6 +115,8 @@ final class HazardPCMRenderer {
             let urgency = max(ttcUrgency,max(0,min(1,(proximity-0.70)/0.30)))
             interval = 0.35 - (0.35-Config.beepIntervalMin) * urgency
         }
+        interval=Float(cadence.interval(fault ? Double(2*Config.faultToneDuration+Config.faultToneGap):state.active != 0 ? Double(interval):0,state.active != 0 && !fault ? state.obstacle_id:0,
+            state.adaptive_eligible != 0,critical,fault,state.distance_cm,state.ttc))
         let pan = state.pan
         let shadow = 1-abs(pan)*(1-pow(10,-Config.ildMaxAttenuationDB/20))
         let gainL = state.volume * (pan > 0 ? shadow : 1)
@@ -152,6 +158,8 @@ final class HazardPCMRenderer {
                 elapsed += dt
                 if elapsed >= interval { elapsed = 0 }
             }
+            let busLeft=tanh(l*0.891);let busRight=tanh(r*0.891)
+            let category: UInt8=fault ? 4:state.active != 0 ? (critical ? 2:1):0
             if earconFrequency > 0 && !critical {
                 if earconTime < Config.earconDuration {
                     let envelope = min(1,earconTime/0.008)*max(0,1-earconTime/Config.earconDuration)
@@ -162,6 +170,7 @@ final class HazardPCMRenderer {
             }
             left[i*stride] = tanh(l*0.891)
             right[i*stride] = tanh(r*0.891)
+            cadence.observe(left[i*stride],right[i*stride],category,busLeft,busRight)
         }
     }
 

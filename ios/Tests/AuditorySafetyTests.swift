@@ -265,4 +265,74 @@ final class AuditorySafetyTests: XCTestCase {
         print(String(format: "[HE-001 iOS HOST] 60 synchronous publication-to-first-PCM-block trials, 44.1 kHz, 441 frames P50=%.3f ms P95=%.3f ms P99=%.3f ms",
             samples[29],samples[56],samples[59]))
     }
+
+    func testHE008SharedSchedulingAndOccupancy() throws {
+        let path=URL(fileURLWithPath:#filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("tests/he008_scheduling_cases.json")
+        let doc=try JSONSerialization.jsonObject(with:Data(contentsOf:path)) as! [String:Any]
+        for c in doc["hysteresis"] as! [[String:Any]] {
+            let budget=AuditoryBudgetManager()
+            for f in c["frames"] as! [[String:Any]] {
+                let challenger=f["challenger"] as! Bool
+                let a=obstacle(1,challenger ? 45:75,proximity:0.8),b=obstacle(2,65,proximity:0.8)
+                var kin=KinematicsResult(frameTimestamp:(f["at"] as? NSNumber)?.doubleValue ?? Double(f["at"] as! String)!)
+                kin.obstacleTTCs=[1:challenger ? 1.01:Float.infinity,2:Float.infinity]
+                let d=budget.coordinate(obstacleResult:scene([a,b]),kinematicsResult:kin)
+                XCTAssertEqual(d.activeObstacleID,f["expected"] as! Int,c["id"] as! String)
+                XCTAssertEqual(d.threatLevel,"WARNING")
+            }
+        }
+        for c in doc["cadence"] as! [[String:Any]] {
+            let p=WarningCadence(rate:1000,enabled:c["enabled"] as! Bool)
+            for f in c["steps"] as! [[String:Any]] {
+                for _ in 0..<(f["frames"] as! Int) { p.observe(1,1,UInt8(f["category"] as! Int),1,1) }
+                let z=(f["z"] as? NSNumber)?.floatValue ?? Float.nan
+                let t=(f["ttc"] as? NSNumber)?.floatValue ?? Float.infinity
+                let interval=p.interval(f["base"] as! Double,Int64(f["id"] as! Int),f["eligible"] as! Bool,f["critical"] as! Bool,f["fault"] as! Bool,z,t)
+                XCTAssertEqual(interval,f["expected"] as! Double,accuracy:1e-9)
+            }
+        }
+    }
+
+    func testHE008ProductionPcmAdaptiveAndCriticalOverride() {
+        let ma=AudioDecisionMailbox(),mb=AudioDecisionMailbox()
+        let a=HazardPCMRenderer(mailbox:ma,sampleRate:44100,researchAdaptive:false)
+        let b=HazardPCMRenderer(mailbox:mb,sampleRate:44100,researchAdaptive:true)
+        var d=BudgetDecision();d.isActive=true;d.activeObstacleID=1;d.threatLevel="WARNING";d.distCM=100;d.proximity=0.6;d.ttc = .infinity
+        d.volumeFactor=1;d.cueMode="SHARP_PING";d.evidenceState="CURRENT"
+        d.hazardEvidence=["hazard_type":"OBSTACLE","calibration_trust":"VERIFIED","evidence_status":"CURRENT","motion_status":"NONCLOSING","motion_uncertainty":"VERIFIED_BOUNDED","uncertainty_provenance":"STIPULATED_SYNTHETIC_REFERENCE_ONLY","numerical_validity":"VALID","visual_observability":"OBSERVABLE"]
+        ma.publish(d);mb.publish(d)
+        let left=UnsafeMutablePointer<Float>.allocate(capacity:441),right=UnsafeMutablePointer<Float>.allocate(capacity:441)
+        defer { left.deallocate();right.deallocate() }
+        for _ in 0..<700 { a.render(left:left,right:right,frames:441);b.render(left:left,right:right,frames:441) }
+        XCTAssertLessThan(b.cadence.counts[0],a.cadence.counts[0])
+        let scene=DepthPostprocessor(gridW:64,gridH:48).evaluate(rawDisparity:Array(repeating:1200,count:64*48),w:640,h:480,meanLuma:100)
+        let motion=KinematicsEngine().compute(obstacleResult:scene,frameId:1,timestamp:7,aeSettleRemaining:0)
+        let selected=AuditoryBudgetManager().coordinate(obstacleResult:scene,kinematicsResult:motion)
+        let health=SystemHealth(audioEnabled:false,clock:{7})
+        XCTAssertTrue(health.cameraFrame(1,7));XCTAssertTrue(health.finish(health.begin(1,7)!,selected))
+        mb.publish(health.output())
+        b.render(left:left,right:right,frames:441)
+        XCTAssertGreaterThan((0..<441).map {abs(left[$0])}.max()!,0.01)
+        XCTAssertEqual(b.cadence.safetyOverride,"CRITICAL")
+        XCTAssertEqual(b.cadence.baselineInterval,b.cadence.scheduledInterval)
+    }
+
+    func testHE008DisabledCadenceMatchesA0Pcm() {
+        let mailbox=AudioDecisionMailbox()
+        // Each owner has its own phase registers but consumes identical coherent publications.
+        let modern=HazardPCMRenderer(mailbox:mailbox,sampleRate:44100,researchAdaptive:false)
+        let oldMailbox=LegacyHE008Mailbox(),baseline=LegacyHE008Pcm(mailbox:oldMailbox,sampleRate:44100)
+        let a=UnsafeMutablePointer<Float>.allocate(capacity:882),b=UnsafeMutablePointer<Float>.allocate(capacity:882)
+        defer {a.deallocate();b.deallocate()}
+        for i in 0..<80 {
+            var d=BudgetDecision();d.isActive=true;d.activeObstacleID=1;d.distCM=100;d.proximity=0.1+Float(i%7)/10
+            d.pan=i%2==0 ? -0.5:0.5;d.volumeFactor=1;d.threatLevel=(30..<50).contains(i) ? "CRITICAL":"WARNING"
+            d.cueMode=i%3==0 ? "SHARP_PING":"ACOUSTIC_BLUR";d.sensorFault=i>=60
+            mailbox.publish(d);oldMailbox.publish(d)
+            if i==15 {mailbox.earcon(3);oldMailbox.earcon(3)}
+            baseline.render(left:a,right:a.advanced(by:441),frames:441,at:Double(i)/100)
+            modern.render(left:b,right:b.advanced(by:441),frames:441,at:Double(i)/100)
+            for sample in 0..<882 {XCTAssertEqual(a[sample],b[sample],accuracy:1e-6)}
+        }
+    }
 }

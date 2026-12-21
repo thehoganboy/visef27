@@ -122,4 +122,13 @@ object Config {
     const val UNCERTAINTY_BLUR_THRESHOLD: Float = 0.48f // Kích hoạt Acoustic Blur khi u >= 0.48
     const val UNCERTAINTY_SHARP_THRESHOLD: Float = 0.38f // Quay về Sharp Ping khi u <= 0.38
     const val HYSTERESIS_DECAY: Float = 0.50f      // Giảm 50% âm lượng khi người dùng đang né tránh
+    const val AUDIO_HOLD_SEC = 5.0/30.0
+    const val AUDIO_CONFIRM_SEC = 2.0/30.0
+    const val AUDIO_FAST_CONFIRM_SEC = 1.0/30.0
+    const val AUDIO_ADAPTIVE_RESEARCH = false
+    const val AUDIO_OCCUPANCY_WINDOW_SEC = 5.0
+    const val AUDIO_WARNING_TARGET = 0.05
+    const val AUDIO_WARNING_MAX_INTERVAL_SEC = 2.0
+    const val AUDIO_STABLE_WARNING_SEC = 2.0
+    const val AUDIO_OCCUPANCY_THRESHOLD = 1e-4
 }

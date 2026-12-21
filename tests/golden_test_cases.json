@@ -174,7 +174,7 @@
         {"at": 0.0, "candidates": [[2, 65, null, -0.2, 0.8, 0.1], [1, 75, null, 0.1, 0.8, 0.1]], "expect": [2, "WARNING", "CURRENT"]},
         {"at": 0.1, "candidates": [[2, 65, null, -0.2, 0.8, 0.42], [1, 45, 1.01, 0.1, 0.8, 0.8]], "expect": [2, "WARNING", "CURRENT"]},
         {"at": 0.1, "candidates": [[2, 65, null, -0.2, 0.8, 0.42], [1, 45, 1.01, 0.1, 0.8, 0.8]], "expect": [2, "WARNING", "CURRENT"]},
-        {"at": 0.2, "candidates": [[1, 45, 1.01, 0.1, 0.8, 0.8], [2, 65, null, -0.2, 0.8, 0.42]], "expect": [2, "WARNING", "CURRENT"]},
+        {"at": 0.2, "candidates": [[1, 45, 1.01, 0.1, 0.8, 0.8], [2, 65, null, -0.2, 0.8, 0.42]], "expect": [1, "WARNING", "CURRENT"]},
         {"at": 0.3, "candidates": [[1, 45, 1.01, 0.1, 0.8, 0.8], [2, 65, null, -0.2, 0.8, 0.42]], "expect": [1, "WARNING", "CURRENT"]}
       ]
     },

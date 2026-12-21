@@ -24,6 +24,8 @@ void he_mailbox_publish(HEAudioMailbox *box, HEAudioSnapshot value) {
     HEAudioSnapshot prior = box->value;
     if (value.pan == prior.pan && value.proximity == prior.proximity &&
         value.ttc == prior.ttc && value.volume == prior.volume &&
+        (value.distance_cm == prior.distance_cm || (isnan(value.distance_cm) && isnan(prior.distance_cm))) &&
+        value.adaptive_eligible == prior.adaptive_eligible &&
         value.expires_at == prior.expires_at && value.obstacle_id == prior.obstacle_id &&
         value.active == prior.active && value.critical == prior.critical &&
         value.fault == prior.fault && value.blur == prior.blur && value.silenced == prior.silenced) {

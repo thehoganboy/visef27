@@ -2,10 +2,10 @@
 #define HE_AUDIO_MAILBOX_H
 #include <stdint.h>
 typedef struct {
-    float pan, proximity, ttc, volume;
+    float pan, proximity, ttc, volume, distance_cm;
     double expires_at;
     int64_t obstacle_id;
-    int32_t active, critical, fault, blur, silenced;
+    int32_t active, critical, fault, blur, silenced, adaptive_eligible;
     uint64_t control_stamp;
     uint64_t earcon_sequence;
     int32_t earcon_type;

@@ -170,3 +170,14 @@ SECTOR_RIGHT_SPLIT = 0.66                # 66% -> 100%: Vùng Phải
 # ── Visualization ─────────────────────────────────────────────────────────────
 COLORMAP           = 4                   # cv2.COLORMAP_MAGMA
 FPS_SMOOTHING      = 0.9                 # EMA cho FPS
+
+# HE-008 scheduling durations: derive the exact 30 FPS legacy decision boundaries.
+AUDIO_HOLD_SEC = 5.0 / 30.0
+AUDIO_CONFIRM_SEC = 2.0 / 30.0
+AUDIO_FAST_CONFIRM_SEC = 1.0 / 30.0
+AUDIO_ADAPTIVE_RESEARCH = False
+AUDIO_OCCUPANCY_WINDOW_SEC = 5.0
+AUDIO_WARNING_TARGET = 0.05
+AUDIO_WARNING_MAX_INTERVAL_SEC = 2.0
+AUDIO_STABLE_WARNING_SEC = 2.0
+AUDIO_OCCUPANCY_THRESHOLD = 1e-4

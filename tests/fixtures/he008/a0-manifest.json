@@ -1,0 +1,7 @@
+{
+  "base": "4a6d8d8ab7458b47aa9c1d8e044c24a03ce06b01",
+  "files": {
+    "auditory_budget.py": "0b51908f99049f5bab55594664aeeac985dc770fe2516a3f98aa44db149428ac",
+    "audio_synth.py": "7cf6d3ef9b2ea8ba9e38198cc94c602bf4e8dd9a51d0c1b6b9160ac31d4b8f5b"
+  }
+}

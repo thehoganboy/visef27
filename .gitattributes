@@ -42,3 +42,10 @@
 /reports/HE-007-R2/logs/*.log -text -whitespace
 /reports/HE-007-R2/verify.py text eol=lf
 /reports/HE-007-R2/diff.patch -text -whitespace
+
+# Exact A0 source fixtures and raw scheduling research evidence.
+/tests/fixtures/he008/** -text whitespace=cr-at-eol
+/tests/he008_replay_traces.json -text whitespace=cr-at-eol
+/tests/he008_scheduling_cases.json -text whitespace=cr-at-eol
+/reports/HE-008/** -text whitespace=cr-at-eol
+/reports/HE-008/logs/*.log -text -whitespace
