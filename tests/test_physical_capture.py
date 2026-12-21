@@ -27,6 +27,7 @@ class PhysicalCaptureTests(unittest.TestCase):
                 cm=np.full(bgr.shape[:2],50.)
                 return SimpleNamespace(depth_cm=cm,validity=np.ones(cm.shape,bool),measurement_basis='OPTICAL_AXIS_DEPTH',latency_ms={})
         result=evaluate(index,FIXTURE,Adapter())
+        json.dumps(result,allow_nan=False)
         self.assertEqual(result['summary']['valid'],4)
         self.assertEqual(result['summary']['mae_cm'],10)
         self.assertEqual(result['summary']['bias_cm'],10)
@@ -84,6 +85,9 @@ class PhysicalCaptureTests(unittest.TestCase):
             def infer(self,bgr):raise RuntimeError('injected unavailable')
         result=evaluate(index,FIXTURE,Invalid())
         self.assertEqual(result['summary']['coverage'],0);self.assertEqual(len(result['rows']),4)
+        partial=annotate(FIXTURE,json.loads((FIXTURE/'annotations.json').read_text())[:1])
+        self.assertEqual(len(partial['unavailable_records']),3)
+        self.assertEqual(evaluate(partial,FIXTURE,Invalid())['availability']['measurement_fraction'],.25)
 
 
 if __name__=='__main__':unittest.main()

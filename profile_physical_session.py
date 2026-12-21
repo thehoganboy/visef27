@@ -25,7 +25,7 @@ def profile(root):
         capture_drops=sum(s['status']=='DROPPED' for s in session['samples']),
         incomplete=sum(s['status'] in ('INCOMPLETE','REQUESTED','CANCELLED') for s in session['samples']),
         not_run=[k for k in ('preprocessing','model_inference_only','postprocessing','export') if k not in values],
-        note='Captured stage coverage only; samples selected by operator; arrival FPS excludes unobservable sensor drops. No physical device claim for synthetic/emulator.')
+        note='Captured stage coverage only; samples selected by operator; arrival FPS is over session first/last arrival span including any pauses; unobservable sensor drops are not inferred. No physical device claim for synthetic/emulator.')
 
 
 def main():

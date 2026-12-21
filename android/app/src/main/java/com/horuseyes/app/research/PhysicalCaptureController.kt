@@ -33,6 +33,8 @@ internal class PhysicalCaptureController(private val activity: Activity,private 
     private val exportExecutor=java.util.concurrent.Executors.newSingleThreadExecutor()
     init {
         val panel=LinearLayout(activity).apply {orientation=LinearLayout.VERTICAL;setPadding(10,4,10,4);setBackgroundColor(0xEE111827.toInt())}
+        status.setTextColor(android.graphics.Color.YELLOW);status.textSize=12f
+        listOf(scene,geometry,distance).forEach {it.setTextColor(android.graphics.Color.WHITE);it.setSingleLine(true);it.imeOptions=android.view.inputmethod.EditorInfo.IME_ACTION_DONE}
         listOf(status,scene,geometry,distance).forEach {panel.addView(it)}
         val buttons=LinearLayout(activity)
         buttons.addView(Button(activity).apply {text="CHỤP";setOnClickListener {
@@ -56,7 +58,8 @@ internal class PhysicalCaptureController(private val activity: Activity,private 
         }})
         panel.addView(buttons)
         store.onChange={refresh(if(store.error.isEmpty()) "READY" else "INCOMPLETE/WRITE_ERROR")}
-        activity.addContentView(panel,android.widget.FrameLayout.LayoutParams(360,android.view.ViewGroup.LayoutParams.WRAP_CONTENT,Gravity.END or Gravity.TOP))
+        val scroll=ScrollView(activity).apply {addView(panel)}
+        activity.addContentView(scroll,android.widget.FrameLayout.LayoutParams((300*activity.resources.displayMetrics.density).toInt(),android.view.ViewGroup.LayoutParams.MATCH_PARENT,Gravity.END or Gravity.TOP))
         refresh("READY · reference is not dense ground truth")
     }
     private fun refresh(message: String) {activity.runOnUiThread {status.text="HE009 ${store.id}\n${store.count()} mẫu · $message ${store.error}"}}

@@ -38,7 +38,7 @@ def metrics(rows):
         invalid_prediction_rate=1-len(good)/len(rows) if rows else None,
         mae_cm=float(np.mean(abs(e))) if len(e) else None,rmse_cm=float(np.sqrt(np.mean(e*e))) if len(e) else None,
         median_absolute_error_cm=float(np.median(abs(e))) if len(e) else None,bias_cm=float(np.mean(e)) if len(e) else None,
-        underestimation=sum(v<0 for v in e),overestimation=sum(v>0 for v in e),
+        underestimation=int(sum(v<0 for v in e)),overestimation=int(sum(v>0 for v in e)),
         near_as_far=sum(r['reference_cm']<=40 and r['prediction_cm']>40 for r in good),
         near_as_far_definition='reference <=40 cm, predicted >40 cm; descriptive, no safety threshold changed',
         gt_uncertainty_not_subtracted_from_prediction_error=True)
@@ -72,6 +72,11 @@ def evaluate(index,root,adapter):
     return dict(status='COMPLETED',data_kind=index['data_kind'],backend='DESKTOP_PYTHON_B0',calibration_status='UNVERIFIED',
         interpretation='ROI median vs measured scalar only; not native phone inference or dense accuracy',split_status=status,
         model_identity=adapter.identity,summary=metrics(rows),by_group=groups,rows=rows,latency_ms=latency,
+        availability=dict(capture_samples=index.get('capture_samples'),complete_captures=index.get('complete_captures'),
+            measured_samples=len({r.get('sample_id',r['image']) for r in index['records']}),
+            complete_capture_fraction=index.get('complete_captures',0)/index['capture_samples'] if index.get('capture_samples') else None,
+            measurement_fraction=len({r.get('sample_id',r['image']) for r in index['records']})/index['capture_samples'] if index.get('capture_samples') else None,
+            prediction_coverage_denominator='Measured ROI records only; capture/measurement failures reported separately, not detector/model misses'),
         unavailable_records=index.get('unavailable_records',[]),measurement_error='Reported independently as bound; no calibration fitting')
 
 
@@ -84,7 +89,8 @@ def main():
         adapter=ResearchAdapter('B0') # Existing manifest/checksum/input signature + frozen M0.
         report=evaluate(index,a.root,adapter);report['index_sha256']=digest(a.index)
     report['host']=dict(system=platform.platform(),python=platform.python_version())
-    with a.output.open('x',encoding='utf-8') as f:json.dump(report,f,indent=2,allow_nan=False)
+    encoded=json.dumps(report,indent=2,allow_nan=False)
+    with a.output.open('x',encoding='utf-8') as f:f.write(encoded+'\n')
     print(report['status'])
 
 

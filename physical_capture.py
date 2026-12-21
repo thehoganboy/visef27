@@ -83,11 +83,12 @@ def import_session(archive, output):
 
 def annotate(root, annotations):
     root=Path(root);session=validate_session(root);by={s['sample_id']:s for s in session['samples']}
-    records=[];unavailable=[]
+    records=[];unavailable=[];visited=set()
     for s in session['samples']:
-        if s['status']!='COMPLETE':unavailable.append(dict(sample_id=s['sample_id'],reason=s['status']))
+        if s['status']!='COMPLETE':unavailable.append(dict(sample_id=s['sample_id'],reason=s.get('error',s['status']),capture_status=s['status']))
     for a in annotations:
         s=by[a['sample_id']]
+        visited.add(s['sample_id'])
         if s['status']!='COMPLETE':raise ValueError('Cannot annotate incomplete sample')
         art={r['role']:r for r in s['artifacts']};e=json.loads(safe_path(root,art['evidence']['path']).read_text())
         if a.get('status')=='UNMEASURABLE':
@@ -103,7 +104,9 @@ def annotate(root, annotations):
             frame_id=s['frame_id'],generation_id=s['generation_id'],session_manifest_sha256=digest(root/'manifest.json'))
         records.append(record)
     kind='SYNTHETIC_PHYSICAL_ROI' if session['data_kind']=='SYNTHETIC_CAPTURE' else 'REAL_PHYSICAL_ROI' if session['device'].get('kind')=='PHYSICAL_PHONE' else 'EMULATOR_ROI'
-    index=dict(data_kind=kind,records=records,unavailable_records=unavailable,session_manifest='manifest.json')
+    unavailable.extend(dict(sample_id=s['sample_id'],reason='NOT_ANNOTATED') for s in session['samples'] if s['status']=='COMPLETE' and s['sample_id'] not in visited)
+    index=dict(data_kind=kind,records=records,unavailable_records=unavailable,session_manifest='manifest.json',
+        capture_samples=len(session['samples']),complete_captures=sum(s['status']=='COMPLETE' for s in session['samples']))
     from validate_near_capture import validate
     validate(index,root)
     return index
