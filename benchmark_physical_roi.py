@@ -53,7 +53,7 @@ def evaluate(index,root,adapter):
         try:
             pred=adapter.infer(cv2.imread(str(Path(root)/r['image'])))
             if pred.measurement_basis!='OPTICAL_AXIS_DEPTH':raise ValueError('Prediction measurement basis differs from optical Z')
-            x0,y0,x1,y1=r['roi'];roi=pred.depth_cm[y0:y1,x0:x1];valid=pred.validity[y0:y1,x0:x1]&np.isfinite(roi)&(roi>0)
+            x0,y0,x1,y1=map(int,r['roi']);roi=pred.depth_cm[y0:y1,x0:x1];valid=pred.validity[y0:y1,x0:x1]&np.isfinite(roi)&(roi>0)
             result['roi_pixel_coverage']=float(np.mean(valid));result['latency_ms']=pred.latency_ms
             if valid.any():
                 estimate=float(np.median(roi[valid]));error=estimate-r['reference_cm']
