@@ -56,11 +56,19 @@
 /reports/HE-008-R1/** -text whitespace=cr-at-eol
 /reports/HE-008-R1/logs/*.log -text -whitespace
 /tests/fixtures/he009/** -text whitespace=cr-at-eol
-/tests/he009_capture_cases.json text eol=lf
+/tests/he009_capture_cases.json -text whitespace=cr-at-eol
 /reports/HE-009/** -text whitespace=cr-at-eol
 /reports/HE-009/logs/*.log -text -whitespace
 /reports/HE-009.md text eol=lf
 /reports/HE-009-capture-guide-vi.md text eol=lf
 /pull_android_physical.py text eol=lf
+/physical_capture.py text eol=lf
+/annotate_physical_capture.py text eol=lf
+/benchmark_physical_roi.py text eol=lf
+/profile_physical_session.py text eol=lf
+/export_capture_imu.py text eol=lf
+/reproduce_physical_kit.py text eol=lf
+/models/physical-session.schema.json text eol=lf
+/models/near-capture.schema.json text eol=lf
 # The test-only A0 class slice retains its original separator at EOF.
 /android/app/src/test/java/com/horuseyes/app/budget/LegacyHE008Pcm.kt whitespace=-blank-at-eof
