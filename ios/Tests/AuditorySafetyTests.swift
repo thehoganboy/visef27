@@ -159,7 +159,10 @@ final class AuditorySafetyTests: XCTestCase {
         XCTAssertGreaterThan(output.1,output.0*4)
         XCTAssertGreaterThan(output.1,0.01)
         XCTAssertEqual(process([],0.7,2).activeObstacleID,selected.activeObstacleID)
-        XCTAssertEqual(process([],0.1,3).evidenceState,"CURRENT")
+        let rejected=process([],0.1,3)
+        XCTAssertEqual(rejected.evidenceState,"FAULT")
+        XCTAssertTrue(rejected.sensorFault)
+        XCTAssertEqual(rejected.activeObstacleID,selected.activeObstacleID)
         for (frame,at) in [(UInt64(3),0.3),(UInt64(4),0.6)] {
             let retained = process([],at,frame)
             XCTAssertEqual(retained.evidenceState,"STALE")
