@@ -1,0 +1,1 @@
+PASS: same 288 ablations and event metrics; occupancy within one-frame tolerance; all 96 Python PCM/bus hashes exactly match prior HE-008. Host timing is retained separately and not expected identical.

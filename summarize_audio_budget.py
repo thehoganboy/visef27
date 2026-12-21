@@ -28,10 +28,10 @@ def markers(path, marker):
                 candidates = []
                 for j in range(i+1, min(i+20, len(lines))):
                     tail = re.sub(r'^\d{4}-\d\d-\d\dT\S+ ', '', lines[j])
-                    if not re.match(r'^\d+[,}\]]', tail):
-                        continue
                     try:
-                        candidates.append((j, json.loads(prefix+tail)))
+                        joined=json.loads(prefix+tail)
+                        if isinstance(joined,dict) and {'case','variant','platform'} <= joined.keys():
+                            candidates.append((j,joined))
                     except json.JSONDecodeError:
                         pass
                 assert len(candidates) == 1, (path, i, 'ambiguous/missing continuation')

@@ -1,0 +1,155 @@
+==========================================================================================
+  HORUSEYES 2.0 — RED-TEAM END-TO-END VERIFICATION & ADVERSARIAL DIAGNOSTIC SUITE
+==========================================================================================
+
+[+] Đang khởi tạo các module hệ sinh thái...
+[*] Khởi tạo hoàn tất. Bắt đầu thực thi 12 Kịch bản Chẩn đoán Đối kháng.
+
+>>> Đang chạy [Scenario 01] Clear Corridor (>2.5m)...
+  [Output] is_active=False, cue_mode='MUTED', dist_cm=nancm, status='NO_OBSTACLE_DETECTED (Unverified Path)'
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 02] Lens Saturation (nonmetric CRITICAL)...
+  [Output] Raw 800: dist=nancm | Raw 1200: dist=nancm | beep=0.080s
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 03] Thin Obstacle Survival (2% Area)...
+  [Output] Detected Obstacles: 1 | Dist: 70.0cm | Mode: 'DANGER (<80cm)' | Active: True
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 04] Drop-Off & Overhead Hazard...
+  [Output 4A Overhead] Hazard Flag: True | Mode: 'OVERHEAD_HAZARD'
+  [Output 4B Drop-Off] Hazard Flag: True | Mode: 'DROP_OFF_HAZARD'
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 05] Specular White Wall Uncertainty...
+  [Output] Uncertainty: 0.50 | Cue Mode: 'ACOUSTIC_BLUR' | Priority Score: 2.39 | Dist: 48.0cm
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 06A] Stat Camera + Stat Obstacle...
+  [Output 6A] vz=0.0cm/s | ttc=inf | threat=WARNING
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 06B] Stat Camera + Approaching Obj...
+  [Output 6B] vz=100.0cm/s | ttc=0.85s | threat=CRITICAL
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 06C] Moving Camera + Stat Obstacle...
+  [Output 6C] v_rel=80.0cm/s | ttc=1.15s
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 06D] Rotating Camera + Stat Obstacle...
+  [Output 6D] vz=0.0cm/s | ttc=inf
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 07] CRITICAL Preemption (Hysteresis Bypass)...
+  [Output] Preemption Winner: #2 (Dist=30cm, TTC=0.60s)
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 08] Anti-Thrashing Stability...
+  [Output] Active ID History (12 frames): [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+  [Output] Cue Mode History (12 frames): ['SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING', 'SHARP_PING']
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 09] Sector P20 Narrow-Obstacle Rejection...
+  [Output] Sector Dists: Left=182.5cm, Right=59.3cm
+  [Output] Hazard Dir: 'CENTER', Safe Dir: 'NONE', Pan: -0.01
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 10] False Evasion Immunity...
+  [Output Frame 5] is_evading=False, volume_factor=1.00, dist=65.0cm
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 11] Zero-Lux Flash & AE Blanking...
+[AutoTorch] ĐÈN FLASH BẬT — Môi trường quá tối
+  [Output Bước 1] AutoTorch bật: torch_active=True, ae_settle=2
+  [Output Bước 2] AE Settle Freeze: Chặn thành công gai vận tốc giả!
+  [Output Bước 3] Chống nhấp nháy Strobe: Flash vẫn giữ ON thành công!
+  [Output Bước 4] 0-Lux Blind: Phát âm báo SYSTEM_FAULT thành công (max_amp=0.3021)
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 12] Camera Freeze Watchdog...
+  [Output] Camera Freeze Watchdog: Kích hoạt SYSTEM_FAULT chính xác (max_amp=0.3021)
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 13] Sensor Fault & Invalid Depth...
+  [Output 13A NaN] is_valid=False, mode='SENSOR_FAULT (50% Global Invalid Data)', dist=nan
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 14] Concentrated Corridor Invalidity...
+  [Output 14] is_valid=False, validity_state='DEGRADED', mode='VISUAL_EVIDENCE_DEGRADED (63% Center/Corridor Invalid)'
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 15] Phone Rotation vs Body Evasion & Coasting...
+  [Output Frame 5 Coasting] persistence=True, active=True, threat=WARNING
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 16] Stationary Close Obstacle at 30cm...
+  [Output 16] static_risk='CRITICAL', dynamic_risk='UNKNOWN', threat='CRITICAL', ttc=inf
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 17] Visual Observability Validation...
+  [Output 17] Observability: normal=OBSERVABLE, wall=OBSERVABLE, covered=UNOBSERVABLE, glare=UNOBSERVABLE
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 18] Monotonic Timestamp Hazard Coasting...
+  [Output 18 Coasting 0.2s] persistence=True, threat=CRITICAL, remaining=0.40s
+  [Output 18 Expired 0.75s] persistence=False, threat=UNKNOWN
+    --> KẾT QUẢ: [PASS]
+
+>>> Đang chạy [Scenario 19] Peripheral Corridor Candidate...
+  [Output 19 Peripheral] path_risk='CORRIDOR_CANDIDATE', threat='WARNING', evasion='COLLISION_RISK_UNRESOLVED', vol=1.0
+    --> KẾT QUẢ: [PASS]
+
+==========================================================================================
+  TỔNG KẾT 12 KỊCH BẢN CHẨN ĐOÁN ĐỐI KHÁNG (ADVERSARIAL SUITE SUMMARY)
+==========================================================================================
+  - [Scenario 01] Clear Corridor (>2.5m)                       : [PASS]
+  - [Scenario 02] Lens Saturation (nonmetric CRITICAL)         : [PASS]
+  - [Scenario 03] Thin Obstacle Survival (2% Area)             : [PASS]
+  - [Scenario 04] Drop-Off & Overhead Hazard                   : [PASS]
+  - [Scenario 05] Specular White Wall Uncertainty              : [PASS]
+  - [Scenario 06A] Stat Camera + Stat Obstacle                 : [PASS]
+  - [Scenario 06B] Stat Camera + Approaching Obj               : [PASS]
+  - [Scenario 06C] Moving Camera + Stat Obstacle               : [PASS]
+  - [Scenario 06D] Rotating Camera + Stat Obstacle             : [PASS]
+  - [Scenario 07] CRITICAL Preemption (Hysteresis Bypass)      : [PASS]
+  - [Scenario 08] Anti-Thrashing Stability                     : [PASS]
+  - [Scenario 09] Sector P20 Narrow-Obstacle Rejection         : [PASS]
+  - [Scenario 10] False Evasion Immunity                       : [PASS]
+  - [Scenario 11] Zero-Lux Flash & AE Blanking                 : [PASS]
+  - [Scenario 12] Camera Freeze Watchdog                       : [PASS]
+  - [Scenario 13] Sensor Fault & Invalid Depth                 : [PASS]
+  - [Scenario 14] Concentrated Corridor Invalidity             : [PASS]
+  - [Scenario 15] Phone Rotation vs Body Evasion & Coasting    : [PASS]
+  - [Scenario 16] Stationary Close Obstacle at 30cm            : [PASS]
+  - [Scenario 17] Visual Observability Validation              : [PASS]
+  - [Scenario 18] Monotonic Timestamp Hazard Coasting          : [PASS]
+  - [Scenario 19] Peripheral Corridor Candidate                : [PASS]
+==========================================================================================
+  ==> 100% (22/22) KỊCH BẢN ĐỀU VƯỢT QUA CHUẨN NGHIỆM THU VISEF!
+==========================================================================================
+
+=== [GIAI ĐOẠN 4] Stress Test 500 Chu Kỳ, Rò Rỉ RAM & Profiling Độ Trễ ===
+[*] Đang thực thi 500 chu kỳ stress test qua toàn bộ pipeline...
+
+==========================================================================================
+  BẢNG TỔNG KẾT HIỆU NĂNG 500 CHU KỲ (STRESS TEST & LATENCY PROFILING)
+==========================================================================================
+  TẦNG XỬ LÝ (PIPELINE STAGE)              | MEAN (ms)  | P50 (ms)   | P95 (ms)   | P99 (ms)  
+------------------------------------------------------------------------------------------
+  1. T_depth: Spatial Obstacle & Spline    |    36.36 ms |    35.10 ms |    43.40 ms |    60.32 ms
+  2. T_motion: Centroid Tracker & v_z Fit  |     0.57 ms |     0.55 ms |     0.79 ms |     1.20 ms
+  3. T_budget: Hysteresis Lock-in          |     0.08 ms |     0.08 ms |     0.10 ms |     0.14 ms
+  4. T_audio: Thread-safe Audio State Swap |     0.05 ms |     0.05 ms |     0.06 ms |     0.11 ms
+  5. T_hud: Side-by-Side Canvas Render     |    10.38 ms |    10.15 ms |    12.66 ms |    17.11 ms
+==========================================================================================
+  TỔNG ĐỘ TRỄ ĐƯỜNG ỐNG BIÊN (Edge Latency) : Mean= 47.44ms | P50= 46.05ms | P95= 55.66ms | P99= 73.94ms
+  TỐC ĐỘ XỬ LÝ ĐƯỜNG ỐNG (Throughput)      :   21.1 FPS (CPU Single-Core Execution)
+==========================================================================================
+
+[*] Kiểm tra Rò rỉ Bộ nhớ (Memory Leak Check):
+  - Số lượng active tracks tại frame 50 : 1
+  - Số lượng active tracks tại frame 500: 1
+  -> Trạng thái Memory Leak: AN TOÀN TUYỆT ĐỐI (Dọn dẹp tracks hoàn hảo, len <= 10)!
+

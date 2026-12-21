@@ -1,0 +1,3746 @@
+[
+  {
+    "platform": "Python/Windows",
+    "case": "sustained_verified_warning",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "sustained_verified_warning",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "sustained_verified_warning",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "sustained_verified_warning",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "warning_to_critical",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "warning_to_critical",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "warning_to_critical",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "warning_to_critical",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "alternating_priority",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "alternating_priority",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "alternating_priority",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "alternating_priority",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "earcon_controls",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "earcon_controls",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "earcon_controls",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "earcon_controls",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "empty_corridor",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "empty_corridor",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "empty_corridor",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "empty_corridor",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "continuous_approach",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "continuous_approach",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "continuous_approach",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "continuous_approach",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "multiple_candidates",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "multiple_candidates",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "multiple_candidates",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "multiple_candidates",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "id_churn",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "id_churn",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "id_churn",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "id_churn",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "critical_inside_silence",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "critical_inside_silence",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "critical_inside_silence",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "critical_inside_silence",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "tracking_loss_reappearance",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "tracking_loss_reappearance",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "tracking_loss_reappearance",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "tracking_loss_reappearance",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "camera_fault_recovery",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "camera_fault_recovery",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "camera_fault_recovery",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "camera_fault_recovery",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "special_hazards",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "special_hazards",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "special_hazards",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "special_hazards",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "irregular_fps",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "irregular_fps",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "irregular_fps",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "irregular_fps",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "backpressure",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "backpressure",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "backpressure",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "backpressure",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "pause_mute_restart",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "pause_mute_restart",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "pause_mute_restart",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "pause_mute_restart",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "unknown_motion_degraded",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "unknown_motion_degraded",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "unknown_motion_degraded",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "unknown_motion_degraded",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "parameter_noise",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "parameter_noise",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "parameter_noise",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "parameter_noise",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "unverified_calibration",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "unverified_calibration",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "unverified_calibration",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "unverified_calibration",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "critical_interrupt_stress",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "critical_interrupt_stress",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "critical_interrupt_stress",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "critical_interrupt_stress",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "fps_5",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "fps_5",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "fps_5",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "fps_5",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "fps_10",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "fps_10",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "fps_10",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "fps_10",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "fps_15",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "fps_15",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "fps_15",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "fps_15",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "fps_30",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "fps_30",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "fps_30",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "fps_30",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "fps_60",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "fps_60",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "fps_60",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Python/Windows",
+    "case": "fps_60",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": true
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "sustained_verified_warning",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "sustained_verified_warning",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "sustained_verified_warning",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "sustained_verified_warning",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "warning_to_critical",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "warning_to_critical",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "warning_to_critical",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "warning_to_critical",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "alternating_priority",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "alternating_priority",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "alternating_priority",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "alternating_priority",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "earcon_controls",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "earcon_controls",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "earcon_controls",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "earcon_controls",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "empty_corridor",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "empty_corridor",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "empty_corridor",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "empty_corridor",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "continuous_approach",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "continuous_approach",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "continuous_approach",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "continuous_approach",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "multiple_candidates",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "multiple_candidates",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "multiple_candidates",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "multiple_candidates",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "id_churn",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "id_churn",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "id_churn",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "id_churn",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "critical_inside_silence",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "critical_inside_silence",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "critical_inside_silence",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "critical_inside_silence",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "tracking_loss_reappearance",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "tracking_loss_reappearance",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "tracking_loss_reappearance",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "tracking_loss_reappearance",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "camera_fault_recovery",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "camera_fault_recovery",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "camera_fault_recovery",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "camera_fault_recovery",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "special_hazards",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "special_hazards",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "special_hazards",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "special_hazards",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "irregular_fps",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "irregular_fps",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "irregular_fps",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "irregular_fps",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "backpressure",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "backpressure",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "backpressure",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "backpressure",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "pause_mute_restart",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "pause_mute_restart",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "pause_mute_restart",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "pause_mute_restart",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "unknown_motion_degraded",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "unknown_motion_degraded",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "unknown_motion_degraded",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "unknown_motion_degraded",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "parameter_noise",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "parameter_noise",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "parameter_noise",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "parameter_noise",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "unverified_calibration",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "unverified_calibration",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "unverified_calibration",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "unverified_calibration",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "critical_interrupt_stress",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "critical_interrupt_stress",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "critical_interrupt_stress",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "critical_interrupt_stress",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "fps_5",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "fps_5",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "fps_5",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "fps_5",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "fps_10",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "fps_10",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "fps_10",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "fps_10",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "fps_15",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "fps_15",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "fps_15",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "fps_15",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "fps_30",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "fps_30",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "fps_30",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "fps_30",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "fps_60",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "fps_60",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "fps_60",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Kotlin/JVM Ubuntu CI",
+    "case": "fps_60",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "sustained_verified_warning",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "sustained_verified_warning",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "sustained_verified_warning",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "sustained_verified_warning",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "warning_to_critical",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "warning_to_critical",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "warning_to_critical",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "warning_to_critical",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "alternating_priority",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "alternating_priority",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "alternating_priority",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "alternating_priority",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "earcon_controls",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "earcon_controls",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "earcon_controls",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "earcon_controls",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "empty_corridor",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "empty_corridor",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "empty_corridor",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "empty_corridor",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "continuous_approach",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "continuous_approach",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "continuous_approach",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "continuous_approach",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "multiple_candidates",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "multiple_candidates",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "multiple_candidates",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "multiple_candidates",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "id_churn",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "id_churn",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "id_churn",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "id_churn",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "critical_inside_silence",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "critical_inside_silence",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "critical_inside_silence",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "critical_inside_silence",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "tracking_loss_reappearance",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "tracking_loss_reappearance",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "tracking_loss_reappearance",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "tracking_loss_reappearance",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "camera_fault_recovery",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "camera_fault_recovery",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "camera_fault_recovery",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "camera_fault_recovery",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0,
+      "critical": 0.0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "special_hazards",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "special_hazards",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "special_hazards",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "special_hazards",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "irregular_fps",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "irregular_fps",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "irregular_fps",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "irregular_fps",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "backpressure",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "backpressure",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "backpressure",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "backpressure",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "pause_mute_restart",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "pause_mute_restart",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "pause_mute_restart",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "pause_mute_restart",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "unknown_motion_degraded",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "unknown_motion_degraded",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "unknown_motion_degraded",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "unknown_motion_degraded",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0.0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "parameter_noise",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "parameter_noise",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "parameter_noise",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "parameter_noise",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "unverified_calibration",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "unverified_calibration",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "unverified_calibration",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "unverified_calibration",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "critical_interrupt_stress",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "critical_interrupt_stress",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "critical_interrupt_stress",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "critical_interrupt_stress",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0.0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "fps_5",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "fps_5",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "fps_5",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "fps_5",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "fps_10",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "fps_10",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "fps_10",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "fps_10",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "fps_15",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "fps_15",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "fps_15",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "fps_15",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "fps_30",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "fps_30",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "fps_30",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "fps_30",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "fps_60",
+    "variant": "A0",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "fps_60",
+    "variant": "A1",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "fps_60",
+    "variant": "A2",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  },
+  {
+    "platform": "Swift/macOS CI Release",
+    "case": "fps_60",
+    "variant": "A3",
+    "occupancy_delta_percentage_points": {
+      "warning": 0.0,
+      "critical": 0,
+      "fault": 0,
+      "total": 0.0
+    },
+    "event_metric_differences": {},
+    "python_pcm_identical": null
+  }
+]
