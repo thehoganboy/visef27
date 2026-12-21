@@ -21,6 +21,17 @@ class SchedulingTests(unittest.TestCase):
                 self.assertEqual(d.active_obstacle_id,f['expected'],(case['id'],f))
                 self.assertEqual(d.threat_level,'WARNING')
 
+    def test_shared_monotonic_freshness_and_frozen_current_proof(self):
+        from auditory_schedule import evidence_fresh
+        for c in json.loads(Path('tests/he008_scheduling_cases.json').read_text())['freshness']:
+            at=None if c['at'] is None else float(c['at'])
+            self.assertEqual(evidence_fresh(at,float(c['now'])),c['expected'])
+        clock=[0.0];audio=SpatialAudioEngine(open_stream=False,research_adaptive=True,clock=lambda:clock[0])
+        audio.update_state(self.warning());out=np.zeros((441,2),np.float32)
+        for i in range(400): clock[0]=i*.01;audio._audio_callback(out,441,None,None)
+        self.assertEqual(audio.cadence.scheduled_interval,audio.cadence.baseline_interval)
+        self.assertEqual(audio.cadence.reason,'BASELINE_UNVERIFIED_OR_DEGRADED')
+
     def test_shared_cadence_and_exact_pcm_window(self):
         for c in json.loads(Path('tests/he008_scheduling_cases.json').read_text())['cadence']:
             p=WarningCadence(1000,c['enabled'])
@@ -39,16 +50,20 @@ class SchedulingTests(unittest.TestCase):
     def warning(verified=True):
         return BudgetDecision(is_active=True,threat_level='WARNING',active_obstacle_id=1,dist_cm=100,
             proximity=.6,ttc=math.inf,volume_factor=1,cue_mode='SHARP_PING',evidence_state='CURRENT',
-            hazard_evidence=dict(hazard_type='OBSTACLE',calibration_trust='VERIFIED' if verified else 'UNVERIFIED',evidence_status='CURRENT',
+            hazard_evidence=dict(frame_timestamp_s=0.0,frame_timestamp_basis='HEALTH_MONOTONIC',hazard_type='OBSTACLE',calibration_trust='VERIFIED' if verified else 'UNVERIFIED',evidence_status='CURRENT',
                 motion_status='NONCLOSING',motion_uncertainty='VERIFIED_BOUNDED',uncertainty_provenance='STIPULATED_SYNTHETIC_REFERENCE_ONLY',numerical_validity='VALID',visual_observability='OBSERVABLE'))
 
     def test_actual_renderer_occupancy_first_onset_and_critical_override(self):
         from dataclasses import replace
-        normal=SpatialAudioEngine(open_stream=False,research_adaptive=False)
-        adaptive=SpatialAudioEngine(open_stream=False,research_adaptive=True)
+        clock=[0.0]
+        normal=SpatialAudioEngine(open_stream=False,research_adaptive=False,clock=lambda:clock[0])
+        adaptive=SpatialAudioEngine(open_stream=False,research_adaptive=True,clock=lambda:clock[0])
         d=self.warning();normal.update_state(d);adaptive.update_state(d)
         a=np.zeros((441,2),np.float32);b=a.copy();counts=[0,0]
         for block in range(700):
+            clock[0]=block*.01
+            fresh=replace(d,hazard_evidence={**d.hazard_evidence,"frame_timestamp_s":clock[0]})
+            normal.update_state(fresh);adaptive.update_state(fresh)
             normal._audio_callback(a,441,None,None);adaptive._audio_callback(b,441,None,None)
             if block==0: np.testing.assert_array_equal(a,b)
             self.assertTrue(np.isfinite(b).all());self.assertLessEqual(float(np.max(np.abs(b))),1)
@@ -62,6 +77,7 @@ class SchedulingTests(unittest.TestCase):
         raw=np.full((120,160),1200,np.float32)
         scene=DepthEstimator.__new__(DepthEstimator).detect_obstacle(np.zeros_like(raw),raw,frame_bgr=image)
         self.assertIsNone(inference_health_error(scene))
+        clock[0]=7.0
         kin=KinematicsEngine().compute(scene,7.0,1)
         decision=AuditoryBudgetManager().coordinate(scene,kin)
         health=SystemHealth(audio_enabled=False,clock=lambda:7.0)
@@ -108,7 +124,7 @@ class SchedulingTests(unittest.TestCase):
         from auditory_schedule import adaptive_eligible
         from dataclasses import replace
         d=self.warning();self.assertTrue(adaptive_eligible(d))
-        for field,value in [('calibration_trust','UNVERIFIED'),('motion_uncertainty','UNKNOWN'),('uncertainty_provenance','NOT_QUANTIFIED'),('motion_status','UNKNOWN'),
+        for field,value in [('calibration_trust','UNVERIFIED'),('frame_timestamp_basis','SOURCE_TIMESTAMP'),('motion_uncertainty','UNKNOWN'),('uncertainty_provenance','NOT_QUANTIFIED'),('motion_status','UNKNOWN'),
                 ('numerical_validity','NONMETRIC'),('visual_observability','DEGRADED'),
                 ('evidence_status','STALE'),('hazard_type','DROP_OFF'),('hazard_type','OVERHEAD'),('hazard_type','SATURATION')]:
             e={**d.hazard_evidence,field:value,'filtered_closing_velocity_cm_s':0}

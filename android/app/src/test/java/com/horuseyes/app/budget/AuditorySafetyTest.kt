@@ -287,6 +287,10 @@ class AuditorySafetyTest {
                 assertEquals("WARNING",result.threatLevel)
             }
         }
+        for(case in doc.getAsJsonArray("freshness")) {
+            val c=case.asJsonObject;val at=if(c["at"].isJsonNull) null else c["at"].asDouble
+            assertEquals(c["expected"].asBoolean,com.horuseyes.app.audio.WarningCadence.fresh(at,c["now"].asDouble))
+        }
         for(case in doc.getAsJsonArray("cadence")) {
             val policy=com.horuseyes.app.audio.WarningCadence(1000,case.asJsonObject["enabled"].asBoolean)
             for(step in case.asJsonObject.getAsJsonArray("steps")) {
@@ -307,12 +311,14 @@ class AuditorySafetyTest {
             }
             override fun discardQueuedPcm() {}
         }
-        val a=PcmScheduler(sink,java.util.Random(8008),false)
-        val b=PcmScheduler(sink,java.util.Random(8008),true)
+        var now=0.0
+        val a=PcmScheduler(sink,java.util.Random(8008),false,clock={now})
+        val b=PcmScheduler(sink,java.util.Random(8008),true,clock={now})
         val d=BudgetDecision(isActive=true,activeObstacleId=1,threatLevel="WARNING",distCm=100f,proximity=.6f,ttc=Float.POSITIVE_INFINITY,
-            volumeFactor=1f,cueMode="SHARP_PING",evidenceState="CURRENT",hazardEvidence=mapOf("hazard_type" to "OBSTACLE","calibration_trust" to "VERIFIED","evidence_status" to "CURRENT","motion_status" to "NONCLOSING","motion_uncertainty" to "VERIFIED_BOUNDED","uncertainty_provenance" to "STIPULATED_SYNTHETIC_REFERENCE_ONLY","numerical_validity" to "VALID","visual_observability" to "OBSERVABLE"))
+            volumeFactor=1f,cueMode="SHARP_PING",evidenceState="CURRENT",hazardEvidence=mapOf("frame_timestamp_s" to 0.0,"frame_timestamp_basis" to "HEALTH_MONOTONIC","hazard_type" to "OBSTACLE","calibration_trust" to "VERIFIED","evidence_status" to "CURRENT","motion_status" to "NONCLOSING","motion_uncertainty" to "VERIFIED_BOUNDED","uncertainty_provenance" to "STIPULATED_SYNTHETIC_REFERENCE_ONLY","numerical_validity" to "VALID","visual_observability" to "OBSERVABLE"))
         a.decision=d;b.decision=d
-        repeat(700) { a.writeNextBlock();b.writeNextBlock() }
+        repeat(700) { i -> now=i*.01;val fresh=d.copy(hazardEvidence=d.hazardEvidence+mapOf("frame_timestamp_s" to now));a.decision=fresh;b.decision=fresh;a.writeNextBlock();b.writeNextBlock() }
+        now=7.0
         assertTrue(b.cadence.counts[0]<a.cadence.counts[0])
         val scene=com.horuseyes.app.vision.DepthPostprocessor(80,60).interpret(FloatArray(80*60) {1200f})
         org.junit.Assert.assertNull(com.horuseyes.app.vision.VisualEvidence.error(scene))

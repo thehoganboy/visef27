@@ -4,10 +4,17 @@ import numpy as np
 import config
 
 
+def evidence_fresh(at,now):
+    return (not isinstance(at,bool) and isinstance(at,(int,float)) and isinstance(now,(int,float))
+        and math.isfinite(at) and math.isfinite(now) and at<=now<at+config.HEALTH_DEADLINE_SEC)
+
+
 def adaptive_eligible(decision):
     e=decision.hazard_evidence
+    at=e.get("frame_timestamp_s")
+    if not isinstance(at,(int,float)) or not math.isfinite(at): return False
     return (decision.is_active and decision.cue_mode=='SHARP_PING' and decision.threat_level=='WARNING' and decision.evidence_state=='CURRENT' and not decision.sensor_fault
-        and e.get('hazard_type')=='OBSTACLE' and e.get('calibration_trust')=='VERIFIED' and e.get('evidence_status')=='CURRENT'
+        and e.get('frame_timestamp_basis')=='HEALTH_MONOTONIC' and e.get('hazard_type')=='OBSTACLE' and e.get('calibration_trust')=='VERIFIED' and e.get('evidence_status')=='CURRENT'
         and e.get('motion_status')=='NONCLOSING' and e.get('motion_uncertainty')=='VERIFIED_BOUNDED'
         and e.get('uncertainty_provenance') not in (None,'','UNKNOWN','NOT_QUANTIFIED') and e.get('numerical_validity')=='VALID'
         and e.get('visual_observability')=='OBSERVABLE')

@@ -28,7 +28,7 @@ internal interface PcmSink {
 }
 
 /** A single PCM writer. Check for replacement before every write, including partial writes. */
-internal class PcmScheduler(private val sink: PcmSink, private val random: Random = Random(), researchAdaptive: Boolean=Config.AUDIO_ADAPTIVE_RESEARCH) {
+internal class PcmScheduler(private val sink: PcmSink, private val random: Random = Random(), researchAdaptive: Boolean=Config.AUDIO_ADAPTIVE_RESEARCH, private val clock: () -> Double={System.nanoTime()/1e9}) {
     private data class PlaybackKey(val id: Int = 0, val critical: Boolean = false, val fault: Boolean = false)
 
     companion object {
@@ -99,7 +99,7 @@ internal class PcmScheduler(private val sink: PcmSink, private val random: Rando
         } else {
             Config.BEEP_MAX - (Config.BEEP_MAX - 0.35f) * (proximity / 0.70f)
         }
-        val scheduled=cadence.interval(interval.toDouble(),decision.activeObstacleId,WarningCadence.eligible(decision),critical,false,decision.distCm,decision.ttc)
+        val scheduled=cadence.interval(interval.toDouble(),decision.activeObstacleId,WarningCadence.eligible(decision,clock()),critical,false,decision.distCm,decision.ttc)
         val intervalFrames = (Config.SAMPLE_RATE * scheduled.toFloat()).toInt()
         val freq = Config.BASE_FREQ + (Config.CRITICAL_FREQ - Config.BASE_FREQ) * proximity
         val pan = (decision.pan.takeIf(Float::isFinite) ?: 0f).coerceIn(-1f, 1f)

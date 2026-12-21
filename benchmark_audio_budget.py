@@ -82,7 +82,7 @@ def replay(case,variant,old_budget,old_audio,rows,output):
     clock=[0.0]
     health=SystemHealth(audio_enabled=False,clock=lambda:clock[0])
     budget=old_budget.AuditoryBudgetManager() if variant=='A0' else AuditoryBudgetManager(time_based=variant in ('A1','A3'))
-    audio=old_audio.SpatialAudioEngine(open_stream=False) if variant=='A0' else SpatialAudioEngine(open_stream=False,research_adaptive=variant in ('A2','A3'))
+    audio=old_audio.SpatialAudioEngine(open_stream=False) if variant=='A0' else SpatialAudioEngine(open_stream=False,research_adaptive=variant in ('A2','A3'),clock=lambda:clock[0])
     audio._he008_bus_l=np.zeros(block,np.float32);audio._he008_bus_r=np.zeros(block,np.float32)
     baseline_measure=WarningCadence(rate)
     pcm=np.zeros((size,2),np.float32);bus=np.zeros_like(pcm);categories=np.zeros(size,np.uint8);produced=np.zeros(size,np.bool_)
@@ -96,7 +96,7 @@ def replay(case,variant,old_budget,old_audio,rows,output):
         for at in case.get('restart',[]):
             if now>=at and at not in restarted:
                 restarted.add(at);generation=None;health.set_paused(True);health.set_paused(False)
-                audio=old_audio.SpatialAudioEngine(open_stream=False) if variant=='A0' else SpatialAudioEngine(open_stream=False,research_adaptive=variant in ('A2','A3'))
+                audio=old_audio.SpatialAudioEngine(open_stream=False) if variant=='A0' else SpatialAudioEngine(open_stream=False,research_adaptive=variant in ('A2','A3'),clock=lambda:clock[0])
                 audio._he008_bus_l=np.zeros(block,np.float32);audio._he008_bus_r=np.zeros(block,np.float32)
                 baseline_measure=WarningCadence(rate)
         accepted_at=None

@@ -26,6 +26,7 @@ except Exception:
     HAS_SOUNDDEVICE = False
 
 import config
+from auditory_schedule import evidence_fresh
 from auditory_budget import BudgetDecision
 
 
@@ -47,6 +48,7 @@ class _AudioState:
     distance_cm: float = math.nan
     physical_threat: str = "UNKNOWN"
     evidence_state: str = "UNVERIFIED"
+    warning_evidence_at: float = math.nan
 
 
 def _safe_float(val, default=0.0):
@@ -244,6 +246,7 @@ class SpatialAudioEngine:
             sensor_fault=decision.sensor_fault,
             adaptive_eligible=__import__('auditory_schedule').adaptive_eligible(decision),
             distance_cm=decision.dist_cm,physical_threat=decision.threat_level,evidence_state=decision.evidence_state,
+            warning_evidence_at=_safe_float(decision.hazard_evidence.get("frame_timestamp_s"),math.nan) if isinstance(decision.hazard_evidence.get("frame_timestamp_s"),(int,float,np.number)) else math.nan,
         )
 
     def set_fault_mode(self, mode: str):
@@ -294,7 +297,7 @@ class SpatialAudioEngine:
             self.cadence.record(output[:,0],output[:,1],self._bus_l[:n],self._bus_r[:n],self._render_category)
             if self.cadence.frames>=self._schedule_snapshot_at:
                 self.schedule_snapshot=(self.cadence.frames,tuple(self.cadence.sums),self.cadence.baseline_interval,
-                    self.cadence.scheduled_interval,self.cadence.reason,self.cadence.override,self._render_state)
+                    self.cadence.scheduled_interval,self.cadence.reason,self.cadence.override,self._render_state,self._render_monotonic)
                 self._schedule_snapshot_at=self.cadence.frames+config.AUDIO_SAMPLE_RATE
 
     def _render_pcm(self, outdata: np.ndarray, frames: int, time_info, status):
@@ -318,12 +321,13 @@ class SpatialAudioEngine:
         # Atomic state read (GIL-safe, no lock needed)
         state = self._state
         self._render_state=state
+        self._render_monotonic=self._clock()
         critical = state.active and state.critical
         fault = (state.fault_mode == "SYSTEM_FAULT" or state.sensor_fault) and not critical
         hazard = state.active and not fault
         self._render_category=4 if fault else 2 if critical else 1 if hazard else 0
         scheduled_interval=self.cadence.interval((2*config.FAULT_TONE_DURATION+config.FAULT_TONE_GAP) if fault else self._beep_interval(state.proximity,state.ttc,critical) if hazard else 0.0,
-            state.active_obstacle_id if hazard else 0,state.adaptive_eligible,critical,fault,state.distance_cm,state.ttc)
+            state.active_obstacle_id if hazard else 0,state.adaptive_eligible and evidence_fresh(state.warning_evidence_at,self._render_monotonic),critical,fault,state.distance_cm,state.ttc)
         playback_key = (hazard, state.active_obstacle_id if hazard else 0, critical and hazard, fault)
         if playback_key != self._playback_key:
             self._playback_key = playback_key

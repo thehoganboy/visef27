@@ -20,6 +20,7 @@ final class AudioDecisionMailbox: AudioSnapshotSource {
         value.proximity = decision.proximity.isFinite ? max(0,min(1,decision.proximity)) : 0
         value.ttc = decision.ttc >= 0 ? decision.ttc : .infinity
         value.volume = decision.volumeFactor.isFinite ? max(0,min(1,decision.volumeFactor)) : 1
+        value.warning_evidence_at=(decision.hazardEvidence["frame_timestamp_s"] as? Double) ?? .nan
         value.distance_cm=decision.distCM
         value.adaptive_eligible=WarningCadence.eligible(decision) ? 1:0
         value.obstacle_id = Int64(decision.activeObstacleID)
@@ -116,7 +117,7 @@ final class HazardPCMRenderer {
             interval = 0.35 - (0.35-Config.beepIntervalMin) * urgency
         }
         interval=Float(cadence.interval(fault ? Double(2*Config.faultToneDuration+Config.faultToneGap):state.active != 0 ? Double(interval):0,state.active != 0 && !fault ? state.obstacle_id:0,
-            state.adaptive_eligible != 0,critical,fault,state.distance_cm,state.ttc))
+            state.adaptive_eligible != 0 && WarningCadence.fresh(state.warning_evidence_at,now),critical,fault,state.distance_cm,state.ttc))
         let pan = state.pan
         let shadow = 1-abs(pan)*(1-pow(10,-Config.ildMaxAttenuationDB/20))
         let gainL = state.volume * (pan > 0 ? shadow : 1)

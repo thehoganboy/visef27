@@ -221,9 +221,9 @@ def main():
             telemetry = audio.schedule_snapshot if audio is not None else None
             if args.audio_scheduling_log and telemetry is not None and telemetry[0]!=last_schedule_frame:
                 import json
-                frames,counts,baseline,scheduled,reason,override,render_state=telemetry
+                frames,counts,baseline,scheduled,reason,override,render_state,render_monotonic=telemetry
                 last_schedule_frame=frames
-                print(json.dumps(dict(monotonic_timestamp_s=time.monotonic(),track_id=render_state.active_obstacle_id,
+                print(json.dumps(dict(monotonic_timestamp_s=render_monotonic,logged_at_monotonic_s=time.monotonic(),track_id=render_state.active_obstacle_id,
                     selected_hazard=render_state.active_obstacle_id,physical_threat=render_state.physical_threat,
                     evidence_status=render_state.evidence_state,baseline_interval_s=baseline,scheduled_interval_s=scheduled,
                     occupancy=dict(zip(('warning','critical','fault','total'),(v/audio.cadence.window for v in counts))),

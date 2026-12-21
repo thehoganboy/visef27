@@ -65,7 +65,7 @@ class HE008ReplayTest {
                     blockWrites+=n;return n
                 }
             }
-            var modern=PcmScheduler(sink,java.util.Random(8008),variant=="A2" || variant=="A3")
+            var modern=PcmScheduler(sink,java.util.Random(8008),variant=="A2" || variant=="A3",clock={now})
             var legacy=LegacyHE008Pcm(sink,java.util.Random(8008))
             val restarted=mutableSetOf<Double>()
             fun within(field: String): Boolean=c.getAsJsonArray(field)?.any {now>=it.asJsonArray[0].asDouble && now<it.asJsonArray[1].asDouble} ?: false
@@ -75,7 +75,7 @@ class HE008ReplayTest {
                 health.setPaused(within("pause"));health.setMuted(within("mute"))
                 for(at in c.getAsJsonArray("restart")) if(now>=at.asDouble && restarted.add(at.asDouble)) {
                     health.setPaused(true);health.setPaused(false);generation=null;baselineMeasure=WarningCadence(44100)
-                    modern=PcmScheduler(sink,java.util.Random(8008),variant=="A2" || variant=="A3");legacy=LegacyHE008Pcm(sink,java.util.Random(8008))
+                    modern=PcmScheduler(sink,java.util.Random(8008),variant=="A2" || variant=="A3",clock={now});legacy=LegacyHE008Pcm(sink,java.util.Random(8008))
                 }
                 while(index<frames.size() && frames[index].asJsonObject["at"].asDouble<=now+1e-9) {
                     val f=frames[index++].asJsonObject;key++

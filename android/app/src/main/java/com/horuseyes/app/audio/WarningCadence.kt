@@ -45,11 +45,14 @@ internal class WarningCadence(private val rate: Int, private val enabled: Boolea
         ring[cursor]=flags.toByte();cursor=(cursor+1)%ring.size;frames++
     }
     companion object {
-        fun eligible(d: BudgetDecision): Boolean {
+        fun fresh(at: Double?,now: Double): Boolean=at!=null && at.isFinite() && now.isFinite() && at<=now && now<at+Config.HEALTH_DEADLINE_SEC
+        fun eligible(d: BudgetDecision, now: Double?=null): Boolean {
             val e=d.hazardEvidence
+            val at=(e["frame_timestamp_s"] as? Number)?.toDouble() ?: return false
+            if(!at.isFinite() || (now!=null && !fresh(at,now))) return false
             val provenance=e["uncertainty_provenance"] as? String ?: return false
             return d.isActive && d.cueMode=="SHARP_PING" && d.threatLevel=="WARNING" && d.evidenceState=="CURRENT" && !d.sensorFault &&
-                e["hazard_type"]=="OBSTACLE" && e["calibration_trust"]=="VERIFIED" && e["evidence_status"]=="CURRENT" && e["motion_status"]=="NONCLOSING" && e["motion_uncertainty"]=="VERIFIED_BOUNDED" &&
+                e["frame_timestamp_basis"]=="HEALTH_MONOTONIC" && e["hazard_type"]=="OBSTACLE" && e["calibration_trust"]=="VERIFIED" && e["evidence_status"]=="CURRENT" && e["motion_status"]=="NONCLOSING" && e["motion_uncertainty"]=="VERIFIED_BOUNDED" &&
                 provenance.isNotEmpty() && provenance!="UNKNOWN" && provenance!="NOT_QUANTIFIED" &&
                 e["numerical_validity"]=="VALID" && e["visual_observability"]=="OBSERVABLE"
         }

@@ -281,6 +281,10 @@ final class AuditorySafetyTests: XCTestCase {
                 XCTAssertEqual(d.threatLevel,"WARNING")
             }
         }
+        for c in doc["freshness"] as! [[String:Any]] {
+            func value(_ v: Any) -> Double? { if v is NSNull {return nil};return (v as? NSNumber)?.doubleValue ?? Double(v as! String) }
+            XCTAssertEqual(WarningCadence.fresh(value(c["at"]!),value(c["now"]!)!),c["expected"] as! Bool)
+        }
         for c in doc["cadence"] as! [[String:Any]] {
             let p=WarningCadence(rate:1000,enabled:c["enabled"] as! Bool)
             for f in c["steps"] as! [[String:Any]] {
@@ -299,11 +303,11 @@ final class AuditorySafetyTests: XCTestCase {
         let b=HazardPCMRenderer(mailbox:mb,sampleRate:44100,researchAdaptive:true)
         var d=BudgetDecision();d.isActive=true;d.activeObstacleID=1;d.threatLevel="WARNING";d.distCM=100;d.proximity=0.6;d.ttc = .infinity
         d.volumeFactor=1;d.cueMode="SHARP_PING";d.evidenceState="CURRENT"
-        d.hazardEvidence=["hazard_type":"OBSTACLE","calibration_trust":"VERIFIED","evidence_status":"CURRENT","motion_status":"NONCLOSING","motion_uncertainty":"VERIFIED_BOUNDED","uncertainty_provenance":"STIPULATED_SYNTHETIC_REFERENCE_ONLY","numerical_validity":"VALID","visual_observability":"OBSERVABLE"]
+        d.hazardEvidence=["frame_timestamp_s":0.0,"frame_timestamp_basis":"HEALTH_MONOTONIC","hazard_type":"OBSTACLE","calibration_trust":"VERIFIED","evidence_status":"CURRENT","motion_status":"NONCLOSING","motion_uncertainty":"VERIFIED_BOUNDED","uncertainty_provenance":"STIPULATED_SYNTHETIC_REFERENCE_ONLY","numerical_validity":"VALID","visual_observability":"OBSERVABLE"]
         ma.publish(d);mb.publish(d)
         let left=UnsafeMutablePointer<Float>.allocate(capacity:441),right=UnsafeMutablePointer<Float>.allocate(capacity:441)
         defer { left.deallocate();right.deallocate() }
-        for _ in 0..<700 { a.render(left:left,right:right,frames:441);b.render(left:left,right:right,frames:441) }
+        for i in 0..<700 { let now=Double(i)/100;d.hazardEvidence["frame_timestamp_s"]=now;ma.publish(d);mb.publish(d);a.render(left:left,right:right,frames:441,at:now);b.render(left:left,right:right,frames:441,at:now) }
         XCTAssertLessThan(b.cadence.counts[0],a.cadence.counts[0])
         let scene=DepthPostprocessor(gridW:64,gridH:48).evaluate(rawDisparity:Array(repeating:1200,count:64*48),w:640,h:480,meanLuma:100)
         let motion=KinematicsEngine().compute(obstacleResult:scene,frameId:1,timestamp:7,aeSettleRemaining:0)
@@ -311,7 +315,7 @@ final class AuditorySafetyTests: XCTestCase {
         let health=SystemHealth(audioEnabled:false,clock:{7})
         XCTAssertTrue(health.cameraFrame(1,7));XCTAssertTrue(health.finish(health.begin(1,7)!,selected))
         mb.publish(health.output())
-        b.render(left:left,right:right,frames:441)
+        b.render(left:left,right:right,frames:441,at:7)
         XCTAssertGreaterThan((0..<441).map {abs(left[$0])}.max()!,0.01)
         XCTAssertEqual(b.cadence.safetyOverride,"CRITICAL")
         XCTAssertEqual(b.cadence.baselineInterval,b.cadence.scheduledInterval)

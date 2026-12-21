@@ -834,5 +834,47 @@
         }
       ]
     }
+  ],
+  "freshness": [
+    {
+      "at": 0,
+      "now": 0.1,
+      "expected": true
+    },
+    {
+      "at": 0,
+      "now": 0.499,
+      "expected": true
+    },
+    {
+      "at": 0,
+      "now": 0.5,
+      "expected": false
+    },
+    {
+      "at": 0.1,
+      "now": 0,
+      "expected": false
+    },
+    {
+      "at": null,
+      "now": 0,
+      "expected": false
+    },
+    {
+      "at": "NaN",
+      "now": 0,
+      "expected": false
+    },
+    {
+      "at": "Infinity",
+      "now": 0,
+      "expected": false
+    },
+    {
+      "at": 0,
+      "now": "NaN",
+      "expected": false
+    }
   ]
 }

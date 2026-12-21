@@ -47,11 +47,16 @@ final class WarningCadence {
     }
     // Render owner only, or after render has stopped. No concurrent UI inspection.
     func recentFlag(_ offsetFromEnd: Int) -> UInt8 { ring[(cursor-offsetFromEnd+ring.count)%ring.count] }
+    static func fresh(_ at: Double?,_ now: Double) -> Bool {
+        guard let at=at,at.isFinite,now.isFinite else {return false}
+        return at<=now && now<at+Config.healthDeadline
+    }
     static func eligible(_ d: BudgetDecision) -> Bool {
         let e=d.hazardEvidence
+        guard let at=e["frame_timestamp_s"] as? Double,at.isFinite else {return false}
         guard let provenance=e["uncertainty_provenance"] as? String else {return false}
         return d.isActive && d.cueMode == "SHARP_PING" && d.threatLevel=="WARNING" && d.evidenceState=="CURRENT" && !d.sensorFault &&
-            e["hazard_type"] as? String=="OBSTACLE" && e["calibration_trust"] as? String=="VERIFIED" && e["evidence_status"] as? String=="CURRENT" &&
+            e["frame_timestamp_basis"] as? String=="HEALTH_MONOTONIC" && e["hazard_type"] as? String=="OBSTACLE" && e["calibration_trust"] as? String=="VERIFIED" && e["evidence_status"] as? String=="CURRENT" &&
             e["motion_status"] as? String=="NONCLOSING" && e["motion_uncertainty"] as? String=="VERIFIED_BOUNDED" &&
             !provenance.isEmpty && provenance != "UNKNOWN" && provenance != "NOT_QUANTIFIED" && e["numerical_validity"] as? String=="VALID" && e["visual_observability"] as? String=="OBSERVABLE"
     }
