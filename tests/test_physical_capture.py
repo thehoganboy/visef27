@@ -33,6 +33,11 @@ class PhysicalCaptureTests(unittest.TestCase):
         self.assertEqual(result['summary']['bias_cm'],10)
         self.assertEqual(result['summary']['near_as_far'],4)
         self.assertEqual(result['split_status'],'SCENE_GEOMETRY_CONTENT_DISJOINT')
+        from export_capture_imu import packet_for
+        from replay_imu_geometry import replay
+        availability=replay(packet_for(FIXTURE,'synthetic-0'))
+        self.assertEqual(availability['geometry_coverage'],0)
+        self.assertNotIn('SAFE',availability['alignment']['status'])
         index['data_kind']='REAL_PHYSICAL_ROI'
         with self.assertRaises(ValueError):validate(index,FIXTURE)
 

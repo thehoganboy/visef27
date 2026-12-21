@@ -151,6 +151,9 @@ internal class ResearchImuManager(private val context: Context,captureOnce: Bool
             "world_reference" to "ANDROID_ENU_Z_UP","timestamp_uncertainty_s" to null,
             "imu_samples" to frozen.samples.map {s->mapOf("timestamp_s" to s.time,"quaternion_wxyz" to s.q.toList(),
                 "gravity_down_m_s2" to s.gravity.toList(),"angular_velocity_rad_s" to s.angular?.toList(),
+                "source" to s.source,"linear_acceleration_m_s2" to s.acceleration?.toList(),
+                "angular_velocity_timestamp_s" to s.angularTime,"linear_acceleration_timestamp_s" to s.accelerationTime,
+                "timestamp_uncertainty_s" to s.timingUncertainty,
                 "generation" to frozen.generation,"timebase" to s.timebase,"quality" to s.quality)})
     }
 }

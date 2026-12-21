@@ -73,6 +73,7 @@ internal class PhysicalCaptureController(private val activity: Activity,private 
         val metadata=mutableMapOf<String,Any?>("frame_id" to key,"generation_id" to r.epoch,
             "arrival_utc" to java.time.Instant.now().toString(),"capture_hint" to r.hint,
             "camera_timestamp_s" to image.imageInfo.timestamp/1e9,"camera_clock" to "CAMERAX_IMAGE_TIMESTAMP",
+            "camera_source_ns" to image.imageInfo.timestamp,
             "health_monotonic_s" to arrival,"arrival_elapsed_ns" to elapsed,
             "image" to mapOf("size" to listOf(bitmap.width,bitmap.height),"format" to "DELIVERED_RGBA_TO_LOSSLESS_PNG",
                 "rotation_degrees" to image.imageInfo.rotationDegrees,"crop_rect" to image.cropRect.let {listOf(it.left,it.top,it.right,it.bottom)},
