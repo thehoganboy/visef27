@@ -494,10 +494,14 @@ def test_he001_detection_to_pcm():
     left, right = pcm_at_next_block()
     assert right > 0.01 and right > left * 4, (left, right)
 
-    duplicate, repeated = process([], 0.7, 2)
-    assert duplicate is k2 and repeated is d2, "Duplicate frame ID advanced the scheduler decision"
-    duplicate, repeated = process([], 0.1, 3)
-    assert duplicate is k2 and repeated is d2, "Duplicate timestamp advanced the scheduler decision"
+    for at,frame in [(0.7,2),(0.1,3)]:
+        duplicate, repeated = process([],at,frame)
+        assert duplicate is k2, "Duplicate frame advanced kinematics"
+        assert repeated.sensor_fault and repeated.evidence_state == "FAULT"
+        assert (repeated.active_obstacle_id,repeated.pan,repeated.proximity,repeated.dist_cm,repeated.ttc) == (
+            d2.active_obstacle_id,d2.pan,d2.proximity,d2.dist_cm,d2.ttc), "Rejected frame changed the critical snapshot"
+        left,right=pcm_at_next_block()
+        assert right>.01 and right>left*4, "Rejected frame masked the retained critical PCM"
 
     for frame_id, at in [(3, 0.3), (4, 0.6)]:
         _, stale = process([], at, frame_id, fault=frame_id == 4)
