@@ -114,7 +114,7 @@ final class IMUManager: ObservableObject {
             "imu_generation":frozen.generation,"sample_generation":frozen.generation,"imu_alignment":frozen.alignment.status,
             "imu_status":state,"world_reference":"X_ARBITRARY_Z_UP","timestamp_uncertainty_s":NSNull(),
             "imu_samples":frozen.samples.map {s -> [String:Any] in ["timestamp_s":s.time,"quaternion_wxyz":s.q,
-                "gravity_down_m_s2":s.gravity,"angular_velocity_rad_s":s.angular ?? [],"timebase":s.timebase,
+                "gravity_down_m_s2":s.gravity,"angular_velocity_rad_s":s.angular as Any? ?? NSNull(),"timebase":s.timebase,
                 "source":s.source,"linear_acceleration_m_s2":s.acceleration as Any? ?? NSNull(),
                 "angular_velocity_timestamp_s":s.time,"linear_acceleration_timestamp_s":s.time,
                 "timestamp_uncertainty_s":s.timingUncertainty as Any? ?? NSNull(),
