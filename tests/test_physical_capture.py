@@ -16,6 +16,24 @@ FIXTURE=Path(__file__).parent/'fixtures/he009'
 
 
 class PhysicalCaptureTests(unittest.TestCase):
+    def test_available_depth_frame_and_dimensions(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)/'session';shutil.copytree(FIXTURE,root)
+            manifest=root/'manifest.json';s=json.loads(manifest.read_text());sample=s['samples'][0]
+            evidence=next(a for a in sample['artifacts'] if a['role']=='evidence');p=root/evidence['path'];e=json.loads(p.read_text());e['inference']['status']='AVAILABLE'
+            p.write_text(json.dumps(e));evidence.update(sha256=digest(p),bytes=p.stat().st_size)
+            raw=root/'synthetic-0/raw.json';body=dict(frame_id=1,generation_id=0,width=2,height=2,values=[1,2,3,4])
+            artifact=dict(role='raw_disparity',path='synthetic-0/raw.json',frame_id=1,generation_id=0)
+            sample['artifacts'].append(artifact)
+            def save():
+                raw.write_text(json.dumps(body));artifact.update(sha256=digest(raw),bytes=raw.stat().st_size);manifest.write_text(json.dumps(s))
+            save();validate_session(root)
+            body['frame_id']=2;save()
+            with self.assertRaises(ValueError):validate_session(root)
+            body.update(frame_id=1,width=0,height=0,values=[]);save()
+            with self.assertRaises(ValueError):validate_session(root)
+
     def test_shared_synthetic_session_annotation_metrics(self):
         session=validate_session(FIXTURE)
         self.assertEqual(session['data_kind'],'SYNTHETIC_CAPTURE')

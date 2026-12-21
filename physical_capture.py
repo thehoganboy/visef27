@@ -61,7 +61,8 @@ def validate_session(root):
             if 'raw_disparity' not in roles:raise ValueError('Inference claimed without raw output')
             raw=json.loads(safe_path(root,roles['raw_disparity']['path']).read_text())
             if (raw['frame_id'],raw['generation_id'])!=key[::-1]:raise ValueError('Depth frame mismatch')
-            if len(raw['values'])!=raw['width']*raw['height']:raise ValueError('Invalid raw dimensions')
+            if (not isinstance(raw['width'],int) or not isinstance(raw['height'],int) or raw['width']<=0 or raw['height']<=0
+                or len(raw['values'])!=raw['width']*raw['height']):raise ValueError('Invalid raw dimensions')
     return session
 
 
