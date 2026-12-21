@@ -1,0 +1,18 @@
+{
+  "status": "COMPLETED",
+  "data_kind": "SYNTHETIC_PHYSICAL_ROI",
+  "backend": "DESKTOP_PYTHON_B0",
+  "calibration_status": "UNVERIFIED",
+  "interpretation": "ROI median vs measured scalar only; not native phone inference or dense accuracy",
+  "split_status": "SCENE_GEOMETRY_CONTENT_DISJOINT",
+  "model_identity": "B0:0f6727bda50b289a803b8146cdf531dae409927600f017778d07828ba6f1f82d:792ad575b8342f05f482be675a2ab71a77780ca78b7bdde9946462cb0d8c5386:6c0bff7765926aa81b75e96d45ea4f743d9053895d8edf4b8a7813850a06c7b1",
+  "summary": {
+    "samples": 4,
+    "valid": 4,
+    "coverage": 1.0,
+    "invalid_prediction_rate": 0.0,
+    "mae_cm": 94.52019895297923,
+    "rmse_cm": 95.14414078501235,
+    "median_absolute_error_cm": 94.20149664033502,
+    "bias_cm": 94.52019895297923,
+    "underestimation": 

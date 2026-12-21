@@ -1,0 +1,10 @@
+test_connected_groups_and_invalid_predictions_retained (test_physical_capture.PhysicalCaptureTests.test_connected_groups_and_invalid_predictions_retained) ... ok
+test_corruption_cross_frame_and_interrupted_capture (test_physical_capture.PhysicalCaptureTests.test_corruption_cross_frame_and_interrupted_capture) ... ok
+test_import_no_overwrite_and_zip_escape (test_physical_capture.PhysicalCaptureTests.test_import_no_overwrite_and_zip_escape) ... ok
+test_invalid_roi_measurement_and_basis (test_physical_capture.PhysicalCaptureTests.test_invalid_roi_measurement_and_basis) ... ok
+test_shared_synthetic_session_annotation_metrics (test_physical_capture.PhysicalCaptureTests.test_shared_synthetic_session_annotation_metrics) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 2.627s
+
+OK

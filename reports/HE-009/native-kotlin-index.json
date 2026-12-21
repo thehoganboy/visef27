@@ -1,0 +1,41 @@
+{
+  "data_kind": "SYNTHETIC_PHYSICAL_ROI",
+  "records": [
+    {
+      "image": "54b1c779-3ba5-4f12-934d-35a3184aa794/rgb.png",
+      "sha256": "fff9f0965391deae1df0e15572edda1f4625fd3c88f181c42ca13510c3800d3b",
+      "scene_id": "synthetic-room-0",
+      "geometry_id": "synthetic-setup-0",
+      "object_id": "target",
+      "repetition_id": 0,
+      "timestamp": "SYNTHETIC_NO_PHYSICAL_ACQUISITION",
+      "device": {
+        "kind": "SYNTHETIC"
+      },
+      "lighting": "SYNTHETIC",
+      "reference_cm": 40,
+      "uncertainty_cm": 1,
+      "measurement_basis": "OPTICAL_AXIS_Z_ROI_REFERENCE",
+      "camera_reference": "SYNTHETIC_OPTICAL_CENTER",
+      "instrument": "SYNTHETIC_ORACLE_NOT_PHYSICAL",
+      "roi": [
+        10,
+        10,
+        30,
+        30
+      ],
+      "measured_pixel": [
+        20,
+        20
+      ],
+      "intrinsics": null,
+      "session_id": "428cc687-03d4-498d-bb6c-b458ef27e128",
+      "sample_id": "54b1c779-3ba5-4f12-934d-35a3184aa794",
+      "frame_id": 1,
+      "generation_id": 0,
+      "session_manifest_sha256": "a81db1533e6f20dbe641ae2fca2b4acac4960df3d1597529abf5bb03aea76555"
+    }
+  ],
+  "unavailable_records": [],
+  "session_manifest": "manifest.json"
+}

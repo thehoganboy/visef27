@@ -1,0 +1,74 @@
+[
+  {
+    "sample_id": "synthetic-0",
+    "roi": [
+      10,
+      10,
+      30,
+      30
+    ],
+    "measured_pixel": [
+      20,
+      20
+    ],
+    "reference_cm": 40,
+    "uncertainty_cm": 1,
+    "instrument": "SYNTHETIC_ORACLE_NOT_PHYSICAL",
+    "camera_reference": "SYNTHETIC_OPTICAL_CENTER",
+    "measurement_basis": "OPTICAL_AXIS_Z_ROI_REFERENCE"
+  },
+  {
+    "sample_id": "synthetic-1",
+    "roi": [
+      10,
+      10,
+      30,
+      30
+    ],
+    "measured_pixel": [
+      20,
+      20
+    ],
+    "reference_cm": 40,
+    "uncertainty_cm": 1,
+    "instrument": "SYNTHETIC_ORACLE_NOT_PHYSICAL",
+    "camera_reference": "SYNTHETIC_OPTICAL_CENTER",
+    "measurement_basis": "OPTICAL_AXIS_Z_ROI_REFERENCE"
+  },
+  {
+    "sample_id": "synthetic-2",
+    "roi": [
+      10,
+      10,
+      30,
+      30
+    ],
+    "measured_pixel": [
+      20,
+      20
+    ],
+    "reference_cm": 40,
+    "uncertainty_cm": 1,
+    "instrument": "SYNTHETIC_ORACLE_NOT_PHYSICAL",
+    "camera_reference": "SYNTHETIC_OPTICAL_CENTER",
+    "measurement_basis": "OPTICAL_AXIS_Z_ROI_REFERENCE"
+  },
+  {
+    "sample_id": "synthetic-3",
+    "roi": [
+      10,
+      10,
+      30,
+      30
+    ],
+    "measured_pixel": [
+      20,
+      20
+    ],
+    "reference_cm": 40,
+    "uncertainty_cm": 1,
+    "instrument": "SYNTHETIC_ORACLE_NOT_PHYSICAL",
+    "camera_reference": "SYNTHETIC_OPTICAL_CENTER",
+    "measurement_basis": "OPTICAL_AXIS_Z_ROI_REFERENCE"
+  }
+]
