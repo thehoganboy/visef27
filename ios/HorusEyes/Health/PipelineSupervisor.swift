@@ -9,6 +9,7 @@ struct PipelinePresentation {
 }
 
 final class PipelineSupervisor: ObservableObject {
+    let physical = PhysicalCaptureController()
     let health = SystemHealth()
     @Published var presentation: PipelinePresentation?
     private let watchQueue = DispatchQueue(label: "HorusEyes.HealthWatch")
@@ -30,12 +31,17 @@ final class PipelineSupervisor: ObservableObject {
         guard !started else { return }
         started = true
         researchIMU=imu
-        camera.setInertialObserver(enabled:imu.researchEnabled) { [weak imu] buffer,key,source,host,arrival,intrinsics in
+        camera.setInertialObserver(enabled:imu.researchEnabled) { [weak imu,weak self,weak camera] buffer,key,source,host,arrival,intrinsics in
             imu?.frame(buffer,key:key,source:source,host:host,arrival:arrival,intrinsics:intrinsics)
+            if let self=self,let imu=imu,let camera=camera,self.physical.enabled {
+                self.physical.frame(buffer,key:key,source:source,host:host,arrival:arrival,intrinsics:intrinsics,
+                    camera:camera.physicalMetadata(),imu:imu,depth:depth,owner:self.inferenceQueue)
+            }
         }
         lifecycleActive = true
-        health.setPaused(userPaused)
+        health.setPaused(userPaused || physical.enabled)
         camera.onFrameProcessed = { [weak self] pixelBuffer,key,settle,luma,at,measurementPTS in
+            if self?.physical.enabled == true {return}
             guard let self = self,
                   self.health.cameraFrame(key,at,visible: luma >= 6 && luma <= 250),
                   let ticket = self.health.begin(key,at) else { return }
@@ -70,7 +76,7 @@ final class PipelineSupervisor: ObservableObject {
             }
         }
         camera.onTorchToggled = { on in audio.playEarcon(type: on ? "FLASH_ON" : "FLASH_OFF") }
-        audio.start(health: health)
+        if !physical.enabled {audio.start(health: health)}
         camera.start()
         if !userPaused && lifecycleActive { imu.startMotionTracking() } else { imu.stopMotionTracking() }
         let timer = DispatchSource.makeTimerSource(queue: watchQueue)
@@ -102,18 +108,21 @@ final class PipelineSupervisor: ObservableObject {
 
     func setUserPaused(_ value: Bool) {
         userPaused = value
-        health.setPaused(value || !lifecycleActive)
+        physical.pause(value || !lifecycleActive)
+        health.setPaused(value || !lifecycleActive || physical.enabled)
         if value || !lifecycleActive { researchIMU?.stopMotionTracking() } else { researchIMU?.startMotionTracking() }
     }
     func setLifecycleActive(_ value: Bool) {
         lifecycleActive = value
-        health.setPaused(userPaused || !value)
+        physical.pause(userPaused || !value)
+        health.setPaused(userPaused || !value || physical.enabled)
         if userPaused || !value { researchIMU?.stopMotionTracking() } else { researchIMU?.startMotionTracking() }
     }
     func setMuted(_ value: Bool) { health.setMuted(value) }
 
     func stop(camera: CameraTorchManager, audio: SpatialAudioEngine, imu: IMUManager) {
         started = false
+        physical.pause(true)
         lifecycleActive = false
         health.setPaused(true)
         timer?.cancel()

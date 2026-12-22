@@ -215,6 +215,9 @@ struct ContentView: View {
                 togglePauseState()
             }
         }
+        .overlay(alignment:.topTrailing) {
+            if supervisor.physical.enabled {PhysicalCapturePanel(capture:supervisor.physical)}
+        }
         .onAppear {
             startPipeline()
         }

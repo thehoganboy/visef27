@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "session_id": "HE009-SYNTHETIC-ONLY",
+  "data_kind": "SYNTHETIC_CAPTURE",
+  "device": {
+    "kind": "SYNTHETIC"
+  },
+  "samples": [
+    {
+      "sample_id": "synthetic-0",
+      "status": "COMPLETE",
+      "frame_id": 1,
+      "generation_id": 0,
+      "artifacts": [
+        {
+          "role": "rgb",
+          "path": "synthetic-0/rgb.png",
+          "sha256": "fff9f0965391deae1df0e15572edda1f4625fd3c88f181c42ca13510c3800d3b",
+          "bytes": 315,
+          "frame_id": 1,
+          "generation_id": 0
+        },
+        {
+          "role": "evidence",
+          "path": "synthetic-0/evidence.json",
+          "sha256": "bc14ffaa26106d2f782a773808c7f90bb0181a20d34f78b4837c212274ebf06e",
+          "bytes": 862,
+          "frame_id": 1,
+          "generation_id": 0
+        }
+      ]
+    },
+    {
+      "sample_id": "synthetic-1",
+      "status": "COMPLETE",
+      "frame_id": 2,
+      "generation_id": 0,
+      "artifacts": [
+        {
+          "role": "rgb",
+          "path": "synthetic-1/rgb.png",
+          "sha256": "f640f94e23c39b0dc17623937ae9de502f4fb129f1a347513658383cf0a28e6e",
+          "bytes": 315,
+          "frame_id": 2,
+          "generation_id": 0
+        },
+        {
+          "role": "evidence",
+          "path": "synthetic-1/evidence.json",
+          "sha256": "bf848fe96565830a9afcf93b368b8c730451a8826b32224ac61ff1f77c0a0884",
+          "bytes": 862,
+          "frame_id": 2,
+          "generation_id": 0
+        }
+      ]
+    },
+    {
+      "sample_id": "synthetic-2",
+      "status": "COMPLETE",
+      "frame_id": 3,
+      "generation_id": 0,
+      "artifacts": [
+        {
+          "role": "rgb",
+          "path": "synthetic-2/rgb.png",
+          "sha256": "d04ae75134d0000a946499473ed4c78fbb42c0cd7df315b38f54fc5892def2d1",
+          "bytes": 315,
+          "frame_id": 3,
+          "generation_id": 0
+        },
+        {
+          "role": "evidence",
+          "path": "synthetic-2/evidence.json",
+          "sha256": "676430146ebfc6da30df2c84614fef5180eddead2738b15a9aab1e1128e42567",
+          "bytes": 862,
+          "frame_id": 3,
+          "generation_id": 0
+        }
+      ]
+    },
+    {
+      "sample_id": "synthetic-3",
+      "status": "COMPLETE",
+      "frame_id": 4,
+      "generation_id": 0,
+      "artifacts": [
+        {
+          "role": "rgb",
+          "path": "synthetic-3/rgb.png",
+          "sha256": "65292640ba5a4042495fe8dce41ecf4e19cd08d5ddde19e703067a523e2d069b",
+          "bytes": 315,
+          "frame_id": 4,
+          "generation_id": 0
+        },
+        {
+          "role": "evidence",
+          "path": "synthetic-3/evidence.json",
+          "sha256": "47bfa0c896c1bb0e9104b7f0d9acbdb1d37fc4f37c7488b20488cf0c1cdacd23",
+          "bytes": 862,
+          "frame_id": 4,
+          "generation_id": 0
+        }
+      ]
+    }
+  ]
+}

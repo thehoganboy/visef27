@@ -1,0 +1,297 @@
+{
+  "status": "COMPLETED",
+  "data_kind": "SYNTHETIC_PHYSICAL_ROI",
+  "backend": "DESKTOP_PYTHON_B0",
+  "calibration_status": "UNVERIFIED",
+  "interpretation": "ROI median vs measured scalar only; not native phone inference or dense accuracy",
+  "split_status": "SCENE_GEOMETRY_CONTENT_DISJOINT",
+  "model_identity": "B0:0f6727bda50b289a803b8146cdf531dae409927600f017778d07828ba6f1f82d:792ad575b8342f05f482be675a2ab71a77780ca78b7bdde9946462cb0d8c5386:6c0bff7765926aa81b75e96d45ea4f743d9053895d8edf4b8a7813850a06c7b1",
+  "summary": {
+    "samples": 4,
+    "valid": 4,
+    "coverage": 1.0,
+    "invalid_prediction_rate": 0.0,
+    "mae_cm": 94.52019895297923,
+    "rmse_cm": 95.14414078501235,
+    "median_absolute_error_cm": 94.20149664033502,
+    "bias_cm": 94.52019895297923,
+    "underestimation": 0,
+    "overestimation": 4,
+    "near_as_far": 4,
+    "near_as_far_definition": "reference <=40 cm, predicted >40 cm; descriptive, no safety threshold changed",
+    "gt_uncertainty_not_subtracted_from_prediction_error": true
+  },
+  "by_group": {
+    "scene": {
+      "synthetic-room-0": {
+        "samples": 3,
+        "valid": 3,
+        "coverage": 1.0,
+        "invalid_prediction_rate": 0.0,
+        "mae_cm": 99.23670905125675,
+        "rmse_cm": 99.58277247649383,
+        "median_absolute_error_cm": 99.41169184807259,
+        "bias_cm": 99.23670905125675,
+        "underestimation": 0,
+        "overestimation": 3,
+        "near_as_far": 3,
+        "near_as_far_definition": "reference <=40 cm, predicted >40 cm; descriptive, no safety threshold changed",
+        "gt_uncertainty_not_subtracted_from_prediction_error": true
+      },
+      "synthetic-room-1": {
+        "samples": 1,
+        "valid": 1,
+        "coverage": 1.0,
+        "invalid_prediction_rate": 0.0,
+        "mae_cm": 80.37066865814663,
+        "rmse_cm": 80.37066865814663,
+        "median_absolute_error_cm": 80.37066865814663,
+        "bias_cm": 80.37066865814663,
+        "underestimation": 0,
+        "overestimation": 1,
+        "near_as_far": 1,
+        "near_as_far_definition": "reference <=40 cm, predicted >40 cm; descriptive, no safety threshold changed",
+        "gt_uncertainty_not_subtracted_from_prediction_error": true
+      }
+    },
+    "object": {
+      "target": {
+        "samples": 4,
+        "valid": 4,
+        "coverage": 1.0,
+        "invalid_prediction_rate": 0.0,
+        "mae_cm": 94.52019895297923,
+        "rmse_cm": 95.14414078501235,
+        "median_absolute_error_cm": 94.20149664033502,
+        "bias_cm": 94.52019895297923,
+        "underestimation": 0,
+        "overestimation": 4,
+        "near_as_far": 4,
+        "near_as_far_definition": "reference <=40 cm, predicted >40 cm; descriptive, no safety threshold changed",
+        "gt_uncertainty_not_subtracted_from_prediction_error": true
+      }
+    },
+    "lighting": {
+      "SYNTHETIC": {
+        "samples": 4,
+        "valid": 4,
+        "coverage": 1.0,
+        "invalid_prediction_rate": 0.0,
+        "mae_cm": 94.52019895297923,
+        "rmse_cm": 95.14414078501235,
+        "median_absolute_error_cm": 94.20149664033502,
+        "bias_cm": 94.52019895297923,
+        "underestimation": 0,
+        "overestimation": 4,
+        "near_as_far": 4,
+        "near_as_far_definition": "reference <=40 cm, predicted >40 cm; descriptive, no safety threshold changed",
+        "gt_uncertainty_not_subtracted_from_prediction_error": true
+      }
+    },
+    "device": {
+      "{\"kind\": \"SYNTHETIC\"}": {
+        "samples": 4,
+        "valid": 4,
+        "coverage": 1.0,
+        "invalid_prediction_rate": 0.0,
+        "mae_cm": 94.52019895297923,
+        "rmse_cm": 95.14414078501235,
+        "median_absolute_error_cm": 94.20149664033502,
+        "bias_cm": 94.52019895297923,
+        "underestimation": 0,
+        "overestimation": 4,
+        "near_as_far": 4,
+        "near_as_far_definition": "reference <=40 cm, predicted >40 cm; descriptive, no safety threshold changed",
+        "gt_uncertainty_not_subtracted_from_prediction_error": true
+      }
+    },
+    "range_bin": {
+      "<=40": {
+        "samples": 4,
+        "valid": 4,
+        "coverage": 1.0,
+        "invalid_prediction_rate": 0.0,
+        "mae_cm": 94.52019895297923,
+        "rmse_cm": 95.14414078501235,
+        "median_absolute_error_cm": 94.20149664033502,
+        "bias_cm": 94.52019895297923,
+        "underestimation": 0,
+        "overestimation": 4,
+        "near_as_far": 4,
+        "near_as_far_definition": "reference <=40 cm, predicted >40 cm; descriptive, no safety threshold changed",
+        "gt_uncertainty_not_subtracted_from_prediction_error": true
+      }
+    },
+    "split": {
+      "CALIBRATION_RESERVED_NOT_FITTED": {
+        "samples": 3,
+        "valid": 3,
+        "coverage": 1.0,
+        "invalid_prediction_rate": 0.0,
+        "mae_cm": 99.23670905125675,
+        "rmse_cm": 99.58277247649383,
+        "median_absolute_error_cm": 99.41169184807259,
+        "bias_cm": 99.23670905125675,
+        "underestimation": 0,
+        "overestimation": 3,
+        "near_as_far": 3,
+        "near_as_far_definition": "reference <=40 cm, predicted >40 cm; descriptive, no safety threshold changed",
+        "gt_uncertainty_not_subtracted_from_prediction_error": true
+      },
+      "HELD_OUT": {
+        "samples": 1,
+        "valid": 1,
+        "coverage": 1.0,
+        "invalid_prediction_rate": 0.0,
+        "mae_cm": 80.37066865814663,
+        "rmse_cm": 80.37066865814663,
+        "median_absolute_error_cm": 80.37066865814663,
+        "bias_cm": 80.37066865814663,
+        "underestimation": 0,
+        "overestimation": 1,
+        "near_as_far": 1,
+        "near_as_far_definition": "reference <=40 cm, predicted >40 cm; descriptive, no safety threshold changed",
+        "gt_uncertainty_not_subtracted_from_prediction_error": true
+      }
+    }
+  },
+  "rows": [
+    {
+      "sample_id": "synthetic-0",
+      "image": "synthetic-0/rgb.png",
+      "scene": "synthetic-room-0",
+      "geometry": "synthetic-setup-0",
+      "object": "target",
+      "lighting": "SYNTHETIC",
+      "device": "{\"kind\": \"SYNTHETIC\"}",
+      "split": "CALIBRATION_RESERVED_NOT_FITTED",
+      "reference_cm": 40,
+      "measurement_bound_cm": 1,
+      "prediction_cm": 128.99130143259745,
+      "signed_error_cm": 88.99130143259745,
+      "roi_pixel_coverage": 1.0,
+      "latency_ms": {
+        "preprocess": 3.2383,
+        "inference": 108.8639,
+        "postprocess": 13.3241,
+        "total": 125.4263
+      },
+      "exceeds_measurement_bound": true,
+      "signed_error_interval_cm": [
+        87.99130143259745,
+        89.99130143259745
+      ],
+      "range_bin": "<=40"
+    },
+    {
+      "sample_id": "synthetic-1",
+      "image": "synthetic-1/rgb.png",
+      "scene": "synthetic-room-0",
+      "geometry": "synthetic-setup-0",
+      "object": "target",
+      "lighting": "SYNTHETIC",
+      "device": "{\"kind\": \"SYNTHETIC\"}",
+      "split": "CALIBRATION_RESERVED_NOT_FITTED",
+      "reference_cm": 40,
+      "measurement_bound_cm": 1,
+      "prediction_cm": 149.3071338731002,
+      "signed_error_cm": 109.30713387310021,
+      "roi_pixel_coverage": 1.0,
+      "latency_ms": {
+        "preprocess": 1.8164,
+        "inference": 123.9465,
+        "postprocess": 0.5852,
+        "total": 126.3481
+      },
+      "exceeds_measurement_bound": true,
+      "signed_error_interval_cm": [
+        108.30713387310021,
+        110.30713387310021
+      ],
+      "range_bin": "<=40"
+    },
+    {
+      "sample_id": "synthetic-2",
+      "image": "synthetic-2/rgb.png",
+      "scene": "synthetic-room-0",
+      "geometry": "synthetic-setup-0",
+      "object": "target",
+      "lighting": "SYNTHETIC",
+      "device": "{\"kind\": \"SYNTHETIC\"}",
+      "split": "CALIBRATION_RESERVED_NOT_FITTED",
+      "reference_cm": 40,
+      "measurement_bound_cm": 1,
+      "prediction_cm": 139.4116918480726,
+      "signed_error_cm": 99.41169184807259,
+      "roi_pixel_coverage": 1.0,
+      "latency_ms": {
+        "preprocess": 0.9923,
+        "inference": 87.7352,
+        "postprocess": 0.5197,
+        "total": 89.2472
+      },
+      "exceeds_measurement_bound": true,
+      "signed_error_interval_cm": [
+        98.41169184807259,
+        100.41169184807259
+      ],
+      "range_bin": "<=40"
+    },
+    {
+      "sample_id": "synthetic-3",
+      "image": "synthetic-3/rgb.png",
+      "scene": "synthetic-room-1",
+      "geometry": "synthetic-setup-1",
+      "object": "target",
+      "lighting": "SYNTHETIC",
+      "device": "{\"kind\": \"SYNTHETIC\"}",
+      "split": "HELD_OUT",
+      "reference_cm": 40,
+      "measurement_bound_cm": 1,
+      "prediction_cm": 120.37066865814663,
+      "signed_error_cm": 80.37066865814663,
+      "roi_pixel_coverage": 1.0,
+      "latency_ms": {
+        "preprocess": 0.8096,
+        "inference": 102.6167,
+        "postprocess": 1.9361,
+        "total": 105.3624
+      },
+      "exceeds_measurement_bound": true,
+      "signed_error_interval_cm": [
+        79.37066865814663,
+        81.37066865814663
+      ],
+      "range_bin": "<=40"
+    }
+  ],
+  "latency_ms": {
+    "preprocess": {
+      "p50": 1.40435,
+      "p95": 3.025015,
+      "p99": 3.195643
+    },
+    "inference": {
+      "p50": 105.74029999999999,
+      "p95": 121.68410999999999,
+      "p99": 123.494022
+    },
+    "postprocess": {
+      "p50": 1.26065,
+      "p95": 11.615899999999996,
+      "p99": 12.982459999999996
+    },
+    "total": {
+      "p50": 115.39435,
+      "p95": 126.20983,
+      "p99": 126.320446
+    }
+  },
+  "unavailable_records": [],
+  "measurement_error": "Reported independently as bound; no calibration fitting",
+  "index_sha256": "707e31d1d5e96666a97607e5b4d1cfb346fe8624f680800e4817115cc79bc3da",
+  "host": {
+    "system": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.6"
+  }
+}

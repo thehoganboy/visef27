@@ -1,0 +1,405 @@
+Building for production...
+[Computing dependencies]
+[Constructing description]
+[Pre-planning 1 / 184]
+[Planning deferred tasks]
+[Starting]
+[2 / 5] HorusSafety
+C:\Users\DELL\.codex\worktrees\33d7\visef27 project\ios\HorusEyes\Vision\DepthPostprocessor.swift:170:17: warning: initialization of immutable value 'centerY' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+
+168 | 
+
+169 |             let centerX = (cl.minX + cl.maxX) / 2
+
+170 |             let centerY = (cl.minY + cl.maxY) / 2
+
+    |                 `- warning: initialization of immutable value 'centerY' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+
+171 |             let pan = (Float(centerX) - Float(gridW) / 2.0) / (Float(gridW) / 2.0)
+
+172 | 
+
+
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+
+
+[4 / 6] HorusSafety
+[6 / 6] HorusSafety
+[9 / 9] HorusSafety-product
+[15 / 22] HorusSafetyTests-product
+[18 / 22] HorusSafetyTests-product
+[22 / 26] HorusSafetyTests-test-runner
+[24 / 24] HorusSafetyTests-test-runner
+Build complete! (101.82 secs)
+warning: unable to create symbolic link at C:\Users\DELL\.codex\worktrees\33d7\visef27 project\ios\.build\release: encountered an I/O error (code: 512) while reading C:\Users\DELL\.codex\worktrees\33d7\visef27 project\ios\.build\release
+Test Suite 'All tests' started at 2026-12-21 20:35:27.910
+
+Test Suite 'Release-windows-x86_64.xctest' started at 2026-12-21 20:35:27.915
+
+Test Suite 'AudioDeliveryTests' started at 2026-12-21 20:35:27.915
+
+Test Case 'AudioDeliveryTests.testAcceptanceToPCMWithoutWatchdogBenchmark' started at 2026-12-21 20:35:27.915
+
+[HE-002-R2 Swift HOST] 60 finish-acceptance-call-to-first-PCM-block trials (gate + publication + render), no watchdog; P50=0.271 ms P95=0.386 ms P99=0.466 ms
+
+Test Case 'AudioDeliveryTests.testAcceptanceToPCMWithoutWatchdogBenchmark' passed (0.166 seconds)
+
+Test Case 'AudioDeliveryTests.testAcceptanceToPacedPCMOnSeparateOwnerBenchmark' started at 2026-12-21 20:35:28.081
+
+[HE-002-R2 Swift HOST] 60 accepted-gate-to-PCM trials on separate render owner, 10 ms paced mock callback, 44.1 kHz/441 frames; P50=13.351 ms P95=14.637 ms P99=15.120 ms
+
+Test Case 'AudioDeliveryTests.testAcceptanceToPacedPCMOnSeparateOwnerBenchmark' passed (0.937 seconds)
+
+Test Case 'AudioDeliveryTests.testConcurrentAcceptanceWatchPauseAndPCM' started at 2026-12-21 20:35:29.018
+
+[HE-002-R2 Swift] concurrent acceptance/watchdog/pause/mute and 2000 render blocks recovered without stale coordinates PASS
+
+Test Case 'AudioDeliveryTests.testConcurrentAcceptanceWatchPauseAndPCM' passed (0.33 seconds)
+
+Test Case 'AudioDeliveryTests.testCriticalReachesFirstCallbackBeforeAudioReadinessHeartbeat' started at 2026-12-21 20:35:29.348
+
+Test Case 'AudioDeliveryTests.testCriticalReachesFirstCallbackBeforeAudioReadinessHeartbeat' passed (0.111 seconds)
+
+Test Case 'AudioDeliveryTests.testDelayedWatchdogAndLateCompletionCannotOverwritePause' started at 2026-12-21 20:35:29.458
+
+Test Case 'AudioDeliveryTests.testDelayedWatchdogAndLateCompletionCannotOverwritePause' passed (0.0 seconds)
+
+Test Case 'AudioDeliveryTests.testFailedReadCannotRestoreExpiredOrPausedCoordinates' started at 2026-12-21 20:35:29.459
+
+[HE-002-R2 Swift] injected one-shot read misses: expiry, pause, mute, resume reject cached coordinates PASS
+
+Test Case 'AudioDeliveryTests.testFailedReadCannotRestoreExpiredOrPausedCoordinates' passed (0.001 seconds)
+
+Test Case 'AudioDeliveryTests.testOriginalCoastDeadlineExpiresInsidePCMWithoutPublisher' started at 2026-12-21 20:35:29.460
+
+[HE-002-R2 Swift] original 600 ms retention deadline enforced inside PCM block with watchdog/publication stalled PASS
+
+Test Case 'AudioDeliveryTests.testOriginalCoastDeadlineExpiresInsidePCMWithoutPublisher' passed (0.001 seconds)
+
+Test Case 'AudioDeliveryTests.testWarningAndInvalidDeadlinesFailClosed' started at 2026-12-21 20:35:29.461
+
+Test Case 'AudioDeliveryTests.testWarningAndInvalidDeadlinesFailClosed' passed (0.001 seconds)
+
+Test Suite 'AudioDeliveryTests' passed at 2026-12-21 20:35:29.462
+
+	 Executed 8 tests, with 0 failures (0 unexpected) in 1.546 (1.546) seconds
+
+Test Suite 'AuditorySafetyTests' started at 2026-12-21 20:35:29.462
+
+Test Case 'AuditorySafetyTests.test512RandomizedOrderBoundaryAndTies' started at 2026-12-21 20:35:29.462
+
+[HE-001 iOS] 512 seeded ordering, boundary, uncertainty, tie trials PASS
+
+Test Case 'AuditorySafetyTests.test512RandomizedOrderBoundaryAndTies' passed (0.022 seconds)
+
+Test Case 'AuditorySafetyTests.testConcurrentMailboxCoherence' started at 2026-12-21 20:35:29.483
+
+[HE-001 iOS] 20,000 concurrent publications/read attempts yielded coherent snapshots PASS
+
+Test Case 'AuditorySafetyTests.testConcurrentMailboxCoherence' passed (0.004 seconds)
+
+Test Case 'AuditorySafetyTests.testDecisionToPCMHostBenchmark' started at 2026-12-21 20:35:29.488
+
+[HE-001 iOS HOST] 60 synchronous publication-to-first-PCM-block trials, 44.1 kHz, 441 frames P50=0.285 ms P95=0.480 ms P99=0.489 ms
+
+Test Case 'AuditorySafetyTests.testDecisionToPCMHostBenchmark' passed (0.157 seconds)
+
+Test Case 'AuditorySafetyTests.testHE008DisabledCadenceMatchesA0Pcm' started at 2026-12-21 20:35:29.645
+
+Test Case 'AuditorySafetyTests.testHE008DisabledCadenceMatchesA0Pcm' passed (0.044 seconds)
+
+Test Case 'AuditorySafetyTests.testHE008ProductionPcmAdaptiveAndCriticalOverride' started at 2026-12-21 20:35:29.690
+
+Test Case 'AuditorySafetyTests.testHE008ProductionPcmAdaptiveAndCriticalOverride' passed (0.266 seconds)
+
+Test Case 'AuditorySafetyTests.testHE008R1ProductionSelectionMatchesA0' started at 2026-12-21 20:35:29.956
+
+Test Case 'AuditorySafetyTests.testHE008R1ProductionSelectionMatchesA0' passed (0.011 seconds)
+
+Test Case 'AuditorySafetyTests.testHE008R1TimestampIntegrity' started at 2026-12-21 20:35:29.967
+
+[HE008_R1_TIMESTAMP] watermark-survives-missing-and-reversal timed=false input=["expected_legacy": 2, "rejected": 0, "at": 10, "evidence": "CURRENT", "kind": "normal", "expected_time": 2, "proof_at": 10] id=2 evidence=CURRENT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] watermark-survives-missing-and-reversal timed=false input=["rejected": 1, "expected_time": 2, "at": <null>, "evidence": "FAULT", "kind": "challenger", "proof_at": 10, "expected_legacy": 2] id=2 evidence=FAULT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] watermark-survives-missing-and-reversal timed=false input=["expected_legacy": 2, "proof_at": 10, "evidence": "FAULT", "expected_time": 2, "kind": "challenger", "rejected": 1, "at": 9] id=2 evidence=FAULT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] watermark-survives-missing-and-reversal timed=false input=["kind": "challenger", "proof_at": 10, "evidence": "FAULT", "rejected": 1, "expected_legacy": 2, "expected_time": 2, "at": 9.5] id=2 evidence=FAULT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] watermark-survives-missing-and-reversal timed=false input=["expected_legacy": 2, "evidence": "CURRENT", "proof_at": 10.01, "expected_time": 2, "at": 10.01, "kind": "challenger", "rejected": 0] id=2 evidence=CURRENT proof=Optional(10.01)
+
+[HE008_R1_TIMESTAMP] watermark-survives-missing-and-reversal timed=false input=["at": 10.08, "evidence": "CURRENT", "proof_at": 10.08, "rejected": 0, "expected_legacy": 2, "kind": "challenger", "expected_time": 1] id=2 evidence=CURRENT proof=Optional(10.08)
+
+[HE008_R1_TIMESTAMP] watermark-survives-missing-and-reversal timed=false input=["rejected": 0, "evidence": "CURRENT", "kind": "challenger", "expected_legacy": 1, "proof_at": 10.09, "at": 10.09, "expected_time": 1] id=1 evidence=CURRENT proof=Optional(10.09)
+
+[HE008_R1_TIMESTAMP] watermark-survives-missing-and-reversal timed=true input=["expected_legacy": 2, "rejected": 0, "at": 10, "evidence": "CURRENT", "kind": "normal", "expected_time": 2, "proof_at": 10] id=2 evidence=CURRENT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] watermark-survives-missing-and-reversal timed=true input=["rejected": 1, "expected_time": 2, "at": <null>, "evidence": "FAULT", "kind": "challenger", "proof_at": 10, "expected_legacy": 2] id=2 evidence=FAULT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] watermark-survives-missing-and-reversal timed=true input=["expected_legacy": 2, "proof_at": 10, "evidence": "FAULT", "expected_time": 2, "kind": "challenger", "rejected": 1, "at": 9] id=2 evidence=FAULT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] watermark-survives-missing-and-reversal timed=true input=["kind": "challenger", "proof_at": 10, "evidence": "FAULT", "rejected": 1, "expected_legacy": 2, "expected_time": 2, "at": 9.5] id=2 evidence=FAULT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] watermark-survives-missing-and-reversal timed=true input=["expected_legacy": 2, "evidence": "CURRENT", "proof_at": 10.01, "expected_time": 2, "at": 10.01, "kind": "challenger", "rejected": 0] id=2 evidence=CURRENT proof=Optional(10.01)
+
+[HE008_R1_TIMESTAMP] watermark-survives-missing-and-reversal timed=true input=["at": 10.08, "evidence": "CURRENT", "proof_at": 10.08, "rejected": 0, "expected_legacy": 2, "kind": "challenger", "expected_time": 1] id=1 evidence=CURRENT proof=Optional(10.08)
+
+[HE008_R1_TIMESTAMP] watermark-survives-missing-and-reversal timed=true input=["rejected": 0, "evidence": "CURRENT", "kind": "challenger", "expected_legacy": 1, "proof_at": 10.09, "at": 10.09, "expected_time": 1] id=1 evidence=CURRENT proof=Optional(10.09)
+
+[HE008_R1_TIMESTAMP] missing-challenger-starts-confirmation-on-next-valid timed=false input=["evidence": "CURRENT", "at": 10, "kind": "normal", "expected_time": 2, "proof_at": 10, "rejected": 0, "expected_legacy": 2] id=2 evidence=CURRENT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] missing-challenger-starts-confirmation-on-next-valid timed=false input=["at": <null>, "kind": "challenger", "evidence": "FAULT", "expected_legacy": 2, "expected_time": 2, "rejected": 1, "proof_at": 10] id=2 evidence=FAULT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] missing-challenger-starts-confirmation-on-next-valid timed=false input=["proof_at": 10.1, "kind": "challenger", "expected_time": 2, "expected_legacy": 2, "rejected": 0, "at": 10.1, "evidence": "CURRENT"] id=2 evidence=CURRENT proof=Optional(10.1)
+
+[HE008_R1_TIMESTAMP] missing-challenger-starts-confirmation-on-next-valid timed=false input=["at": 10.14, "expected_legacy": 2, "proof_at": 10.14, "kind": "challenger", "rejected": 0, "evidence": "CURRENT", "expected_time": 2] id=2 evidence=CURRENT proof=Optional(10.14)
+
+[HE008_R1_TIMESTAMP] missing-challenger-starts-confirmation-on-next-valid timed=false input=["proof_at": 10.18, "expected_time": 1, "kind": "challenger", "at": 10.18, "expected_legacy": 1, "evidence": "CURRENT", "rejected": 0] id=1 evidence=CURRENT proof=Optional(10.18)
+
+[HE008_R1_TIMESTAMP] missing-challenger-starts-confirmation-on-next-valid timed=true input=["evidence": "CURRENT", "at": 10, "kind": "normal", "expected_time": 2, "proof_at": 10, "rejected": 0, "expected_legacy": 2] id=2 evidence=CURRENT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] missing-challenger-starts-confirmation-on-next-valid timed=true input=["at": <null>, "kind": "challenger", "evidence": "FAULT", "expected_legacy": 2, "expected_time": 2, "rejected": 1, "proof_at": 10] id=2 evidence=FAULT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] missing-challenger-starts-confirmation-on-next-valid timed=true input=["proof_at": 10.1, "kind": "challenger", "expected_time": 2, "expected_legacy": 2, "rejected": 0, "at": 10.1, "evidence": "CURRENT"] id=2 evidence=CURRENT proof=Optional(10.1)
+
+[HE008_R1_TIMESTAMP] missing-challenger-starts-confirmation-on-next-valid timed=true input=["at": 10.14, "expected_legacy": 2, "proof_at": 10.14, "kind": "challenger", "rejected": 0, "evidence": "CURRENT", "expected_time": 2] id=2 evidence=CURRENT proof=Optional(10.14)
+
+[HE008_R1_TIMESTAMP] missing-challenger-starts-confirmation-on-next-valid timed=true input=["proof_at": 10.18, "expected_time": 1, "kind": "challenger", "at": 10.18, "expected_legacy": 1, "evidence": "CURRENT", "rejected": 0] id=1 evidence=CURRENT proof=Optional(10.18)
+
+[HE008_R1_TIMESTAMP] invalid-initial-frame-does-not-initialize-timers timed=false input=["rejected": 1, "evidence": "FAULT", "expected_time": 0, "expected_legacy": 0, "at": <null>, "proof_at": <null>, "kind": "challenger"] id=0 evidence=FAULT proof=nil
+
+[HE008_R1_TIMESTAMP] invalid-initial-frame-does-not-initialize-timers timed=false input=["rejected": 1, "evidence": "FAULT", "proof_at": <null>, "expected_legacy": 0, "kind": "challenger", "at": "NaN", "expected_time": 0] id=0 evidence=FAULT proof=nil
+
+[HE008_R1_TIMESTAMP] invalid-initial-frame-does-not-initialize-timers timed=false input=["evidence": "FAULT", "rejected": 1, "expected_time": 0, "kind": "challenger", "expected_legacy": 0, "at": "Infinity", "proof_at": <null>] id=0 evidence=FAULT proof=nil
+
+[HE008_R1_TIMESTAMP] invalid-initial-frame-does-not-initialize-timers timed=false input=["expected_time": 0, "rejected": 1, "evidence": "FAULT", "kind": "challenger", "proof_at": <null>, "expected_legacy": 0, "at": "-Infinity"] id=0 evidence=FAULT proof=nil
+
+[HE008_R1_TIMESTAMP] invalid-initial-frame-does-not-initialize-timers timed=false input=["rejected": 0, "evidence": "CURRENT", "kind": "normal", "expected_time": 2, "at": 10, "expected_legacy": 2, "proof_at": 10] id=2 evidence=CURRENT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] invalid-initial-frame-does-not-initialize-timers timed=false input=["kind": "challenger", "evidence": "FAULT", "proof_at": 10, "rejected": 1, "at": 10, "expected_time": 2, "expected_legacy": 2] id=2 evidence=FAULT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] invalid-initial-frame-does-not-initialize-timers timed=false input=["proof_at": 10, "expected_legacy": 2, "expected_time": 2, "at": 9.99, "rejected": 1, "kind": "challenger", "evidence": "FAULT"] id=2 evidence=FAULT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] invalid-initial-frame-does-not-initialize-timers timed=false input=["expected_legacy": 2, "kind": "challenger", "rejected": 1, "expected_time": 2, "evidence": "FAULT", "proof_at": 10, "at": <null>] id=2 evidence=FAULT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] invalid-initial-frame-does-not-initialize-timers timed=false input=["proof_at": 10.1, "rejected": 0, "expected_time": 2, "at": 10.1, "kind": "challenger", "evidence": "CURRENT", "expected_legacy": 2] id=2 evidence=CURRENT proof=Optional(10.1)
+
+[HE008_R1_TIMESTAMP] invalid-initial-frame-does-not-initialize-timers timed=false input=["kind": "challenger", "evidence": "CURRENT", "at": 10.2, "rejected": 0, "expected_legacy": 2, "expected_time": 1, "proof_at": 10.2] id=2 evidence=CURRENT proof=Optional(10.2)
+
+[HE008_R1_TIMESTAMP] invalid-initial-frame-does-not-initialize-timers timed=false input=["proof_at": 10.3, "expected_time": 1, "expected_legacy": 1, "evidence": "CURRENT", "at": 10.3, "kind": "challenger", "rejected": 0] id=1 evidence=CURRENT proof=Optional(10.3)
+
+[HE008_R1_TIMESTAMP] invalid-initial-frame-does-not-initialize-timers timed=true input=["rejected": 1, "evidence": "FAULT", "expected_time": 0, "expected_legacy": 0, "at": <null>, "proof_at": <null>, "kind": "challenger"] id=0 evidence=FAULT proof=nil
+
+[HE008_R1_TIMESTAMP] invalid-initial-frame-does-not-initialize-timers timed=true input=["rejected": 1, "evidence": "FAULT", "proof_at": <null>, "expected_legacy": 0, "kind": "challenger", "at": "NaN", "expected_time": 0] id=0 evidence=FAULT proof=nil
+
+[HE008_R1_TIMESTAMP] invalid-initial-frame-does-not-initialize-timers timed=true input=["evidence": "FAULT", "rejected": 1, "expected_time": 0, "kind": "challenger", "expected_legacy": 0, "at": "Infinity", "proof_at": <null>] id=0 evidence=FAULT proof=nil
+
+[HE008_R1_TIMESTAMP] invalid-initial-frame-does-not-initialize-timers timed=true input=["expected_time": 0, "rejected": 1, "evidence": "FAULT", "kind": "challenger", "proof_at": <null>, "expected_legacy": 0, "at": "-Infinity"] id=0 evidence=FAULT proof=nil
+
+[HE008_R1_TIMESTAMP] invalid-initial-frame-does-not-initialize-timers timed=true input=["rejected": 0, "evidence": "CURRENT", "kind": "normal", "expected_time": 2, "at": 10, "expected_legacy": 2, "proof_at": 10] id=2 evidence=CURRENT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] invalid-initial-frame-does-not-initialize-timers timed=true input=["kind": "challenger", "evidence": "FAULT", "proof_at": 10, "rejected": 1, "at": 10, "expected_time": 2, "expected_legacy": 2] id=2 evidence=FAULT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] invalid-initial-frame-does-not-initialize-timers timed=true input=["proof_at": 10, "expected_legacy": 2, "expected_time": 2, "at": 9.99, "rejected": 1, "kind": "challenger", "evidence": "FAULT"] id=2 evidence=FAULT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] invalid-initial-frame-does-not-initialize-timers timed=true input=["expected_legacy": 2, "kind": "challenger", "rejected": 1, "expected_time": 2, "evidence": "FAULT", "proof_at": 10, "at": <null>] id=2 evidence=FAULT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] invalid-initial-frame-does-not-initialize-timers timed=true input=["proof_at": 10.1, "rejected": 0, "expected_time": 2, "at": 10.1, "kind": "challenger", "evidence": "CURRENT", "expected_legacy": 2] id=2 evidence=CURRENT proof=Optional(10.1)
+
+[HE008_R1_TIMESTAMP] invalid-initial-frame-does-not-initialize-timers timed=true input=["kind": "challenger", "evidence": "CURRENT", "at": 10.2, "rejected": 0, "expected_legacy": 2, "expected_time": 1, "proof_at": 10.2] id=1 evidence=CURRENT proof=Optional(10.2)
+
+[HE008_R1_TIMESTAMP] invalid-initial-frame-does-not-initialize-timers timed=true input=["proof_at": 10.3, "expected_time": 1, "expected_legacy": 1, "evidence": "CURRENT", "at": 10.3, "kind": "challenger", "rejected": 0] id=1 evidence=CURRENT proof=Optional(10.3)
+
+[HE008_R1_TIMESTAMP] invalid-critical-does-not-refresh-retention timed=false input=["kind": "critical", "evidence": "CURRENT", "rejected": 0, "expected_time": 1, "proof_at": 10, "expected_legacy": 1, "at": 10] id=1 evidence=CURRENT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] invalid-critical-does-not-refresh-retention timed=false input=["expected_time": 1, "expected_legacy": 1, "at": <null>, "kind": "critical", "rejected": 1, "evidence": "FAULT", "proof_at": 10] id=1 evidence=FAULT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] invalid-critical-does-not-refresh-retention timed=false input=["at": "NaN", "expected_legacy": 1, "rejected": 1, "evidence": "FAULT", "kind": "critical", "expected_time": 1, "proof_at": 10] id=1 evidence=FAULT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] invalid-critical-does-not-refresh-retention timed=false input=["proof_at": 10, "expected_legacy": 1, "rejected": 1, "at": 10, "kind": "critical", "expected_time": 1, "evidence": "FAULT"] id=1 evidence=FAULT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] invalid-critical-does-not-refresh-retention timed=false input=["expected_time": 1, "at": 9, "proof_at": 10, "kind": "critical", "evidence": "FAULT", "rejected": 1, "expected_legacy": 1] id=1 evidence=FAULT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] invalid-critical-does-not-refresh-retention timed=false input=["evidence": "STALE", "expected_legacy": 1, "rejected": 0, "at": 10.5, "kind": "missing", "expected_time": 1, "proof_at": 10] id=1 evidence=STALE proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] invalid-critical-does-not-refresh-retention timed=false input=["expected_legacy": 1, "rejected": 1, "at": <null>, "kind": "critical", "expected_time": 1, "evidence": "STALE", "proof_at": 10] id=1 evidence=STALE proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] invalid-critical-does-not-refresh-retention timed=false input=["evidence": "UNVERIFIED", "kind": "missing", "rejected": 0, "at": 10.61, "expected_legacy": 0, "proof_at": <null>, "expected_time": 0] id=0 evidence=UNVERIFIED proof=nil
+
+[HE008_R1_TIMESTAMP] invalid-critical-does-not-refresh-retention timed=true input=["kind": "critical", "evidence": "CURRENT", "rejected": 0, "expected_time": 1, "proof_at": 10, "expected_legacy": 1, "at": 10] id=1 evidence=CURRENT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] invalid-critical-does-not-refresh-retention timed=true input=["expected_time": 1, "expected_legacy": 1, "at": <null>, "kind": "critical", "rejected": 1, "evidence": "FAULT", "proof_at": 10] id=1 evidence=FAULT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] invalid-critical-does-not-refresh-retention timed=true input=["at": "NaN", "expected_legacy": 1, "rejected": 1, "evidence": "FAULT", "kind": "critical", "expected_time": 1, "proof_at": 10] id=1 evidence=FAULT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] invalid-critical-does-not-refresh-retention timed=true input=["proof_at": 10, "expected_legacy": 1, "rejected": 1, "at": 10, "kind": "critical", "expected_time": 1, "evidence": "FAULT"] id=1 evidence=FAULT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] invalid-critical-does-not-refresh-retention timed=true input=["expected_time": 1, "at": 9, "proof_at": 10, "kind": "critical", "evidence": "FAULT", "rejected": 1, "expected_legacy": 1] id=1 evidence=FAULT proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] invalid-critical-does-not-refresh-retention timed=true input=["evidence": "STALE", "expected_legacy": 1, "rejected": 0, "at": 10.5, "kind": "missing", "expected_time": 1, "proof_at": 10] id=1 evidence=STALE proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] invalid-critical-does-not-refresh-retention timed=true input=["expected_legacy": 1, "rejected": 1, "at": <null>, "kind": "critical", "expected_time": 1, "evidence": "STALE", "proof_at": 10] id=1 evidence=STALE proof=Optional(10.0)
+
+[HE008_R1_TIMESTAMP] invalid-critical-does-not-refresh-retention timed=true input=["evidence": "UNVERIFIED", "kind": "missing", "rejected": 0, "at": 10.61, "expected_legacy": 0, "proof_at": <null>, "expected_time": 0] id=0 evidence=UNVERIFIED proof=nil
+
+Test Case 'AuditorySafetyTests.testHE008R1TimestampIntegrity' passed (0.009 seconds)
+
+Test Case 'AuditorySafetyTests.testHE008SharedSchedulingAndOccupancy' started at 2026-12-21 20:35:29.976
+
+Test Case 'AuditorySafetyTests.testHE008SharedSchedulingAndOccupancy' passed (0.023 seconds)
+
+Test Case 'AuditorySafetyTests.testSharedFixtures' started at 2026-12-21 20:35:29.999
+
+[HE-001 iOS] Shared fixtures 6 sequences, 27 frames PASS
+
+Test Case 'AuditorySafetyTests.testSharedFixtures' passed (0.003 seconds)
+
+Test Case 'AuditorySafetyTests.testTrackIDsSurviveReorderingAndTTCAreIndependent' started at 2026-12-21 20:35:30.002
+
+[HE-001 iOS] Stable tracks, independent TTC, repeated timestamps PASS
+
+Test Case 'AuditorySafetyTests.testTrackIDsSurviveReorderingAndTTCAreIndependent' passed (0.001 seconds)
+
+Test Case 'AuditorySafetyTests.testTrackingAndDetectionToPCM' started at 2026-12-21 20:35:30.003
+
+[HE-001 iOS] Production detection → tracking → coordinator → PCM preemption/coast/expiry/fault PASS
+
+Test Case 'AuditorySafetyTests.testTrackingAndDetectionToPCM' passed (0.027 seconds)
+
+Test Suite 'AuditorySafetyTests' passed at 2026-12-21 20:35:30.030
+
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.568 (0.568) seconds
+
+Test Suite 'HE008ReplayTests' started at 2026-12-21 20:35:30.030
+
+Test Case 'HE008ReplayTests.testNativeReplayAblations' started at 2026-12-21 20:35:30.030
+
+[HE008_REPLAY] NOT_RUN: set HE008_RUN_REPLAY=1 for the offline native benchmark
+
+Test Case 'HE008ReplayTests.testNativeReplayAblations' passed (0.002 seconds)
+
+Test Suite 'HE008ReplayTests' passed at 2026-12-21 20:35:30.031
+
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+
+Test Suite 'HazardAssessmentTests' started at 2026-12-21 20:35:30.032
+
+Test Case 'HazardAssessmentTests.testGeometryAndDetectorThroughHealthToPCM' started at 2026-12-21 20:35:30.032
+
+[HE007_EVIDENCE] {"calibration_trust":"UNVERIFIED","closing_status":"UNKNOWN","closing_time_s":null,"distance_cm":null,"evidence_status":"UNVERIFIED","filtered_closing_velocity_cm_s":null,"frame_timestamp_basis":"HEALTH_MONOTONIC","frame_timestamp_s":1,"geometric_collision_time_s":null,"geometry_applicability":"UNVERIFIED","hazard_type":"DROP_OFF","measurement_basis":"NONMETRIC_CUE","measurement_timestamp_basis":"CALLER_SUPPLIED_UNVERIFIED","measurement_timestamp_s":null,"motion_evidence_reason":"INSUFFICIENT_HISTORY","motion_status":"UNKNOWN","motion_uncertainty":"UNKNOWN","numerical_validity":"NONMETRIC","path_overlap":"UNKNOWN","physical_level":"WARNING","position_extent":{"image_bbox_xywh":[20,51,40,9],"pan":0},"raw_estimated_closing_velocity_cm_s":null,"reason_codes":["SPECIAL_DROP_OFF"],"relative_closing_velocity_cm_s":null,"track_id":-1,"uncertainty_provenance":"NOT_QUANTIFIED","visual_observability":"OBSERVABLE"}
+
+[HE007_EVIDENCE] {"calibration_trust":"UNVERIFIED","closing_status":"UNKNOWN","closing_time_s":null,"distance_cm":131.54149,"evidence_status":"UNVERIFIED","filtered_closing_velocity_cm_s":null,"frame_timestamp_basis":"HEALTH_MONOTONIC","frame_timestamp_s":1,"geometric_collision_time_s":null,"geometry_applicability":"UNVERIFIED","hazard_type":"OVERHEAD","measurement_basis":"METRIC_ESTIMATED_UNVERIFIED","measurement_timestamp_basis":"CALLER_SUPPLIED_UNVERIFIED","measurement_timestamp_s":null,"motion_evidence_reason":"INSUFFICIENT_HISTORY","motion_status":"UNKNOWN","motion_uncertainty":"UNKNOWN","numerical_validity":"VALID","path_overlap":"UNKNOWN","physical_level":"WARNING","position_extent":{"image_bbox_xywh":[20,0,40,9],"pan":0},"raw_estimated_closing_velocity_cm_s":null,"reason_codes":["SPECIAL_OVERHEAD"],"relative_closing_velocity_cm_s":null,"track_id":-2,"uncertainty_provenance":"NOT_QUANTIFIED","visual_observability":"OBSERVABLE"}
+
+[HE007_EVIDENCE] {"calibration_trust":"UNVERIFIED","closing_status":"UNKNOWN","closing_time_s":null,"distance_cm":null,"evidence_status":"UNVERIFIED","filtered_closing_velocity_cm_s":null,"frame_timestamp_basis":"HEALTH_MONOTONIC","frame_timestamp_s":1,"geometric_collision_time_s":null,"geometry_applicability":"UNVERIFIED","hazard_type":"SATURATION","measurement_basis":"NONMETRIC_CUE","measurement_timestamp_basis":"CALLER_SUPPLIED_UNVERIFIED","measurement_timestamp_s":null,"motion_evidence_reason":"INSUFFICIENT_HISTORY","motion_status":"UNKNOWN","motion_uncertainty":"UNKNOWN","numerical_validity":"NONMETRIC","path_overlap":"UNKNOWN","physical_level":"CRITICAL","position_extent":{"image_bbox_xywh":[20,15,40,30],"pan":0},"raw_estimated_closing_velocity_cm_s":null,"reason_codes":["SPECIAL_SATURATION"],"relative_closing_velocity_cm_s":null,"track_id":1,"uncertainty_provenance":"NOT_QUANTIFIED","visual_observability":"OBSERVABLE"}
+
+Test Case 'HazardAssessmentTests.testGeometryAndDetectorThroughHealthToPCM' passed (0.038 seconds)
+
+Test Case 'HazardAssessmentTests.testSharedMotionAndConfig' started at 2026-12-21 20:35:30.070
+
+Test Case 'HazardAssessmentTests.testSharedMotionAndConfig' passed (0.009 seconds)
+
+Test Case 'HazardAssessmentTests.testSharedPolicy' started at 2026-12-21 20:35:30.079
+
+Test Case 'HazardAssessmentTests.testSharedPolicy' passed (0.005 seconds)
+
+Test Suite 'HazardAssessmentTests' passed at 2026-12-21 20:35:30.083
+
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.052 (0.052) seconds
+
+Test Suite 'InertialGeometryTests' started at 2026-12-21 20:35:30.083
+
+Test Case 'InertialGeometryTests.testAtomicCaptureAndMotionBudgets' started at 2026-12-21 20:35:30.084
+
+Test Case 'InertialGeometryTests.testAtomicCaptureAndMotionBudgets' passed (0.003 seconds)
+
+Test Case 'InertialGeometryTests.testConcurrentSnapshotsAndOneHundredEpochs' started at 2026-12-21 20:35:30.087
+
+Test Case 'InertialGeometryTests.testConcurrentSnapshotsAndOneHundredEpochs' passed (0.001 seconds)
+
+Test Case 'InertialGeometryTests.testLifecycleFaultsAndBoundedBuffer' started at 2026-12-21 20:35:30.088
+
+Test Case 'InertialGeometryTests.testLifecycleFaultsAndBoundedBuffer' passed (0.0 seconds)
+
+Test Case 'InertialGeometryTests.testSharedMathAndAlignment' started at 2026-12-21 20:35:30.089
+
+Test Case 'InertialGeometryTests.testSharedMathAndAlignment' passed (0.017 seconds)
+
+Test Suite 'InertialGeometryTests' passed at 2026-12-21 20:35:30.106
+
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.022 (0.022) seconds
+
+Test Suite 'PhysicalSessionTests' started at 2026-12-21 20:35:30.106
+
+Test Case 'PhysicalSessionTests.testSharedStorageFaultCases' started at 2026-12-21 20:35:30.106
+
+[HE009 Swift MOCK] atomic_success PASS; injected hash/storage only; no native camera/inference claim
+
+[HE009 Swift MOCK] epoch_reject PASS; injected hash/storage only; no native camera/inference claim
+
+[HE009 Swift MOCK] pause_cancel PASS; injected hash/storage only; no native camera/inference claim
+
+[HE009 Swift MOCK] queue_bounded PASS; injected hash/storage only; no native camera/inference claim
+
+[HE009 Swift MOCK] write_failure PASS; injected hash/storage only; no native camera/inference claim
+
+[HE009 Swift MOCK] duplicate_submission PASS; injected hash/storage only; no native camera/inference claim
+
+[HE009 Swift MOCK] new_session_unique PASS; injected hash/storage only; no native camera/inference claim
+
+Test Case 'PhysicalSessionTests.testSharedStorageFaultCases' passed (0.709 seconds)
+
+Test Suite 'PhysicalSessionTests' passed at 2026-12-21 20:35:30.815
+
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.709 (0.709) seconds
+
+Test Suite 'SystemHealthTests' started at 2026-12-21 20:35:30.815
+
+Test Case 'SystemHealthTests.testAudioRecovery100CyclesAndNoDuplicateSession' started at 2026-12-21 20:35:30.815
+
+[HE-002-R1 Swift] 100 mock audio recovery cycles, peak one native session PASS
+
+Test Case 'SystemHealthTests.testAudioRecovery100CyclesAndNoDuplicateSession' passed (0.0 seconds)
+
+Test Case 'SystemHealthTests.testCriticalRetentionRecoveryThroughPCM' started at 2026-12-21 20:35:30.815
+
+[HE-002-R1 Swift] UNKNOWN recovery retained critical PCM, expiry emitted fault PASS
+
+Test Case 'SystemHealthTests.testCriticalRetentionRecoveryThroughPCM' passed (0.001 seconds)
+
+Test Case 'SystemHealthTests.testHE002SharedTraces' started at 2026-12-21 20:35:30.816
+
+[HE-002-R1 Swift] 11 shared HE-002 traces, 67 transitions PASS
+
+Test Case 'SystemHealthTests.testHE002SharedTraces' passed (0.004 seconds)
+
+Test Case 'SystemHealthTests.testHealthGateHostBenchmark' started at 2026-12-21 20:35:30.820
+
+[HE-002-R1 Swift HOST] health gate 1000 trials P50=1.500 us P95=1.700 us P99=2.200 us
+
+Test Case 'SystemHealthTests.testHealthGateHostBenchmark' passed (0.004 seconds)
+
+Test Case 'SystemHealthTests.testQualityAndUntrustedFallback' started at 2026-12-21 20:35:30.823
+
+Test Case 'SystemHealthTests.testQualityAndUntrustedFallback' passed (0.0 seconds)
+
+Test Suite 'SystemHealthTests' passed at 2026-12-21 20:35:30.824
+
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.009 (0.009) seconds
+
+Test Suite 'Release-windows-x86_64.xctest' passed at 2026-12-21 20:35:30.824
+
+	 Executed 33 tests, with 0 failures (0 unexpected) in 2.907 (2.907) seconds
+
+Test Suite 'All tests' passed at 2026-12-21 20:35:30.824
+
+	 Executed 33 tests, with 0 failures (0 unexpected) in 2.907 (2.907) seconds
+
+◊ Test run started.
+
+→ Testing Library Version: 6.4.3 (ba0861fb203553c)
+
+→ Target Platform: x86_64-unknown-windows-msvc
+
+√ Test run with 0 tests in 0 suites passed after 0.001 seconds.
+

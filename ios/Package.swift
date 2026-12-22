@@ -11,10 +11,10 @@ let package = Package(
         .target(name: "HorusSafety", dependencies: ["AudioMailbox"], path: "HorusEyes",
             exclude: ["HorusEyesApp.swift","Info.plist","UI","Kinematics/IMUManager.swift",
                       "Vision/DepthEngine.swift","Vision/CameraTorchManager.swift",
-                      "Audio/SpatialAudioEngine.swift","Audio/AudioBridge.h","Health/PipelineSupervisor.swift"],
+                      "Audio/SpatialAudioEngine.swift","Audio/AudioBridge.h","Health/PipelineSupervisor.swift","Research/PhysicalCaptureController.swift"],
             sources: ["Config.swift","Vision/ObstacleTypes.swift","Vision/SpecialHazards.swift","Vision/DepthPostprocessor.swift","Math/PchipInterpolator.swift","Kinematics/KinematicsEngine.swift","Kinematics/HazardPolicy.swift",
                       "Budget/AuditoryBudgetManager.swift","Audio/HazardPCMRenderer.swift","Audio/WarningCadence.swift","Health/SystemHealth.swift","Health/AudioRecovery.swift",
-                      "Research/InertialGeometry.swift","Research/SweptAABB.swift","Research/IMUBuffer.swift"]),
+                      "Research/InertialGeometry.swift","Research/SweptAABB.swift","Research/IMUBuffer.swift","Research/PhysicalSessionStore.swift"]),
         .testTarget(name: "HorusSafetyTests", dependencies: ["HorusSafety","AudioMailbox","LegacyAudioMailbox"], path: "Tests")
     ]
 )

@@ -1,0 +1,51 @@
+{
+  "source_commit": "56ea1e10a4e4c3cc473badd01e51cbb2396a4f6f",
+  "android": {
+    "tested_commit": "2472616205e838b2b13af8c466649f944b5e4054",
+    "run_id": 50817422002,
+    "job_id": 156830932768,
+    "conclusion": "success",
+    "url": "https://github.com/thehoganboy/visef27/actions/runs/50817422002",
+    "log": "android-ci-final.log",
+    "tests": 29,
+    "artifact_id": 17444833503,
+    "artifact_url": "https://github.com/thehoganboy/visef27/actions/runs/50817422002/artifacts/17444833503",
+    "artifact_name": "he007-android-evidence",
+    "artifact_contents": "Debug APK, JUnit XML, native replay logs and synthetic writer export",
+    "artifact_digest": "sha256:0832c3dd9b68f665ecb82f0cbe862f7e0df4bccec7ac25a0effe2e5055e64915"
+  },
+  "ios": {
+    "tested_commit": "4a8c1863ad45f5afb2f70acc498b6ba8b3e76bb2",
+    "run_id": 50816603684,
+    "job_id": 156828126051,
+    "conclusion": "success",
+    "url": "https://github.com/thehoganboy/visef27/actions/runs/50816603684",
+    "log": "macos-ci-final.log",
+    "release_tests": 34,
+    "tsan_tests": 34,
+    "release_app_build": "SUCCEEDED_UNSIGNED",
+    "debug_app_build": "SUCCEEDED_UNSIGNED",
+    "artifact_id": 17445325606,
+    "artifact_url": "https://github.com/thehoganboy/visef27/actions/runs/50816603684/artifacts/17445325606",
+    "artifact_name": "he009-ios-debug-unsigned",
+    "artifact_digest": "sha256:b91d6b90f6d682e15162a736d5ec4de155700ccc3e5652d54ab2dafa131bff7c"
+  },
+  "synthetic_swift_export_provenance": {
+    "run_id": 50813176057,
+    "tested_commit": "535b682e6f081bced5ef3adbb619ac17ba5821a4",
+    "artifact_id": 17442153661,
+    "downloaded_file": "ios-host-artifact.zip",
+    "sha256": "08dc91798679d3832780b2a7dc6e0cecfc519fbea42edaab0d4b956207882341",
+    "storage_core_unchanged_through_final_source": true,
+    "data_kind": "SYNTHETIC_CAPTURE"
+  },
+  "infrastructure_failure_retained": {
+    "run_id": 50816603468,
+    "attempt": 1,
+    "reason": "Maven Central HTTP 429 during Gradle classpath resolution before tests",
+    "log": "android-ci-packaging-failure.log",
+    "failed_job_retry_requested_once": true,
+    "acceptance_uses_independent_successful_run": 50817422002
+  },
+  "device_tests": "NOT_RUN; no authorized Android devices, no iPhone run, no physical ground truth"
+}

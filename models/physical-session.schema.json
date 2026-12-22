@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HE-009 same-frame Debug capture session",
+  "type": "object",
+  "required": ["schema_version", "session_id", "data_kind", "device", "samples"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "session_id": {"type": "string", "minLength": 1},
+    "data_kind": {"enum": ["NATIVE_CAPTURE_UNANNOTATED", "SYNTHETIC_CAPTURE"]},
+    "device": {"type": "object", "required": ["kind"], "properties": {"kind": {"enum": ["PHYSICAL_PHONE", "EMULATOR", "UNKNOWN", "SYNTHETIC"]}}},
+    "samples": {"type": "array", "items": {
+      "type": "object", "required": ["sample_id", "status", "artifacts"],
+      "properties": {
+        "sample_id": {"type": "string", "minLength": 1},
+        "status": {"enum": ["REQUESTED", "COMPLETE", "INCOMPLETE", "DROPPED", "CANCELLED"]},
+        "frame_id": {"type": ["integer", "null"], "minimum": 0},
+        "generation_id": {"type": ["integer", "null"], "minimum": 0},
+        "error": {"type": ["string", "null"]},
+        "artifacts": {"type": "array", "items": {
+          "type": "object", "required": ["role", "path", "sha256", "bytes", "frame_id", "generation_id"],
+          "properties": {
+            "role": {"type": "string"}, "path": {"type": "string", "minLength": 1},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "bytes": {"type": "integer", "minimum": 0},
+            "frame_id": {"type": "integer", "minimum": 0}, "generation_id": {"type": "integer", "minimum": 0}
+          }
+        }}
+      }
+    }}
+  }
+}

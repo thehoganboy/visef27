@@ -1,0 +1,22 @@
+[
+  {
+    "sample_id": "synthetic-0",
+    "status": "UNMEASURABLE",
+    "reason": "SYNTHETIC_MEASUREMENT_FAILURE"
+  },
+  {
+    "sample_id": "synthetic-1",
+    "status": "UNMEASURABLE",
+    "reason": "SYNTHETIC_MEASUREMENT_FAILURE"
+  },
+  {
+    "sample_id": "synthetic-2",
+    "status": "UNMEASURABLE",
+    "reason": "SYNTHETIC_MEASUREMENT_FAILURE"
+  },
+  {
+    "sample_id": "synthetic-3",
+    "status": "UNMEASURABLE",
+    "reason": "SYNTHETIC_MEASUREMENT_FAILURE"
+  }
+]

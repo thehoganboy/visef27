@@ -1,0 +1,7 @@
+{
+  "adb_exit": 0,
+  "authorized_android_devices": 0,
+  "other_devices": 0,
+  "ios_host": "NOT_AVAILABLE_ON_WINDOWS",
+  "physical_ground_truth": "NOT_PROVIDED"
+}

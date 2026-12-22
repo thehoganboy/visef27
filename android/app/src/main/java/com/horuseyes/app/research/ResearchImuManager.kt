@@ -140,4 +140,20 @@ internal class ResearchImuManager(private val context: Context,captureOnce: Bool
             finally { rgb.recycle() }
         } } catch (_: java.util.concurrent.RejectedExecutionException) { rgb.recycle() }
     }
+
+    /** Atomic HE-006 epoch snapshot; no encoding, image retention or file I/O. */
+    @Synchronized fun physicalSnapshot(source: Double): Map<String,Any?> {
+        val frozen=buffer.capture(source,"ANDROID_ELAPSED_REALTIME",realtime,null)
+        return mapOf("capture_consistency" to "ATOMIC_IMU_EPOCH","generation" to frozen.generation,
+            "imu_generation" to frozen.generation,"sample_generation" to frozen.generation,
+            "imu_alignment" to frozen.alignment.status,"imu_status" to status,
+            "camera" to com.google.gson.Gson().fromJson(cameraMetadata,Map::class.java),
+            "world_reference" to "ANDROID_ENU_Z_UP","timestamp_uncertainty_s" to null,
+            "imu_samples" to frozen.samples.map {s->mapOf("timestamp_s" to s.time,"quaternion_wxyz" to s.q.toList(),
+                "gravity_down_m_s2" to s.gravity.toList(),"angular_velocity_rad_s" to s.angular?.toList(),
+                "source" to s.source,"linear_acceleration_m_s2" to s.acceleration?.toList(),
+                "angular_velocity_timestamp_s" to s.angularTime,"linear_acceleration_timestamp_s" to s.accelerationTime,
+                "timestamp_uncertainty_s" to s.timingUncertainty,
+                "generation" to frozen.generation,"timebase" to s.timebase,"quality" to s.quality)})
+    }
 }

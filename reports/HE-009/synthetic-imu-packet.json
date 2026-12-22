@@ -1,0 +1,21 @@
+{
+  "capture_consistency": "ATOMIC_IMU_EPOCH",
+  "generation": 0,
+  "imu_generation": 0,
+  "sample_generation": 0,
+  "imu_samples": [],
+  "session_id": "HE009-SYNTHETIC-ONLY",
+  "frame_id": 1,
+  "width": 64,
+  "height": 48,
+  "source_evidence_sha256": "bc14ffaa26106d2f782a773808c7f90bb0181a20d34f78b4837c212274ebf06e",
+  "data_kind": "SYNTHETIC_CAPTURE",
+  "camera": {
+    "intrinsics": null
+  },
+  "health_arrival_s": 10.0,
+  "ground_contacts": [],
+  "camera_source_s": 1.0,
+  "camera_timebase": "UNKNOWN",
+  "clock_verified": false
+}

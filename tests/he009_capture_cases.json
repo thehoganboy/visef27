@@ -1,0 +1,12 @@
+{
+  "data_kind": "SYNTHETIC_STORAGE_FAULT_INJECTION",
+  "cases": [
+    "atomic_success",
+    "epoch_reject",
+    "pause_cancel",
+    "queue_bounded",
+    "write_failure",
+    "duplicate_submission",
+    "new_session_unique"
+  ]
+}

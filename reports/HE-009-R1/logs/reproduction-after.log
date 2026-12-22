@@ -1,0 +1,85 @@
+{
+  "data_kind": "SYNTHETIC_REPRODUCTION_ONLY",
+  "orientation": [
+    {
+      "angle": 0,
+      "expected_median": 90.0,
+      "actual_median": 90.0,
+      "expected_input_shape": [
+        3,
+        5,
+        3
+      ],
+      "actual_input_shape": [
+        3,
+        5,
+        3
+      ],
+      "input_matches": true,
+      "passed": true
+    },
+    {
+      "angle": 90,
+      "expected_median": 116.0,
+      "actual_median": 116.0,
+      "expected_input_shape": [
+        5,
+        3,
+        3
+      ],
+      "actual_input_shape": [
+        5,
+        3,
+        3
+      ],
+      "input_matches": true,
+      "passed": true
+    },
+    {
+      "angle": 180,
+      "expected_median": 102.0,
+      "actual_median": 102.0,
+      "expected_input_shape": [
+        3,
+        5,
+        3
+      ],
+      "actual_input_shape": [
+        3,
+        5,
+        3
+      ],
+      "input_matches": true,
+      "passed": true
+    },
+    {
+      "angle": 270,
+      "expected_median": 111.0,
+      "actual_median": 111.0,
+      "expected_input_shape": [
+        5,
+        3,
+        3
+      ],
+      "actual_input_shape": [
+        5,
+        3,
+        3
+      ],
+      "input_matches": true,
+      "passed": true
+    }
+  ],
+  "missing_explicit_gt": {
+    "accepted": false,
+    "error": "ValueError: Explicit measured reference_cm required; capture_hint is not ground truth"
+  },
+  "zero_measurements": {
+    "index_saved": true,
+    "records": 0,
+    "unavailable": 4,
+    "status": "NO_VALID_MEASUREMENTS",
+    "inference_calls": 0,
+    "has_accuracy_metrics": false
+  }
+}

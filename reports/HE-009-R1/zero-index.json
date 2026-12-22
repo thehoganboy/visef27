@@ -1,0 +1,26 @@
+{
+  "data_kind": "SYNTHETIC_PHYSICAL_ROI",
+  "records": [],
+  "unavailable_records": [
+    {
+      "sample_id": "synthetic-0",
+      "reason": "SYNTHETIC_MEASUREMENT_FAILURE"
+    },
+    {
+      "sample_id": "synthetic-1",
+      "reason": "SYNTHETIC_MEASUREMENT_FAILURE"
+    },
+    {
+      "sample_id": "synthetic-2",
+      "reason": "SYNTHETIC_MEASUREMENT_FAILURE"
+    },
+    {
+      "sample_id": "synthetic-3",
+      "reason": "SYNTHETIC_MEASUREMENT_FAILURE"
+    }
+  ],
+  "session_manifest": "manifest.json",
+  "capture_samples": 4,
+  "complete_captures": 4,
+  "session_manifest_sha256": "ec472a471512243ba1218a4f4cf30089b09deba7aab63cdb0bfde9464a0ba0e6"
+}

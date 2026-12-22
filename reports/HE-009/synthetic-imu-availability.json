@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "data_kind": "REPLAY_SYNTHETIC_CAPTURE",
+  "alignment": {
+    "status": "UNSYNCED",
+    "quaternion": null,
+    "generation": 1,
+    "interpolation_bound_rad": null
+  },
+  "points": [],
+  "observed_hz": null,
+  "imu_sample_count": 0,
+  "geometry_coverage": 0,
+  "calibration_status": "UNVERIFIED",
+  "capture_consistent": true,
+  "angular_rate_bound_rad_s": null,
+  "angular_rate_bound_basis": null,
+  "angular_rate_bound_status": "MISSING_OR_INVALID",
+  "uncertainty_origin": "endpoint orientation + clock*rate + separate interpolation/hold bound; missing bounds remain unknown",
+  "note": "No velocity integration, SAFE decision or production audio publication"
+}

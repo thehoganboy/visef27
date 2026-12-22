@@ -1,0 +1,225 @@
+{
+  "data_kind": "SYNTHETIC_END_TO_END_ONLY",
+  "commit": "85ec2f4af61c485cc9c3996e0d9c72822589e2c6",
+  "validation": {
+    "status": "METADATA_VALID",
+    "records": 1,
+    "data_kind": "SYNTHETIC_PHYSICAL_ROI",
+    "note": "Measurement accuracy not certified; no dense GT created"
+  },
+  "profile": {
+    "status": "MEASURED_CAPTURE_TIMINGS",
+    "device": {
+      "kind": "SYNTHETIC"
+    },
+    "data_kind": "SYNTHETIC_CAPTURE",
+    "stage_latency_ms": {
+      "writer": {
+        "p50": 1.439557,
+        "p95": 1.439557,
+        "p99": 1.439557
+      }
+    },
+    "observed_arrival_fps": null,
+    "camera_driver_drops": "NOT_INSTRUMENTED",
+    "capture_drops": 0,
+    "incomplete": 0,
+    "not_run": [
+      "preprocessing",
+      "model_inference_only",
+      "postprocessing",
+      "export"
+    ],
+    "note": "Captured stage coverage only; samples selected by operator; arrival FPS is over session first/last arrival span including any pauses; unobservable sensor drops are not inferred. No physical device claim for synthetic/emulator."
+  },
+  "physical_benchmark": "NOT_RUN: no physically measured dataset",
+  "desktop_B0": {
+    "status": "COMPLETED",
+    "data_kind": "SYNTHETIC_PHYSICAL_ROI",
+    "backend": "DESKTOP_PYTHON_B0",
+    "calibration_status": "UNVERIFIED",
+    "interpretation": "ROI median vs measured scalar only; not native phone inference or dense accuracy",
+    "split_status": "UNVERIFIED: fewer than two independent scene/geometry groups",
+    "model_identity": "B0:0f6727bda50b289a803b8146cdf531dae409927600f017778d07828ba6f1f82d:792ad575b8342f05f482be675a2ab71a77780ca78b7bdde9946462cb0d8c5386:6c0bff7765926aa81b75e96d45ea4f743d9053895d8edf4b8a7813850a06c7b1",
+    "summary": {
+      "samples": 1,
+      "valid": 1,
+      "coverage": 1.0,
+      "invalid_prediction_rate": 0.0,
+      "mae_cm": 88.99130143259745,
+      "rmse_cm": 88.99130143259745,
+      "median_absolute_error_cm": 88.99130143259745,
+      "bias_cm": 88.99130143259745,
+      "underestimation": 0,
+      "overestimation": 1,
+      "near_as_far": 1,
+      "near_as_far_definition": "reference <=40 cm, predicted >40 cm; descriptive, no safety threshold changed",
+      "gt_uncertainty_not_subtracted_from_prediction_error": true
+    },
+    "by_group": {
+      "scene": {
+        "synthetic-room-0": {
+          "samples": 1,
+          "valid": 1,
+          "coverage": 1.0,
+          "invalid_prediction_rate": 0.0,
+          "mae_cm": 88.99130143259745,
+          "rmse_cm": 88.99130143259745,
+          "median_absolute_error_cm": 88.99130143259745,
+          "bias_cm": 88.99130143259745,
+          "underestimation": 0,
+          "overestimation": 1,
+          "near_as_far": 1,
+          "near_as_far_definition": "reference <=40 cm, predicted >40 cm; descriptive, no safety threshold changed",
+          "gt_uncertainty_not_subtracted_from_prediction_error": true
+        }
+      },
+      "object": {
+        "target": {
+          "samples": 1,
+          "valid": 1,
+          "coverage": 1.0,
+          "invalid_prediction_rate": 0.0,
+          "mae_cm": 88.99130143259745,
+          "rmse_cm": 88.99130143259745,
+          "median_absolute_error_cm": 88.99130143259745,
+          "bias_cm": 88.99130143259745,
+          "underestimation": 0,
+          "overestimation": 1,
+          "near_as_far": 1,
+          "near_as_far_definition": "reference <=40 cm, predicted >40 cm; descriptive, no safety threshold changed",
+          "gt_uncertainty_not_subtracted_from_prediction_error": true
+        }
+      },
+      "lighting": {
+        "SYNTHETIC": {
+          "samples": 1,
+          "valid": 1,
+          "coverage": 1.0,
+          "invalid_prediction_rate": 0.0,
+          "mae_cm": 88.99130143259745,
+          "rmse_cm": 88.99130143259745,
+          "median_absolute_error_cm": 88.99130143259745,
+          "bias_cm": 88.99130143259745,
+          "underestimation": 0,
+          "overestimation": 1,
+          "near_as_far": 1,
+          "near_as_far_definition": "reference <=40 cm, predicted >40 cm; descriptive, no safety threshold changed",
+          "gt_uncertainty_not_subtracted_from_prediction_error": true
+        }
+      },
+      "device": {
+        "{\"kind\": \"SYNTHETIC\"}": {
+          "samples": 1,
+          "valid": 1,
+          "coverage": 1.0,
+          "invalid_prediction_rate": 0.0,
+          "mae_cm": 88.99130143259745,
+          "rmse_cm": 88.99130143259745,
+          "median_absolute_error_cm": 88.99130143259745,
+          "bias_cm": 88.99130143259745,
+          "underestimation": 0,
+          "overestimation": 1,
+          "near_as_far": 1,
+          "near_as_far_definition": "reference <=40 cm, predicted >40 cm; descriptive, no safety threshold changed",
+          "gt_uncertainty_not_subtracted_from_prediction_error": true
+        }
+      },
+      "range_bin": {
+        "<=40": {
+          "samples": 1,
+          "valid": 1,
+          "coverage": 1.0,
+          "invalid_prediction_rate": 0.0,
+          "mae_cm": 88.99130143259745,
+          "rmse_cm": 88.99130143259745,
+          "median_absolute_error_cm": 88.99130143259745,
+          "bias_cm": 88.99130143259745,
+          "underestimation": 0,
+          "overestimation": 1,
+          "near_as_far": 1,
+          "near_as_far_definition": "reference <=40 cm, predicted >40 cm; descriptive, no safety threshold changed",
+          "gt_uncertainty_not_subtracted_from_prediction_error": true
+        }
+      },
+      "split": {
+        "UNSPLIT": {
+          "samples": 1,
+          "valid": 1,
+          "coverage": 1.0,
+          "invalid_prediction_rate": 0.0,
+          "mae_cm": 88.99130143259745,
+          "rmse_cm": 88.99130143259745,
+          "median_absolute_error_cm": 88.99130143259745,
+          "bias_cm": 88.99130143259745,
+          "underestimation": 0,
+          "overestimation": 1,
+          "near_as_far": 1,
+          "near_as_far_definition": "reference <=40 cm, predicted >40 cm; descriptive, no safety threshold changed",
+          "gt_uncertainty_not_subtracted_from_prediction_error": true
+        }
+      }
+    },
+    "rows": [
+      {
+        "sample_id": "D5E7846A-781F-4D6A-892B-C090A32D39E3",
+        "image": "D5E7846A-781F-4D6A-892B-C090A32D39E3/rgb.png",
+        "scene": "synthetic-room-0",
+        "geometry": "synthetic-setup-0",
+        "object": "target",
+        "lighting": "SYNTHETIC",
+        "device": "{\"kind\": \"SYNTHETIC\"}",
+        "split": "UNSPLIT",
+        "reference_cm": 40,
+        "measurement_bound_cm": 1,
+        "prediction_cm": 128.99130143259745,
+        "signed_error_cm": 88.99130143259745,
+        "roi_pixel_coverage": 1.0,
+        "latency_ms": {
+          "preprocess": 4.5548,
+          "inference": 143.9407,
+          "postprocess": 15.7835,
+          "total": 164.279
+        },
+        "exceeds_measurement_bound": true,
+        "signed_error_interval_cm": [
+          87.99130143259745,
+          89.99130143259745
+        ],
+        "range_bin": "<=40"
+      }
+    ],
+    "latency_ms": {
+      "preprocess": {
+        "p50": 4.5548,
+        "p95": 4.5548,
+        "p99": 4.5548
+      },
+      "inference": {
+        "p50": 143.9407,
+        "p95": 143.9407,
+        "p99": 143.9407
+      },
+      "postprocess": {
+        "p50": 15.7835,
+        "p95": 15.7835,
+        "p99": 15.7835
+      },
+      "total": {
+        "p50": 164.279,
+        "p95": 164.279,
+        "p99": 164.279
+      }
+    },
+    "availability": {
+      "capture_samples": 1,
+      "complete_captures": 1,
+      "measured_samples": 1,
+      "complete_capture_fraction": 1.0,
+      "measurement_fraction": 1.0,
+      "prediction_coverage_denominator": "Measured ROI records only; capture/measurement failures reported separately, not detector/model misses"
+    },
+    "unavailable_records": [],
+    "measurement_error": "Reported independently as bound; no calibration fitting"
+  }
+}

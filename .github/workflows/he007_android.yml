@@ -1,7 +1,7 @@
 name: HE-007 Android conformance
 on:
   push:
-    branches: [feature/he-007-hazard-assessment, feature/he-008-adaptive-audio-budget]
+    branches: [feature/he-007-hazard-assessment, feature/he-008-adaptive-audio-budget, feature/he-009-physical-benchmark]
     paths: ['android/**', 'tests/**', 'models/hazard-evidence.schema.json', '.github/workflows/he007_android.yml']
   workflow_dispatch:
 jobs:
@@ -24,7 +24,7 @@ jobs:
       - name: Shared conformance, health and PCM tests plus APK
         run: |
           set -o pipefail
-          HE008_RUN_REPLAY=1 bash android/gradlew -p android testDebugUnitTest assembleDebug --console=plain 2>&1 | tee android-tests.log
+          HE008_RUN_REPLAY=1 HE009_EVIDENCE_DIR="$GITHUB_WORKSPACE/reports/HE-009/native-kotlin-ci" bash android/gradlew -p android testDebugUnitTest assembleDebug --console=plain 2>&1 | tee android-tests.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -33,3 +33,4 @@ jobs:
             android-tests.log
             android/app/build/test-results/testDebugUnitTest/*.xml
             android/app/build/outputs/apk/debug/*.apk
+            reports/HE-009/native-kotlin-ci/*.zip

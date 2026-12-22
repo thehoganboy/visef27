@@ -18,6 +18,10 @@
         android:roundIcon="@drawable/ic_launcher_foreground"
         android:supportsRtl="true"
         android:theme="@style/Theme.HorusEyes">
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.physical"
+            android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/physical_paths" />
+        </provider>
 
         <activity
             android:name=".MainActivity"
