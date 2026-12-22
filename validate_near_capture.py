@@ -18,6 +18,9 @@ def validate(index,root):
         manifest_path=safe_path(root,index['session_manifest'])
         session=validate_session(manifest_path.parent)
         samples={s['sample_id']:s for s in session['samples']}
+        if index.get('session_manifest_sha256') is not None and index['session_manifest_sha256']!=sha256(manifest_path):raise ValueError('Index/session manifest mismatch')
+        if not index['records'] and index.get('session_manifest_sha256')!=sha256(manifest_path):raise ValueError('Empty index requires session manifest identity')
+        if index['data_kind']=='REAL_PHYSICAL_ROI' and (session['data_kind']=='SYNTHETIC_CAPTURE' or session['device']['kind']!='PHYSICAL_PHONE'):raise ValueError('Nonphysical capture relabelled as physical')
     for row in index['records']:
         path=(root/row['image']).resolve()
         if not path.is_relative_to(root) or sha256(path)!=row['sha256']: raise ValueError('Invalid image identity')

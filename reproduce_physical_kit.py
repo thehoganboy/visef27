@@ -18,7 +18,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',type=Path,required=True)
     p.add_argument('--native-zip',type=Path);p.add_argument('--run-B0',action='store_true');a=p.parse_args()
     a.output.mkdir(parents=True,exist_ok=False);root=a.output/'session'
-    fixture=Path(__file__).parent/'tests/fixtures/he009'
+    fixture=Path(__file__).parent/'tests/fixtures/he009_r1'
     if a.native_zip:s=import_session(a.native_zip,root)
     else:shutil.copytree(fixture,root);s=validate_session(root)
     if s['data_kind']!='SYNTHETIC_CAPTURE' or s['device']['kind']!='SYNTHETIC':raise ValueError('No automatic ground truth for real/emulator captures')
@@ -35,11 +35,10 @@ def main():
     report=dict(data_kind='SYNTHETIC_END_TO_END_ONLY',commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
         validation=validate(index,root),profile=profile(root),physical_benchmark='NOT_RUN: no physically measured dataset')
     if a.run_B0:
-        from research_depth_models import ResearchAdapter
-        report['desktop_B0']=evaluate(index,root,ResearchAdapter('B0'))
+        report['desktop_B0']=evaluate(index,root)
     else:report['desktop_B0']=dict(status='NOT_RUN',reason='--run-B0 not requested')
     (a.output/'results.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
-    print('PASS: synthetic end-to-end workflow; physical benchmark NOT_RUN')
+    print('PASS: synthetic workflow; desktop B0 '+report['desktop_B0']['status']+'; physical benchmark NOT_RUN')
 
 
 if __name__=='__main__':main()

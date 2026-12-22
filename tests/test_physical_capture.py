@@ -12,7 +12,7 @@ from physical_capture import digest,validate_session,annotate,import_session
 from validate_near_capture import validate
 from benchmark_physical_roi import evaluate,grouped_split
 
-FIXTURE=Path(__file__).parent/'fixtures/he009'
+FIXTURE=Path(__file__).parent/'fixtures/he009_r1'
 
 
 class PhysicalCaptureTests(unittest.TestCase):
@@ -76,6 +76,7 @@ class PhysicalCaptureTests(unittest.TestCase):
                 path.write_text(json.dumps(s))
                 if mode=='incomplete':
                     self.assertEqual(validate_session(root)['samples'][0]['status'],'REQUESTED')
+                    self.assertEqual(annotate(root,[])['records'],[])
                 else:
                     with self.assertRaises(ValueError):validate_session(root)
 
@@ -93,7 +94,7 @@ class PhysicalCaptureTests(unittest.TestCase):
             with zipfile.ZipFile(archive,'w') as z:
                 for p in FIXTURE.rglob('*'):
                     if p.is_file():z.write(p,p.relative_to(FIXTURE))
-            self.assertEqual(import_session(archive,root/'import')['session_id'],'HE009-SYNTHETIC-ONLY')
+            self.assertEqual(import_session(archive,root/'import')['session_id'],'HE009-R1-SYNTHETIC-ORIENTATION')
             with self.assertRaises(FileExistsError):import_session(archive,root/'import')
             with zipfile.ZipFile(root/'bad.zip','w') as z:z.writestr('../escape','x')
             with self.assertRaises(ValueError):import_session(root/'bad.zip',root/'bad')

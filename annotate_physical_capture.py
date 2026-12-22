@@ -5,9 +5,22 @@ Headless: --annotations JSON uses the same validator and export path.
 """
 import argparse
 import json
+import math
 from pathlib import Path
 import cv2
 from physical_capture import annotate, import_session, safe_path, validate_session
+
+
+def confirmed_reference(hint,read=input):
+    text=read(f'Measured optical-axis Z cm (hint {hint!r}; blank requires explicit YES): ').strip()
+    if text:
+        value=float(text)
+    else:
+        if hint is None or isinstance(hint,bool) or read(f'Confirm independently measured Z = {hint} cm? Type YES: ').strip()!='YES':
+            raise ValueError('Measured reference not confirmed')
+        value=float(hint)
+    if not math.isfinite(value) or value<=0:raise ValueError('Invalid measured optical-axis Z')
+    return value
 
 
 def main():
@@ -37,7 +50,7 @@ def main():
             while cv2.waitKey(20) not in (13,10,27):pass
             cv2.destroyAllWindows()
             rows.append(dict(sample_id=s['sample_id'],roi=[x,y,x+w,y+h],measured_pixel=point,
-                reference_cm=float(input(f"Optical-axis Z cm [{hint.get('reference_cm','')}]: ") or hint['reference_cm']),
+                reference_cm=confirmed_reference(hint.get('reference_cm')),
                 uncertainty_cm=a.uncertainty_cm if a.uncertainty_cm is not None else float(input('Measurement bound cm: ')),instrument=a.instrument or input('Checked instrument / method: '),
                 camera_reference=a.camera_reference or input('Lens optical-center mechanical offset and uncertainty: '),
                 measurement_basis='OPTICAL_AXIS_Z_ROI_REFERENCE',object_id=input('Object type [target]: ') or 'target',

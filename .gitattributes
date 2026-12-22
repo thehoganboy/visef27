@@ -71,5 +71,10 @@
 /models/physical-session.schema.json text eol=lf
 /models/near-capture.schema.json text eol=lf
 /reports/HE-009/synthetic-B0-incomplete.json -text -whitespace
+/tests/fixtures/he009_r1/** -text whitespace=cr-at-eol
+/reproduce_he009_r1.py text eol=lf
+/reports/HE-009-R1/** -text whitespace=cr-at-eol
+/reports/HE-009-R1/logs/*.log -text -whitespace
+/reports/HE-009-R1.md text eol=lf
 # The test-only A0 class slice retains its original separator at EOF.
 /android/app/src/test/java/com/horuseyes/app/budget/LegacyHE008Pcm.kt whitespace=-blank-at-eof

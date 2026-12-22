@@ -86,7 +86,7 @@ def annotate(root, annotations):
     root=Path(root);session=validate_session(root);by={s['sample_id']:s for s in session['samples']}
     records=[];unavailable=[];visited=set()
     for s in session['samples']:
-        if s['status']!='COMPLETE':unavailable.append(dict(sample_id=s['sample_id'],reason=s.get('error',s['status']),capture_status=s['status']))
+        if s['status']!='COMPLETE':unavailable.append(dict(sample_id=s['sample_id'],reason=s.get('error') or s['status'],capture_status=s['status']))
     for a in annotations:
         s=by[a['sample_id']]
         visited.add(s['sample_id'])
@@ -94,20 +94,25 @@ def annotate(root, annotations):
         art={r['role']:r for r in s['artifacts']};e=json.loads(safe_path(root,art['evidence']['path']).read_text())
         if a.get('status')=='UNMEASURABLE':
             unavailable.append(dict(sample_id=s['sample_id'],reason=a['reason']));continue
+        if 'reference_cm' not in a:
+            raise ValueError('Explicit measured reference_cm required; capture_hint is not ground truth')
         hint=e.get('capture_hint',{})
         record=dict(image=art['rgb']['path'],sha256=art['rgb']['sha256'],
             scene_id=hint.get('scene_id',''),geometry_id=hint.get('geometry_id',''),object_id=a.get('object_id','target'),
             repetition_id=len(records),timestamp=e.get('arrival_utc',e.get('captured_utc','UNAVAILABLE')),device=session['device'],
-            lighting=a.get('lighting',hint.get('lighting','UNMEASURED')),reference_cm=a.get('reference_cm',hint.get('reference_cm')),
+            lighting=a.get('lighting',hint.get('lighting','UNMEASURED')),reference_cm=a['reference_cm'],
             uncertainty_cm=a['uncertainty_cm'],measurement_basis=a['measurement_basis'],
             camera_reference=a['camera_reference'],instrument=a['instrument'],roi=a['roi'],measured_pixel=a['measured_pixel'],
             intrinsics=e.get('camera',{}).get('intrinsics'),session_id=session['session_id'],sample_id=s['sample_id'],
-            frame_id=s['frame_id'],generation_id=s['generation_id'],session_manifest_sha256=digest(root/'manifest.json'))
+            frame_id=s['frame_id'],generation_id=s['generation_id'],session_manifest_sha256=digest(root/'manifest.json'),
+            image_metadata=dict(e['image']),reference_source='EXPLICIT_ANNOTATION')
         records.append(record)
     kind='SYNTHETIC_PHYSICAL_ROI' if session['data_kind']=='SYNTHETIC_CAPTURE' else 'REAL_PHYSICAL_ROI' if session['device'].get('kind')=='PHYSICAL_PHONE' else 'EMULATOR_ROI'
     unavailable.extend(dict(sample_id=s['sample_id'],reason='NOT_ANNOTATED') for s in session['samples'] if s['status']=='COMPLETE' and s['sample_id'] not in visited)
+    if not session['samples']:unavailable.append(dict(sample_id=None,reason='SESSION_HAS_NO_SAMPLES'))
     index=dict(data_kind=kind,records=records,unavailable_records=unavailable,session_manifest='manifest.json',
-        capture_samples=len(session['samples']),complete_captures=sum(s['status']=='COMPLETE' for s in session['samples']))
+        capture_samples=len(session['samples']),complete_captures=sum(s['status']=='COMPLETE' for s in session['samples']),
+        session_manifest_sha256=digest(root/'manifest.json'))
     from validate_near_capture import validate
     validate(index,root)
     return index
