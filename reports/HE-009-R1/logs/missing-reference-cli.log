@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\annotate_physical_capture.py", line 63, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\annotate_physical_capture.py", line 58, in main
+    index=annotate(a.session,rows)
+          ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\.codex\worktrees\33d7\visef27 project\physical_capture.py", line 98, in annotate
+    raise ValueError('Explicit measured reference_cm required; capture_hint is not ground truth')
+ValueError: Explicit measured reference_cm required; capture_hint is not ground truth

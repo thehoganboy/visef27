@@ -1,0 +1,82 @@
+{
+  "data_kind": "SYNTHETIC_REPRODUCTION_ONLY",
+  "orientation": [
+    {
+      "angle": 0,
+      "expected_median": 90.0,
+      "actual_median": 90.0,
+      "expected_input_shape": [
+        3,
+        5,
+        3
+      ],
+      "actual_input_shape": [
+        3,
+        5,
+        3
+      ],
+      "input_matches": true,
+      "passed": true
+    },
+    {
+      "angle": 90,
+      "expected_median": 116.0,
+      "actual_median": 90.0,
+      "expected_input_shape": [
+        5,
+        3,
+        3
+      ],
+      "actual_input_shape": [
+        3,
+        5,
+        3
+      ],
+      "input_matches": false,
+      "passed": false
+    },
+    {
+      "angle": 180,
+      "expected_median": 102.0,
+      "actual_median": 90.0,
+      "expected_input_shape": [
+        3,
+        5,
+        3
+      ],
+      "actual_input_shape": [
+        3,
+        5,
+        3
+      ],
+      "input_matches": false,
+      "passed": false
+    },
+    {
+      "angle": 270,
+      "expected_median": 111.0,
+      "actual_median": 90.0,
+      "expected_input_shape": [
+        5,
+        3,
+        3
+      ],
+      "actual_input_shape": [
+        3,
+        5,
+        3
+      ],
+      "input_matches": false,
+      "passed": false
+    }
+  ],
+  "missing_explicit_gt": {
+    "accepted": true,
+    "used_reference_cm": 40
+  },
+  "zero_measurements": {
+    "index_saved": false,
+    "error": "ValidationError: [] should be non-empty\n\nFailed validating 'minItems' in schema['properties']['records']:\n    {'type': 'array',\n     'minItems': 1,\n     'items': {'type': 'object',\n               'required': ['image',\n                            'sha256',\n                            'scene_id',\n                            'geometry_id',\n                            'object_id',\n                            'repetition_id',\n                            'timestamp',\n                            'device',\n                            'lighting',\n                            'reference_cm',\n                            'uncertainty_cm',\n                            'measurement_basis',\n                            'camera_reference',\n                            'instrument',\n                            'roi',\n                            'measured_pixel',\n                            'intrinsics'],\n               'properties': {'image': {'type': 'string'},\n                              'sha256': {'type': 'string',\n                                         'pattern': '^[0-9a-f]{64}$'},\n                              'scene_id': {'type': 'string',\n                                           'minLength': 1},\n                              'geometry_id': {'type': 'string',\n                                              'minLength': 1},\n                              'object_id': {'type': 'string',\n                                            'minLength': 1},\n                              'repetition_id': {'type': 'integer',\n                                                'minimum': 0},\n                              'timestamp': {'type': 'string',\n                                            'minLength': 1},\n                              'device': {'type': 'object',\n                                         'minProperties': 1},\n                              'lighting': {'type': 'string',\n                                           'minLength': 1},\n                              'reference_cm': {'type': 'number',\n                                               'exclusiveMinimum': 0},\n                              'uncertainty_cm': {'type': 'number',\n                                                 'minimum': 0},\n                              'measurement_basis': {'const': 'OPTICAL_AXIS_Z_ROI_REFERENCE'},\n                              'camera_reference': {'type': 'string',\n                                                   'minLength': 1},\n                              'instrument': {'type': 'string',\n                                             'minLength': 1},\n                              'roi': {'type': 'array',\n                                      'minItems': 4,\n                                      'maxItems': 4,\n                                      'items': {'type': 'integer',\n                                                'minimum': 0}},\n                              'measured_pixel': {'type': 'array',\n                                                 'minItems': 2,\n                                                 'maxItems': 2,\n                                                 'items': {'type': 'number',\n                                                           'minimum': 0}},\n                              'intrinsics': {'type': ['object', 'null']}}}}\n\nOn instance['records']:\n    []",
+    "inference_calls": 0
+  }
+}

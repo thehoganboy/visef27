@@ -1,0 +1,33 @@
+{
+  "status": "NO_VALID_MEASUREMENTS",
+  "reason": "No confirmed measured ROI records",
+  "data_kind": "SYNTHETIC_PHYSICAL_ROI",
+  "backend": "DESKTOP_PYTHON_B0",
+  "calibration_status": "UNVERIFIED",
+  "measured_records": 0,
+  "rows": [],
+  "inference_attempts": 0,
+  "unavailable_records": [
+    {
+      "sample_id": "synthetic-0",
+      "reason": "SYNTHETIC_MEASUREMENT_FAILURE"
+    },
+    {
+      "sample_id": "synthetic-1",
+      "reason": "SYNTHETIC_MEASUREMENT_FAILURE"
+    },
+    {
+      "sample_id": "synthetic-2",
+      "reason": "SYNTHETIC_MEASUREMENT_FAILURE"
+    },
+    {
+      "sample_id": "synthetic-3",
+      "reason": "SYNTHETIC_MEASUREMENT_FAILURE"
+    }
+  ],
+  "index_sha256": "dea251bbfd16afaedd30c50d5bb5abbaf9316d9af33b29bfe025d9a7f3ce8b68",
+  "host": {
+    "system": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.6"
+  }
+}

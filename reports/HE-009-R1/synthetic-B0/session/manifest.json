@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "session_id": "HE009-R1-SYNTHETIC-ORIENTATION",
+  "data_kind": "SYNTHETIC_CAPTURE",
+  "device": {
+    "kind": "SYNTHETIC"
+  },
+  "samples": [
+    {
+      "sample_id": "synthetic-0",
+      "status": "COMPLETE",
+      "frame_id": 1,
+      "generation_id": 0,
+      "artifacts": [
+        {
+          "role": "rgb",
+          "path": "synthetic-0/rgb.png",
+          "sha256": "fff9f0965391deae1df0e15572edda1f4625fd3c88f181c42ca13510c3800d3b",
+          "bytes": 315,
+          "frame_id": 1,
+          "generation_id": 0
+        },
+        {
+          "role": "evidence",
+          "path": "synthetic-0/evidence.json",
+          "sha256": "42394af1a9de29728cc067a69f1ba5ba13be85f31f7cd25fac884186125ac8b5",
+          "bytes": 945,
+          "frame_id": 1,
+          "generation_id": 0
+        }
+      ]
+    },
+    {
+      "sample_id": "synthetic-1",
+      "status": "COMPLETE",
+      "frame_id": 2,
+      "generation_id": 0,
+      "artifacts": [
+        {
+          "role": "rgb",
+          "path": "synthetic-1/rgb.png",
+          "sha256": "f640f94e23c39b0dc17623937ae9de502f4fb129f1a347513658383cf0a28e6e",
+          "bytes": 315,
+          "frame_id": 2,
+          "generation_id": 0
+        },
+        {
+          "role": "evidence",
+          "path": "synthetic-1/evidence.json",
+          "sha256": "0ab69aaa08b961312526295655c2aa00f5462d3af65adeb8cdafc0ba59f25594",
+          "bytes": 946,
+          "frame_id": 2,
+          "generation_id": 0
+        }
+      ]
+    },
+    {
+      "sample_id": "synthetic-2",
+      "status": "COMPLETE",
+      "frame_id": 3,
+      "generation_id": 0,
+      "artifacts": [
+        {
+          "role": "rgb",
+          "path": "synthetic-2/rgb.png",
+          "sha256": "d04ae75134d0000a946499473ed4c78fbb42c0cd7df315b38f54fc5892def2d1",
+          "bytes": 315,
+          "frame_id": 3,
+          "generation_id": 0
+        },
+        {
+          "role": "evidence",
+          "path": "synthetic-2/evidence.json",
+          "sha256": "73bcbf4455ea5472768109d8dd1e33aa3805c39a2f6a4f36bbd26039b6d0905b",
+          "bytes": 947,
+          "frame_id": 3,
+          "generation_id": 0
+        }
+      ]
+    },
+    {
+      "sample_id": "synthetic-3",
+      "status": "COMPLETE",
+      "frame_id": 4,
+      "generation_id": 0,
+      "artifacts": [
+        {
+          "role": "rgb",
+          "path": "synthetic-3/rgb.png",
+          "sha256": "65292640ba5a4042495fe8dce41ecf4e19cd08d5ddde19e703067a523e2d069b",
+          "bytes": 315,
+          "frame_id": 4,
+          "generation_id": 0
+        },
+        {
+          "role": "evidence",
+          "path": "synthetic-3/evidence.json",
+          "sha256": "b8b590656af1d5e437cfcd256718f6436a3bcaa14f2fc7c3a7a1c8116ba604d3",
+          "bytes": 947,
+          "frame_id": 4,
+          "generation_id": 0
+        }
+      ]
+    }
+  ],
+  "derived_from_manifest_sha256": "ec472a471512243ba1218a4f4cf30089b09deba7aab63cdb0bfde9464a0ba0e6",
+  "note": "Synthetic-only explicit orientation metadata; original image and annotation bytes unchanged"
+}

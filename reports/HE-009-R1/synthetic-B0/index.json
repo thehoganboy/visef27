@@ -1,0 +1,182 @@
+{
+  "data_kind": "SYNTHETIC_PHYSICAL_ROI",
+  "records": [
+    {
+      "image": "synthetic-0/rgb.png",
+      "sha256": "fff9f0965391deae1df0e15572edda1f4625fd3c88f181c42ca13510c3800d3b",
+      "scene_id": "synthetic-room-0",
+      "geometry_id": "synthetic-setup-0",
+      "object_id": "target",
+      "repetition_id": 0,
+      "timestamp": "SYNTHETIC_NO_PHYSICAL_ACQUISITION",
+      "device": {
+        "kind": "SYNTHETIC"
+      },
+      "lighting": "SYNTHETIC",
+      "reference_cm": 40,
+      "uncertainty_cm": 1,
+      "measurement_basis": "OPTICAL_AXIS_Z_ROI_REFERENCE",
+      "camera_reference": "SYNTHETIC_OPTICAL_CENTER",
+      "instrument": "SYNTHETIC_ORACLE_NOT_PHYSICAL",
+      "roi": [
+        10,
+        10,
+        30,
+        30
+      ],
+      "measured_pixel": [
+        20,
+        20
+      ],
+      "intrinsics": null,
+      "session_id": "HE009-R1-SYNTHETIC-ORIENTATION",
+      "sample_id": "synthetic-0",
+      "frame_id": 1,
+      "generation_id": 0,
+      "session_manifest_sha256": "7c772167d2006416c396c7bb4f15f44eebdb411da036b874b15912fef1058e97",
+      "image_metadata": {
+        "size": [
+          64,
+          48
+        ],
+        "rotation_degrees": 0,
+        "orientation_provenance": "STIPULATED_SYNTHETIC_FRAME_ORIENTATION_NOT_PHYSICAL"
+      },
+      "reference_source": "EXPLICIT_ANNOTATION"
+    },
+    {
+      "image": "synthetic-1/rgb.png",
+      "sha256": "f640f94e23c39b0dc17623937ae9de502f4fb129f1a347513658383cf0a28e6e",
+      "scene_id": "synthetic-room-0",
+      "geometry_id": "synthetic-setup-0",
+      "object_id": "target",
+      "repetition_id": 1,
+      "timestamp": "SYNTHETIC_NO_PHYSICAL_ACQUISITION",
+      "device": {
+        "kind": "SYNTHETIC"
+      },
+      "lighting": "SYNTHETIC",
+      "reference_cm": 40,
+      "uncertainty_cm": 1,
+      "measurement_basis": "OPTICAL_AXIS_Z_ROI_REFERENCE",
+      "camera_reference": "SYNTHETIC_OPTICAL_CENTER",
+      "instrument": "SYNTHETIC_ORACLE_NOT_PHYSICAL",
+      "roi": [
+        10,
+        10,
+        30,
+        30
+      ],
+      "measured_pixel": [
+        20,
+        20
+      ],
+      "intrinsics": null,
+      "session_id": "HE009-R1-SYNTHETIC-ORIENTATION",
+      "sample_id": "synthetic-1",
+      "frame_id": 2,
+      "generation_id": 0,
+      "session_manifest_sha256": "7c772167d2006416c396c7bb4f15f44eebdb411da036b874b15912fef1058e97",
+      "image_metadata": {
+        "size": [
+          64,
+          48
+        ],
+        "rotation_degrees": 90,
+        "orientation_provenance": "STIPULATED_SYNTHETIC_FRAME_ORIENTATION_NOT_PHYSICAL"
+      },
+      "reference_source": "EXPLICIT_ANNOTATION"
+    },
+    {
+      "image": "synthetic-2/rgb.png",
+      "sha256": "d04ae75134d0000a946499473ed4c78fbb42c0cd7df315b38f54fc5892def2d1",
+      "scene_id": "synthetic-room-0",
+      "geometry_id": "synthetic-setup-0",
+      "object_id": "target",
+      "repetition_id": 2,
+      "timestamp": "SYNTHETIC_NO_PHYSICAL_ACQUISITION",
+      "device": {
+        "kind": "SYNTHETIC"
+      },
+      "lighting": "SYNTHETIC",
+      "reference_cm": 40,
+      "uncertainty_cm": 1,
+      "measurement_basis": "OPTICAL_AXIS_Z_ROI_REFERENCE",
+      "camera_reference": "SYNTHETIC_OPTICAL_CENTER",
+      "instrument": "SYNTHETIC_ORACLE_NOT_PHYSICAL",
+      "roi": [
+        10,
+        10,
+        30,
+        30
+      ],
+      "measured_pixel": [
+        20,
+        20
+      ],
+      "intrinsics": null,
+      "session_id": "HE009-R1-SYNTHETIC-ORIENTATION",
+      "sample_id": "synthetic-2",
+      "frame_id": 3,
+      "generation_id": 0,
+      "session_manifest_sha256": "7c772167d2006416c396c7bb4f15f44eebdb411da036b874b15912fef1058e97",
+      "image_metadata": {
+        "size": [
+          64,
+          48
+        ],
+        "rotation_degrees": 180,
+        "orientation_provenance": "STIPULATED_SYNTHETIC_FRAME_ORIENTATION_NOT_PHYSICAL"
+      },
+      "reference_source": "EXPLICIT_ANNOTATION"
+    },
+    {
+      "image": "synthetic-3/rgb.png",
+      "sha256": "65292640ba5a4042495fe8dce41ecf4e19cd08d5ddde19e703067a523e2d069b",
+      "scene_id": "synthetic-room-1",
+      "geometry_id": "synthetic-setup-1",
+      "object_id": "target",
+      "repetition_id": 3,
+      "timestamp": "SYNTHETIC_NO_PHYSICAL_ACQUISITION",
+      "device": {
+        "kind": "SYNTHETIC"
+      },
+      "lighting": "SYNTHETIC",
+      "reference_cm": 40,
+      "uncertainty_cm": 1,
+      "measurement_basis": "OPTICAL_AXIS_Z_ROI_REFERENCE",
+      "camera_reference": "SYNTHETIC_OPTICAL_CENTER",
+      "instrument": "SYNTHETIC_ORACLE_NOT_PHYSICAL",
+      "roi": [
+        10,
+        10,
+        30,
+        30
+      ],
+      "measured_pixel": [
+        20,
+        20
+      ],
+      "intrinsics": null,
+      "session_id": "HE009-R1-SYNTHETIC-ORIENTATION",
+      "sample_id": "synthetic-3",
+      "frame_id": 4,
+      "generation_id": 0,
+      "session_manifest_sha256": "7c772167d2006416c396c7bb4f15f44eebdb411da036b874b15912fef1058e97",
+      "image_metadata": {
+        "size": [
+          64,
+          48
+        ],
+        "rotation_degrees": 270,
+        "orientation_provenance": "STIPULATED_SYNTHETIC_FRAME_ORIENTATION_NOT_PHYSICAL"
+      },
+      "reference_source": "EXPLICIT_ANNOTATION"
+    }
+  ],
+  "unavailable_records": [],
+  "session_manifest": "manifest.json",
+  "capture_samples": 4,
+  "complete_captures": 4,
+  "session_manifest_sha256": "7c772167d2006416c396c7bb4f15f44eebdb411da036b874b15912fef1058e97"
+}

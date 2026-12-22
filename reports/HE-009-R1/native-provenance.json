@@ -1,0 +1,43 @@
+{
+  "base": "8fa1c4c74d00977db2cad2f6df4c66828fbf9714",
+  "r1_source": "6df8facbd6cc887417c544504c3efa305aee1f7b",
+  "native_code_changed": false,
+  "platforms": {
+    "android": {
+      "tested_commit": "2472616205e838b2b13af8c466649f944b5e4054",
+      "run_id": 50817422002,
+      "job_id": 156830932768,
+      "conclusion": "success",
+      "url": "https://github.com/thehoganboy/visef27/actions/runs/50817422002",
+      "log": "android-ci-final.log",
+      "tests": 29,
+      "artifact_id": 17444833503,
+      "artifact_url": "https://github.com/thehoganboy/visef27/actions/runs/50817422002/artifacts/17444833503",
+      "artifact_name": "he007-android-evidence",
+      "artifact_contents": "Debug APK, JUnit XML, native replay logs and synthetic writer export",
+      "artifact_digest": "sha256:0832c3dd9b68f665ecb82f0cbe862f7e0df4bccec7ac25a0effe2e5055e64915",
+      "native_tree_at_r1": "18357ccabd2cff521fc007bba050ac3d1e621beb",
+      "native_tree_at_ci": "18357ccabd2cff521fc007bba050ac3d1e621beb",
+      "reused_existing_ci_not_new_r1_native_run": true
+    },
+    "ios": {
+      "tested_commit": "4a8c1863ad45f5afb2f70acc498b6ba8b3e76bb2",
+      "run_id": 50816603684,
+      "job_id": 156828126051,
+      "conclusion": "success",
+      "url": "https://github.com/thehoganboy/visef27/actions/runs/50816603684",
+      "log": "macos-ci-final.log",
+      "release_tests": 34,
+      "tsan_tests": 34,
+      "release_app_build": "SUCCEEDED_UNSIGNED",
+      "debug_app_build": "SUCCEEDED_UNSIGNED",
+      "artifact_id": 17445325606,
+      "artifact_url": "https://github.com/thehoganboy/visef27/actions/runs/50816603684/artifacts/17445325606",
+      "artifact_name": "he009-ios-debug-unsigned",
+      "artifact_digest": "sha256:b91d6b90f6d682e15162a736d5ec4de155700ccc3e5652d54ab2dafa131bff7c",
+      "native_tree_at_r1": "02437abd728b186b32fb36734833c70a0e959e81",
+      "native_tree_at_ci": "02437abd728b186b32fb36734833c70a0e959e81",
+      "reused_existing_ci_not_new_r1_native_run": true
+    }
+  }
+}

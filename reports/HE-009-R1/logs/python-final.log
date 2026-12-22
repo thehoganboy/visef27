@@ -1,0 +1,103 @@
+test_a0_bus_taps_and_disabled_cadence_preserve_exact_pcm (test_auditory_scheduling.SchedulingTests.test_a0_bus_taps_and_disabled_cadence_preserve_exact_pcm) ... ok
+test_actual_renderer_occupancy_first_onset_and_critical_override (test_auditory_scheduling.SchedulingTests.test_actual_renderer_occupancy_first_onset_and_critical_override) ... ok
+test_eligibility_rejects_deadband_unknown_special_and_fault (test_auditory_scheduling.SchedulingTests.test_eligibility_rejects_deadband_unknown_special_and_fault) ... ok
+test_invalid_timestamp_revokes_previously_eligible_warning_proof (test_auditory_scheduling.SchedulingTests.test_invalid_timestamp_revokes_previously_eligible_warning_proof) ... ok
+test_production_default_selection_matches_a0 (test_auditory_scheduling.SchedulingTests.test_production_default_selection_matches_a0) ... ok
+test_randomized_order_churn_and_bad_health_timestamps_through_pcm (test_auditory_scheduling.SchedulingTests.test_randomized_order_churn_and_bad_health_timestamps_through_pcm) ... ok
+test_rejected_timestamp_cannot_refresh_health_retention_or_adaptive (test_auditory_scheduling.SchedulingTests.test_rejected_timestamp_cannot_refresh_health_retention_or_adaptive) ... ok
+test_shared_cadence_and_exact_pcm_window (test_auditory_scheduling.SchedulingTests.test_shared_cadence_and_exact_pcm_window) ... ok
+test_shared_hysteresis_fps_and_timestamp_rejection (test_auditory_scheduling.SchedulingTests.test_shared_hysteresis_fps_and_timestamp_rejection) ... ok
+test_shared_monotonic_freshness_and_frozen_current_proof (test_auditory_scheduling.SchedulingTests.test_shared_monotonic_freshness_and_frozen_current_proof) ... ok
+test_shared_timestamp_integrity (test_auditory_scheduling.SchedulingTests.test_shared_timestamp_integrity) ... ok
+test_unverified_production_evidence_cannot_adapt (test_auditory_scheduling.SchedulingTests.test_unverified_production_evidence_cannot_adapt) ... ok
+test_error_histogram_and_directional_errors (test_calibration.CalibrationTests.test_error_histogram_and_directional_errors) ... ok
+test_known_inverse_relation_robust_fit (test_calibration.CalibrationTests.test_known_inverse_relation_robust_fit) ... ok
+test_pchip_monotonic_domain_and_invalid (test_calibration.CalibrationTests.test_pchip_monotonic_domain_and_invalid) ... ok
+test_raw_cache_checksum_and_model_binding (test_calibration.CalibrationTests.test_raw_cache_checksum_and_model_binding) ... ok
+test_synthetic_full_pipeline_freezes_before_test (test_calibration.CalibrationTests.test_synthetic_full_pipeline_freezes_before_test) ... ok
+test_three_groups_and_duplicate_content (test_calibration.CalibrationTests.test_three_groups_and_duplicate_content) ... ok
+test_weighted_isotonic_pooling_and_noisy_monotonic_fit (test_calibration.CalibrationTests.test_weighted_isotonic_pooling_and_noisy_monotonic_fit) ... ok
+test_calibration_needs_explicit_matching_version (test_depth_baseline.BaselineTests.test_calibration_needs_explicit_matching_version) ... ok
+test_corrupted_and_missing_model (test_depth_baseline.BaselineTests.test_corrupted_and_missing_model) ... ok
+test_dataset_loaders_with_explicit_synthetic_fixture (test_depth_baseline.BaselineTests.test_dataset_loaders_with_explicit_synthetic_fixture) ... ok
+test_external_checksum_corruption (test_depth_baseline.BaselineTests.test_external_checksum_corruption) ... ok
+test_group_and_content_leakage (test_depth_baseline.BaselineTests.test_group_and_content_leakage) ... ok
+test_metrics_exclude_invalid_but_report_coverage (test_depth_baseline.BaselineTests.test_metrics_exclude_invalid_but_report_coverage) ... ok
+test_missing_external_data_is_not_substituted (test_depth_baseline.BaselineTests.test_missing_external_data_is_not_substituted) ... ok
+test_official_nyu_conversion_axis_and_scene (test_depth_baseline.BaselineTests.test_official_nyu_conversion_axis_and_scene) ... ok
+test_real_photo_inference (test_depth_baseline.BaselineTests.test_real_photo_inference) ... ok
+test_synthetic_fixture_end_to_end_is_labeled (test_depth_baseline.BaselineTests.test_synthetic_fixture_end_to_end_is_labeled) ... ok
+test_exact_files_kind_identity_and_approval (test_depth_hardening.PackagingTests.test_exact_files_kind_identity_and_approval) ... ok
+test_clipping_and_zone_boundaries (test_depth_hardening.StreamingTests.test_clipping_and_zone_boundaries) ... ok
+test_metrics_match_concatenation (test_depth_hardening.StreamingTests.test_metrics_match_concatenation) ... ok
+test_conservative_union_and_unavailable_fallback (test_hazard_ablation.ResearchFusionTests.test_conservative_union_and_unavailable_fallback) ... ok
+test_actual_evidence_contract (test_hazard_assessment.HazardTests.test_actual_evidence_contract) ... ok
+test_closing_beyond_legacy_range_and_nonmetric_cue (test_hazard_assessment.HazardTests.test_closing_beyond_legacy_range_and_nonmetric_cue) ... ok
+test_config_and_unknown_conformance (test_hazard_assessment.HazardTests.test_config_and_unknown_conformance) ... ok
+test_detector_health_to_pcm_and_expiry (test_hazard_assessment.HazardTests.test_detector_health_to_pcm_and_expiry) ... ok
+test_shared_geometry_and_bounded_randomized (test_hazard_assessment.HazardTests.test_shared_geometry_and_bounded_randomized) ... ok
+test_shared_motion_quality_gaps_and_identity (test_hazard_assessment.HazardTests.test_shared_motion_quality_gaps_and_identity) ... ok
+test_shared_policy (test_hazard_assessment.HazardTests.test_shared_policy) ... ok
+test_swept_research_only (test_hazard_assessment.HazardTests.test_swept_research_only) ... ok
+test_analytic_three_distances_and_interval_coverage (test_imu_geometry.InertialGeometryTests.test_analytic_three_distances_and_interval_coverage) ... ok
+test_atomic_capture_concurrent_lifecycle (test_imu_geometry.InertialGeometryTests.test_atomic_capture_concurrent_lifecycle) ... ok
+test_invalid_data_unknown_uncertainty_and_slow_worker (test_imu_geometry.InertialGeometryTests.test_invalid_data_unknown_uncertainty_and_slow_worker) ... ok
+test_lifecycle_reordering_overflow_and_delayed_leases (test_imu_geometry.InertialGeometryTests.test_lifecycle_reordering_overflow_and_delayed_leases) ... ok
+test_noncommuting_paths_cover_ground_truth (test_imu_geometry.InertialGeometryTests.test_noncommuting_paths_cover_ground_truth) ... ok
+test_path_bound_coverage_and_separate_budgets (test_imu_geometry.InertialGeometryTests.test_path_bound_coverage_and_separate_budgets) ... ok
+test_replay_missing_bounds_epoch_and_horizon (test_imu_geometry.InertialGeometryTests.test_replay_missing_bounds_epoch_and_horizon) ... ok
+test_replay_missing_calibration_clock_and_image_transform (test_imu_geometry.InertialGeometryTests.test_replay_missing_calibration_clock_and_image_transform) ... ok
+test_rotation_homography_and_translation_limit (test_imu_geometry.InertialGeometryTests.test_rotation_homography_and_translation_limit) ... ok
+test_shared_parity (test_imu_geometry.InertialGeometryTests.test_shared_parity) ... ok
+test_bad_checkpoint_rejected_before_loading_framework (test_model_selection.ModelSelectionTests.test_bad_checkpoint_rejected_before_loading_framework) ... ok
+test_baseline_projection_identical_to_existing_runtime (test_model_selection.ModelSelectionTests.test_baseline_projection_identical_to_existing_runtime) ... ok
+test_geometry_variants_share_partition (test_model_selection.ModelSelectionTests.test_geometry_variants_share_partition) ... ok
+test_metric_output_never_uses_legacy_projection (test_model_selection.ModelSelectionTests.test_metric_output_never_uses_legacy_projection) ... ok
+test_physical_roi_validation_does_not_create_dense_gt (test_model_selection.ModelSelectionTests.test_physical_roi_validation_does_not_create_dense_gt) ... ok
+test_plane_ray_optical_units_and_camera_centers (test_model_selection.ModelSelectionTests.test_plane_ray_optical_units_and_camera_centers) ... ok
+[HE007_EVIDENCE] {"track_id": -1, "frame_timestamp_s": 1.0, "distance_cm": null, "measurement_basis": "NONMETRIC_CUE", "relative_closing_velocity_cm_s": null, "motion_status": "UNKNOWN", "closing_time_s": null, "closing_status": "UNKNOWN", "geometric_collision_time_s": null, "geometry_applicability": "UNVERIFIED", "position_extent": {"image_bbox_xywh": [40, 102, 80, 18], "pan": 0}, "path_overlap": "UNKNOWN", "hazard_type": "DROP_OFF", "numerical_validity": "NONMETRIC", "visual_observability": "OBSERVABLE", "calibration_trust": "UNVERIFIED", "motion_uncertainty": "UNKNOWN", "uncertainty_provenance": "NOT_QUANTIFIED", "physical_level": "WARNING", "reason_codes": ["SPECIAL_DROP_OFF"], "evidence_status": "UNVERIFIED", "raw_estimated_closing_velocity_cm_s": null, "filtered_closing_velocity_cm_s": null, "motion_evidence_reason": "INSUFFICIENT_HISTORY", "frame_timestamp_basis": "HEALTH_MONOTONIC", "measurement_timestamp_s": 1.0, "measurement_timestamp_basis": "CALLER_SUPPLIED_UNVERIFIED"}
+[HE007_EVIDENCE] {"track_id": 1, "frame_timestamp_s": 1.0, "distance_cm": 131.5, "measurement_basis": "METRIC_ESTIMATED_UNVERIFIED", "relative_closing_velocity_cm_s": null, "motion_status": "UNKNOWN", "closing_time_s": null, "closing_status": "UNKNOWN", "geometric_collision_time_s": null, "geometry_applicability": "UNVERIFIED", "position_extent": {"image_bbox_xywh": [40, 0, 80, 18], "pan": 0}, "path_overlap": "UNKNOWN", "hazard_type": "OVERHEAD", "numerical_validity": "VALID", "visual_observability": "OBSERVABLE", "calibration_trust": "UNVERIFIED", "motion_uncertainty": "UNKNOWN", "uncertainty_provenance": "NOT_QUANTIFIED", "physical_level": "WARNING", "reason_codes": ["SPECIAL_OVERHEAD"], "evidence_status": "UNVERIFIED", "raw_estimated_closing_velocity_cm_s": null, "filtered_closing_velocity_cm_s": 0.0, "motion_evidence_reason": "INSUFFICIENT_HISTORY", "frame_timestamp_basis": "HEALTH_MONOTONIC", "measurement_timestamp_s": 1.0, "measurement_timestamp_basis": "CALLER_SUPPLIED_UNVERIFIED"}
+[HE007_EVIDENCE] {"track_id": -3, "frame_timestamp_s": 1.0, "distance_cm": null, "measurement_basis": "NONMETRIC_CUE", "relative_closing_velocity_cm_s": null, "motion_status": "UNKNOWN", "closing_time_s": null, "closing_status": "UNKNOWN", "geometric_collision_time_s": null, "geometry_applicability": "UNVERIFIED", "position_extent": {"image_bbox_xywh": [40, 30, 80, 60], "pan": 0.0}, "path_overlap": "UNKNOWN", "hazard_type": "SATURATION", "numerical_validity": "NONMETRIC", "visual_observability": "OBSERVABLE", "calibration_trust": "UNVERIFIED", "motion_uncertainty": "UNKNOWN", "uncertainty_provenance": "NOT_QUANTIFIED", "physical_level": "CRITICAL", "reason_codes": ["SPECIAL_SATURATION"], "evidence_status": "UNVERIFIED", "raw_estimated_closing_velocity_cm_s": null, "filtered_closing_velocity_cm_s": null, "motion_evidence_reason": "INSUFFICIENT_HISTORY", "frame_timestamp_basis": "HEALTH_MONOTONIC", "measurement_timestamp_s": 1.0, "measurement_timestamp_basis": "CALLER_SUPPLIED_UNVERIFIED"}
+frame 1/1
+frame 1/1
+test_shared_pixel_comparison_preserves_own_coverage_and_cache_integrity (test_model_selection.ModelSelectionTests.test_shared_pixel_comparison_preserves_own_coverage_and_cache_integrity) ... ok
+test_available_depth_frame_and_dimensions (test_physical_capture.PhysicalCaptureTests.test_available_depth_frame_and_dimensions) ... ok
+test_connected_groups_and_invalid_predictions_retained (test_physical_capture.PhysicalCaptureTests.test_connected_groups_and_invalid_predictions_retained) ... ok
+test_corruption_cross_frame_and_interrupted_capture (test_physical_capture.PhysicalCaptureTests.test_corruption_cross_frame_and_interrupted_capture) ... ok
+test_import_no_overwrite_and_zip_escape (test_physical_capture.PhysicalCaptureTests.test_import_no_overwrite_and_zip_escape) ... ok
+test_invalid_roi_measurement_and_basis (test_physical_capture.PhysicalCaptureTests.test_invalid_roi_measurement_and_basis) ... ok
+test_shared_synthetic_session_annotation_metrics (test_physical_capture.PhysicalCaptureTests.test_shared_synthetic_session_annotation_metrics) ... ok
+test_asymmetric_four_rotations_pixels_and_roi_medians (test_physical_capture_r1.PhysicalIntegrityR1Tests.test_asymmetric_four_rotations_pixels_and_roi_medians) ... ok
+test_empty_cli_does_not_construct_model (test_physical_capture_r1.PhysicalIntegrityR1Tests.test_empty_cli_does_not_construct_model) ... ok
+test_gui_hint_requires_explicit_confirmation (test_physical_capture_r1.PhysicalIntegrityR1Tests.test_gui_hint_requires_explicit_confirmation) ... ok
+test_linked_metadata_wins_and_ios_up_is_not_connection_rotation (test_physical_capture_r1.PhysicalIntegrityR1Tests.test_linked_metadata_wins_and_ios_up_is_not_connection_rotation) ... ok
+test_missing_invalid_orientation_does_not_initialize_or_infer (test_physical_capture_r1.PhysicalIntegrityR1Tests.test_missing_invalid_orientation_does_not_initialize_or_infer) ... ok
+test_no_source_or_annotation_mutation (test_physical_capture_r1.PhysicalIntegrityR1Tests.test_no_source_or_annotation_mutation) ... ok
+test_required_explicit_ground_truth_and_no_uncertainty_method_defaults (test_physical_capture_r1.PhysicalIntegrityR1Tests.test_required_explicit_ground_truth_and_no_uncertainty_method_defaults) ... ok
+test_validity_mask_is_mapped_to_original_roi (test_physical_capture_r1.PhysicalIntegrityR1Tests.test_validity_mask_is_mapped_to_original_roi) ... ok
+test_zero_records_preserve_reasons_no_model_or_accuracy (test_physical_capture_r1.PhysicalIntegrityR1Tests.test_zero_records_preserve_reasons_no_model_or_accuracy) ... ok
+test_atomic_progress_snapshot_and_timestamp_rejection (test_system_health.HealthChecks.test_atomic_progress_snapshot_and_timestamp_rejection) ... ok
+test_audio_init_disconnect_and_100_single_owner_recoveries (test_system_health.HealthChecks.test_audio_init_disconnect_and_100_single_owner_recoveries) ... ok
+test_capture_reconnect_keeps_one_worker_and_releases_every_handle (test_system_health.HealthChecks.test_capture_reconnect_keeps_one_worker_and_releases_every_handle) ... ok
+test_coast_and_fault_emit_distinct_pcm (test_system_health.HealthChecks.test_coast_and_fault_emit_distinct_pcm) ... ok
+test_deadline_sweep_and_100_health_recoveries (test_system_health.HealthChecks.test_deadline_sweep_and_100_health_recoveries) ... ok
+test_fixed_model_configuration_is_reported_once (test_system_health.HealthChecks.test_fixed_model_configuration_is_reported_once) ... ok
+test_fresh_loss_result_cannot_extend_retained_hazard (test_system_health.HealthChecks.test_fresh_loss_result_cannot_extend_retained_hazard) ... ok
+test_invalid_sector_and_quality_are_rejected (test_system_health.HealthChecks.test_invalid_sector_and_quality_are_rejected) ... ok
+test_shared_fault_traces (test_system_health.HealthChecks.test_shared_fault_traces) ... ok
+test_watchdog_from_empty_frame_and_hung_worker (test_system_health.HealthChecks.test_watchdog_from_empty_frame_and_hung_worker) ... ok
+
+----------------------------------------------------------------------
+Ran 83 tests in 17.591s
+
+OK
+NO_VALID_MEASUREMENTS
+[HE-002 Python] Concurrent capture snapshot published 100 coherent frame/ID/time tuples
+[Audio] Canh bao: Khong the mo thiet bi am thanh (injected create failure). Chay che do im lang.
+[HE-002 Python] 100 mock audio sessions opened, 100 closed, peak one live session
+[HE-002 Python] 100 mock camera reconnects, 100 handles released on one capture worker
+[HE-002 Python] Production callback emitted localized hazard, then centered fault, then pause silence
+[HE-002 Python] 100 health fault/recovery cycles detected at 500 ms and expired by 610 ms
+[Inference] CALIBRATION_UNVERIFIED. Restart after correcting model configuration.
+[HE-002 Python] 11 shared traces, 67 fault-injection steps
+[HE-002 Python] Independent watchdog fired with camera advancing and DesktopInference blocked
